@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_ITEMS_PER_PAGE } from "../../../../Components/Pagination";
 import { getActiveStorage, getRequest, postRequest } from "../../../../service/apiService";
 import {
   GET_ALL_DRUGS_BY_SECTION,
@@ -9,6 +10,8 @@ import {
   OT_TEAM_MEMBER,
   PAC_ASSESSMENT_BY_BOOKING,
   SURGERY_ANAESTHESIA,
+  SURGERY_CONSUMABLE,
+  SURGERY_DRUG,
   SURGERY_DRUG_CONSUMABLE_TEMPLATE,
 } from "../../../../config/apiConfig";
 
@@ -23,12 +26,39 @@ const toIsoStringOrNull = (val) => {
   }
 };
 
+// Helper to convert API datetime string or Date into "YYYY-MM-DDTHH:mm" for datetime-local inputs
+const toDateTimeLocal = (val) => {
+  if (!val) return "";
+  if (val instanceof Date) {
+    if (isNaN(val.getTime())) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${val.getFullYear()}-${pad(val.getMonth() + 1)}-${pad(val.getDate())}T${pad(val.getHours())}:${pad(val.getMinutes())}`;
+  }
+  const str = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(str) && !/[Zz]|[+-]\d{2}:?\d{2}$/.test(str)) {
+    return str.replace(" ", "T").slice(0, 16);
+  }
+  const d = new Date(str);
+  if (isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
 // Helper to convert "Yes"/"No" or boolean to "Y"/"N" flag for DB
 const toYesNoFlag = (val, defaultVal = "N") => {
   if (val === undefined || val === null || val === "") return defaultVal;
   const s = String(val).trim().toUpperCase();
   if (s === "YES" || s === "Y" || s === "TRUE" || s === "1") return "Y";
   if (s === "NO" || s === "N" || s === "FALSE" || s === "0") return "N";
+  return defaultVal;
+};
+
+// Helper to convert "Y"/"N" DB flag to "Yes"/"No" UI option
+const fromYesNoFlag = (val, defaultVal = "No") => {
+  if (val === undefined || val === null || val === "") return defaultVal;
+  const s = String(val).trim().toUpperCase();
+  if (s === "Y" || s === "YES" || s === "TRUE" || s === "1") return "Yes";
+  if (s === "N" || s === "NO" || s === "FALSE" || s === "0") return "No";
   return defaultVal;
 };
 
@@ -41,6 +71,7 @@ const useSurgeryExecutionTabs = ({
   getLoggedInUserName,
   selectedPatient,
   setActiveTab,
+  setLoading,
   setSelectedPatient,
   setView,
   showPopup,
@@ -132,6 +163,7 @@ const useSurgeryExecutionTabs = ({
   const [anaesthesiaErrors, setAnaesthesiaErrors] = useState({});
   const [operativeErrors, setOperativeErrors] = useState({});
   const [drugErrors, setDrugErrors] = useState({});
+  const [consumableErrors, setConsumableErrors] = useState({});
 
   const validateAnaesthesiaField = (field, value, currentAnaesthesia = anaesthesia) => {
     switch (field) {
@@ -244,21 +276,25 @@ const useSurgeryExecutionTabs = ({
   };
 
   // ----- Drugs Used -----
-  const [drugRows, setDrugRows] = useState([
-    {
-      id: 1,
-      drugName: "",
-      itemId: null,
-      qty: "",
-      unit: "",
-      batchNo: "",
-      stockId: null,
-      availableStock: null,
-      usedBy: getLoggedInUserName(),
-      availableBatches: [],
-      loadingBatches: false,
-    },
-  ]);
+  const createEmptyDrugRow = (id = 1) => ({
+    id,
+    drugName: "",
+    itemId: null,
+    qty: "",
+    unit: "",
+    batchNo: "",
+    stockId: null,
+    availableStock: null,
+    usedBy: getLoggedInUserName(),
+    availableBatches: [],
+    loadingBatches: false,
+  });
+
+  const [drugRows, setDrugRows] = useState([createEmptyDrugRow(1)]);
+  const [savedDrugsList, setSavedDrugsList] = useState([]);
+  const [loadingSavedDrugs, setLoadingSavedDrugs] = useState(false);
+  const [savedDrugsPage, setSavedDrugsPage] = useState(1);
+  const [savedDrugsTotalItems, setSavedDrugsTotalItems] = useState(0);
 
   const handleAddDrugRow = () => {
     setDrugRows((prev) => [
@@ -1136,21 +1172,25 @@ const useSurgeryExecutionTabs = ({
   };
 
   // ----- Medical Consumables Used -----
-  const [consumableRows, setConsumableRows] = useState([
-    {
-      id: 1,
-      item: "",
-      itemId: null,
-      planned: "0",
-      used: "",
-      unit: "",
-      batchNo: "",
-      stockId: null,
-      availableStock: null,
-      availableBatches: [],
-      loadingBatches: false,
-    },
-  ]);
+  const createEmptyConsumableRow = (id = 1) => ({
+    id,
+    item: "",
+    itemId: null,
+    planned: "0",
+    used: "",
+    unit: "",
+    batchNo: "",
+    stockId: null,
+    availableStock: null,
+    availableBatches: [],
+    loadingBatches: false,
+  });
+
+  const [consumableRows, setConsumableRows] = useState([createEmptyConsumableRow(1)]);
+  const [savedConsumablesList, setSavedConsumablesList] = useState([]);
+  const [loadingSavedConsumables, setLoadingSavedConsumables] = useState(false);
+  const [savedConsumablesPage, setSavedConsumablesPage] = useState(1);
+  const [savedConsumablesTotalItems, setSavedConsumablesTotalItems] = useState(0);
 
   const [consumableDropdownOptions, setConsumableDropdownOptions] = useState([]);
   const [loadingConsumableDropdown, setLoadingConsumableDropdown] = useState(false);
@@ -1354,19 +1394,7 @@ const useSurgeryExecutionTabs = ({
   const handleAddConsumableRow = () => {
     setConsumableRows((prev) => [
       ...prev,
-      {
-        id: prev.length ? Math.max(...prev.map((r) => r.id)) + 1 : 1,
-        item: "",
-        itemId: null,
-        planned: "0",
-        used: "",
-        unit: "",
-        batchNo: "",
-        stockId: null,
-        availableStock: null,
-        availableBatches: [],
-        loadingBatches: false,
-      },
+      createEmptyConsumableRow(prev.length ? Math.max(...prev.map((r) => r.id)) + 1 : 1),
     ]);
   };
 
@@ -1495,6 +1523,21 @@ const useSurgeryExecutionTabs = ({
     return isValid;
   };
 
+  const validateAllConsumables = () => {
+    let isValid = true;
+    const errors = {};
+    consumableRows.forEach((row) => {
+      if ((row.item && row.item.trim()) || row.itemId) {
+        if (!row.used || isNaN(Number(row.used)) || Number(row.used) <= 0) {
+          errors[`used_${row.id}`] = "Valid qty required";
+          isValid = false;
+        }
+      }
+    });
+    setConsumableErrors(errors);
+    return isValid;
+  };
+
   // ----- Specimen -----
   const [specimenRows, setSpecimenRows] = useState([
     { id: 1, specimenName: "", type: "", container: "", sentToLab: "No", remarks: "" },
@@ -1544,8 +1587,79 @@ const useSurgeryExecutionTabs = ({
   };
 
   // ==================== VIEW SWITCHING ====================
+  const activeExecutionRequestRef = useRef(0);
 
-  const fetchTeamMembers = async (otBookingId, patient) => {
+  const parseTeamMembers = (teamMembers = [], patient = null) => {
+    let primarySurgeon = "";
+    let assistantSurgeon = "";
+    let anaesthetist = "";
+    let anaesthetistId = null;
+    let assistantAnaesthetist = "";
+    let assistantAnaesthetistId = null;
+
+    teamMembers.forEach((member) => {
+      const role = String(member.roleName || "").trim().toLowerCase();
+      const roleId = Number(member.otTeamRoleId);
+      const name = member.userFullName || member.userName || member.name || "";
+      const uid = member.userId || member.id || null;
+
+      if (
+        roleId === 1 ||
+        role === "primary surgeon" ||
+        (role.includes("primary") && role.includes("surgeon")) ||
+        member.isPrimary === "Y"
+      ) {
+        primarySurgeon = name;
+      } else if (
+        roleId === 2 ||
+        role === "assistant surgeon" ||
+        (role.includes("assistant") && role.includes("surgeon"))
+      ) {
+        assistantSurgeon = assistantSurgeon ? `${assistantSurgeon}, ${name}` : name;
+      } else if (
+        roleId === 4 ||
+        role === "assistant anaesthetist" ||
+        role === "assistant anesthetist" ||
+        (role.includes("assistant") && (role.includes("anaesthet") || role.includes("anesthet")))
+      ) {
+        assistantAnaesthetist = assistantAnaesthetist ? `${assistantAnaesthetist}, ${name}` : name;
+        if (!assistantAnaesthetistId && uid) assistantAnaesthetistId = uid;
+      } else if (
+        roleId === 3 ||
+        role === "anaesthetist" ||
+        role === "anesthetist" ||
+        ((role.includes("anaesthet") || role.includes("anesthet")) && !role.includes("assistant"))
+      ) {
+        anaesthetist = anaesthetist ? `${anaesthetist}, ${name}` : name;
+        if (!anaesthetistId && uid) anaesthetistId = uid;
+      }
+    });
+
+    if (!primarySurgeon && patient?.surgeon && patient?.surgeon !== "-") {
+      primarySurgeon = patient.surgeon;
+    }
+
+    return {
+      primarySurgeon,
+      assistantSurgeon,
+      anaesthetist,
+      anaesthetistId,
+      assistantAnaesthetist,
+      assistantAnaesthetistId,
+    };
+  };
+
+  const resolveTeamMemberNameById = (teamMembers = [], userId) => {
+    if (!userId || !Array.isArray(teamMembers)) return "";
+    const match = teamMembers.find(
+      (m) => Number(m.userId || m.id) === Number(userId)
+    );
+    return match ? (match.userFullName || match.userName || match.name || "") : "";
+  };
+
+  const loadExecutionDetails = async (otBookingId, patient) => {
+    const requestId = ++activeExecutionRequestRef.current;
+
     if (!otBookingId) {
       setOperativeDetails((prev) => ({
         ...prev,
@@ -1553,289 +1667,566 @@ const useSurgeryExecutionTabs = ({
           patient?.surgeon && patient?.surgeon !== "-" ? patient.surgeon : "",
         assistantSurgeon: "",
       }));
-      setAnaesthesia((prev) => ({
-        ...prev,
-        anaesthetist: "",
-        assistantAnaesthetist: "",
-      }));
       return;
     }
 
+    if (setLoading) setLoading(true);
     try {
-      const res = await getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`);
-      let teamMembers = [];
-      if (res?.response) {
-        if (Array.isArray(res.response.teamMembers)) {
-          teamMembers = res.response.teamMembers;
-        } else if (Array.isArray(res.response)) {
-          teamMembers = res.response;
+      const [teamResult, surgeryAnaesthesiaResult, pacResult] = await Promise.allSettled([
+        getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`),
+        getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`),
+        getRequest(`${PAC_ASSESSMENT_BY_BOOKING}/${otBookingId}`),
+      ]);
+
+      if (activeExecutionRequestRef.current !== requestId) return;
+
+      let rawTeamMembers = [];
+      if (teamResult.status === "fulfilled" && teamResult.value?.response) {
+        const resp = teamResult.value.response;
+        if (Array.isArray(resp.teamMembers)) {
+          rawTeamMembers = resp.teamMembers;
+        } else if (Array.isArray(resp)) {
+          rawTeamMembers = resp;
         }
+      } else if (teamResult.status === "rejected") {
+        console.error("Error fetching OT team members:", teamResult.reason);
+      }
+      const parsedTeam = parseTeamMembers(rawTeamMembers, patient);
+
+      let savedExecution = null;
+      let savedAnaesthesia = null;
+      if (surgeryAnaesthesiaResult.status === "fulfilled" && surgeryAnaesthesiaResult.value?.response) {
+        const respData = surgeryAnaesthesiaResult.value.response;
+        savedExecution = respData.execution || null;
+        savedAnaesthesia = respData.anaesthesia || null;
+      } else if (
+        surgeryAnaesthesiaResult.status === "rejected" &&
+        surgeryAnaesthesiaResult.reason?.status !== 404
+      ) {
+        console.error("Error fetching surgery anaesthesia:", surgeryAnaesthesiaResult.reason);
       }
 
-      let primarySurgeon = "";
-      let assistantSurgeon = "";
-      let anaesthetist = "";
-      let anaesthetistId = null;
-      let assistantAnaesthetist = "";
-      let assistantAnaesthetistId = null;
+      let pacAssessment = null;
+      if (pacResult.status === "fulfilled" && pacResult.value?.response) {
+        pacAssessment = pacResult.value.response.assessment || pacResult.value.response;
+      } else if (pacResult.status === "rejected") {
+        console.error("Error fetching PAC assessment for booking:", pacResult.reason);
+      }
 
-      teamMembers.forEach((member) => {
-        const role = String(member.roleName || "").trim().toLowerCase();
-        const roleId = Number(member.otTeamRoleId);
-        const name = member.userFullName || member.userName || member.name || "";
-        const uid = member.userId || member.id || null;
+      if (savedExecution && typeof savedExecution === "object") {
+        setSelectedPatient((prev) =>
+          prev
+            ? {
+              ...prev,
+              otSurgeryExecutionId:
+                savedExecution.otSurgeryExecutionId ?? prev.otSurgeryExecutionId,
+              otBookingRequestDtId:
+                savedExecution.otBookingRequestDtId || prev.otBookingRequestDtId,
+              executionStatus:
+                savedExecution.executionStatus || prev.executionStatus,
+              status: savedExecution.executionStatus || prev.status,
+            }
+            : prev
+        );
 
-        if (
-          roleId === 1 ||
-          role === "primary surgeon" ||
-          (role.includes("primary") && role.includes("surgeon")) ||
-          member.isPrimary === "Y"
-        ) {
-          primarySurgeon = name;
-        } else if (
-          roleId === 2 ||
-          role === "assistant surgeon" ||
-          (role.includes("assistant") && role.includes("surgeon"))
-        ) {
-          assistantSurgeon = assistantSurgeon ? `${assistantSurgeon}, ${name}` : name;
-        } else if (
-          roleId === 4 ||
-          role === "assistant anaesthetist" ||
-          role === "assistant anesthetist" ||
-          (role.includes("assistant") && (role.includes("anaesthet") || role.includes("anesthet")))
-        ) {
-          assistantAnaesthetist = assistantAnaesthetist ? `${assistantAnaesthetist}, ${name}` : name;
-          if (!assistantAnaesthetistId && uid) assistantAnaesthetistId = uid;
-        } else if (
-          roleId === 3 ||
-          role === "anaesthetist" ||
-          role === "anesthetist" ||
-          ((role.includes("anaesthet") || role.includes("anesthet")) && !role.includes("assistant"))
-        ) {
-          anaesthetist = anaesthetist ? `${anaesthetist}, ${name}` : name;
-          if (!anaesthetistId && uid) anaesthetistId = uid;
-        }
-      });
-
-      if (!primarySurgeon && patient?.surgeon && patient?.surgeon !== "-") {
-        primarySurgeon = patient.surgeon;
+        setSignOut((prev) => ({
+          ...prev,
+          procedureConfirmed: savedExecution.procedureConfirmed
+            ? fromYesNoFlag(savedExecution.procedureConfirmed, prev.procedureConfirmed)
+            : prev.procedureConfirmed,
+          instrumentCountConfirmed: savedExecution.instrumentCountCorrect
+            ? fromYesNoFlag(savedExecution.instrumentCountCorrect, prev.instrumentCountConfirmed)
+            : prev.instrumentCountConfirmed,
+          specimenLabeled: savedExecution.specimenLabelVerified
+            ? fromYesNoFlag(savedExecution.specimenLabelVerified, prev.specimenLabeled)
+            : prev.specimenLabeled,
+          equipmentIssues: savedExecution.equipmentIssuesReviewed
+            ? fromYesNoFlag(savedExecution.equipmentIssuesReviewed, prev.equipmentIssues)
+            : prev.equipmentIssues,
+          recoveryConcernsReviewed: savedExecution.recoveryConcernsReviewed
+            ? fromYesNoFlag(savedExecution.recoveryConcernsReviewed, prev.recoveryConcernsReviewed)
+            : prev.recoveryConcernsReviewed,
+          equipmentIssuesNotes:
+            savedExecution.signoutRemarks ?? prev.equipmentIssuesNotes,
+        }));
       }
 
       setOperativeDetails((prev) => ({
         ...prev,
-        primarySurgeon: primarySurgeon || prev.primarySurgeon || "",
-        assistantSurgeon: assistantSurgeon || "",
+        primarySurgeon: parsedTeam.primarySurgeon || prev.primarySurgeon || "",
+        assistantSurgeon: parsedTeam.assistantSurgeon || "",
+        surgeryStartTime: savedExecution?.surgeryStartDatetime
+          ? toDateTimeLocal(savedExecution.surgeryStartDatetime)
+          : prev.surgeryStartTime,
+        surgeryEndTime: savedExecution?.surgeryEndDatetime
+          ? toDateTimeLocal(savedExecution.surgeryEndDatetime)
+          : prev.surgeryEndTime,
+        additionalNotes: savedExecution?.remarks ?? prev.additionalNotes,
       }));
 
-      setAnaesthesia((prev) => ({
-        ...prev,
-        anaesthetist: anaesthetist || "",
-        anaesthetistId: anaesthetistId || prev.anaesthetistId || null,
-        assistantAnaesthetist: assistantAnaesthetist || "",
-        assistantAnaesthetistId:
-          assistantAnaesthetistId || prev.assistantAnaesthetistId || null,
-      }));
-    } catch (error) {
-      console.error("Error fetching OT team members:", error);
-      setOperativeDetails((prev) => ({
-        ...prev,
-        primarySurgeon:
-          patient?.surgeon && patient?.surgeon !== "-"
-            ? patient.surgeon
-            : prev.primarySurgeon || "",
-        assistantSurgeon: "",
-      }));
-      setAnaesthesia((prev) => ({
-        ...prev,
-        anaesthetist: "",
-        anaesthetistId: null,
-        assistantAnaesthetist: "",
-        assistantAnaesthetistId: null,
-      }));
-    }
-  };
+      if (savedAnaesthesia && typeof savedAnaesthesia === "object") {
+        const typeIdStr =
+          savedAnaesthesia.anaesthesiaTypeId !== undefined &&
+            savedAnaesthesia.anaesthesiaTypeId !== null
+            ? String(savedAnaesthesia.anaesthesiaTypeId)
+            : "";
+        const matchedType = anaesthesiaTypes.find(
+          (item) => String(item.anaesthesiaTypeId) === typeIdStr
+        );
 
-  const fetchPacAssessment = async (otBookingId) => {
-    if (!otBookingId) return;
-    try {
-      const res = await getRequest(`${PAC_ASSESSMENT_BY_BOOKING}/${otBookingId}`);
-      const assessment = res?.response?.assessment || res?.response;
-      if (assessment && typeof assessment === "object") {
-        let bp = "";
-        if (assessment.bpSystolic && assessment.bpDiastolic) {
-          bp = `${assessment.bpSystolic}/${assessment.bpDiastolic}`;
-        } else if (assessment.bpSystolic) {
-          bp = String(assessment.bpSystolic);
-        } else if (assessment.bpDiastolic) {
-          bp = String(assessment.bpDiastolic);
+        const gradeIdStr =
+          savedAnaesthesia.asaGradeId !== undefined && savedAnaesthesia.asaGradeId !== null
+            ? String(savedAnaesthesia.asaGradeId)
+            : "";
+        const matchedGrade = asaGrades.find(
+          (grade) => String(grade.gradeId) === gradeIdStr
+        );
+
+        const resolvedAnaesthetistId =
+          savedAnaesthesia.anaesthetistId ?? parsedTeam.anaesthetistId ?? null;
+        const resolvedAnaesthetistName =
+          resolveTeamMemberNameById(rawTeamMembers, savedAnaesthesia.anaesthetistId) ||
+          savedAnaesthesia.anaesthetistName ||
+          parsedTeam.anaesthetist ||
+          "";
+
+        const resolvedAssistantId =
+          savedAnaesthesia.assistantAnaesthetistId ??
+          parsedTeam.assistantAnaesthetistId ??
+          null;
+        const resolvedAssistantName =
+          resolveTeamMemberNameById(
+            rawTeamMembers,
+            savedAnaesthesia.assistantAnaesthetistId
+          ) ||
+          savedAnaesthesia.assistantAnaesthetistName ||
+          parsedTeam.assistantAnaesthetist ||
+          "";
+
+        setAnaesthesia((prev) => ({
+          ...prev,
+          anaesthesiaTypeId: typeIdStr,
+          anaesthesiaType:
+            matchedType?.anaesthesiaTypeName ||
+            savedAnaesthesia.anaesthesiaTypeName ||
+            "",
+          anaesthetist: resolvedAnaesthetistName,
+          anaesthetistId: resolvedAnaesthetistId,
+          assistantAnaesthetist: resolvedAssistantName,
+          assistantAnaesthetistId: resolvedAssistantId,
+          anaesthesiaStart: savedAnaesthesia.anaesthesiaStartDatetime
+            ? toDateTimeLocal(savedAnaesthesia.anaesthesiaStartDatetime)
+            : prev.anaesthesiaStart,
+          anaesthesiaEnd: savedAnaesthesia.anaesthesiaEndDatetime
+            ? toDateTimeLocal(savedAnaesthesia.anaesthesiaEndDatetime)
+            : "",
+          airwayManagement: savedAnaesthesia.airwayManagement ?? "",
+          asaGradeId: gradeIdStr,
+          asaGrade:
+            matchedGrade?.gradeName ||
+            matchedGrade?.gradeCode ||
+            savedAnaesthesia.asaGradeName ||
+            "",
+          preInductionBP: savedAnaesthesia.preInductionBp ?? "",
+          preInductionPulse:
+            savedAnaesthesia.preInductionPulse !== undefined &&
+              savedAnaesthesia.preInductionPulse !== null
+              ? String(savedAnaesthesia.preInductionPulse)
+              : "",
+          preInductionSpO2:
+            savedAnaesthesia.preInductionSpo2 !== undefined &&
+              savedAnaesthesia.preInductionSpo2 !== null
+              ? String(savedAnaesthesia.preInductionSpo2)
+              : "",
+          anaesthesiaNotes: savedAnaesthesia.anaesthesiaNotes ?? "",
+          complication: fromYesNoFlag(savedAnaesthesia.complication, "No"),
+          complicationDetails: savedAnaesthesia.complicationRemarks ?? "",
+        }));
+      } else {
+        let pacBp = "";
+        if (pacAssessment && typeof pacAssessment === "object") {
+          if (pacAssessment.bpSystolic && pacAssessment.bpDiastolic) {
+            pacBp = `${pacAssessment.bpSystolic}/${pacAssessment.bpDiastolic}`;
+          } else if (pacAssessment.bpSystolic) {
+            pacBp = String(pacAssessment.bpSystolic);
+          } else if (pacAssessment.bpDiastolic) {
+            pacBp = String(pacAssessment.bpDiastolic);
+          }
         }
 
         setAnaesthesia((prev) => ({
           ...prev,
-          preInductionBP: bp || prev.preInductionBP,
+          anaesthetist: parsedTeam.anaesthetist || "",
+          anaesthetistId:
+            parsedTeam.anaesthetistId ||
+            pacAssessment?.anaesthetistId ||
+            prev.anaesthetistId ||
+            null,
+          assistantAnaesthetist: parsedTeam.assistantAnaesthetist || "",
+          assistantAnaesthetistId:
+            parsedTeam.assistantAnaesthetistId || prev.assistantAnaesthetistId || null,
+          preInductionBP: pacBp || prev.preInductionBP,
           preInductionPulse:
-            assessment.pulse !== undefined && assessment.pulse !== null
-              ? String(assessment.pulse)
+            pacAssessment?.pulse !== undefined && pacAssessment?.pulse !== null
+              ? String(pacAssessment.pulse)
               : prev.preInductionPulse,
           preInductionSpO2:
-            assessment.spo2 !== undefined && assessment.spo2 !== null
-              ? String(assessment.spo2)
+            pacAssessment?.spo2 !== undefined && pacAssessment?.spo2 !== null
+              ? String(pacAssessment.spo2)
               : prev.preInductionSpO2,
           asaGradeId:
-            assessment.asaGradeId !== undefined && assessment.asaGradeId !== null
-              ? String(assessment.asaGradeId)
+            pacAssessment?.asaGradeId !== undefined && pacAssessment?.asaGradeId !== null
+              ? String(pacAssessment.asaGradeId)
               : prev.asaGradeId,
           anaesthesiaTypeId:
-            assessment.anaesthesiaTypeId && !prev.anaesthesiaTypeId
-              ? String(assessment.anaesthesiaTypeId)
+            pacAssessment?.anaesthesiaTypeId && !prev.anaesthesiaTypeId
+              ? String(pacAssessment.anaesthesiaTypeId)
               : prev.anaesthesiaTypeId,
-          anaesthetistId: assessment.anaesthetistId || prev.anaesthetistId || null,
         }));
       }
-    } catch (error) {
-      console.error("Error fetching PAC assessment for booking:", error);
+    } finally {
+      if (activeExecutionRequestRef.current === requestId && setLoading) {
+        setLoading(false);
+      }
     }
   };
 
-  const isSelectedPatientPacPending = Boolean(
-    selectedPatient &&
-    (selectedPatient?.isPacPending ??
-      (String(selectedPatient?.pacRequired || "").trim().toUpperCase() === "Y" &&
-        String(selectedPatient?.pacDone || "").trim().toUpperCase() !== "Y"))
-  );
+    const fetchPaginatedSurgeryList = async (
+      endpoint,
+      otBookingId,
+      page,
+      { setList, setTotal, setPage, setLoadingList, errorLabel }
+    ) => {
+      const requestId = activeExecutionRequestRef.current;
+      const bookingId = Number(otBookingId || selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+      if (!bookingId) {
+        setList([]);
+        setTotal(0);
+        setPage(1);
+        return;
+      }
 
-  const isSelectedPatientAnesthesiaRequired = Boolean(
-    selectedPatient?.isAnesthesiaRequired ?? checkAnesthesiaRequired(selectedPatient)
-  );
+      setLoadingList(true);
+      try {
+        const res = await getRequest(
+            `${endpoint}?otBookingId=${bookingId}&page=${page}&size=${DEFAULT_ITEMS_PER_PAGE}`
+        );
+        if (activeExecutionRequestRef.current !== requestId) return;
 
-  const openExecution = (patient) => {
-    const isPacPending = Boolean(
-      patient?.isPacPending ??
-      (String(patient?.pacRequired || "").trim().toUpperCase() === "Y" &&
-        String(patient?.pacDone || "").trim().toUpperCase() !== "Y")
+        const respData = res?.response;
+        const content = Array.isArray(respData?.content)
+          ? respData.content
+          : Array.isArray(respData)
+            ? respData
+            : [];
+        const total =
+          respData?.totalElements !== undefined ? respData.totalElements : content.length;
+
+        setList(content);
+        setTotal(total);
+        setPage(page + 1);
+      } catch (error) {
+        if (activeExecutionRequestRef.current !== requestId) return;
+        if (error?.status !== 404) {
+          console.error(`Error fetching ${errorLabel}:`, error);
+        }
+        setList([]);
+        setTotal(0);
+      } finally {
+        if (activeExecutionRequestRef.current === requestId) {
+          setLoadingList(false);
+        }
+      }
+    };
+
+    const fetchSurgeryDrugs = (otBookingId, page = 0) =>
+      fetchPaginatedSurgeryList(SURGERY_DRUG, otBookingId, page, {
+        setList: setSavedDrugsList,
+        setTotal: setSavedDrugsTotalItems,
+        setPage: setSavedDrugsPage,
+        setLoadingList: setLoadingSavedDrugs,
+        errorLabel: "surgery drugs list",
+      });
+
+    const handleSavedDrugsPageChange = (page) => {
+      const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+      setSavedDrugsPage(page);
+      fetchSurgeryDrugs(bookingId, page - 1);
+    };
+
+    const fetchSurgeryConsumables = (otBookingId, page = 0) =>
+      fetchPaginatedSurgeryList(SURGERY_CONSUMABLE, otBookingId, page, {
+        setList: setSavedConsumablesList,
+        setTotal: setSavedConsumablesTotalItems,
+        setPage: setSavedConsumablesPage,
+        setLoadingList: setLoadingSavedConsumables,
+        errorLabel: "surgery consumables list",
+      });
+
+    const handleSavedConsumablesPageChange = (page) => {
+      const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+      setSavedConsumablesPage(page);
+      fetchSurgeryConsumables(bookingId, page - 1);
+    };
+
+    const isSelectedPatientPacPending = Boolean(
+      selectedPatient &&
+      (selectedPatient?.isPacPending ??
+        (String(selectedPatient?.pacRequired || "").trim().toUpperCase() === "Y" &&
+          String(selectedPatient?.pacDone || "").trim().toUpperCase() !== "Y"))
     );
 
-    if (isPacPending) {
-      showPopup(
-        "PAC Clearance is pending (PAC Required: Yes, PAC Done: No). Patient surgery execution cannot be opened.",
-        "warning"
+    const isSelectedPatientAnesthesiaRequired = Boolean(
+      selectedPatient?.isAnesthesiaRequired ?? checkAnesthesiaRequired(selectedPatient)
+    );
+
+    const openExecution = (patient) => {
+      const isPacPending = Boolean(
+        patient?.isPacPending ??
+        (String(patient?.pacRequired || "").trim().toUpperCase() === "Y" &&
+          String(patient?.pacDone || "").trim().toUpperCase() !== "Y")
       );
-      return;
-    }
 
-    const anesthesiaRequired =
-      patient?.isAnesthesiaRequired ?? checkAnesthesiaRequired(patient);
+      if (isPacPending) {
+        showPopup(
+          "PAC Clearance is pending (PAC Required: Yes, PAC Done: No). Patient surgery execution cannot be opened.",
+          "warning"
+        );
+        return;
+      }
 
-    setSelectedPatient(patient);
-    setActiveTab(anesthesiaRequired ? "anaesthesia" : "drugs");
-    // Pre-fill primary surgeon initially from patient data
-    setOperativeDetails((prev) => ({
-      ...prev,
-      primarySurgeon:
-        patient?.surgeon && patient?.surgeon !== "-" ? patient.surgeon : "",
-      assistantSurgeon: "",
-    }));
-    setAnaesthesia((prev) => ({
-      ...prev,
-      anaesthesiaTypeId: "",
-      anaesthesiaType: "",
-      anaesthetist: "",
-      anaesthetistId: null,
-      assistantAnaesthetist: "",
-      assistantAnaesthetistId: null,
-      anaesthesiaStart: new Date().toISOString().slice(0, 16),
-      anaesthesiaEnd: "",
-      airwayManagement: "",
-      asaGradeId: "",
-      asaGrade: "",
-      preInductionBP: "",
-      preInductionPulse: "",
-      preInductionSpO2: "",
-    }));
-    setAnaesthesiaErrors({});
-    setOperativeErrors({});
-    setDrugErrors({});
-    setSignOut({
-      procedureConfirmed: "Yes",
-      instrumentCountConfirmed: "Yes",
-      spongeCountConfirmed: "Yes",
-      specimenLabeled: "Yes",
-      equipmentIssues: "No",
-      equipmentIssuesNotes: "",
-      recoveryConcernsReviewed: "No",
-      keyConcernsForRecovery: "",
-    });
-    setDrugRows([
-      {
-        id: 1,
-        drugName: "",
-        itemId: null,
-        qty: "",
-        unit: "",
-        batchNo: "",
-        stockId: null,
-        availableStock: null,
-        usedBy: getLoggedInUserName(),
-        availableBatches: [],
-        loadingBatches: false,
-      },
-    ]);
-    setConsumableRows([
-      {
-        id: 1,
-        item: "",
-        itemId: null,
-        planned: "0",
-        used: "",
-        unit: "",
-        batchNo: "",
-        stockId: null,
-        availableStock: null,
-        availableBatches: [],
-        loadingBatches: false,
-      },
-    ]);
-    setImplantRows([
-      { id: 1, implantName: "", sizeSpec: "", qty: "", batchLotNo: "", usedBy: "" },
-    ]);
-    setView("execution");
-    const bookingId = patient?.otBookingId || patient?.id;
-    fetchTeamMembers(bookingId, patient);
-    fetchPacAssessment(bookingId);
-    const sList = getPatientSurgeryList(patient);
-    if (sList.length > 0) {
-      setDrugTemplateFilterSurgeryId(sList[0].surgeryId);
-      setConsumableTemplateFilterSurgeryId(sList[0].surgeryId);
-      fetchActiveDrugTemplates(sList[0].surgeryId);
-      fetchActiveConsumableTemplates(sList[0].surgeryId);
-    }
-  };
+      const anesthesiaRequired =
+        patient?.isAnesthesiaRequired ?? checkAnesthesiaRequired(patient);
 
-  const backToWorklist = () => {
-    setView("worklist");
-    setSelectedPatient(null);
-  };
+      setSelectedPatient(patient);
+      setActiveTab(anesthesiaRequired ? "anaesthesia" : "drugs");
+      // Pre-fill primary surgeon initially from patient data
+      setOperativeDetails((prev) => ({
+        ...prev,
+        primarySurgeon:
+          patient?.surgeon && patient?.surgeon !== "-" ? patient.surgeon : "",
+        assistantSurgeon: "",
+        surgeryStartTime: "",
+        surgeryEndTime: "",
+        additionalNotes: "",
+      }));
+      setAnaesthesia({
+        anaesthesiaTypeId: "",
+        anaesthesiaType: "",
+        anaesthetist: "",
+        anaesthetistId: null,
+        assistantAnaesthetist: "",
+        assistantAnaesthetistId: null,
+        anaesthesiaStart: toDateTimeLocal(new Date()),
+        anaesthesiaEnd: "",
+        airwayManagement: "",
+        asaGradeId: "",
+        asaGrade: "",
+        preInductionBP: "",
+        preInductionPulse: "",
+        preInductionSpO2: "",
+        anaesthesiaNotes: "",
+        complication: "No",
+        complicationDetails: "",
+      });
+      setAnaesthesiaErrors({});
+      setOperativeErrors({});
+      setDrugErrors({});
+      setConsumableErrors({});
+      setSignOut({
+        procedureConfirmed: "Yes",
+        instrumentCountConfirmed: "Yes",
+        spongeCountConfirmed: "Yes",
+        specimenLabeled: "Yes",
+        equipmentIssues: "No",
+        equipmentIssuesNotes: "",
+        recoveryConcernsReviewed: "No",
+        keyConcernsForRecovery: "",
+      });
+      setDrugRows([createEmptyDrugRow(1)]);
+      setSavedDrugsList([]);
+      setSavedDrugsPage(1);
+      setSavedDrugsTotalItems(0);
+      setConsumableRows([createEmptyConsumableRow(1)]);
+      setSavedConsumablesList([]);
+      setSavedConsumablesPage(1);
+      setSavedConsumablesTotalItems(0);
+      setImplantRows([
+        { id: 1, implantName: "", sizeSpec: "", qty: "", batchLotNo: "", usedBy: "" },
+      ]);
+      setView("execution");
+      const bookingId = patient?.otBookingId ?? patient?.id;
+      loadExecutionDetails(bookingId, patient);
+      fetchSurgeryDrugs(bookingId, 0);
+      fetchSurgeryConsumables(bookingId, 0);
+      const sList = getPatientSurgeryList(patient);
+      if (sList.length > 0) {
+        setDrugTemplateFilterSurgeryId(sList[0].surgeryId);
+        setConsumableTemplateFilterSurgeryId(sList[0].surgeryId);
+        fetchActiveDrugTemplates(sList[0].surgeryId);
+        fetchActiveConsumableTemplates(sList[0].surgeryId);
+      }
+    };
 
-  const handleSaveAnaesthesia = async () => {
-    if (isSelectedPatientPacPending) {
-      showPopup(
-        "PAC Clearance is pending for this patient. Data cannot be saved.",
-        "warning"
+    const backToWorklist = () => {
+      activeExecutionRequestRef.current += 1;
+      if (setLoading) setLoading(false);
+      setView("worklist");
+      setSelectedPatient(null);
+    };
+
+    const handleSaveAnaesthesia = async () => {
+      if (isSelectedPatientPacPending) {
+        showPopup(
+          "PAC Clearance is pending for this patient. Data cannot be saved.",
+          "warning"
+        );
+        return;
+      }
+
+      if (!validateAllAnaesthesia()) {
+        showPopup(
+          "Please resolve validation errors in Anaesthesia details before saving.",
+          "error"
+        );
+        return;
+      }
+
+      setSavingAnaesthesia(true);
+      try {
+        const username = getLoggedInUserName() || "Admin";
+
+        const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+        const bookingRequestDtId = Number(
+          selectedPatient?.otBookingRequestDtId ||
+          selectedPatient?.surgeries?.[0]?.otBookingRequestDtId ||
+          0
+        );
+
+        if (!bookingId || bookingId <= 0) {
+          showPopup("Valid OT Booking ID is required.", "error");
+          setSavingAnaesthesia(false);
+          return;
+        }
+        if (!bookingRequestDtId || bookingRequestDtId <= 0) {
+          showPopup("Valid OT Booking Request Detail ID is required.", "error");
+          setSavingAnaesthesia(false);
+          return;
+        }
+
+        const payload = {
+          otBookingId: bookingId,
+          otBookingRequestDtId: bookingRequestDtId,
+          surgeryStartDatetime: toIsoStringOrNull(operativeDetails?.surgeryStartTime),
+          surgeryEndDatetime: toIsoStringOrNull(operativeDetails?.surgeryEndTime),
+          executionStatus: selectedPatient?.executionStatus || "IN_PROGRESS",
+          signoutRemarks:
+            signOut?.equipmentIssuesNotes ||
+            signOut?.keyConcernsForRecovery ||
+            signOut?.signoutRemarks ||
+            null,
+          signoutVerifiedBy: signOut?.confirmedBy || null,
+          signoutVerifiedDatetime: null,
+          executionRemarks: operativeDetails?.additionalNotes || null,
+          anaesthesiaTypeId: anaesthesia.anaesthesiaTypeId
+            ? Number(anaesthesia.anaesthesiaTypeId)
+            : null,
+          anaesthetistId: anaesthesia.anaesthetistId
+            ? Number(anaesthesia.anaesthetistId)
+            : null,
+          assistantAnaesthetistId: anaesthesia.assistantAnaesthetistId
+            ? Number(anaesthesia.assistantAnaesthetistId)
+            : null,
+          anaesthesiaStartDatetime: toIsoStringOrNull(anaesthesia.anaesthesiaStart),
+          anaesthesiaEndDatetime: toIsoStringOrNull(anaesthesia.anaesthesiaEnd),
+          airwayManagement: anaesthesia.airwayManagement
+            ? anaesthesia.airwayManagement.trim()
+            : null,
+          asaGradeId: anaesthesia.asaGradeId ? Number(anaesthesia.asaGradeId) : null,
+          preInductionBp: anaesthesia.preInductionBP
+            ? anaesthesia.preInductionBP.trim()
+            : null,
+          preInductionPulse: anaesthesia.preInductionPulse
+            ? parseInt(anaesthesia.preInductionPulse, 10)
+            : null,
+          preInductionSpo2: anaesthesia.preInductionSpO2
+            ? parseFloat(anaesthesia.preInductionSpO2)
+            : null,
+          anaesthesiaNotes: anaesthesia.anaesthesiaNotes
+            ? anaesthesia.anaesthesiaNotes.trim()
+            : null,
+          complication: toYesNoFlag(anaesthesia.complication, "N"),
+          complicationRemarks:
+            toYesNoFlag(anaesthesia.complication, "N") === "Y" && anaesthesia.complicationDetails
+              ? anaesthesia.complicationDetails.trim()
+              : null,
+          lastChgBy: username,
+        };
+
+        const res = await postRequest(SURGERY_ANAESTHESIA, payload);
+
+        const successMsg =
+          res?.message ||
+          "Anaesthesia details saved successfully!";
+        showPopup(successMsg, "success");
+
+        const updatedExecStatus =
+          res?.response?.execution?.executionStatus || res?.response?.executionStatus;
+        if (updatedExecStatus) {
+          setSelectedPatient((prev) => ({
+            ...prev,
+            executionStatus: updatedExecStatus,
+            status: updatedExecStatus,
+          }));
+        }
+
+        // Refresh worklist so latest status and data reflect
+        fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
+      } catch (error) {
+        console.error("Error saving anaesthesia details:", error);
+        const errorMsg =
+          error?.message ||
+          error?.response?.message ||
+          "Failed to save Anaesthesia details. Please try again.";
+        showPopup(errorMsg, "error");
+      } finally {
+        setSavingAnaesthesia(false);
+      }
+    };
+
+    const handleSaveDrugs = async () => {
+      if (isSelectedPatientPacPending) {
+        showPopup(
+          "PAC Clearance is pending for this patient. Data cannot be saved.",
+          "warning"
+        );
+        return;
+      }
+
+      const enteredRows = drugRows.filter(
+        (row) => (row.drugName && row.drugName.trim()) || row.itemId
       );
-      return;
-    }
+      if (enteredRows.length === 0) {
+        showPopup("Please add at least one drug before saving.", "warning");
+        return;
+      }
 
-    if (!validateAllAnaesthesia()) {
-      showPopup(
-        "Please resolve validation errors in Anaesthesia details before saving.",
-        "error"
-      );
-      return;
-    }
+      if (!validateAllDrugs()) {
+        showPopup(
+          "Please provide valid quantity and unit for entered drugs.",
+          "error"
+        );
+        return;
+      }
 
-    setSavingAnaesthesia(true);
-    try {
-      const username = getLoggedInUserName() || "Admin";
+      const missingItemId = enteredRows.some((row) => !row.itemId);
+      if (missingItemId) {
+        showPopup(
+          "Please select a valid drug from the search dropdown for all entered rows.",
+          "warning"
+        );
+        return;
+      }
 
       const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
       const bookingRequestDtId = Number(
@@ -1846,92 +2237,123 @@ const useSurgeryExecutionTabs = ({
 
       if (!bookingId || bookingId <= 0) {
         showPopup("Valid OT Booking ID is required.", "error");
-        setSavingAnaesthesia(false);
         return;
       }
       if (!bookingRequestDtId || bookingRequestDtId <= 0) {
         showPopup("Valid OT Booking Request Detail ID is required.", "error");
-        setSavingAnaesthesia(false);
         return;
       }
 
-      const payload = {
-        otBookingId: bookingId,
-        otBookingRequestDtId: bookingRequestDtId,
-        surgeryStartDatetime: toIsoStringOrNull(operativeDetails?.surgeryStartTime),
-        surgeryEndDatetime: toIsoStringOrNull(operativeDetails?.surgeryEndTime),
-        executionStatus: selectedPatient?.executionStatus || "IN_PROGRESS",
-        signoutRemarks:
-          signOut?.equipmentIssuesNotes ||
-          signOut?.keyConcernsForRecovery ||
-          signOut?.signoutRemarks ||
-          null,
-        signoutVerifiedBy: signOut?.confirmedBy || null,
-        signoutVerifiedDatetime: null,
-        executionRemarks: operativeDetails?.additionalNotes || null,
-        anaesthesiaTypeId: anaesthesia.anaesthesiaTypeId
-          ? Number(anaesthesia.anaesthesiaTypeId)
-          : null,
-        anaesthetistId: anaesthesia.anaesthetistId
-          ? Number(anaesthesia.anaesthetistId)
-          : null,
-        assistantAnaesthetistId: anaesthesia.assistantAnaesthetistId
-          ? Number(anaesthesia.assistantAnaesthetistId)
-          : null,
-        anaesthesiaStartDatetime: toIsoStringOrNull(anaesthesia.anaesthesiaStart),
-        anaesthesiaEndDatetime: toIsoStringOrNull(anaesthesia.anaesthesiaEnd),
-        airwayManagement: anaesthesia.airwayManagement
-          ? anaesthesia.airwayManagement.trim()
-          : null,
-        asaGradeId: anaesthesia.asaGradeId ? Number(anaesthesia.asaGradeId) : null,
-        preInductionBp: anaesthesia.preInductionBP
-          ? anaesthesia.preInductionBP.trim()
-          : null,
-        preInductionPulse: anaesthesia.preInductionPulse
-          ? parseInt(anaesthesia.preInductionPulse, 10)
-          : null,
-        preInductionSpo2: anaesthesia.preInductionSpO2
-          ? parseFloat(anaesthesia.preInductionSpO2)
-          : null,
-        anaesthesiaNotes: anaesthesia.anaesthesiaNotes
-          ? anaesthesia.anaesthesiaNotes.trim()
-          : null,
-        complication: toYesNoFlag(anaesthesia.complication, "N"),
-        complicationRemarks:
-          toYesNoFlag(anaesthesia.complication, "N") === "Y" && anaesthesia.complicationDetails
-            ? anaesthesia.complicationDetails.trim()
-            : null,
-        lastChgBy: username,
-      };
+      setSavingTab("drugs");
+      try {
+        const payload = {
+          otBookingId: bookingId,
+          otBookingRequestDtId: bookingRequestDtId,
+          items: enteredRows.map((row) => ({
+            itemId: Number(row.itemId),
+            quantity: Number(row.qty),
+            batchNo: row.batchNo ? String(row.batchNo).trim() : null,
+          })),
+        };
 
-      const res = await postRequest(SURGERY_ANAESTHESIA, payload);
+        const res = await postRequest(SURGERY_DRUG, payload);
+        showPopup(res?.message || "Drugs saved successfully!", "success");
+        setDrugRows([createEmptyDrugRow(1)]);
+        setDrugErrors({});
+        fetchSurgeryDrugs(bookingId, 0);
+        fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
+      } catch (error) {
+        console.error("Error saving surgery drugs:", error);
+        const errorMsg =
+          error?.message ||
+          error?.response?.message ||
+          "Failed to save Drugs details. Please try again.";
+        showPopup(errorMsg, "error");
+      } finally {
+        setSavingTab(null);
+      }
+    };
 
-      const successMsg =
-        res?.message ||
-        "Anaesthesia details saved successfully!";
-      showPopup(successMsg, "success");
-
-      if (res?.response?.executionStatus) {
-        setSelectedPatient((prev) => ({
-          ...prev,
-          executionStatus: res.response.executionStatus,
-          status: res.response.executionStatus,
-        }));
+    const handleSaveConsumables = async () => {
+      if (isSelectedPatientPacPending) {
+        showPopup(
+          "PAC Clearance is pending for this patient. Data cannot be saved.",
+          "warning"
+        );
+        return;
       }
 
-      // Refresh worklist so latest status and data reflect
-      fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
-    } catch (error) {
-      console.error("Error saving anaesthesia details:", error);
-      const errorMsg =
-        error?.message ||
-        error?.response?.message ||
-        "Failed to save Anaesthesia details. Please try again.";
-      showPopup(errorMsg, "error");
-    } finally {
-      setSavingAnaesthesia(false);
-    }
-  };
+      const enteredRows = consumableRows.filter(
+        (row) => (row.item && row.item.trim()) || row.itemId
+      );
+      if (enteredRows.length === 0) {
+        showPopup("Please add at least one consumable before saving.", "warning");
+        return;
+      }
+
+      if (!validateAllConsumables()) {
+        showPopup(
+          "Please provide valid used quantity for entered consumables.",
+          "error"
+        );
+        return;
+      }
+
+      const missingItemId = enteredRows.some((row) => !row.itemId);
+      if (missingItemId) {
+        showPopup(
+          "Please select a valid consumable item from the search dropdown for all entered rows.",
+          "warning"
+        );
+        return;
+      }
+
+      const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+      const bookingRequestDtId = Number(
+        selectedPatient?.otBookingRequestDtId ||
+        selectedPatient?.surgeries?.[0]?.otBookingRequestDtId ||
+        0
+      );
+
+      if (!bookingId || bookingId <= 0) {
+        showPopup("Valid OT Booking ID is required.", "error");
+        return;
+      }
+      if (!bookingRequestDtId || bookingRequestDtId <= 0) {
+        showPopup("Valid OT Booking Request Detail ID is required.", "error");
+        return;
+      }
+
+      setSavingTab("consumables");
+      try {
+        const payload = {
+          otBookingId: bookingId,
+          otBookingRequestDtId: bookingRequestDtId,
+          items: enteredRows.map((row) => ({
+            itemId: Number(row.itemId),
+            quantity: Number(row.used),
+            plannedQuantity: Number(row.planned || 0),
+            batchNo: row.batchNo ? String(row.batchNo).trim() : null,
+          })),
+        };
+
+        const res = await postRequest(SURGERY_CONSUMABLE, payload);
+        showPopup(res?.message || "Consumables saved successfully!", "success");
+        setConsumableRows([createEmptyConsumableRow(1)]);
+        setConsumableErrors({});
+        fetchSurgeryConsumables(bookingId, 0);
+        fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
+      } catch (error) {
+        console.error("Error saving surgery consumables:", error);
+        const errorMsg =
+          error?.message ||
+          error?.response?.message ||
+          "Failed to save Consumables details. Please try again.";
+        showPopup(errorMsg, "error");
+      } finally {
+        setSavingTab(null);
+      }
+    };
 
     const handleSaveTab = async (tabLabel) => {
       if (isSelectedPatientPacPending) {
@@ -1948,22 +2370,23 @@ const useSurgeryExecutionTabs = ({
       if (currentTab === "anaesthesia" || labelLower.includes("anaesthesia")) {
         handleSaveAnaesthesia();
         return;
-      } else if (currentTab === "operative" || labelLower.includes("operative")) {
-        if (!validateAllOperative()) {
-          showPopup(
-            "Please resolve validation errors in Operative details before saving.",
-            "error"
-          );
-          return;
-        }
       } else if (
         currentTab === "drugs" ||
         labelLower.includes("drugs") ||
         labelLower.includes("drug")
       ) {
-        if (!validateAllDrugs()) {
+        handleSaveDrugs();
+        return;
+      } else if (
+        currentTab === "consumables" ||
+        labelLower.includes("consumable")
+      ) {
+        handleSaveConsumables();
+        return;
+      } else if (currentTab === "operative" || labelLower.includes("operative")) {
+        if (!validateAllOperative()) {
           showPopup(
-            "Please provide valid quantity and unit for entered drugs.",
+            "Please resolve validation errors in Operative details before saving.",
             "error"
           );
           return;
@@ -1994,143 +2417,157 @@ const useSurgeryExecutionTabs = ({
 
     // ============================================================
 
-  return {
-    activeConsumableDropdownRowId,
-    activeDrugDropdownRowId,
-    anaesthesia,
-    anaesthesiaErrors,
-    anaesthesiaTypes,
-    asaGrades,
-    backToWorklist,
-    complications,
-    consumableDropdownOptions,
-    consumableDropdownRect,
-    consumableInputRefs,
-    consumableRows,
-    consumableTemplateFilterSurgeryId,
-    consumableTemplateForm,
-    consumableTemplateView,
-    consumableTemplates,
-    drugDropdownOptions,
-    drugDropdownRect,
-    drugErrors,
-    drugInputRefs,
-    drugRows,
-    drugTemplateFilterSurgeryId,
-    drugTemplateForm,
-    drugTemplateView,
-    drugTemplates,
-    expandedConsumableTemplateId,
-    expandedDrugTemplateId,
-    fetchActiveConsumableTemplates,
-    fetchActiveDrugTemplates,
-    fetchAnaesthesiaTypes,
-    fetchAsaGrades,
-    getPatientSurgeryList,
-    handleAddConsumableRow,
-    handleAddDrugRow,
-    handleAddImplantRow,
-    handleAddSpecimenRow,
-    handleAddTemplateConsumableRow,
-    handleAddTemplateDrugRow,
-    handleAnaesthesiaBlur,
-    handleAnaesthesiaChange,
-    handleApplyConsumableTemplate,
-    handleApplyDrugTemplate,
-    handleComplicationsChange,
-    handleConsumableDropdownScroll,
-    handleConsumableInputChange,
-    handleConsumableInputFocus,
-    handleConsumableRowChange,
-    handleDeleteConsumableTemplate,
-    handleDeleteDrugTemplate,
-    handleDrugDropdownScroll,
-    handleDrugInputChange,
-    handleDrugInputFocus,
-    handleDrugRowChange,
-    handleEditConsumableTemplate,
-    handleEditDrugTemplate,
-    handleImplantRowChange,
-    handleNewConsumableTemplate,
-    handleNewDrugTemplate,
-    handleOperativeBlur,
-    handleOperativeChange,
-    handleRemoveConsumableRow,
-    handleRemoveDrugRow,
-    handleRemoveImplantRow,
-    handleRemoveSpecimenRow,
-    handleRemoveTemplateConsumableRow,
-    handleRemoveTemplateDrugRow,
-    handleSaveAnaesthesia,
-    handleSaveConsumableTemplate,
-    handleSaveDrugTemplate,
-    handleSaveTab,
-    handleSelectConsumableDropdown,
-    handleSelectDrugDropdown,
-    handleSelectTemplateConsumable,
-    handleSelectTemplateDrug,
-    handleSignOutChange,
-    handleSpecimenRowChange,
-    handleTemplateConsumableInputChange,
-    handleTemplateConsumableRowChange,
-    handleTemplateDrugInputChange,
-    handleTemplateDrugRowChange,
-    implantRows,
-    isSelectedPatientAnesthesiaRequired,
-    isSelectedPatientPacPending,
-    loadingAnaesthesiaTypes,
-    loadingAsaGrades,
-    loadingConsumableDropdown,
-    loadingConsumableTemplates,
-    loadingDrugDropdown,
-    loadingDrugTemplates,
-    openConsumableTemplateModal,
-    openDrugTemplateModal,
-    openExecution,
-    operativeDetails,
-    operativeErrors,
-    savingAnaesthesia,
-    savingConsumableTemplate,
-    savingDrugTemplate,
-    savingTab,
-    setAnaesthesia,
-    setAnaesthesiaErrors,
-    setConsumableRows,
-    setConsumableTemplateFilterSurgeryId,
-    setConsumableTemplateForm,
-    setConsumableTemplateView,
-    setDrugErrors,
-    setDrugRows,
-    setDrugTemplateFilterSurgeryId,
-    setDrugTemplateForm,
-    setDrugTemplateView,
-    setExpandedConsumableTemplateId,
-    setExpandedDrugTemplateId,
-    setShowConsumableDropdown,
-    setShowConsumableTemplateModal,
-    setShowDrugDropdown,
-    setShowDrugTemplateModal,
-    setShowTemplateConsumableDropdown,
-    setShowTemplateDrugDropdown,
-    setTemplateConsumableDropdownRect,
-    setTemplateConsumableSearchActiveIdx,
-    setTemplateDrugDropdownRect,
-    setTemplateDrugSearchActiveIdx,
-    showConsumableDropdown,
-    showConsumableTemplateModal,
-    showDrugDropdown,
-    showDrugTemplateModal,
-    showTemplateConsumableDropdown,
-    showTemplateDrugDropdown,
-    signOut,
-    specimenRows,
-    templateConsumableDropdownRect,
-    templateConsumableInputRefs,
-    templateConsumableSearchActiveIdx,
-    templateDrugDropdownRect,
-    templateDrugInputRefs,
-    templateDrugSearchActiveIdx,
+    return {
+      activeConsumableDropdownRowId,
+      activeDrugDropdownRowId,
+      anaesthesia,
+      anaesthesiaErrors,
+      anaesthesiaTypes,
+      asaGrades,
+      backToWorklist,
+      complications,
+      consumableDropdownOptions,
+      consumableDropdownRect,
+      consumableErrors,
+      consumableInputRefs,
+      consumableRows,
+      consumableTemplateFilterSurgeryId,
+      consumableTemplateForm,
+      consumableTemplateView,
+      consumableTemplates,
+      drugDropdownOptions,
+      drugDropdownRect,
+      drugErrors,
+      drugInputRefs,
+      drugRows,
+      drugTemplateFilterSurgeryId,
+      drugTemplateForm,
+      drugTemplateView,
+      drugTemplates,
+      expandedConsumableTemplateId,
+      expandedDrugTemplateId,
+      fetchActiveConsumableTemplates,
+      fetchActiveDrugTemplates,
+      fetchAnaesthesiaTypes,
+      fetchAsaGrades,
+      getPatientSurgeryList,
+      handleAddConsumableRow,
+      handleAddDrugRow,
+      handleAddImplantRow,
+      handleAddSpecimenRow,
+      handleAddTemplateConsumableRow,
+      handleAddTemplateDrugRow,
+      handleAnaesthesiaBlur,
+      handleAnaesthesiaChange,
+      handleApplyConsumableTemplate,
+      handleApplyDrugTemplate,
+      handleComplicationsChange,
+      handleConsumableDropdownScroll,
+      handleConsumableInputChange,
+      handleConsumableInputFocus,
+      handleConsumableRowChange,
+      handleDeleteConsumableTemplate,
+      handleDeleteDrugTemplate,
+      handleDrugDropdownScroll,
+      handleDrugInputChange,
+      handleDrugInputFocus,
+      handleDrugRowChange,
+      handleEditConsumableTemplate,
+      handleEditDrugTemplate,
+      handleImplantRowChange,
+      handleNewConsumableTemplate,
+      handleNewDrugTemplate,
+      handleOperativeBlur,
+      handleOperativeChange,
+      handleRemoveConsumableRow,
+      handleRemoveDrugRow,
+      handleRemoveImplantRow,
+      handleRemoveSpecimenRow,
+      handleRemoveTemplateConsumableRow,
+      handleRemoveTemplateDrugRow,
+      handleSaveAnaesthesia,
+      handleSaveConsumableTemplate,
+      handleSaveConsumables,
+      handleSaveDrugTemplate,
+      handleSaveDrugs,
+      handleSaveTab,
+      handleSavedConsumablesPageChange,
+      handleSavedDrugsPageChange,
+      handleSelectConsumableDropdown,
+      handleSelectDrugDropdown,
+      handleSelectTemplateConsumable,
+      handleSelectTemplateDrug,
+      handleSignOutChange,
+      handleSpecimenRowChange,
+      handleTemplateConsumableInputChange,
+      handleTemplateConsumableRowChange,
+      handleTemplateDrugInputChange,
+      handleTemplateDrugRowChange,
+      implantRows,
+      isSelectedPatientAnesthesiaRequired,
+      isSelectedPatientPacPending,
+      loadingAnaesthesiaTypes,
+      loadingAsaGrades,
+      loadingConsumableDropdown,
+      loadingConsumableTemplates,
+      loadingDrugDropdown,
+      loadingDrugTemplates,
+      loadingSavedConsumables,
+      loadingSavedDrugs,
+      openConsumableTemplateModal,
+      openDrugTemplateModal,
+      openExecution,
+      operativeDetails,
+      operativeErrors,
+      savedConsumablesList,
+      savedConsumablesPage,
+      savedConsumablesTotalItems,
+      savedDrugsList,
+      savedDrugsPage,
+      savedDrugsTotalItems,
+      savingAnaesthesia,
+      savingConsumableTemplate,
+      savingDrugTemplate,
+      savingTab,
+      setAnaesthesia,
+      setAnaesthesiaErrors,
+      setConsumableErrors,
+      setConsumableRows,
+      setConsumableTemplateFilterSurgeryId,
+      setConsumableTemplateForm,
+      setConsumableTemplateView,
+      setDrugErrors,
+      setDrugRows,
+      setDrugTemplateFilterSurgeryId,
+      setDrugTemplateForm,
+      setDrugTemplateView,
+      setExpandedConsumableTemplateId,
+      setExpandedDrugTemplateId,
+      setShowConsumableDropdown,
+      setShowConsumableTemplateModal,
+      setShowDrugDropdown,
+      setShowDrugTemplateModal,
+      setShowTemplateConsumableDropdown,
+      setShowTemplateDrugDropdown,
+      setTemplateConsumableDropdownRect,
+      setTemplateConsumableSearchActiveIdx,
+      setTemplateDrugDropdownRect,
+      setTemplateDrugSearchActiveIdx,
+      showConsumableDropdown,
+      showConsumableTemplateModal,
+      showDrugDropdown,
+      showDrugTemplateModal,
+      showTemplateConsumableDropdown,
+      showTemplateDrugDropdown,
+      signOut,
+      specimenRows,
+      templateConsumableDropdownRect,
+      templateConsumableInputRefs,
+      templateConsumableSearchActiveIdx,
+      templateDrugDropdownRect,
+      templateDrugInputRefs,
+      templateDrugSearchActiveIdx,
+    };
   };
-};
 
-export default useSurgeryExecutionTabs;
+  export default useSurgeryExecutionTabs;

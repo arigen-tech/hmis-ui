@@ -321,6 +321,7 @@ const OTSurgeryExecution = () => {
       getLoggedInUserName,
       selectedPatient,
       setActiveTab,
+      setLoading,
       setSelectedPatient,
       setView,
       showPopup,
