@@ -11,6 +11,7 @@ import {
   PAC_ASSESSMENT_BY_BOOKING,
   SURGERY_ANAESTHESIA,
   SURGERY_CONSUMABLE,
+  SURGERY_DETAIL,
   SURGERY_DRUG,
   SURGERY_DRUG_CONSUMABLE_TEMPLATE,
 } from "../../../../config/apiConfig";
@@ -1428,6 +1429,7 @@ const useSurgeryExecutionTabs = ({
 
   // ----- Operative Details -----
   const [operativeDetails, setOperativeDetails] = useState({
+    otSurgeryDetailId: null,
     procedurePerformed: "",
     surgicalFindings: "",
     estimatedBloodLoss: "",
@@ -1435,13 +1437,18 @@ const useSurgeryExecutionTabs = ({
     surgeryEndTime: "",
     additionalNotes: "",
     primarySurgeon: "",
+    primarySurgeonId: null,
     assistantSurgeon: "",
+    assistantSurgeonId: null,
     preOpDiagnosis: "",
     postOpDiagnosis: "",
     operativeNotes: "",
     drainPlaced: "No",
     complication: "No",
+    complicationRemarks: "",
     specimenCollected: "No",
+    postOperativeNotes: "",
+    postOperativeInstructions: "",
   });
 
   const validateOperativeField = (field, value, currentOperative = operativeDetails) => {
@@ -1473,6 +1480,9 @@ const useSurgeryExecutionTabs = ({
       if (value !== "" && !/^\d{0,6}$/.test(value)) return;
     }
     const updated = { ...operativeDetails, [field]: value };
+    if (field === "complication" && value === "No") {
+      updated.complicationRemarks = "";
+    }
     setOperativeDetails(updated);
 
     if (operativeErrors[field]) {
@@ -1588,10 +1598,81 @@ const useSurgeryExecutionTabs = ({
 
   // ==================== VIEW SWITCHING ====================
   const activeExecutionRequestRef = useRef(0);
+  const teamMembersRef = useRef([]);
+
+  const mapSurgeryDetailToOperativeState = (
+    prev,
+    detail = null,
+    { rawTeamMembers = [], parsedTeam = null, savedExecution = null, resetAssistant = false } = {}
+  ) => {
+    const resolvedPrimarySurgeonName =
+      resolveTeamMemberNameById(rawTeamMembers, detail?.primarySurgeonId) ||
+      detail?.primarySurgeonName ||
+      parsedTeam?.primarySurgeon;
+    const resolvedAssistantSurgeonName =
+      resolveTeamMemberNameById(rawTeamMembers, detail?.assistantSurgeonId) ||
+      detail?.assistantSurgeonName ||
+      parsedTeam?.assistantSurgeon;
+
+    const mappedComplication = detail?.complication
+      ? fromYesNoFlag(detail.complication, "No")
+      : prev.complication;
+
+    return {
+      ...prev,
+      otSurgeryDetailId: detail?.otSurgeryDetailId ?? prev.otSurgeryDetailId ?? null,
+      primarySurgeon: resolvedPrimarySurgeonName || prev.primarySurgeon || "",
+      primarySurgeonId:
+        detail?.primarySurgeonId ?? parsedTeam?.primarySurgeonId ?? prev.primarySurgeonId ?? null,
+      assistantSurgeon:
+        resolvedAssistantSurgeonName || (resetAssistant ? "" : prev.assistantSurgeon) || "",
+      assistantSurgeonId:
+        detail?.assistantSurgeonId ??
+        parsedTeam?.assistantSurgeonId ??
+        prev.assistantSurgeonId ??
+        null,
+      surgeryStartTime: detail?.surgeryStartDatetime
+        ? toDateTimeLocal(detail.surgeryStartDatetime)
+        : savedExecution?.surgeryStartDatetime
+          ? toDateTimeLocal(savedExecution.surgeryStartDatetime)
+          : prev.surgeryStartTime,
+      surgeryEndTime: detail?.surgeryEndDatetime
+        ? toDateTimeLocal(detail.surgeryEndDatetime)
+        : savedExecution?.surgeryEndDatetime
+          ? toDateTimeLocal(savedExecution.surgeryEndDatetime)
+          : prev.surgeryEndTime,
+      preOpDiagnosis: detail?.preOpDiagnosis ?? prev.preOpDiagnosis,
+      postOpDiagnosis: detail?.postOpDiagnosis ?? prev.postOpDiagnosis,
+      procedurePerformed: detail?.procedurePerformed ?? prev.procedurePerformed,
+      surgicalFindings: detail?.operativeFindings ?? prev.surgicalFindings,
+      operativeNotes: detail?.operativeNotes ?? prev.operativeNotes,
+      estimatedBloodLoss:
+        detail?.estimatedBloodLossMl !== undefined &&
+        detail?.estimatedBloodLossMl !== null
+          ? String(detail.estimatedBloodLossMl)
+          : prev.estimatedBloodLoss,
+      drainPlaced: detail?.drainPlaced
+        ? fromYesNoFlag(detail.drainPlaced, "No")
+        : prev.drainPlaced,
+      complication: mappedComplication,
+      complicationRemarks:
+        detail?.complicationRemarks ??
+        (mappedComplication === "No" ? "" : prev.complicationRemarks),
+      specimenCollected: detail?.specimenCollected
+        ? fromYesNoFlag(detail.specimenCollected, "No")
+        : prev.specimenCollected,
+      postOperativeNotes: detail?.postOperativeNotes ?? prev.postOperativeNotes,
+      postOperativeInstructions:
+        detail?.postOperativeInstructions ?? prev.postOperativeInstructions,
+      additionalNotes: savedExecution?.remarks ?? prev.additionalNotes,
+    };
+  };
 
   const parseTeamMembers = (teamMembers = [], patient = null) => {
     let primarySurgeon = "";
+    let primarySurgeonId = null;
     let assistantSurgeon = "";
+    let assistantSurgeonId = null;
     let anaesthetist = "";
     let anaesthetistId = null;
     let assistantAnaesthetist = "";
@@ -1610,12 +1691,14 @@ const useSurgeryExecutionTabs = ({
         member.isPrimary === "Y"
       ) {
         primarySurgeon = name;
+        if (!primarySurgeonId && uid) primarySurgeonId = uid;
       } else if (
         roleId === 2 ||
         role === "assistant surgeon" ||
         (role.includes("assistant") && role.includes("surgeon"))
       ) {
         assistantSurgeon = assistantSurgeon ? `${assistantSurgeon}, ${name}` : name;
+        if (!assistantSurgeonId && uid) assistantSurgeonId = uid;
       } else if (
         roleId === 4 ||
         role === "assistant anaesthetist" ||
@@ -1641,7 +1724,9 @@ const useSurgeryExecutionTabs = ({
 
     return {
       primarySurgeon,
+      primarySurgeonId,
       assistantSurgeon,
+      assistantSurgeonId,
       anaesthetist,
       anaesthetistId,
       assistantAnaesthetist,
@@ -1672,11 +1757,13 @@ const useSurgeryExecutionTabs = ({
 
     if (setLoading) setLoading(true);
     try {
-      const [teamResult, surgeryAnaesthesiaResult, pacResult] = await Promise.allSettled([
-        getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`),
-        getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`),
-        getRequest(`${PAC_ASSESSMENT_BY_BOOKING}/${otBookingId}`),
-      ]);
+      const [teamResult, surgeryAnaesthesiaResult, surgeryDetailResult, pacResult] =
+        await Promise.allSettled([
+          getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`),
+          getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`),
+          getRequest(`${SURGERY_DETAIL}/${otBookingId}`),
+          getRequest(`${PAC_ASSESSMENT_BY_BOOKING}/${otBookingId}`),
+        ]);
 
       if (activeExecutionRequestRef.current !== requestId) return;
 
@@ -1692,6 +1779,7 @@ const useSurgeryExecutionTabs = ({
         console.error("Error fetching OT team members:", teamResult.reason);
       }
       const parsedTeam = parseTeamMembers(rawTeamMembers, patient);
+      teamMembersRef.current = rawTeamMembers;
 
       let savedExecution = null;
       let savedAnaesthesia = null;
@@ -1706,6 +1794,16 @@ const useSurgeryExecutionTabs = ({
         console.error("Error fetching surgery anaesthesia:", surgeryAnaesthesiaResult.reason);
       }
 
+      let savedDetail = null;
+      if (surgeryDetailResult.status === "fulfilled" && surgeryDetailResult.value?.response) {
+        savedDetail = surgeryDetailResult.value.response;
+      } else if (
+        surgeryDetailResult.status === "rejected" &&
+        surgeryDetailResult.reason?.status !== 404
+      ) {
+        console.error("Error fetching surgery detail:", surgeryDetailResult.reason);
+      }
+
       let pacAssessment = null;
       if (pacResult.status === "fulfilled" && pacResult.value?.response) {
         pacAssessment = pacResult.value.response.assessment || pacResult.value.response;
@@ -1713,22 +1811,26 @@ const useSurgeryExecutionTabs = ({
         console.error("Error fetching PAC assessment for booking:", pacResult.reason);
       }
 
-      if (savedExecution && typeof savedExecution === "object") {
-        setSelectedPatient((prev) =>
-          prev
-            ? {
-              ...prev,
-              otSurgeryExecutionId:
-                savedExecution.otSurgeryExecutionId ?? prev.otSurgeryExecutionId,
-              otBookingRequestDtId:
-                savedExecution.otBookingRequestDtId || prev.otBookingRequestDtId,
-              executionStatus:
-                savedExecution.executionStatus || prev.executionStatus,
-              status: savedExecution.executionStatus || prev.status,
-            }
-            : prev
-        );
+      if ((savedExecution && typeof savedExecution === "object") || (savedDetail && typeof savedDetail === "object")) {
+        const execId = savedExecution?.otSurgeryExecutionId ?? savedDetail?.otSurgeryExecutionId;
+        const execStatus = savedExecution?.executionStatus || savedDetail?.executionStatus;
+        if (execId !== undefined || execStatus) {
+          setSelectedPatient((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  otSurgeryExecutionId: execId ?? prev.otSurgeryExecutionId,
+                  otBookingRequestDtId:
+                    savedExecution?.otBookingRequestDtId || prev.otBookingRequestDtId,
+                  executionStatus: execStatus || prev.executionStatus,
+                  status: execStatus || prev.status,
+                }
+              : prev
+          );
+        }
+      }
 
+      if (savedExecution && typeof savedExecution === "object") {
         setSignOut((prev) => ({
           ...prev,
           procedureConfirmed: savedExecution.procedureConfirmed
@@ -1751,18 +1853,14 @@ const useSurgeryExecutionTabs = ({
         }));
       }
 
-      setOperativeDetails((prev) => ({
-        ...prev,
-        primarySurgeon: parsedTeam.primarySurgeon || prev.primarySurgeon || "",
-        assistantSurgeon: parsedTeam.assistantSurgeon || "",
-        surgeryStartTime: savedExecution?.surgeryStartDatetime
-          ? toDateTimeLocal(savedExecution.surgeryStartDatetime)
-          : prev.surgeryStartTime,
-        surgeryEndTime: savedExecution?.surgeryEndDatetime
-          ? toDateTimeLocal(savedExecution.surgeryEndDatetime)
-          : prev.surgeryEndTime,
-        additionalNotes: savedExecution?.remarks ?? prev.additionalNotes,
-      }));
+      setOperativeDetails((prev) =>
+        mapSurgeryDetailToOperativeState(prev, savedDetail, {
+          rawTeamMembers,
+          parsedTeam,
+          savedExecution,
+          resetAssistant: true,
+        })
+      );
 
       if (savedAnaesthesia && typeof savedAnaesthesia === "object") {
         const typeIdStr =
@@ -2001,15 +2099,30 @@ const useSurgeryExecutionTabs = ({
       setSelectedPatient(patient);
       setActiveTab(anesthesiaRequired ? "anaesthesia" : "drugs");
       // Pre-fill primary surgeon initially from patient data
-      setOperativeDetails((prev) => ({
-        ...prev,
-        primarySurgeon:
-          patient?.surgeon && patient?.surgeon !== "-" ? patient.surgeon : "",
-        assistantSurgeon: "",
+      teamMembersRef.current = [];
+      setOperativeDetails({
+        otSurgeryDetailId: null,
+        procedurePerformed: "",
+        surgicalFindings: "",
+        estimatedBloodLoss: "",
         surgeryStartTime: "",
         surgeryEndTime: "",
         additionalNotes: "",
-      }));
+        primarySurgeon:
+          patient?.surgeon && patient?.surgeon !== "-" ? patient.surgeon : "",
+        primarySurgeonId: patient?.primarySurgeonId || patient?.surgeonId || null,
+        assistantSurgeon: "",
+        assistantSurgeonId: null,
+        preOpDiagnosis: "",
+        postOpDiagnosis: "",
+        operativeNotes: "",
+        drainPlaced: "No",
+        complication: "No",
+        complicationRemarks: "",
+        specimenCollected: "No",
+        postOperativeNotes: "",
+        postOperativeInstructions: "",
+      });
       setAnaesthesia({
         anaesthesiaTypeId: "",
         anaesthesiaType: "",
@@ -2355,6 +2468,120 @@ const useSurgeryExecutionTabs = ({
       }
     };
 
+  const handleSaveOperative = async () => {
+    if (isSelectedPatientPacPending) {
+      showPopup(
+        "PAC Clearance is pending for this patient. Data cannot be saved.",
+        "warning"
+      );
+      return;
+    }
+
+    if (!validateAllOperative()) {
+      showPopup(
+        "Please resolve validation errors in Operative details before saving.",
+        "error"
+      );
+      return;
+    }
+
+    const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+    if (!bookingId || bookingId <= 0) {
+      showPopup("Valid OT Booking ID is required.", "error");
+      return;
+    }
+
+    setSavingTab("operative");
+    try {
+      const isComplicationYes = toYesNoFlag(operativeDetails.complication, "N") === "Y";
+      const payload = {
+        otBookingId: bookingId,
+        surgeryStartDatetime: toIsoStringOrNull(operativeDetails.surgeryStartTime),
+        surgeryEndDatetime: toIsoStringOrNull(operativeDetails.surgeryEndTime),
+        primarySurgeonId: operativeDetails.primarySurgeonId
+          ? Number(operativeDetails.primarySurgeonId)
+          : null,
+        assistantSurgeonId: operativeDetails.assistantSurgeonId
+          ? Number(operativeDetails.assistantSurgeonId)
+          : null,
+        preOpDiagnosis: operativeDetails.preOpDiagnosis
+          ? operativeDetails.preOpDiagnosis.trim()
+          : null,
+        postOpDiagnosis: operativeDetails.postOpDiagnosis
+          ? operativeDetails.postOpDiagnosis.trim()
+          : null,
+        procedurePerformed: operativeDetails.procedurePerformed
+          ? operativeDetails.procedurePerformed.trim()
+          : null,
+        operativeFindings: operativeDetails.surgicalFindings
+          ? operativeDetails.surgicalFindings.trim()
+          : null,
+        operativeNotes: operativeDetails.operativeNotes
+          ? operativeDetails.operativeNotes.trim()
+          : null,
+        estimatedBloodLossMl:
+          operativeDetails.estimatedBloodLoss !== "" &&
+          operativeDetails.estimatedBloodLoss !== null &&
+          operativeDetails.estimatedBloodLoss !== undefined
+            ? Number(operativeDetails.estimatedBloodLoss)
+            : null,
+        drainPlaced: toYesNoFlag(operativeDetails.drainPlaced, "N"),
+        complication: toYesNoFlag(operativeDetails.complication, "N"),
+        complicationRemarks:
+          isComplicationYes && operativeDetails.complicationRemarks
+            ? operativeDetails.complicationRemarks.trim()
+            : null,
+        specimenCollected: toYesNoFlag(operativeDetails.specimenCollected, "N"),
+        postOperativeNotes: operativeDetails.postOperativeNotes
+          ? operativeDetails.postOperativeNotes.trim()
+          : null,
+        postOperativeInstructions: operativeDetails.postOperativeInstructions
+          ? operativeDetails.postOperativeInstructions.trim()
+          : null,
+      };
+
+      const res = await postRequest(SURGERY_DETAIL, payload);
+      showPopup(res?.message || "Operative details saved successfully!", "success");
+
+      const savedDetail = res?.response;
+      if (savedDetail && typeof savedDetail === "object") {
+        setOperativeDetails((prev) =>
+          mapSurgeryDetailToOperativeState(prev, savedDetail, {
+            rawTeamMembers: teamMembersRef.current,
+          })
+        );
+      }
+
+      const updatedExecStatus =
+        savedDetail?.execution?.executionStatus || savedDetail?.executionStatus;
+      const updatedExecId =
+        savedDetail?.execution?.otSurgeryExecutionId ?? savedDetail?.otSurgeryExecutionId;
+      if (updatedExecStatus || updatedExecId !== undefined) {
+        setSelectedPatient((prev) =>
+          prev
+            ? {
+                ...prev,
+                otSurgeryExecutionId: updatedExecId ?? prev.otSurgeryExecutionId,
+                executionStatus: updatedExecStatus || prev.executionStatus,
+                status: updatedExecStatus || prev.status,
+              }
+            : prev
+        );
+      }
+
+      fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
+    } catch (error) {
+      console.error("Error saving operative details:", error);
+      const errorMsg =
+        error?.message ||
+        error?.response?.message ||
+        "Failed to save Operative details. Please try again.";
+      showPopup(errorMsg, "error");
+    } finally {
+      setSavingTab(null);
+    }
+  };
+
     const handleSaveTab = async (tabLabel) => {
       if (isSelectedPatientPacPending) {
         showPopup(
@@ -2384,13 +2611,8 @@ const useSurgeryExecutionTabs = ({
         handleSaveConsumables();
         return;
       } else if (currentTab === "operative" || labelLower.includes("operative")) {
-        if (!validateAllOperative()) {
-          showPopup(
-            "Please resolve validation errors in Operative details before saving.",
-            "error"
-          );
-          return;
-        }
+        handleSaveOperative();
+        return;
       }
 
       showPopup(`${tabLabel} saved successfully!`, "success");
@@ -2490,6 +2712,7 @@ const useSurgeryExecutionTabs = ({
       handleSaveConsumables,
       handleSaveDrugTemplate,
       handleSaveDrugs,
+      handleSaveOperative,
       handleSaveTab,
       handleSavedConsumablesPageChange,
       handleSavedDrugsPageChange,

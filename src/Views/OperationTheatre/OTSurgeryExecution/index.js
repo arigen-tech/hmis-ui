@@ -375,7 +375,6 @@ const OTSurgeryExecution = () => {
                   onClick={handleSearch}
                   disabled={loading}
                 >
-                  <i className="fa fa-search me-1"></i> Search
                   {loading ? (
                     <>
                       <span
@@ -424,7 +423,7 @@ const OTSurgeryExecution = () => {
                   worklistData.map((item) => (
                     <tr
                       key={item.id}
-                      onClick={() => executionTabs.openExecution(item)}
+                      onClick={() => openExecution(item)}
                       style={{
                         cursor: item.isPacPending ? "not-allowed" : "pointer",
                         backgroundColor: item.isPacPending ? "#fff7f7" : undefined,
@@ -748,7 +747,6 @@ const OTSurgeryExecution = () => {
             disabled={Boolean(savingTab) || isSelectedPatientPacPending}
             title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
           >
-            Complete Sign-Out
             {savingTab === "signout" ? (
               <>
                 <span
@@ -931,6 +929,13 @@ const OTSurgeryExecution = () => {
 
         <DrugTabOverlays {...executionTabs} />
         <ConsumableTabOverlays {...executionTabs} />
+        {popupMessage && (
+          <Popup
+            message={popupMessage.message}
+            type={popupMessage.type}
+            onClose={popupMessage.onClose}
+          />
+        )}
 
       </div>
     );

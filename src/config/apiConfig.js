@@ -326,6 +326,7 @@ export const PATIENT_SURGERY_WORKLIST = `/otController/patientSurgeryWorklist`;
 export const SURGERY_ANAESTHESIA = `/otController/surgeryAnaesthesia`;
 export const SURGERY_DRUG = `/otController/surgeryDrug`;
 export const SURGERY_CONSUMABLE = `/otController/surgeryConsumable`;
+export const SURGERY_DETAIL = `/otController/surgeryDetail`;
 export const SURGERY_DRUG_CONSUMABLE_TEMPLATE = `/otController/surgeryDrugConsumableTemplate`;
 export const MAS_OT_CHECKLIST = `${MASTERS}/otChecklist`;
 export const MAS_CONSENT_TYPE = `${MASTERS}/consentType`;
