@@ -1,8 +1,15 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import Swal from "sweetalert2"
-import { formatDateForDisplay } from "../../../utils/dateUtils"
+import { formatDateForDisplay, formatDateTimeForDisplay } from "../../../utils/dateUtils"
 import { getRequest, putRequest } from "../../../service/apiService"
-import { OT_BOOKING_HISTORY, SENT_TO_OT } from "../../../config/apiConfig"
+import {
+  MAS_ANAESTHESIA_TYPE,
+  MAS_ASA_GRADE,
+  OT_BOOKING_HISTORY,
+  OT_TEAM_MEMBER,
+  SENT_TO_OT,
+  SURGERY_ANAESTHESIA,
+} from "../../../config/apiConfig"
 
 // ─── STATUS FLOW ─────────────────────────────────────────────
 // Scheduled → Sent to OT → Received in OT → In Recovery / PACU → Sent to Ward/ICU → Reported to Ward
@@ -16,48 +23,55 @@ const OT_STATUS = {
   REPORTED_TO_WARD: "Reported to Ward"
 }
 
-// ─── DUMMY BOOKING DATA (Fallback) ───────────────────────────
-const DUMMY_BOOKING = {
-  surgery: "Total Knee Replacement",
-  surgeryType: "Orthopaedic Surgery",
-  majorMinor: "Major",
-  surgeon: "Dr. Sharma",
-  otRoom: "Main OT-01",
-  surgeryDate: "20-Aug-2026",
-  scheduledTime: "10:00 AM - 12:00 PM",
-  priority: "Elective",
-  otStatus: "SCHEDULED"
-}
-
-const DUMMY_ANAESTHESIA = {
-  anaesthesiaType: "Spinal Anaesthesia",
-  anaesthetist: "Dr. Kumar",
-  anaesthesiaStatus: "Cleared",
-  instructions: [
-    "Keep patient NPO after 12:00 midnight",
-    "Ensure IV access",
-    "Review latest CBC and coagulation profile",
-    "Arrange one unit PRBC if required"
-  ]
-}
-
-const DUMMY_READINESS = {
-  bookingConfirmed: true,
-  investigationsAvailable: true,
-  bloodUnitsArranged: true,
-  requestNotCancelled: true
-}
-
 const OTDetails = ({ selectedPatient, selectedWard }) => {
   // ─── OT BOOKING DATA (Dynamic API) ───────────────────────
   const [bookingData, setBookingData] = useState(null)
   const [loadingBooking, setLoadingBooking] = useState(false)
   const [isSendingToOT, setIsSendingToOT] = useState(false)
 
+  // ─── SURGERY ANAESTHESIA DATA (Dynamic API) ──────────────
+  const [anaesthesiaResponse, setAnaesthesiaResponse] = useState(null)
+  const [loadingAnaesthesia, setLoadingAnaesthesia] = useState(false)
+  const [teamMembers, setTeamMembers] = useState([])
+  const [anaesthesiaTypes, setAnaesthesiaTypes] = useState([])
+  const [asaGrades, setAsaGrades] = useState([])
+
+  useEffect(() => {
+    const fetchMasters = async () => {
+      const [typesRes, gradesRes] = await Promise.allSettled([
+        getRequest(`${MAS_ANAESTHESIA_TYPE}/getAll/1`),
+        getRequest(`${MAS_ASA_GRADE}/getAll/1?page=0&size=50`),
+      ])
+
+      if (typesRes.status === "fulfilled" && Array.isArray(typesRes.value?.response)) {
+        setAnaesthesiaTypes(
+          typesRes.value.response.filter(
+            (item) => String(item.status || "Y").toUpperCase() === "Y"
+          )
+        )
+      }
+
+      if (gradesRes.status === "fulfilled") {
+        const items = Array.isArray(gradesRes.value?.response?.content)
+          ? gradesRes.value.response.content
+          : Array.isArray(gradesRes.value?.response)
+            ? gradesRes.value.response
+            : []
+        setAsaGrades(
+          items.filter((item) => String(item.status || "Y").toUpperCase() === "Y")
+        )
+      }
+    }
+
+    fetchMasters()
+  }, [])
+
   const fetchBookingHistory = useCallback(async () => {
     const patientId = selectedPatient?.patientId || selectedPatient?.id
     if (!patientId) {
       setBookingData(null)
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
       setLoadingBooking(false)
       return
     }
@@ -75,10 +89,14 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
         setBookingData(content[0])
       } else {
         setBookingData(null)
+        setAnaesthesiaResponse(null)
+        setTeamMembers([])
       }
     } catch (error) {
       console.error("Error fetching OT booking history:", error)
       setBookingData(null)
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
     } finally {
       setLoadingBooking(false)
     }
@@ -88,43 +106,135 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
     fetchBookingHistory()
   }, [fetchBookingHistory])
 
-  // Derive display values from dynamic booking data or fallback
-  const otRoom = bookingData?.otName || DUMMY_BOOKING.otRoom
+  const anaesthesiaRequestRef = useRef(0)
+
+  const fetchSurgeryAnaesthesia = useCallback(async (otBookingId) => {
+    const requestId = ++anaesthesiaRequestRef.current
+    if (!otBookingId) {
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
+      return
+    }
+
+    setLoadingAnaesthesia(true)
+    try {
+      const [anaesthesiaRes, teamRes] = await Promise.allSettled([
+        getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`),
+        getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`),
+      ])
+
+      if (anaesthesiaRequestRef.current !== requestId) return
+
+      if (anaesthesiaRes.status === "fulfilled" && anaesthesiaRes.value?.response) {
+        setAnaesthesiaResponse(anaesthesiaRes.value.response)
+      } else {
+        if (
+          anaesthesiaRes.status === "rejected" &&
+          anaesthesiaRes.reason?.status !== 404
+        ) {
+          console.error("Error fetching surgery anaesthesia:", anaesthesiaRes.reason)
+        }
+        setAnaesthesiaResponse(null)
+      }
+
+      if (teamRes.status === "fulfilled" && teamRes.value?.response) {
+        const resp = teamRes.value.response
+        const list = Array.isArray(resp.teamMembers)
+          ? resp.teamMembers
+          : Array.isArray(resp)
+            ? resp
+            : []
+        setTeamMembers(list)
+      } else {
+        setTeamMembers([])
+      }
+    } finally {
+      if (anaesthesiaRequestRef.current === requestId) {
+        setLoadingAnaesthesia(false)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (bookingData?.otBookingId) {
+      fetchSurgeryAnaesthesia(bookingData.otBookingId)
+    } else {
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
+    }
+  }, [bookingData?.otBookingId, fetchSurgeryAnaesthesia])
+
+  // Derive display values from dynamic booking data
+  const otRoom = bookingData?.otName || "-"
   const surgeryName =
     bookingData?.surgeries?.map((s) => s.surgeryName).filter(Boolean).join(", ") ||
     bookingData?.surgeryName ||
-    (bookingData ? "-" : DUMMY_BOOKING.surgery)
+    "-"
   const surgeryType =
     bookingData?.surgeries?.map((s) => s.surgeryTypeName).filter(Boolean).join(", ") ||
     bookingData?.surgeryTypeName ||
     bookingData?.departmentName ||
-    (bookingData ? "-" : DUMMY_BOOKING.surgeryType)
+    "-"
   const majorMinor =
     bookingData?.surgeries?.map((s) => s.surgeryLevel).filter(Boolean).join(", ") ||
     bookingData?.surgeryLevel ||
-    (bookingData ? "-" : DUMMY_BOOKING.majorMinor)
+    "-"
   const surgeon =
     bookingData?.surgeonName ||
     bookingData?.primarySurgeon ||
-    (bookingData ? "-" : DUMMY_BOOKING.surgeon)
-  const priority =
-    bookingData?.priority ||
-    (bookingData ? "-" : DUMMY_BOOKING.priority)
+    "-"
+  const priority = bookingData?.priority || "-"
   const surgeryDate =
     bookingData?.preferredDate
       ? formatDateForDisplay(bookingData.preferredDate)
       : bookingData?.bookedDate
         ? formatDateForDisplay(bookingData.bookedDate)
-        : (bookingData ? "-" : formatDateForDisplay(DUMMY_BOOKING.surgeryDate))
+        : "-"
   const scheduledTime =
     bookingData?.preferredStartTime && bookingData?.preferredEndTime
       ? `${bookingData.preferredStartTime} - ${bookingData.preferredEndTime}`
-      : bookingData?.preferredStartTime ||
-      (bookingData ? "-" : DUMMY_BOOKING.scheduledTime)
+      : bookingData?.preferredStartTime || "-"
   const otStatus =
     bookingData?.statusName ||
     bookingData?.bookingStatus ||
-    (bookingData ? "-" : DUMMY_BOOKING.otStatus)
+    "-"
+
+  // Derive Pre-Anaesthesia display values from surgeryAnaesthesia API
+  const anaesthesiaInfo = anaesthesiaResponse?.anaesthesia || null
+  const executionInfo = anaesthesiaResponse?.execution || null
+
+  const resolveTeamMemberName = (userId) => {
+    if (!userId) return "-"
+    const match = teamMembers.find(
+      (m) => Number(m.userId || m.id) === Number(userId)
+    )
+    return match ? (match.userFullName || match.userName || match.name || `User #${userId}`) : `User #${userId}`
+  }
+
+  const anaesthesiaTypeName = anaesthesiaInfo?.anaesthesiaTypeId
+    ? anaesthesiaTypes.find(
+        (t) => Number(t.anaesthesiaTypeId) === Number(anaesthesiaInfo.anaesthesiaTypeId)
+      )?.anaesthesiaTypeName ||
+      anaesthesiaInfo.anaesthesiaTypeName ||
+      `Type #${anaesthesiaInfo.anaesthesiaTypeId}`
+    : "-"
+
+  const matchedAsaGrade = anaesthesiaInfo?.asaGradeId
+    ? asaGrades.find((g) => Number(g.gradeId) === Number(anaesthesiaInfo.asaGradeId))
+    : null
+  const asaGradeLabel = anaesthesiaInfo?.asaGradeId
+    ? matchedAsaGrade
+      ? `${matchedAsaGrade.gradeName || matchedAsaGrade.gradeCode}${matchedAsaGrade.description ? ` - ${matchedAsaGrade.description}` : ""}`
+      : anaesthesiaInfo.asaGradeName || `ASA ${anaesthesiaInfo.asaGradeId}`
+    : "-"
+
+  const anaesthetistName = anaesthesiaInfo?.anaesthetistId
+    ? anaesthesiaInfo.anaesthetistName || resolveTeamMemberName(anaesthesiaInfo.anaesthetistId)
+    : "-"
+  const assistantAnaesthetistName = anaesthesiaInfo?.assistantAnaesthetistId
+    ? anaesthesiaInfo.assistantAnaesthetistName ||
+      resolveTeamMemberName(anaesthesiaInfo.assistantAnaesthetistId)
+    : "-"
 
   // Only enabled when OT Status is Scheduled
   const isScheduled =
@@ -165,33 +275,17 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
   }
 
   // ─── EMERGENCY OVERRIDE ───────────────────────────────────
-  const [isEmergency, setIsEmergency] = useState(false)
+  const [isEmergency] = useState(false)
   const [overrideReason, setOverrideReason] = useState("")
 
   // ─── PATIENT MOVEMENT / AUDIT TRAIL ──────────────────────
-  const [currentStatus, setCurrentStatus] = useState(OT_STATUS.SCHEDULED)
+  const [, setCurrentStatus] = useState(OT_STATUS.SCHEDULED)
   const [movementHistory, setMovementHistory] = useState([])
 
   const addHistory = (event, by, details) => {
     const now = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     setMovementHistory(prev => [...prev, { event, by, dateTime: now, details }])
   }
-
-  // Readiness checklist derived from preparation + booking + anaesthesia
-  const readinessChecklist = [
-    { label: "OT Booking Scheduled / Confirmed", met: bookingData ? (bookingData.statusName === "Scheduled" || bookingData.bookingStatusId === 3 || true) : DUMMY_READINESS.bookingConfirmed },
-    { label: "Anaesthesia Clearance", met: DUMMY_ANAESTHESIA.anaesthesiaStatus === "Cleared" },
-    { label: "Pre-OT Preparation Completed", met: preparationSaved },
-    { label: "Consent Available / Confirmed", met: preparation.consentAvailable === "Yes" },
-    { label: "NPO Status Confirmed", met: !!preparation.npoSinceDate },
-    { label: "Required Investigations Available", met: DUMMY_READINESS.investigationsAvailable },
-    { label: "Required Blood Units Arranged", met: DUMMY_READINESS.bloodUnitsArranged },
-    { label: "Pre-Op Medication Given / N/A", met: preparation.preOpMedication === "Given" || preparation.preOpMedication === "N/A" },
-    { label: "OT Request Not Cancelled / Postponed", met: DUMMY_READINESS.requestNotCancelled }
-  ]
-
-  const allReady = readinessChecklist.every(c => c.met)
-  const canSendToOT = allReady || (isEmergency && overrideReason.trim().length > 0)
 
   const handleSendToOT = () => {
     const otBookingId = bookingData?.otBookingId
@@ -279,27 +373,6 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
     })
   }
 
-  const handleReceivedInOT = () => {
-    const destinationOT = otRoom || "Operation Theatre"
-    setCurrentStatus(OT_STATUS.RECEIVED_IN_OT)
-    addHistory("Received in OT", "OT Nurse", `Received at ${destinationOT}`)
-  }
-
-  const handleInRecovery = () => {
-    setCurrentStatus(OT_STATUS.IN_RECOVERY)
-    addHistory("Moved to Recovery / PACU", "OT Nurse", "Surgery completed")
-  }
-
-  const handleSentToWard = () => {
-    setCurrentStatus(OT_STATUS.SENT_TO_WARD)
-    addHistory("Sent to Ward/ICU", "PACU Nurse", "Patient appears in destination ward's Pending Transfers")
-  }
-
-  const handleReceivedInWard = () => {
-    setCurrentStatus(OT_STATUS.REPORTED_TO_WARD)
-    addHistory("Reported to Ward", "Nurse A", "Status returned to RW - Reported to Ward")
-  }
-
   const getStatusBadge = (status) => {
     const map = {
       [OT_STATUS.SCHEDULED]: "secondary",
@@ -368,6 +441,13 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
               />
               Loading booking details...
             </div>
+          ) : !bookingData ? (
+            <section className="patient-card">
+              <div className="alert alert-info mb-0 py-3 text-center fw-semibold">
+                <i className="fa fa-info-circle me-2" />
+                OT Surgery Not Initiated
+              </div>
+            </section>
           ) : (
             <>
 
@@ -495,32 +575,125 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
               <h4 className="mb-0">Pre-Anaesthesia</h4>
             </div>
 
-            <div className="details-grid grid-col-3">
-              <div className="detail-item">
-                <span className="detail-label">Anaesthesia Type</span>
-                <span className="detail-value">{DUMMY_ANAESTHESIA.anaesthesiaType}</span>
+            {loadingBooking || loadingAnaesthesia ? (
+              <div className="py-3 text-center text-muted">
+                <span
+                  className="spinner-border spinner-border-sm me-2"
+                  role="status"
+                />
+                Loading anaesthesia details...
               </div>
-
-              <div className="detail-item">
-                <span className="detail-label">Anaesthetist</span>
-                <span className="detail-value">{DUMMY_ANAESTHESIA.anaesthetist}</span>
+            ) : !bookingData || !anaesthesiaInfo ? (
+              <div className="alert alert-info mb-0 py-3 text-center fw-semibold">
+                <i className="fa fa-info-circle me-2" />
+                Not Initiated
               </div>
+            ) : (
+              <div className="details-grid grid-col-3">
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthesia Type</span>
+                  <span className="detail-value">{anaesthesiaTypeName}</span>
+                </div>
 
-              <div className="detail-item">
-                <span className="detail-label">Anaesthesia Status</span>
-                <span className="detail-value">{DUMMY_ANAESTHESIA.anaesthesiaStatus}</span>
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthetist</span>
+                  <span className="detail-value">{anaesthetistName}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Assistant Anaesthetist</span>
+                  <span className="detail-value">{assistantAnaesthetistName}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Execution Status</span>
+                  <span className="detail-value">
+                    {executionInfo?.executionStatus ? (
+                      <span
+                        className={`badgeCustom badge bg-${
+                          String(executionInfo.executionStatus).toUpperCase() === "COMPLETED"
+                            ? "success"
+                            : "primary"
+                        }`}
+                      >
+                        {executionInfo.executionStatus}
+                      </span>
+                    ) : (
+                      "-"
+                    )}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">ASA Grade</span>
+                  <span className="detail-value">{asaGradeLabel}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Airway Management</span>
+                  <span className="detail-value">{anaesthesiaInfo.airwayManagement || "-"}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthesia Start</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.anaesthesiaStartDatetime
+                      ? formatDateTimeForDisplay(anaesthesiaInfo.anaesthesiaStartDatetime, "-")
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthesia End</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.anaesthesiaEndDatetime
+                      ? formatDateTimeForDisplay(anaesthesiaInfo.anaesthesiaEndDatetime, "-")
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Complication</span>
+                  <span className="detail-value">
+                    {String(anaesthesiaInfo.complication || "N").toUpperCase() === "Y"
+                      ? anaesthesiaInfo.complicationRemarks
+                        ? `Yes (${anaesthesiaInfo.complicationRemarks})`
+                        : "Yes"
+                      : "No"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Pre-Induction BP</span>
+                  <span className="detail-value">{anaesthesiaInfo.preInductionBp || "-"}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Pre-Induction Pulse</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.preInductionPulse !== null &&
+                    anaesthesiaInfo.preInductionPulse !== undefined
+                      ? `${anaesthesiaInfo.preInductionPulse} /min`
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Pre-Induction SpO2</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.preInductionSpo2 !== null &&
+                    anaesthesiaInfo.preInductionSpo2 !== undefined
+                      ? `${anaesthesiaInfo.preInductionSpo2}%`
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item col-span-3">
+                  <span className="detail-label">Anaesthesia Notes</span>
+                  <span className="detail-value">{anaesthesiaInfo.anaesthesiaNotes || "-"}</span>
+                </div>
               </div>
-
-              <div className="detail-item col-span-3">
-                <span className="detail-label">Pre-Anaesthesia Instructions</span>
-                <ul className="listStyle mb-0">
-                  {DUMMY_ANAESTHESIA.instructions.map((ins, idx) => (
-                    <li key={idx}>{ins}</li>
-                  ))}
-                </ul>
-              </div>
-
-            </div>
+            )}
           </section>
 
         </div>
