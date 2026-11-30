@@ -11,6 +11,12 @@ const AbdmMilestone2 = () => {
   const [isDemoMode, setIsDemoMode] = useState(true);
   const [loading, setLoading] = useState(false);
 
+
+  const [showSuccessLinked, setShowSuccessLinked] = useState(false);
+  const [showFailedLinked, setShowFailedLinked] = useState(false);
+  const [viewRecords, setViewRecords] = useState(false);
+
+
   // Search & Patient States
   const [searchQuery, setSearchQuery] = useState("");
   const [patientsList, setPatientsList] = useState([]);
@@ -565,7 +571,475 @@ const AbdmMilestone2 = () => {
       {/* TAB 1: CARE CONTEXT LINKING PANEL */}
       {activeTab === "linking" && (
         <div className="abdm-panel">
-          <div className="grid-layout">
+
+          <div className="abdm-card mb-3">
+            <div class="subTitle"><h4><i class="icofont-search-user text-primary"></i> Search Patient - ABDM Care Context Linking</h4></div>
+
+            <div className="mb-4">
+              <div className="row g-3 align-items-end">
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Mobile No.</label>
+                  <input type="text" className="form-control" placeholder="Enter Mobile No." value="" />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Patient Name</label>
+                  <input type="text" className="form-control" placeholder="Enter Patient Name" value="" />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">UHID No.</label>
+                  <input type="text" className="form-control" placeholder="Enter UHID" value="" />
+                </div>
+                <div className="col-md-3 d-flex gap-2">
+                  <button className="btn btn-primary">
+                    <i className="fa fa-search me-1"></i>
+                    <span>Search</span>
+                  </button>
+                  <button className="btn btn-secondary">
+                    <i className="fa fa-refresh me-1"></i>
+                    <span>Reset</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="subTitle"><h4>Patient Search Results</h4></div>
+            <div className="abdm-table-wrapper">
+              <table className="abdm-table">
+                <thead>
+                  <tr>
+                    <th>Patient Name</th>
+                    <th>UHID No.</th>
+                    <th>Age / Gender</th>
+                    <th className="text-center">ABHA Status</th>
+                    <th className="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr onClick={() => setViewRecords(true)}>
+                    <td>Aarav Sharma</td>
+                    <td>UHID-2026-0092</td>
+                    <td>34 Years / Male</td>
+                    <td className="text-center"><span className="status-tag linked">Linked</span></td>
+                    <td className="text-center"><button className="btn btn-sm btn-outline-primary" title="View Records">View Records</button></td>
+                  </tr>
+                  <tr>
+                    <td>Priya Patel</td>
+                    <td>UHID-2026-0093</td>
+                    <td>29 Years / Female</td>
+                    <td className="text-center"><span className="status-tag unlinked">Not Linked</span></td>
+                    <td className="text-center"><button className="btn btn-sm btn-outline-primary" title="View Records">View Records</button></td>
+                  </tr>
+                  <tr>
+                    <td>Amit Verma</td>
+                    <td>UHID-2026-0094</td>
+                    <td>45 Years / Male</td>
+                    <td className="text-center"><span className="status-tag linked">Linked</span></td>
+                    <td className="text-center"><button className="btn btn-sm btn-outline-primary" title="View Records">View Records</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>{/* card-body end */}
+
+
+
+
+          {viewRecords && (
+            <>
+              <div className="abdm-card">
+                <div className="subTitle">
+                  <h4><i class="icofont-prescription text-success-"></i> Patient Health Records - ABDM</h4>
+                </div>
+
+                <section className="patient-card">
+                  <div className="patient-header">
+                    <h4>Aarav Sharma</h4>
+                    <p>UHID NO.: <strong> UHID-2026-0092</strong></p>
+                  </div>
+
+                  <div className="details-grid grid-col-3">
+                    <div className="detail-item">
+                      <span className="detail-label">GENDER & AGE</span>
+                      <span className="detail-value">Male, 34 Years</span>
+                    </div>
+
+                    <div className="detail-item">
+                      <span className="detail-label">MOBILE NO.</span>
+                      <span className="detail-value">98XXXXXX10</span>
+                    </div>
+
+                    <div className="detail-item">
+                      <span className="detail-label">ABHA NUMBER</span>
+                      <span className="detail-value">91-XXXX-XXXX-1209</span>
+                    </div>
+
+                    <div className="detail-item">
+                      <span className="detail-label">ABHA STATUS</span>
+                      <span className="detail-value" style={{ color: "#059669" }}>✓ Verified ABHA Link</span>
+                    </div>
+
+                    <div className="detail-item col-span-2">
+                      <span className="detail-label">ABHA ADDRESS</span>
+                      <span className="detail-value">aaravsharma@abdm</span>
+                    </div>
+                  </div>
+                </section>
+
+
+                <section class="summaryGrid mb-4">
+                  <div class="summaryCard total">
+
+                    <div className="d-flex align-items-center gap-1">
+                      <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                          <rect x="4" y="4" width="16" height="16" rx="2" />
+                          <path d="M8 9h8M8 13h8M8 17h5" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p>Total Records</p>
+                        <span>All records</span>
+                      </div>
+                    </div>
+                    <h2>7</h2>
+                  </div>
+
+                  <div class="summaryCard linked">
+                    <div className="d-flex align-items-center gap-1">
+                      <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72" />
+                          <path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p>Linked</p>
+                        <span>Successfully linked</span>
+                      </div>
+                    </div>
+                    <h2>2</h2>
+                  </div>
+
+                  <div class="summaryCard not-linked">
+                    <div className="d-flex align-items-center gap-1">
+                      <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 8v4M12 16h.01" />
+                        </svg>
+                      </div>
+                      <div className="">
+                        <p>Not Linked</p>
+                        <span>Pending linkage</span>
+                      </div>
+                    </div>
+                    <h2>3</h2>
+                  </div>
+
+                  <div class="summaryCard failed">
+                  <div className="d-flex align-items-center gap-1">
+                    <div class="card-icon">
+                      <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m15 9-6 6M9 9l6 6" />
+                      </svg>
+                    </div>
+                    <div className="">
+                      <p>Failed</p>
+                      <span>Linking failed</span>
+                    </div>
+                    </div>
+                    <h2>2</h2>
+                  </div>
+
+                </section>
+
+
+
+                <div className="subTitle">
+                  <h4><i class="fa fa-filter text-primary"></i> Filter Health Records</h4>
+                </div>
+
+                <div className="mb-4">
+                  <div className="row g-3 align-items-end mb-3">
+                    <div className="col-md-3">
+                      <label className="form-label fw-bold">Document Type</label>
+                      <select class="form-select">
+                        <option value="">All Document Types</option>
+                        <option value=""></option>
+                      </select>
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label fw-bold">Linking Status</label>
+                      <select class="form-select">
+                        <option value="">All</option>
+                        <option value=""></option>
+                      </select>
+                    </div>
+                    <div className="col-md-3 d-flex gap-2">
+                      <button className="btn btn-primary">
+                        <i class="fa fa-filter"></i>
+                        <span> Apply Filters</span>
+                      </button>
+                      <button className="btn btn-secondary">
+                        <i className="fa fa-refresh me-1"></i>
+                        <span> Reset Filters</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="filterRecords mb-2">
+                    <span>7 records found</span>
+                  </div>
+
+                  <div className="abdm-table-wrapper mb-3">
+                    <table className="abdm-table">
+                      <thead>
+                        <tr>
+                          <th className="text-center" style={{ width: "75px" }}>Select</th>
+                          <th>Document Type / Reference No.</th>
+                          <th>Record Date</th>
+                          <th className="text-center">Status</th>
+                          <th>Linked Date</th>
+                          <th className="text-center">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr onClick={() => setShowSuccessLinked(true)}>
+                          <td className="text-center">
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="radioDefault" id="" />
+                            </div>
+                          </td>
+                          <td>
+                            <div className="refDetails">
+                              <p>OPD Consultation</p>
+                              <span>OPD-2201</span>, <span> General Medicine</span>
+                            </div>
+                          </td>
+                          <td>20-Nov-2026</td>
+                          <td className="text-center"><span className="status-tag linked">Linked</span></td>
+                          <td>20-Nov-2026</td>
+                          <td className="text-center"><button className="btn btn-sm btn-outline-primary" title="View Records">View</button></td>
+                        </tr>
+
+                        <tr onClick={() => setShowFailedLinked(true)}>
+                          <td>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="radioDefault" id="" />
+                            </div></td>
+                          <td>
+                            <div className="refDetails">
+                              <p>OPD Consultation</p>
+                              <span>OPD-2315</span>, <span> Orthopaedics</span>
+                            </div>
+                          </td>
+                          <td>22-Nov-2026</td>
+                          <td className="text-center"><span className="status-tag unlinked">Not Linked</span></td>
+                          <td>--</td>
+                          <td className="text-center"><button className="btn btn-sm btn-outline-primary" title="View Records">Link</button></td>
+                        </tr>
+
+                        <tr onClick={() => setShowFailedLinked(true)}>
+                          <td>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="radioDefault" id="" />
+                            </div></td>
+                          <td>
+                            <div className="refDetails">
+                              <p>Diagnostic Report (Lab)</p>
+                              <span>LAB-4050</span>, <span> Pathology</span>
+                            </div>
+                          </td>
+                          <td>22-Nov-2026</td>
+                          <td className="text-center"><span className="status-tag expired">Failed</span></td>
+                          <td>--</td>
+                          <td className="text-center"><button className="btn btn-sm btn-outline-primary" title="View Records">Retry</button></td>
+                        </tr>
+
+                        <tr onClick={() => setShowSuccessLinked(true)}>
+                          <td>
+                            <div class="form-check">
+                              <input class="form-check-input" type="radio" name="radioDefault" id="" />
+                            </div></td>
+                          <td>
+                            <div className="refDetails">
+                              <p>Diagnostic Report (Radiology)</p>
+                              <span>RAD-1082</span>, <span> Radiology</span>
+                            </div>
+                          </td>
+                          <td>23-Nov-2026</td>
+                          <td className="text-center"><span className="status-tag linked">Linked</span></td>
+                          <td>24-Nov-2026</td>
+                          <td className="text-center"><button className="btn btn-sm btn-outline-primary" title="View Records">View</button></td>
+                        </tr>
+
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="">
+                    <button className="btn-abdm btn-abdm-primary"><i className="icofont-link"></i> Link Selected Records to ABHA</button>
+                  </div>
+
+
+                </div>
+
+
+              </div>{/* card-body end */}
+            </>
+          )}
+
+
+
+          {/* Success Linked Popup modal */}
+          {showSuccessLinked && (
+            <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: "1040" }}>
+              <div className="modal-dialog modal-lg modal-dialog-centered">
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h4 className="modal-title">Care Context Linking Details</h4>
+                    <button type="button" className="btn-close" onClick={() => setShowSuccessLinked(false)}></button>
+                  </div>
+                  <div className="modal-body">
+                    <div className="viewTable">
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td>Patient Name</td>
+                            <td><span>Aarav Sharma</span></td>
+                          </tr>
+                          <tr>
+                            <td>Document Type</td>
+                            <td><span>Diagnostic Report (Lab)</span></td>
+                          </tr>
+                          <tr>
+                            <td>Reference No.</td>
+                            <td><span>LAB-4050</span></td>
+                          </tr>
+                          <tr>
+                            <td>Visit ID</td>
+                            <td><span>VIS-2026-1085</span></td>
+                          </tr>
+                          <tr>
+                            <td>Transaction ID</td>
+                            <td><span>TXN-2026-001245</span></td>
+                          </tr>
+                          <tr>
+                            <td>Linking Status</td>
+                            <td><span style={{ color: "#059669" }}>✓ Successfully Linked</span></td>
+                          </tr>
+                          <tr>
+                            <td>Last Attempt Date</td>
+                            <td><span>22-Nov-2026, 10:40 AM</span></td>
+                          </tr>
+                          <tr>
+                            <td>Linked Date</td>
+                            <td><span>22-Nov-2026, 10:40 AM</span></td>
+                          </tr>
+                          <tr>
+                            <td>Failure Reason</td>
+                            <td><span>N/A</span></td>
+                          </tr>
+                          <tr>
+                            <td>Retry Count</td>
+                            <td><span>1</span></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div className="modal-footer">
+                    <button className="btn btn-secondary btn-sm" onClick={() => setShowSuccessLinked(false)}>Close</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+
+
+          {/* Failed Linked Popup modal */}
+          {showFailedLinked && (
+            <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: "1040" }}>
+              <div className="modal-dialog modal-lg modal-dialog-centered">
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h4 className="modal-title">Care Context Linking Details</h4>
+                    <button type="button" className="btn-close" onClick={() => setShowFailedLinked(false)}></button>
+                  </div>
+                  <div className="modal-body">
+                    <div className="viewTable">
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td>Patient Name</td>
+                            <td><span>Aarav Sharma</span></td>
+                          </tr>
+                          <tr>
+                            <td>Document Type</td>
+                            <td><span>Diagnostic Report (Lab)</span></td>
+                          </tr>
+                          <tr>
+                            <td>Reference No.</td>
+                            <td><span>LAB-4050</span></td>
+                          </tr>
+                          <tr>
+                            <td>Visit ID</td>
+                            <td><span>VIS-2026-1085</span></td>
+                          </tr>
+                          <tr>
+                            <td>Transaction ID</td>
+                            <td><span>TXN-2026-001245</span></td>
+                          </tr>
+                          <tr>
+                            <td>Linking Status</td>
+                            <td><span style={{ color: "#dc2626" }}>❌ Failed</span></td>
+                          </tr>
+                          <tr>
+                            <td>Last Attempt Date</td>
+                            <td><span>22-Nov-2026, 10:35 AM</span></td>
+                          </tr>
+                          <tr>
+                            <td>Linked Date</td>
+                            <td><span>N/A</span></td>
+                          </tr>
+                          <tr>
+                            <td>Failure Reason</td>
+                            <td><span>Request timed out</span></td>
+                          </tr>
+                          <tr>
+                            <td>Retry Count</td>
+                            <td><span>1</span></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div className="modal-footer">
+                    <button className="btn btn-secondary btn-sm">Cancel</button>
+                    <button className="btn btn-primary btn-sm" onClick={() => setShowFailedLinked(false)}>↻ Retry Linking</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+
+
+
+
+
+
+
+          {/* ************************************** */}
+
+          {/* ***************** Old Screen here.... ********************* */}
+
+          <div className="grid-layout" style={{ display: "none" }}>
             {/* Search Col */}
             <div className="abdm-card">
               <h5 className="abdm-card-title">

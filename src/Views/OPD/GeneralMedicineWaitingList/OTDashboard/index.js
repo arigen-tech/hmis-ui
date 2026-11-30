@@ -944,22 +944,3 @@ const OTDashboard = () => {
 };
 
 export default OTDashboard;
-
-
-
-{/* <span className="badge bg-light text-dark border">
-                      <span className="circle text-danger">●</span>
-                      <span>Cancelled / Rejected</span>
-                    </span>
-                    <span className="badge bg-light text-dark border">
-                      <span className="circle text-warning">●</span>
-                      <span>Scheduled</span>
-                    </span>
-                    <span className="badge bg-light text-dark border">
-                      <span className="circle text-success">●</span>
-                      <span>Completed</span>
-                    </span>
-                    <span className="badge bg-light text-dark border">
-                      <span className="circle text-info">●</span>
-                      <span>Bookings Available</span>
-                    </span> */}

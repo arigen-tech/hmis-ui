@@ -414,181 +414,184 @@ const Createusermaster = () => {
     const filteredTotalPages = Math.ceil(filteredUsers.length / itemsPerPage);
 
     return (
-        <div className="content-wrapper">
-            <div className="row">
-                <div className="col-12 grid-margin stretch-card">
-                    <div className="card form-card">
-                        <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title">User Management</h4>
-                            <div className="d-flex justify-content-between align-items-center">
-                                {!showForm ? (
-                                    <form className="d-inline-block searchform me-4" role="search">
-                                        <div className="input-group searchinput">
-                                            <input
-                                                type="search"
-                                                className="form-control"
-                                                placeholder="Search"
-                                                aria-label="Search"
-                                                value={searchQuery}
-                                                onChange={handleSearchChange}
-                                            />
-                                            <span className="input-group-text" id="search-icon">
-                                                <i className="fa fa-search"></i>
-                                            </span>
-                                        </div>
-                                    </form>
-                                ) : (
-                                    <></>
-                                )}
-
-                                <div className="d-flex align-items-center">
-                                    {!showForm ? (
-                                        <>
-                                            <button
-                                                type="button"
-                                                className="btn btn-success me-2"
-                                                onClick={handleSearch}
-                                            >
-                                                <i className="mdi mdi-magnify"></i> Search
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="btn btn-success me-2 flex-shrink-0"
-                                                onClick={handleRefresh}
-                                            >
-                                                <i className="mdi mdi-refresh"></i> Show All
-                                            </button>
-                                            <button type="button" className="btn btn-success d-flex align-items-center">
-                                                <i className="mdi mdi-file-export d-sm-inlined-sm-inline ms-1"></i> Generate Report
-                                            </button>
-                                        </>
-                                    ) : (
-                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+        <>
+            <div className="content-wrapper">
+                <div className="row">
+                    <div className="col-12 grid-margin stretch-card">
+                        <div className="card form-card">
+                            <div className="card-header d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-1">
+                                    {showForm ? (<button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>) : <></> }
+                                    <h4 class="card-title p-2 mb-0">User Management</h4>
                                 </div>
-                            </div>
-                        </div>
-                        <div className="card-body">
-                            {loading ? (
-                                <LoadingScreen />
-                            ) : !showForm ? (
-                                <>
-                                    <div className="table-responsive packagelist">
-                                        <table className="table table-bordered table-hover align-middle">
-                                            <thead className="table-light">
-                                                <tr>
-                                                    <th>Username</th>
-                                                    <th>Name of User</th>
-                                                    <th>Date of Birth</th>
-                                                    <th>Edit</th>
-                                                    <th>Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {currentItems.length > 0 ? (
-                                                    currentItems.map((user) => (
-                                                        <tr key={user.userId}>
-                                                            <td>{user.username}</td>
-                                                            <td>{[user.firstName, user.middleName, user.lastName].filter(Boolean).join(' ')}</td>
-                                                            <td>{user.dateOfBirth}</td>
-                                                            <td>
-                                                                <button
-                                                                    className="btn btn-sm btn-success me-2"
-                                                                    disabled={user.status?.toLowerCase() !== "y"}
-                                                                    onClick={() => handleEditClick(user)}
-                                                                >
-                                                                    <i className="fa fa-pencil"></i>
-                                                                </button>
-                                                            </td>
-                                                            <td>
-                                                                <div className="form-check form-switch">
-                                                                    <input
-                                                                        className="form-check-input"
-                                                                        type="checkbox"
-                                                                        checked={user.status?.toLowerCase() === "y"}
-                                                                        onChange={() => {
-                                                                            const newStatus = user.status?.toLowerCase() === "y" ? "n" : "y"
-                                                                            setConfirmDialog({
-                                                                                isOpen: true,
-                                                                                userId: user.userId,
-                                                                                newStatus: newStatus,
-                                                                                action: "status",
-                                                                            })
-                                                                        }}
-                                                                        id={`switch-${user.userId}`}
-                                                                    />
-                                                                    <label className="form-check-label px-0" htmlFor={`switch-${user.userId}`}>
-                                                                        {user.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
-                                                                    </label>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    ))
-                                                ) : (
-                                                    <tr>
-                                                        <td colSpan="5" className="text-center">
-                                                            No users found
-                                                        </td>
-                                                    </tr>
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
 
-                                    {filteredUsers.length > 0 && (
-                                        <nav className="d-flex justify-content-between align-items-center mt-3">
-                                            <div>
-                                                <span>
-                                                    Page {currentPage} of {filteredTotalPages} | Total Records: {filteredUsers.length}
+                                <div className="d-flex justify-content-between align-items-center">
+                                    {!showForm ? (
+                                        <form className="d-inline-block searchform me-4" role="search">
+                                            <div className="input-group searchinput">
+                                                <input
+                                                    type="search"
+                                                    className="form-control"
+                                                    placeholder="Search"
+                                                    aria-label="Search"
+                                                    value={searchQuery}
+                                                    onChange={handleSearchChange}
+                                                />
+                                                <span className="input-group-text" id="search-icon">
+                                                    <i className="fa fa-search"></i>
                                                 </span>
                                             </div>
-                                            <ul className="pagination mb-0">
-                                                <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-                                                    <button
-                                                        className="page-link"
-                                                        onClick={() => setCurrentPage(currentPage - 1)}
-                                                        disabled={currentPage === 1}
-                                                    >
-                                                        &laquo; Previous
-                                                    </button>
-                                                </li>
-                                                {renderPagination()}
-                                                <li className={`page-item ${currentPage === filteredTotalPages ? "disabled" : ""}`}>
-                                                    <button
-                                                        className="page-link"
-                                                        onClick={() => setCurrentPage(currentPage + 1)}
-                                                        disabled={currentPage === filteredTotalPages}
-                                                    >
-                                                        Next &raquo;
-                                                    </button>
-                                                </li>
-                                            </ul>
-                                            <div className="d-flex align-items-center">
-                                                <input
-                                                    type="number"
-                                                    min="1"
-                                                    max={filteredTotalPages}
-                                                    value={currentPage}
-                                                    onChange={(e) => setCurrentPage(e.target.value)}
-                                                    placeholder="Go to page"
-                                                    className="form-control me-2"
-                                                    style={{ width: '100px' }}
-                                                />
-                                                <button
-                                                    className="btn btn-primary"
-                                                    onClick={handlePageNavigation}
-                                                >
-                                                    Go
-                                                </button>
-                                            </div>
-                                        </nav>
+                                        </form>
+                                    ) : (
+                                        <></>
                                     )}
-                                </>
-                            ) : (
-                                <form className="forms row">
-                                    {/* <div className="card-header d-flex justify-content-between align-items-center mb-3">
+
+                                    <div className="d-flex align-items-center">
+                                        {!showForm ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-success me-2"
+                                                    onClick={handleSearch}
+                                                >
+                                                    <i className="mdi mdi-magnify"></i> Search
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-success me-2 flex-shrink-0"
+                                                    onClick={handleRefresh}
+                                                >
+                                                    <i className="mdi mdi-refresh"></i> Show All
+                                                </button>
+                                                <button type="button" className="btn btn-success d-flex align-items-center">
+                                                    <i className="mdi mdi-file-export d-sm-inlined-sm-inline ms-1"></i> Generate Report
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <></>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="card-body">
+                                {loading ? (
+                                    <LoadingScreen />
+                                ) : !showForm ? (
+                                    <>
+                                        <div className="table-responsive packagelist">
+                                            <table className="table table-bordered table-hover align-middle">
+                                                <thead className="table-light">
+                                                    <tr>
+                                                        <th>Username</th>
+                                                        <th>Name of User</th>
+                                                        <th>Date of Birth</th>
+                                                        <th className="text-center">Edit</th>
+                                                        <th className="text-center">Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {currentItems.length > 0 ? (
+                                                        currentItems.map((user) => (
+                                                            <tr key={user.userId}>
+                                                                <td>{user.username}</td>
+                                                                <td>{[user.firstName, user.middleName, user.lastName].filter(Boolean).join(' ')}</td>
+                                                                <td>{user.dateOfBirth}</td>
+                                                                <td className="text-center">
+                                                                    <button
+                                                                        className="btn btn-sm btn-outline-primary"
+                                                                        disabled={user.status?.toLowerCase() !== "y"}
+                                                                        onClick={() => handleEditClick(user)}
+                                                                    >
+                                                                        <i className="fa fa-pencil"></i>
+                                                                    </button>
+                                                                </td>
+                                                                <td>
+                                                                    <div className="form-check form-switch justify-content-center">
+                                                                        <input
+                                                                            className="form-check-input"
+                                                                            type="checkbox"
+                                                                            checked={user.status?.toLowerCase() === "y"}
+                                                                            onChange={() => {
+                                                                                const newStatus = user.status?.toLowerCase() === "y" ? "n" : "y"
+                                                                                setConfirmDialog({
+                                                                                    isOpen: true,
+                                                                                    userId: user.userId,
+                                                                                    newStatus: newStatus,
+                                                                                    action: "status",
+                                                                                })
+                                                                            }}
+                                                                            id={`switch-${user.userId}`}
+                                                                        />
+                                                                        <label className="form-check-label px-0" htmlFor={`switch-${user.userId}`}>
+                                                                            {user.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                                                        </label>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        ))
+                                                    ) : (
+                                                        <tr>
+                                                            <td colSpan="5" className="text-center">
+                                                                No users found
+                                                            </td>
+                                                        </tr>
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        {filteredUsers.length > 0 && (
+                                            <nav className="d-flex justify-content-between align-items-center mt-3">
+                                                <div>
+                                                    <span>
+                                                        Page {currentPage} of {filteredTotalPages} | Total Records: {filteredUsers.length}
+                                                    </span>
+                                                </div>
+                                                <ul className="pagination mb-0">
+                                                    <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+                                                        <button
+                                                            className="page-link"
+                                                            onClick={() => setCurrentPage(currentPage - 1)}
+                                                            disabled={currentPage === 1}
+                                                        >
+                                                            &laquo; Previous
+                                                        </button>
+                                                    </li>
+                                                    {renderPagination()}
+                                                    <li className={`page-item ${currentPage === filteredTotalPages ? "disabled" : ""}`}>
+                                                        <button
+                                                            className="page-link"
+                                                            onClick={() => setCurrentPage(currentPage + 1)}
+                                                            disabled={currentPage === filteredTotalPages}
+                                                        >
+                                                            Next &raquo;
+                                                        </button>
+                                                    </li>
+                                                </ul>
+                                                <div className="d-flex align-items-center">
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        max={filteredTotalPages}
+                                                        value={currentPage}
+                                                        onChange={(e) => setCurrentPage(e.target.value)}
+                                                        placeholder="Go to page"
+                                                        className="form-control me-2"
+                                                        style={{ width: '100px' }}
+                                                    />
+                                                    <button
+                                                        className="btn btn-primary"
+                                                        onClick={handlePageNavigation}
+                                                    >
+                                                        Go
+                                                    </button>
+                                                </div>
+                                            </nav>
+                                        )}
+                                    </>
+                                ) : (
+                                    <form className="forms row">
+                                        {/* <div className="card-header d-flex justify-content-between align-items-center mb-3">
                                         <h5 className="card-title mb-0">{editMode ? "Edit User" : "Add New User"}</h5>
                                         <button
                                             type="button"
@@ -603,221 +606,262 @@ const Createusermaster = () => {
                                         </button>
                                     </div> */}
 
-                                    <div className="card-body">
-                                        <div className="row g-3 align-items-center">
-                                            <div className="col-md-6">
-                                                <label className="form-label">
-                                                    User Name <span className="text-danger">*</span>
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="userName"
-                                                    placeholder="Username"
-                                                    value={formData.userName}
-                                                    readOnly
-                                                />
+                                        <div className="">
+                                            <div className="row g-3 align-items-center">
+                                                <div className="col-md-4">
+                                                    <label className="form-label">
+                                                        User Name <span className="text-danger">*</span>
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        className="form-control"
+                                                        id="userName"
+                                                        placeholder="Username"
+                                                        value={formData.userName}
+                                                        readOnly
+                                                    />
+                                                </div>
+
+                                                <div className="col-md-4">
+                                                    <label className="form-label">
+                                                        Name <span className="text-danger">*</span>
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        className="form-control"
+                                                        id="Name"
+                                                        placeholder="Name"
+                                                        value={formData.Name}
+                                                        readOnly
+                                                    />
+                                                </div>
+
+                                                <div className="col-md-4">
+                                                    <label className="form-label">
+                                                        Type of User <span className="text-danger">*</span>
+                                                    </label>
+                                                    <select
+                                                        className="form-select"
+                                                        value={formData.userType}
+                                                        disabled
+                                                    >
+                                                        <option value="">Select Employee Type</option>
+                                                        {employeeTypeData.map((empType) => (
+                                                            <option key={empType.userTypeId} value={empType.userTypeId}>
+                                                                {empType.userTypeName}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </div>
                                             </div>
 
-                                            <div className="col-md-6">
-                                                <label className="form-label">
-                                                    Name <span className="text-danger">*</span>
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="Name"
-                                                    placeholder="Name"
-                                                    value={formData.Name}
-                                                    readOnly
-                                                />
+                                            <div className="mt-4">
+                                                <div className="">
+                                                    <h4 className="fw-semibold">Role Assigned</h4>
+                                                </div>
+                                                <div className="roleAssignGrid">
+                                                    {/* All Roles */}
+                                                    <div className="">
+                                                        <label className="mb-2"><b>All Roles</b></label>
+                                                        <select
+                                                            className="form-control w-100"
+                                                            size="8"
+                                                            multiple
+                                                            onChange={handleSelectAvailableRoles}
+                                                        >
+                                                            {availableRoles.map(role => (
+                                                                <option key={role.id} value={role.id}>
+                                                                    {role.roleDesc}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+
+                                                    {/* Arrows */}
+                                                    <div className="d-flex flex-column align-items-center justify-content-center gap-2 rollarrows" style={{ paddingTop: "15px" }}>
+                                                        <button type="button" className="arrowBtns" onClick={handleAssignRoles}><i className="icofont-bubble-right"></i></button>
+                                                        <button type="button" className="arrowBtns" onClick={handleRemoveRoles}><i className="icofont-bubble-left"></i></button>
+                                                    </div>
+
+                                                    {/* Assigned Roles */}
+                                                    <div className="">
+                                                        <label className="mb-2"><b>Assigned Roles</b></label>
+                                                        <select
+                                                            className="form-control w-100"
+                                                            size="8"
+                                                            multiple
+                                                            onChange={handleSelectAssignedRoles}
+                                                        >
+                                                            {assignedRoles.map(role => (
+                                                                <option key={role.id} value={role.id}>
+                                                                    {role.roleDesc}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                </div>
                                             </div>
 
-                                            <div className="col-md-6">
-                                                <label className="form-label">
-                                                    Type of User <span className="text-danger">*</span>
-                                                </label>
-                                                <select
-                                                    className="form-select"
-                                                    value={formData.userType}
-                                                    disabled
+                                            <div className="mt-4">
+                                                <div className="">
+                                                    <h4 className="fw-semibold">Department Assigned</h4>
+                                                </div>
+                                                <div className="roleAssignGrid">
+                                                    {/* Available Departments */}
+                                                    <div className="">
+                                                        <label className="mb-2"><b>All Departments</b></label>
+                                                        <select
+                                                            className="form-control w-100"
+                                                            multiple
+                                                            size="8"
+                                                            onChange={(e) =>
+                                                                setSelectedAvailableDepartments(Array.from(e.target.selectedOptions, (opt) => parseInt(opt.value)))
+                                                            }
+                                                        >
+                                                            {availableDepartments.map((dept) => (
+                                                                <option key={dept.id} value={dept.id}>{dept.departmentName}</option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+
+                                                    {/* Arrows */}
+                                                    <div className="d-flex flex-column align-items-center justify-content-center gap-2 rollarrows" style={{ paddingTop: "15px" }}>
+                                                        <button type="button" className="arrowBtns" onClick={handleAssignDepartments}><i className="icofont-bubble-right"></i></button>
+                                                        <button type="button" className="arrowBtns" onClick={handleRemoveDepartments}><i className="icofont-bubble-left"></i></button>
+                                                    </div>
+
+                                                    {/* Assigned Departments */}
+                                                    <div className="">
+                                                        <label className="mb-2"><b>Assigned Departments</b></label>
+                                                        <select className="form-control w-100" multiple size="8"
+                                                            onChange={(e) =>
+                                                                setSelectedAssignedDepartments(Array.from(e.target.selectedOptions, (opt) => parseInt(opt.value)))
+                                                            }>
+                                                            {assignedDepartments.map((dept) => (
+                                                                <option key={dept.id} value={dept.id}>{dept.departmentName}</option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="d-flex justify-content-end mt-4">
+                                                
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-secondary me-2"
+                                                    onClick={() => {
+                                                        setShowForm(false)
+                                                        setEditMode(false)
+                                                        setFormData({
+                                                            userId: "",
+                                                            Name: "",
+                                                            userName: "",
+                                                            userType: "",
+                                                            status: "y",
+                                                            rolesIdForUsers: ""
+                                                        })
+                                                    }}
                                                 >
-                                                    <option value="">Select Employee Type</option>
-                                                    {employeeTypeData.map((empType) => (
-                                                        <option key={empType.userTypeId} value={empType.userTypeId}>
-                                                            {empType.userTypeName}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-4">
-                                            <label><b>Role Assigned</b></label>
-                                            <div className="row mt-2">
-                                                {/* All Roles */}
-                                                <div className="col-md-5">
-                                                    <label className="mb-2"><b>All Roles</b></label>
-                                                    <select
-                                                        className="form-control w-100"
-                                                        size="8"
-                                                        multiple
-                                                        onChange={handleSelectAvailableRoles}
-                                                    >
-                                                        {availableRoles.map(role => (
-                                                            <option key={role.id} value={role.id}>
-                                                                {role.roleDesc}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-
-                                                {/* Arrows */}
-                                                <div className="col-md-2 d-flex flex-column align-items-center justify-content-center rollarrows">
-                                                    <i className="icofont-bubble-right" onClick={handleAssignRoles}></i>
-                                                    <i className="icofont-bubble-left" onClick={handleRemoveRoles}></i>
-                                                </div>
-
-                                                {/* Assigned Roles */}
-                                                <div className="col-md-5">
-                                                    <label className="mb-2"><b>Assigned Roles</b></label>
-                                                    <select
-                                                        className="form-control w-100"
-                                                        size="8"
-                                                        multiple
-                                                        onChange={handleSelectAssignedRoles}
-                                                    >
-                                                        {assignedRoles.map(role => (
-                                                            <option key={role.id} value={role.id}>
-                                                                {role.roleDesc}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-4">
-                                            <label><b>Department Assigned</b></label>
-                                            <div className="row mt-2">
-                                                {/* Available Departments */}
-                                                <div className="col-md-5">
-                                                    <label className="mb-2"><b>All Departments</b></label>
-                                                    <select
-                                                        className="form-control w-100"
-                                                        multiple
-                                                        size="8"
-                                                        onChange={(e) =>
-                                                            setSelectedAvailableDepartments(Array.from(e.target.selectedOptions, (opt) => parseInt(opt.value)))
-                                                        }
-                                                    >
-                                                        {availableDepartments.map((dept) => (
-                                                            <option key={dept.id} value={dept.id}>{dept.departmentName}</option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-
-                                                {/* Arrows */}
-                                                <div className="col-md-2 d-flex flex-column align-items-center justify-content-center rollarrows">
-                                                    <i className="icofont-bubble-right" onClick={handleAssignDepartments}></i>
-                                                    <i className="icofont-bubble-left" onClick={handleRemoveDepartments}></i>
-                                                </div>
-
-                                                {/* Assigned Departments */}
-                                                <div className="col-md-5">
-                                                    <label className="mb-2"><b>Assigned Departments</b></label>
-                                                    <select className="form-control w-100" multiple size="8"
-                                                        onChange={(e) =>
-                                                            setSelectedAssignedDepartments(Array.from(e.target.selectedOptions, (opt) => parseInt(opt.value)))
-                                                        }>
-                                                        {assignedDepartments.map((dept) => (
-                                                            <option key={dept.id} value={dept.id}>{dept.departmentName}</option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="d-flex justify-content-end mt-4">
-                                            <button onClick={handleSave} className="btn btn-success me-2">
-                                                Update
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="btn btn-secondary"
-                                                onClick={() => {
-                                                    setShowForm(false)
-                                                    setEditMode(false)
-                                                    setFormData({
-                                                        userId: "",
-                                                        Name: "",
-                                                        userName: "",
-                                                        userType: "",
-                                                        status: "y",
-                                                        rolesIdForUsers: ""
-                                                    })
-                                                }}
-                                            >
-                                                Cancel
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
-                            )}
-
-                            {popupMessage && (
-                                <Popup
-                                    message={popupMessage.message}
-                                    type={popupMessage.type}
-                                    onClose={popupMessage.onClose}
-                                />
-                            )}
-
-                            {confirmDialog.isOpen && (
-                                <div className="modal d-block" tabIndex="-1" role="dialog">
-                                    <div className="modal-dialog" role="document">
-                                        <div className="modal-content">
-                                            <div className="modal-header">
-                                                <h5 className="modal-title">
-                                                    {confirmDialog.action === "status" ? "Confirm Status Change" : "Confirm Action"}
-                                                </h5>
-                                                <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                                                    <span>&times;</span>
+                                                    Cancel
                                                 </button>
+                                                <button onClick={handleSave} className="btn btn-sm- btn-primary">Update</button>
                                             </div>
-                                            <div className="modal-body">
-                                                <p>
-                                                    {confirmDialog.action === "status" ? (
-                                                        <>
-                                                            Are you sure you want to{" "}
-                                                            <strong>{confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}</strong>{" "}
-                                                            <strong>
-                                                                {allUserData.find((user) => user.userId === confirmDialog.userId)?.username}
-                                                            </strong>
-                                                            ?
-                                                        </>
-                                                    ) : (
-                                                        <>Are you sure you want to proceed with this action?</>
-                                                    )}
-                                                </p>
-                                            </div>
-                                            <div className="modal-footer">
-                                                <button type="button" className="btn btn-secondary" onClick={() => handleConfirm(false)}>
-                                                    No
-                                                </button>
-                                                <button type="button" className="btn btn-primary" onClick={() => handleConfirm(true)}>
-                                                    OK
-                                                </button>
+                                        </div>
+                                    </form>
+                                )}
+
+                                {popupMessage && (
+                                    <Popup
+                                        message={popupMessage.message}
+                                        type={popupMessage.type}
+                                        onClose={popupMessage.onClose}
+                                    />
+                                )}
+
+                                {confirmDialog.isOpen && (
+                                    <div className="modal d-block" tabIndex="-1" role="dialog">
+                                        <div className="modal-dialog" role="document">
+                                            <div className="modal-content">
+                                                <div className="modal-header">
+                                                    <h5 className="modal-title">
+                                                        {confirmDialog.action === "status" ? "Confirm Status Change" : "Confirm Action"}
+                                                    </h5>
+                                                    <button type="button" className="close" onClick={() => handleConfirm(false)}>
+                                                        <span>&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div className="modal-body">
+                                                    <p>
+                                                        {confirmDialog.action === "status" ? (
+                                                            <>
+                                                                Are you sure you want to{" "}
+                                                                <strong>{confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}</strong>{" "}
+                                                                <strong>
+                                                                    {allUserData.find((user) => user.userId === confirmDialog.userId)?.username}
+                                                                </strong>
+                                                                ?
+                                                            </>
+                                                        ) : (
+                                                            <>Are you sure you want to proceed with this action?</>
+                                                        )}
+                                                    </p>
+                                                </div>
+                                                <div className="modal-footer">
+                                                    <button type="button" className="btn btn-secondary" onClick={() => handleConfirm(false)}>
+                                                        No
+                                                    </button>
+                                                    <button type="button" className="btn btn-primary" onClick={() => handleConfirm(true)}>
+                                                        OK
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <style>
+                {
+                    ` .roleAssignGrid {
+            display: grid;
+            grid-template-columns: 1fr 80px 1fr;
+            gap: 15px;
+        }
+
+        .roleAssignGrid select {
+            height: 130px;
+        }
+
+        .arrowBtns {
+            background: rgb(0 0 0/.04);
+            border: 0;
+            border-radius: 30px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .arrowBtns:hover {
+            background: rgb(0 0 0/.08);
+        }
+
+        .form-switch input{
+            margin-right: 0px !important;
+        }
+
+        `
+                }
+            </style>
+
+
+        </>
     )
 }
 
