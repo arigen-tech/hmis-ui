@@ -691,20 +691,25 @@
 
 /* Grid */
 .summaryGrid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    display: flex;
+    /* grid-template-columns: repeat(4, minmax(0, 1fr)); */
+    align-items: center;
+    gap: 12px;
 }
 
 /* Cards */
 .summaryCard {
   position: relative;
     background: #ffffff;
-    padding: 15px;
+    padding: 10px;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     transition: all 0.25s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
 
 .summaryCard:hover {
@@ -714,29 +719,26 @@
 }
 
 .summaryCard p {
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
     color: rgb(0 0 0/0.80);
-    margin-bottom: 5px;
+    margin-bottom: 0px;
 }
 
 /* Icons */
 .summaryCard .card-icon {
-    width: 40px;
-    height: 40px;
+    width: 30px;
+    height: 30px;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    position: absolute;
-    right: 15px;
-    top: 15px;
 }
 
 .summaryCard .card-icon svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -746,15 +748,16 @@
 
 /* Numbers */
 .summaryCard h2 {
-    font-size: 30px !important;
+    font-size: 24px !important;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -1px;
-    margin-bottom: 4px;
+    margin-bottom: 0px;
+    margin-left: 5px;
 }
 
 .summaryCard span {
-    font-size: 12px;
+    font-size: 11px;
     color: rgb(0 0 0/0.60);
 }
 

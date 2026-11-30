@@ -690,52 +690,69 @@ const AbdmMilestone2 = () => {
 
                 <section class="summaryGrid mb-4">
                   <div class="summaryCard total">
-                    <div class="card-icon">
-                      <svg viewBox="0 0 24 24">
-                        <rect x="4" y="4" width="16" height="16" rx="2" />
-                        <path d="M8 9h8M8 13h8M8 17h5" />
-                      </svg>
+
+                    <div className="d-flex align-items-center gap-1">
+                      <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                          <rect x="4" y="4" width="16" height="16" rx="2" />
+                          <path d="M8 9h8M8 13h8M8 17h5" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p>Total Records</p>
+                        <span>All records</span>
+                      </div>
                     </div>
-                    <p>Total Records</p>
                     <h2>7</h2>
-                    <span>All records</span>
                   </div>
 
                   <div class="summaryCard linked">
-                    <div class="card-icon">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72" />
-                        <path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" />
-                        <path d="m9 12 2 2 4-4" />
-                      </svg>
+                    <div className="d-flex align-items-center gap-1">
+                      <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72" />
+                          <path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p>Linked</p>
+                        <span>Successfully linked</span>
+                      </div>
                     </div>
-                    <p>Linked</p>
                     <h2>2</h2>
-                    <span>Successfully linked</span>
                   </div>
 
                   <div class="summaryCard not-linked">
-                    <div class="card-icon">
-                      <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 8v4M12 16h.01" />
-                      </svg>
+                    <div className="d-flex align-items-center gap-1">
+                      <div class="card-icon">
+                        <svg viewBox="0 0 24 24">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 8v4M12 16h.01" />
+                        </svg>
+                      </div>
+                      <div className="">
+                        <p>Not Linked</p>
+                        <span>Pending linkage</span>
+                      </div>
                     </div>
-                    <p>Not Linked</p>
                     <h2>3</h2>
-                    <span>Pending linkage</span>
                   </div>
 
                   <div class="summaryCard failed">
+                  <div className="d-flex align-items-center gap-1">
                     <div class="card-icon">
                       <svg viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="9" />
                         <path d="m15 9-6 6M9 9l6 6" />
                       </svg>
                     </div>
-                    <p>Failed</p>
+                    <div className="">
+                      <p>Failed</p>
+                      <span>Linking failed</span>
+                    </div>
+                    </div>
                     <h2>2</h2>
-                    <span>Linking failed</span>
                   </div>
 
                 </section>
@@ -1018,11 +1035,11 @@ const AbdmMilestone2 = () => {
 
 
 
-{/* ************************************** */}
+          {/* ************************************** */}
 
           {/* ***************** Old Screen here.... ********************* */}
-      
-          <div className="grid-layout" style={{display:"none"}}>
+
+          <div className="grid-layout" style={{ display: "none" }}>
             {/* Search Col */}
             <div className="abdm-card">
               <h5 className="abdm-card-title">
