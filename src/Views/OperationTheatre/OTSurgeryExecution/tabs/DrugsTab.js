@@ -1,4 +1,6 @@
 import React from "react";
+import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../../Components/Pagination";
+import { formatDateTimeForDisplay } from "../../../../utils/dateUtils";
 
 const DrugsTab = ({
   activeDrugDropdownRowId,
@@ -11,8 +13,13 @@ const DrugsTab = ({
   handleDrugRowChange,
   handleRemoveDrugRow,
   handleSaveTab,
+  handleSavedDrugsPageChange,
   isSelectedPatientPacPending,
+  loadingSavedDrugs,
   openDrugTemplateModal,
+  savedDrugsList,
+  savedDrugsPage,
+  savedDrugsTotalItems,
   savingTab,
   setDrugErrors,
   setDrugRows,
@@ -48,13 +55,27 @@ const DrugsTab = ({
           </tr>
         </thead>
         <tbody>
-          {drugRows.map((row) => (
+          {drugRows.map((row) => {
+            const isNoBatchAvailable =
+              Boolean(row.itemId) &&
+              !row.loadingBatches &&
+              (!row.availableBatches || row.availableBatches.length === 0);
+
+            return (
             <tr key={row.id}>
               <td>
                 <input
                   type="text"
                   ref={(el) => (drugInputRefs.current[row.id] = el)}
-                  className="form-control form-control-sm"
+                  className={`form-control form-control-sm ${isNoBatchAvailable ? "border-danger" : ""}`}
+                  style={
+                    isNoBatchAvailable
+                      ? {
+                          borderColor: "#dc3545",
+                          boxShadow: "0 0 0 0.15rem rgba(220, 53, 69, 0.25)",
+                        }
+                      : undefined
+                  }
                   value={row.drugName}
                   onChange={(e) => handleDrugInputChange(row.id, e.target.value)}
                   onFocus={() => handleDrugInputFocus(row.id, row.drugName)}
@@ -68,6 +89,11 @@ const DrugsTab = ({
                   placeholder="Type drug name to search..."
                   autoComplete="off"
                 />
+                {isNoBatchAvailable && (
+                  <small className="text-danger d-block mt-1" style={{ fontSize: "11px" }}>
+                    Stock not available (No batch)
+                  </small>
+                )}
               </td>
               <td>
                 <input
@@ -153,7 +179,11 @@ const DrugsTab = ({
                     )}
                   </div>
                 ) : (
-                  <select className="form-select form-select-sm" disabled>
+                  <select
+                    className="form-select form-select-sm border-danger text-danger"
+                    style={{ borderColor: "#dc3545", color: "#dc3545" }}
+                    disabled
+                  >
                     <option value="">No Batch Available</option>
                   </select>
                 )}
@@ -171,7 +201,8 @@ const DrugsTab = ({
                   disabled={drugRows.length === 1}><i className="icofont-trash"></i></button>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -184,7 +215,6 @@ const DrugsTab = ({
         disabled={Boolean(savingTab) || isSelectedPatientPacPending}
         title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
       >
-        Save Drugs
         {savingTab === "drugs" ? (
           <>
             <span
@@ -200,6 +230,81 @@ const DrugsTab = ({
           </>
         )}
       </button>
+    </div>
+
+    <hr className="my-4" />
+
+    <div>
+      <div className="d-flex justify-content-between align-items-center mb-2">
+        <h6 className="fw-bold mb-0">
+          Saved Drugs List
+          {savedDrugsTotalItems > 0 && (
+            <span className="badge bg-secondary ms-2">{savedDrugsTotalItems}</span>
+          )}
+        </h6>
+        {loadingSavedDrugs && (
+          <small className="text-muted">
+            <span
+              className="spinner-border spinner-border-sm me-1 text-primary"
+              role="status"
+              aria-hidden="true"
+            ></span>
+            Loading...
+          </small>
+        )}
+      </div>
+
+      <div className="table-responsive">
+        <table className="table table-bordered table-hover table-sm align-middle">
+          <thead className="table-light">
+            <tr>
+              <th style={{ width: "60px" }} className="text-center">#</th>
+              <th>Drug Name</th>
+              <th style={{ width: "100px" }} className="text-center">Quantity</th>
+              <th style={{ width: "160px" }}>Batch No.</th>
+              <th style={{ width: "180px" }}>Recorded Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loadingSavedDrugs ? (
+              <tr>
+                <td colSpan="5" className="text-center py-3 text-muted">
+                  Loading saved drugs...
+                </td>
+              </tr>
+            ) : savedDrugsList && savedDrugsList.length > 0 ? (
+              savedDrugsList.map((drug, idx) => (
+                <tr key={drug.otSurgeryDrugId || `${drug.itemId}-${idx}`}>
+                  <td className="text-center">
+                    {(savedDrugsPage - 1) * DEFAULT_ITEMS_PER_PAGE + idx + 1}
+                  </td>
+                  <td className="fw-semibold">{drug.itemName || "-"}</td>
+                  <td className="text-center">{drug.quantity ?? "-"}</td>
+                  <td>{drug.batchNo || "-"}</td>
+                  <td>
+                    {drug.lastChgDate
+                      ? formatDateTimeForDisplay(drug.lastChgDate, "-")
+                      : "-"}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="5" className="text-center py-3 text-muted">
+                  No drugs recorded for this surgery yet.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <Pagination
+        totalItems={savedDrugsTotalItems}
+        itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+        currentPage={savedDrugsPage}
+        onPageChange={handleSavedDrugsPageChange}
+      />
     </div>
   </div>
 );

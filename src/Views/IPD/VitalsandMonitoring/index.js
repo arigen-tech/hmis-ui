@@ -268,7 +268,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
       const response = await getRequest(`${GET_INTAKE_OUTPUT_DETAILS}/${inpatientId}`)
       if (response && response.status === 200 && Array.isArray(response.response)) {
         const sorted = [...response.response].sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime))
-        
+
         const intakeMapped = sorted
           .filter(entry => entry.ioType === "I")
           .map(entry => {
@@ -331,7 +331,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
 
   const handleVitalsSubmit = async () => {
     const lastRow = vitalsHistory[vitalsHistory.length - 1]
-    
+
     // Check if completely empty
     if (!lastRow.temperature && !lastRow.pulse && !lastRow.bpSystolic && !lastRow.respiration && !lastRow.o2Saturation && !lastRow.pain) {
       showPopup(VITALS_FILL_ONE_WARN, "warning")
@@ -794,9 +794,16 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                               >
                                 <option value="">Select</option>
                                 <option value="0">0 - No Pain</option>
-                                <option value="1">1 - Mild</option>
-                                <option value="2">2 - Moderate</option>
-                                <option value="3">3 - Severe</option>
+                                <option value="1">1 - Minimal</option>
+                                <option value="2">2 - Mild</option>
+                                <option value="3">3 - Mild</option>
+                                <option value="4">4 - Moderate</option>
+                                <option value="5">5 - Moderate</option>
+                                <option value="6">6 - Moderate</option>
+                                <option value="7">7 - Severe</option>
+                                <option value="8">8 - Severe</option>
+                                <option value="9">9 - Very Severe</option>
+                                <option value="10">10 - Worst Pain</option>
                               </select>
                             ) : (
                               <span>{vitals.pain || "—"}</span>
@@ -952,14 +959,14 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
 
       {/* ─── ADD INTAKE/OUTPUT MODAL ─── */}
       {showAddModal && (
-        <div 
-          className="modal show d-block" 
-          tabIndex="-1" 
+        <div
+          className="modal show d-block"
+          tabIndex="-1"
           style={{
             backgroundColor: 'rgba(0,0,0,0.5)',
             zIndex: 1050,
             display: 'flex',
-            justifyContent: 'flex-end', 
+            justifyContent: 'flex-end',
             alignItems: 'center',
             paddingLeft: '5rem'
           }}
@@ -1034,10 +1041,10 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                             />
                           </td>
                           <td className="text-center">
-                          <div className="btnCenter">
-                            <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => deleteModalIntakeRow(row.id)}
-                              disabled={modalIntakeRows.length === 1}><i class="icofont-trash"></i></button>
-                          </div>
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => deleteModalIntakeRow(row.id)}
+                                disabled={modalIntakeRows.length === 1}><i class="icofont-trash"></i></button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1099,10 +1106,10 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                             />
                           </td>
                           <td className="text-center">
-                          <div className="btnCenter">
-                            <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => deleteModalOutputRow(row.id)}
-                              disabled={modalOutputRows.length === 1}><i class="icofont-trash"></i></button>
-                          </div>
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => deleteModalOutputRow(row.id)}
+                                disabled={modalOutputRows.length === 1}><i class="icofont-trash"></i></button>
+                            </div>
                           </td>
                         </tr>
                       ))}

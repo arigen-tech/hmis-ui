@@ -158,6 +158,36 @@ const OperativeTab = ({
           ))}
         </select>
       </div>
+      {operativeDetails.complication === "Yes" && (
+        <div className="col-md-6 mb-3">
+          <label className="form-label">Complication Remarks</label>
+          <textarea
+            className="form-control"
+            rows="2"
+            value={operativeDetails.complicationRemarks}
+            onChange={(e) => handleOperativeChange("complicationRemarks", e.target.value)}
+            placeholder="Describe the complication"
+          />
+        </div>
+      )}
+      <div className="col-md-6 mb-3">
+        <label className="form-label">Post Operative Notes</label>
+        <textarea
+          className="form-control"
+          rows="2"
+          value={operativeDetails.postOperativeNotes}
+          onChange={(e) => handleOperativeChange("postOperativeNotes", e.target.value)}
+        />
+      </div>
+      <div className="col-md-6 mb-3">
+        <label className="form-label">Post Operative Instructions</label>
+        <textarea
+          className="form-control"
+          rows="2"
+          value={operativeDetails.postOperativeInstructions}
+          onChange={(e) => handleOperativeChange("postOperativeInstructions", e.target.value)}
+        />
+      </div>
       <div className="col-md-6 mb-3">
         <label className="form-label">Additional Notes</label>
         <textarea
@@ -179,7 +209,6 @@ const OperativeTab = ({
         disabled={Boolean(savingTab) || isSelectedPatientPacPending}
         title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
       >
-        Save Operative Details
         {savingTab === "operative" ? (
           <>
             <span

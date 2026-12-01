@@ -91,7 +91,6 @@ const ImplantsTab = ({
         disabled={Boolean(savingTab) || isSelectedPatientPacPending}
         title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
       >
-        Save Implants
         {savingTab === "implants" ? (
           <>
             <span
