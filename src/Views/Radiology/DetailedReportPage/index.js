@@ -5,7 +5,7 @@ import DecoupledEditor from "@ckeditor/ckeditor5-build-decoupled-document";
 import Popup from "../../../Components/popup";
 import LoadingScreen from "../../../Components/Loading";
 import { getRequest, postRequest } from "../../../service/apiService";
-import { RADIOLOGY_REPORT_SAVE_URL,TEMPLATE_LIST_GET_BY_ID, RADIOLOGY_REPORT_GET_URL, REQUEST_PARAM_STATUS, STATUS_Y ,STATUS_S, RADIOLOGY_TEMPLATE_TYPE} from "../../../config/apiConfig";
+import { RADIOLOGY_REPORT_SAVE_URL,TEMPLATE_LIST_GET_BY_ID, RADIOLOGY_REPORT_GET_URL, GET_WEASIS_LAUNCH_URL_API, REQUEST_PARAM_STATUS, STATUS_Y ,STATUS_S, RADIOLOGY_TEMPLATE_TYPE} from "../../../config/apiConfig";
 import { FETCH_PACS_TEMPLATE_ERR_MSG,REPORT_SAVE_FAILED_ERR_MSG,REPORT_SAVED_SUCC_MSG, REPORT_SUBMIT_FAILED_ERR_MSG, REPORT_SUBMITTED_SUCC_MSG } from "../../../config/constants";
 
 const DetailedRadiologyReportPage = () => {
@@ -18,6 +18,7 @@ const DetailedRadiologyReportPage = () => {
   const [templateLoading, setTemplateLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [isDicomLoading, setIsDicomLoading] = useState(false);
   const [popupMessage, setPopupMessage] = useState(null);
   const [showTemplateSearch, setShowTemplateSearch] = useState(false);
 
@@ -220,8 +221,46 @@ const DetailedRadiologyReportPage = () => {
   };
 
   // Handle view study link click
-  const handleViewStudy = () => {
-    window.open(`/view-study/${investigationDetails.accessionNo}`, '_blank');
+  const handleViewStudy = async () => {
+    const uhid = formData.uhid || reportData?.uhidNo || "";
+    const orderNo = investigationDetails.accessionNo || "";
+
+    if (!uhid || !orderNo) {
+      showPopup("Missing UHID or Accession No for DICOM study.", "warning");
+      return;
+    }
+
+    try {
+      setIsDicomLoading(true);
+
+      const params = new URLSearchParams({
+        uhid,
+        orderNo,
+      });
+
+      const response = await getRequest(
+        `${GET_WEASIS_LAUNCH_URL_API}?${params.toString()}`
+      );
+
+      const payload = response?.response ?? response;
+      const weasisUrl = payload?.weasisUrl;
+
+      if (!weasisUrl) {
+        console.error("Weasis launch response missing weasisUrl:", response);
+        showPopup(
+          `No DICOM study found for ${formData.patientName || "this patient"}.`,
+          "info"
+        );
+        return;
+      }
+
+      window.open(weasisUrl, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      console.error("Error launching Weasis:", error);
+      showPopup("Failed to open DICOM study. Please try again.", "error");
+    } finally {
+      setIsDicomLoading(false);
+    }
   };
 
   return (
@@ -303,11 +342,22 @@ const DetailedRadiologyReportPage = () => {
                                   <td className="fw-bold">View Study</td>
                                   <td>
                                     <button 
+                                      type="button"
                                       className="btn btn-link p-0" 
                                       onClick={handleViewStudy}
+                                      disabled={isDicomLoading}
                                       style={{ textDecoration: 'underline' }}
                                     >
-                                      <i className="mdi mdi-file-image"></i> Click to View
+                                      {isDicomLoading ? (
+                                        <>
+                                          <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
+                                          Opening...
+                                        </>
+                                      ) : (
+                                        <>
+                                          <i className="mdi mdi-file-image"></i> Click to View
+                                        </>
+                                      )}
                                     </button>
                                   </td>
                                 </tr>
