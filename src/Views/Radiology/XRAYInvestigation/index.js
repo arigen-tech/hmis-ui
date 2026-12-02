@@ -199,7 +199,8 @@ const XRAYInvestigation = () => {
           `${CANCEL_OR_COMPLETE_RADIOLOGY_INVESTIGATION}?id=${confirmDialog.id}&status=${status}`
         );
 
-        if (response?.status === 200) {
+        const apiStatus = response?.data?.status ?? response?.status;
+        if (response?.status === 200 && (apiStatus === 200 || apiStatus === 201)) {
           showPopup(
             `Investigation ${confirmDialog.action === "complete" ? "Completed" : "Closed"} Successfully`,
             "success",
@@ -213,11 +214,19 @@ const XRAYInvestigation = () => {
             }
           );
         } else {
-          showPopup(`Failed to ${confirmDialog.action} investigation`, "error");
+          showPopup(
+            response?.data?.message || `Failed to ${confirmDialog.action} investigation`,
+            "error"
+          );
         }
       } catch (error) {
         console.error(`Error ${confirmDialog.action}ing investigation:`, error);
-        showPopup(`Failed to ${confirmDialog.action} investigation`, "error");
+        showPopup(
+          error?.response?.message ||
+            error?.message ||
+            `Failed to ${confirmDialog.action} investigation`,
+          "error"
+        );
       } finally {
         setActionLoading(false);
       }
