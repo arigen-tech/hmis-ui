@@ -546,7 +546,7 @@ const OTBookingHistory = () => {
                       }}
                     />
                   </div>
-                  <div className="col-md-2">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Status</label>
                     <select
                       className="form-select"
@@ -585,9 +585,9 @@ const OTBookingHistory = () => {
                       <th>Surgery</th>
                       <th>OT</th>
                       <th>Date / Time</th>
-                      <th>PAC</th>
-                      <th>Status</th>
-                      <th>OT Team</th>
+                      <th className="text-center">PAC</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-center">OT Team</th>
                       <th className="text-center">Actions</th>
                     </tr>
                   </thead>
@@ -602,15 +602,11 @@ const OTBookingHistory = () => {
                           <td>{item.surgeryName || item.surgery || "-"}</td>
                           <td>{item.otName || "-"}</td>
                           <td>{formatDateTime(item)}</td>
-                          <td>{getPacBadge(item)}</td>
-                          <td>{getStatusBadge(item)}</td>
+                          <td className="text-center">{getPacBadge(item)}</td>
+                          <td className="text-center">{getStatusBadge(item)}</td>
                           <td>
-                            <button
-                              className="btn btn-sm btn-info"
-                              onClick={() => handleViewTeam(item)}
-                              title="View Team"
-                            >
-                              <i className="fa fa-users"></i> View
+                            <button className="btn btn-sm btn-info d-flex align-items-center gap-1" onClick={() => handleViewTeam(item)} title="View Team">
+                              <i className="fa fa-users"></i> <span>View</span>
                             </button>
                           </td>
                           <td className="text-center">
@@ -619,20 +615,22 @@ const OTBookingHistory = () => {
                               item.statusName?.toUpperCase() === "SCHEDULED" ||
                               item.bookingStatusId === 3 ? (
                               <>
-                                <button
-                                  className="btn btn-sm btn-warning me-1"
-                                  onClick={() => openModal(item, "reschedule")}
-                                  title="Reschedule"
-                                >
-                                  <i className="fa fa-calendar"></i>
-                                </button>
-                                <button
-                                  className="btn btn-sm btn-danger"
-                                  onClick={() => openModal(item, "cancel")}
-                                  title="Cancel"
-                                >
-                                  <i className="fa fa-times"></i>
-                                </button>
+                                <div className="btnCenter gap-1">
+                                  <button
+                                    className="btn btn-sm btn-warning me-1"
+                                    onClick={() => openModal(item, "reschedule")}
+                                    title="Reschedule"
+                                  >
+                                    <i className="fa fa-calendar"></i>
+                                  </button>
+                                  <button
+                                    className="btn btn-sm btn-danger"
+                                    onClick={() => openModal(item, "cancel")}
+                                    title="Cancel"
+                                  >
+                                    <i className="fa fa-times"></i>
+                                  </button>
+                                </div>
                               </>
                             ) : (
                               <span className="text-muted">—</span>
@@ -677,9 +675,9 @@ const OTBookingHistory = () => {
           <div className="modal-dialog modal-dialog-centered modal-lg">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">
+                <h4 className="modal-title">
                   {modalAction === "reschedule" ? "Reschedule OT Booking" : "Cancel OT Booking"}
-                </h5>
+                </h4>
                 <button
                   type="button"
                   className="btn-close"
@@ -688,28 +686,31 @@ const OTBookingHistory = () => {
                 ></button>
               </div>
               <div className="modal-body">
-                <div className="row mb-2">
-                  <div className="col-md-6">
-                    <p className="mb-1">
-                      <strong>Patient:</strong> {selectedRecord.patientName} (
-                      {selectedRecord.uhidNo || selectedRecord.uhid || selectedRecord.ipNo || "-"}
-                      )
-                    </p>
-                    <p className="mb-1">
-                      <strong>Surgery:</strong> {selectedRecord.surgeryName || selectedRecord.surgery || "-"}
-                    </p>
-                  </div>
-                  <div className="col-md-6">
-                    <p className="mb-1">
-                      <strong>Current OT:</strong> {selectedRecord.otName || "-"}
-                    </p>
-                    <p className="mb-1">
-                      <strong>Current Date/Time:</strong> {formatDateTime(selectedRecord)}
-                    </p>
-                  </div>
-                </div>
 
-                <hr className="my-2" />
+                <section className="patient-card ">                  
+                  <div className="details-grid">
+                    <div className="detail-item">
+                      <span className="detail-label">Patient:</span>
+                      <span className="detail-value">{selectedRecord.patientName} (
+                      {selectedRecord.uhidNo || selectedRecord.uhid || selectedRecord.ipNo || "-"}
+                      )</span>
+                    </div>
+
+                    <div className="detail-item">
+                      <span className="detail-label">Surgery:</span>
+                      <span className="detail-value">{selectedRecord.surgeryName || selectedRecord.surgery || "-"}</span>
+                    </div>
+
+                    <div className="detail-item">
+                      <span className="detail-label">Current OT:</span>
+                      <span className="detail-value">{selectedRecord.otName || "-"}</span>
+                    </div>
+                    <div className="detail-item">
+                      <span className="detail-label">Current Date/Time:</span>
+                      <span className="detail-value">{formatDateTime(selectedRecord)}</span>
+                    </div>
+                  </div>
+                </section>
 
                 {modalAction === "reschedule" && (
                   <>
