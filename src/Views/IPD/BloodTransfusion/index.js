@@ -340,16 +340,37 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
   /*  Auto-select the patient's blood group when available             */
   /* ================================================================ */
   useEffect(() => {
-    if (!selectedPatient?.bloodGroup || bloodGroupOptions.length === 0) return
-    const match = bloodGroupOptions.find(
-      (bg) =>
-        String(bg.bloodGroupName || bg.bloodGroupCode || "")
-          .trim()
-          .toLowerCase() ===
-        String(selectedPatient.bloodGroup).trim().toLowerCase(),
+    const hasBloodGroupId =
+      selectedPatient?.bloodGroupId !== null &&
+      selectedPatient?.bloodGroupId !== undefined &&
+      selectedPatient?.bloodGroupId !== ""
+    const hasBloodGroupName = Boolean(
+      selectedPatient?.bloodGroup && String(selectedPatient.bloodGroup).trim(),
     )
-    if (match) setBloodGroupId(String(match.bloodGroupId))
-  }, [selectedPatient?.bloodGroup, bloodGroupOptions])
+
+    if (!hasBloodGroupId && !hasBloodGroupName) {
+      setBloodGroupId("")
+      return
+    }
+    if (bloodGroupOptions.length === 0) return
+
+    let match = null
+    if (hasBloodGroupId) {
+      match = bloodGroupOptions.find(
+        (bg) => Number(bg.bloodGroupId) === Number(selectedPatient.bloodGroupId),
+      )
+    }
+    if (!match && hasBloodGroupName) {
+      match = bloodGroupOptions.find(
+        (bg) =>
+          String(bg.bloodGroupName || bg.bloodGroupCode || "")
+            .trim()
+            .toLowerCase() ===
+          String(selectedPatient.bloodGroup).trim().toLowerCase(),
+      )
+    }
+    setBloodGroupId(match ? String(match.bloodGroupId) : "")
+  }, [selectedPatient?.bloodGroupId, selectedPatient?.bloodGroup, bloodGroupOptions])
 
   /* ================================================================ */
   /*  Row handlers                                                     */

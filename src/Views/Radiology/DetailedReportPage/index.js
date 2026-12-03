@@ -8,10 +8,10 @@ import { getRequest, postRequest } from "../../../service/apiService";
 import { RADIOLOGY_REPORT_SAVE_URL,TEMPLATE_LIST_GET_BY_ID, RADIOLOGY_REPORT_GET_URL, GET_WEASIS_LAUNCH_URL_API, REQUEST_PARAM_STATUS, STATUS_Y ,STATUS_S, RADIOLOGY_TEMPLATE_TYPE} from "../../../config/apiConfig";
 import { FETCH_PACS_TEMPLATE_ERR_MSG,REPORT_SAVE_FAILED_ERR_MSG,REPORT_SAVED_SUCC_MSG, REPORT_SUBMIT_FAILED_ERR_MSG, REPORT_SUBMITTED_SUCC_MSG } from "../../../config/constants";
 
-const DetailedRadiologyReportPage = () => {
+const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const reportData = location.state; // Data passed from PendingListRadiologyReport
+  const reportData = reportDataProp || location.state; // Data passed via props or router state
 
   // State for loading
   const [loading, setLoading] = useState(false);
@@ -22,16 +22,20 @@ const DetailedRadiologyReportPage = () => {
   const [popupMessage, setPopupMessage] = useState(null);
   const [showTemplateSearch, setShowTemplateSearch] = useState(false);
 
-  // Refs for CKEditor
+  // Refs for CKEditor & submit redirect timeout
   const reportEditorRef = useRef(null);
   const reportInclusionRef = useRef(null);
+  const submitTimeoutRef = useRef(null);
 
   // Form data state - populated from passed data
   const [formData, setFormData] = useState({
     // Patient Details
     uhid: reportData?.uhid || "",
     patientName: reportData?.patientName || "",
-    age: reportData?.age?.replace("Y", "").trim() || "",
+    age:
+      reportData?.age !== undefined && reportData?.age !== null
+        ? String(reportData.age).replace("Y", "").trim()
+        : "",
     gender: reportData?.gender || "",
     mobileNo: reportData?.contactNo || "",
     // Report Content
@@ -112,6 +116,11 @@ const DetailedRadiologyReportPage = () => {
     if (formData.modalityId) {
       fetchTemplateData();
     }
+    return () => {
+      if (submitTimeoutRef.current) {
+        clearTimeout(submitTimeoutRef.current);
+      }
+    };
   }, [formData.modalityId, formData.radOrderDtId]);
 
   // Filter templates based on search query
@@ -191,8 +200,8 @@ const DetailedRadiologyReportPage = () => {
       
       if (response?.status === 200 || response?.status === 201) {
         showPopup(REPORT_SUBMITTED_SUCC_MSG, "success");
-        // Optionally navigate back after successful submit
-        setTimeout(() => navigate(-1), 2000);
+        // Navigate back after successful submit
+        submitTimeoutRef.current = setTimeout(() => handleBack(true), 2000);
       } else {
         showPopup(REPORT_SUBMIT_FAILED_ERR_MSG, "error");
       }
@@ -205,8 +214,12 @@ const DetailedRadiologyReportPage = () => {
   };
 
   // Handle back
-  const handleBack = () => {
-    navigate(-1);
+  const handleBack = (shouldRefresh = false) => {
+    if (typeof onBack === "function") {
+      onBack(shouldRefresh);
+    } else {
+      navigate(-1);
+    }
   };
 
   // Show popup
@@ -270,7 +283,7 @@ const DetailedRadiologyReportPage = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between align-items-center">
               <h4 className="card-title mb-0">Detailed Radiology Report</h4>
-              <button className="btn btn-secondary" onClick={handleBack}>
+              <button type="button" className="btn btn-secondary" onClick={() => handleBack(false)}>
                 <i className="mdi mdi-arrow-left"></i> Back
               </button>
             </div>
@@ -537,7 +550,7 @@ const DetailedRadiologyReportPage = () => {
                             <button
                               type="button"
                               className="btn btn-secondary"
-                              onClick={handleBack}
+                              onClick={() => handleBack(false)}
                               disabled={saving || submitting}
                             >
                               <i className="mdi mdi-cancel"></i> Cancel

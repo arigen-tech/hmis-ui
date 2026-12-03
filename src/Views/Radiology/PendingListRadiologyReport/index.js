@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import Popup from "../../../Components/popup";
 import LoadingScreen from "../../../Components/Loading";
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { getRequest } from "../../../service/apiService";
 import { GET_MODALITY_DROPDOWN_WRT_DEPARTMENT, REQUEST_PARAM_CODE, RADIOLOGY_DEPARTMENT_CODE } from "../../../config/apiConfig";
-import { FETCH_PENDING_LIST_ERR_MSG, FETCH_PACS_TEMPLATE_ERR_MSG } from "../../../config/constants";
+import { FETCH_PENDING_LIST_ERR_MSG } from "../../../config/constants";
+import DetailedRadiologyReportPage from "../DetailedReportPage";
 
 const PendingListRadiologyReport = () => {
-  const navigate = useNavigate();
-  
   // State for data
   const [reportData, setReportData] = useState([]);
+  const [selectedReportData, setSelectedReportData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
@@ -185,33 +184,35 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Navigate to detailed report page with modalityId
+  // Open detailed report page inline without changing URL
   const handleRowClick = (item) => {
-    try {
-      // Navigate to detailed report page with all required data
-      navigate('/DetailedRadiologyReportPage', { 
-        state: { 
-          radOrderDtId: item.id,
-          accessionNo: item.accessionNo,
-          patientName: item.patientName,
-          uhid: item.uhid,
-          modalityId: item.modalityId, // Pass modalityId to fetch templates on the next page
-          modality: item.modality,
-          investigationName: item.investigationName,
-          // Pass any other required fields from the row
-          age: item.age,
-          gender: item.gender,
-          contactNo: item.contactNo,
-          orderDate: item.orderDate,
-          orderTime: item.orderTime,
-          studyDate: item.studyDate,
-          studyTime: item.studyTime,
-          department: item.department
-        } 
-      });
-    } catch (error) {
-      console.error("Error navigating to detailed report:", error);
-      showPopup(FETCH_PACS_TEMPLATE_ERR_MSG, "error");
+    setSelectedReportData({
+      radOrderDtId: item.id,
+      accessionNo: item.accessionNo,
+      patientName: item.patientName,
+      uhid: item.uhid,
+      modalityId: item.modalityId, // Pass modalityId to fetch templates on the detailed page
+      modality: item.modality,
+      investigationName: item.investigationName,
+      age: item.age,
+      gender: item.gender,
+      contactNo: item.contactNo,
+      orderDate: item.orderDate,
+      orderTime: item.orderTime,
+      studyDate: item.studyDate,
+      studyTime: item.studyTime,
+      department: item.department,
+    });
+  };
+
+  const handleBackFromDetailedReport = (shouldRefresh = false) => {
+    setSelectedReportData(null);
+    if (shouldRefresh) {
+      if (isSearchMode) {
+        fetchPendingReports(currentPage, searchPatientName, searchMobileNo, searchModalityId, true);
+      } else {
+        fetchPendingReports(currentPage, "", "", "", false);
+      }
     }
   };
 
@@ -219,6 +220,15 @@ const PendingListRadiologyReport = () => {
   const showPopup = (message, type = 'success') => {
     setPopupMessage({ message, type, onClose: () => setPopupMessage(null) });
   };
+
+  if (selectedReportData) {
+    return (
+      <DetailedRadiologyReportPage
+        reportData={selectedReportData}
+        onBack={handleBackFromDetailedReport}
+      />
+    );
+  }
 
   return (
     <div className="content-wrapper">
