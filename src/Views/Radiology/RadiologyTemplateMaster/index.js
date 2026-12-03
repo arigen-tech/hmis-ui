@@ -6,14 +6,14 @@ import LoadingScreen from "../../../Components/Loading";
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { RADIOLOGY_TEMPLATE, RADIOLOGY_DEPARTMENT_CODE, GET_MODALITY_DROPDOWN_WRT_DEPARTMENT, RADIOLOGY_TEMPLATE_TYPE } from "../../../config/apiConfig";
 import { postRequest, putRequest, getRequest } from "../../../service/apiService";
-import { 
-  ADD_PACS_TEMPLATE_SUCC_MSG, 
-  DUPLICATE_PACS_TEMPLATE, 
-  FAIL_TO_SAVE_CHANGES, 
-  FAIL_TO_UPDATE_STS, 
-  FETCH_PACS_TEMPLATE_ERR_MSG, 
+import {
+  ADD_PACS_TEMPLATE_SUCC_MSG,
+  DUPLICATE_PACS_TEMPLATE,
+  FAIL_TO_SAVE_CHANGES,
+  FAIL_TO_UPDATE_STS,
+  FETCH_PACS_TEMPLATE_ERR_MSG,
   UPDATE_PACS_TEMPLATE_SUCC_MSG,
-  FETCH_MODALITY_ERR_MSG 
+  FETCH_MODALITY_ERR_MSG
 } from "../../../config/constants";
 
 const RadiologyTemplateMaster = () => {
@@ -26,7 +26,7 @@ const RadiologyTemplateMaster = () => {
   const [confirmDialog, setConfirmDialog] = useState({ isOpen: false, templateId: null, newStatus: false });
   const [modalityDropdown, setModalityDropdown] = useState([]);
   const [templateData, setTemplateData] = useState([]);
-  
+
   // Refs for CKEditor toolbar and editor instance for Template Description
   const templateEditorRef = useRef(null);
   const templateInclusionRef = useRef(null);
@@ -68,11 +68,11 @@ const RadiologyTemplateMaster = () => {
 
 
   const stripHtmlTags = (html) => {
-  if (!html) return '';
-  const tmp = document.createElement('DIV');
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || '';
-};
+    if (!html) return '';
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+  };
 
   // Fetch radiology template data - FIXED: Changed item.templateId to item.pacsTemplateId
   const fetchRadiologyTemplateData = async (flag = 0) => {
@@ -84,8 +84,8 @@ const RadiologyTemplateMaster = () => {
           id: item.pacsTemplateId, // FIXED: Changed from item.templateId to item.pacsTemplateId
           code: item.templateCode,
           templateName: item.templateName,
-          modalityId: item.subChargecodeId,        
-          modalityName: item.subChargeCodeName,    
+          modalityId: item.subChargecodeId,
+          modalityName: item.subChargeCodeName,
           templateDescription: item.templateText,
           status: item.status,
           lastUpdated: formatDate(item.lastUpdateDate)
@@ -162,7 +162,7 @@ const RadiologyTemplateMaster = () => {
     setFormData({
       code: template.code,
       templateName: template.templateName,
-      modality: template.modalityId ? String(template.modalityId) : "",       
+      modality: template.modalityId ? String(template.modalityId) : "",
       templateDescription: template.templateDescription,
       status: template.status
     });
@@ -172,7 +172,7 @@ const RadiologyTemplateMaster = () => {
   // Handle save - FIXED: Updated the request body property names
   const handleSave = async (e) => {
     e.preventDefault();
-    
+
     try {
       setLoading(true);
 
@@ -180,7 +180,7 @@ const RadiologyTemplateMaster = () => {
       const isDuplicate = templateData.some(
         (template) =>
           (template.code.toLowerCase() === formData.code.toLowerCase() ||
-           template.templateName.toLowerCase() === formData.templateName.toLowerCase()) &&
+            template.templateName.toLowerCase() === formData.templateName.toLowerCase()) &&
           (!editingTemplate || editingTemplate.id !== template.id)
       );
 
@@ -195,7 +195,7 @@ const RadiologyTemplateMaster = () => {
 
       if (editingTemplate) {
         console.log("Updating template with ID:", editingTemplate.id); // Debug log
-        
+
         // Update existing template - FIXED: Using pacsTemplateId instead of templateId
         const response = await putRequest(`${RADIOLOGY_TEMPLATE}/update/${editingTemplate.id}`, {
           pacsTemplateId: editingTemplate.id, // FIXED: Changed from templateId to pacsTemplateId
@@ -271,10 +271,10 @@ const RadiologyTemplateMaster = () => {
             prevData.map((template) =>
               template.id === confirmDialog.templateId
                 ? {
-                    ...template,
-                    status: confirmDialog.newStatus,
-                    lastUpdated: formatDate(new Date().toISOString())
-                  }
+                  ...template,
+                  status: confirmDialog.newStatus,
+                  lastUpdated: formatDate(new Date().toISOString())
+                }
                 : template
             )
           );
@@ -310,7 +310,11 @@ const RadiologyTemplateMaster = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Radiology Template Master</h4>
+              <div class="d-flex align-items-center gap-1">
+                {showForm ? (<button class="btn-back" title="Back" onClick={handleCancel}><i class="icofont-arrow-left"></i></button>) : <></>}
+                <h4 class="card-title p-2 mb-0">Radiology Template Master</h4>
+              </div>
+              
               <div className="d-flex justify-content-between align-items-center">
                 {!showForm ? (
                   <form className="d-inline-block searchform me-4" role="search">
@@ -342,7 +346,7 @@ const RadiologyTemplateMaster = () => {
                           setShowForm(true);
                         }}
                       >
-                        <i className="mdi mdi-plus"></i> Add 
+                        <i className="mdi mdi-plus"></i> Add
                       </button>
                       <button
                         type="button"
@@ -353,13 +357,7 @@ const RadiologyTemplateMaster = () => {
                       </button>
                     </>
                   ) : (
-                    <button 
-                      type="button" 
-                      className="btn btn-secondary" 
-                      onClick={handleCancel}
-                    >
-                      <i className="mdi mdi-arrow-left"></i> Back
-                    </button>
+                    <></>
                   )}
                 </div>
               </div>
@@ -421,7 +419,7 @@ const RadiologyTemplateMaster = () => {
                 </>
               ) : (
                 <form className="forms row" onSubmit={handleSave}>
-                  <div className="form-group col-md-6">
+                  <div className="form-group col-md-4">
                     <label>Code <span className="text-danger">*</span></label>
                     <input
                       type="text"
@@ -435,7 +433,7 @@ const RadiologyTemplateMaster = () => {
                     />
                   </div>
 
-                  <div className="form-group col-md-6">
+                  <div className="form-group col-md-4">
                     <label>Template Name <span className="text-danger">*</span></label>
                     <input
                       type="text"
@@ -449,7 +447,7 @@ const RadiologyTemplateMaster = () => {
                     />
                   </div>
 
-                  <div className="form-group col-md-6 mt-2">
+                  <div className="form-group col-md-4 mt-2">
                     <label>Modality <span className="text-danger">*</span></label>
                     <select
                       className="form-control mt-1"
@@ -507,22 +505,25 @@ const RadiologyTemplateMaster = () => {
                     </div>
                   </div>
 
-                  <div className="form-group col-md-12 d-flex justify-content-end mt-4">
-                    <button 
-                      type="submit" 
-                      className="btn btn-primary me-2"
-                      disabled={!formData.code || !formData.templateName || !formData.modality || !formData.templateDescription || loading}
-                    >
-                      {loading ? "Saving..." : (editingTemplate ? 'Update' : 'Save')}
-                    </button>
-                    <button 
-                      type="button" 
-                      className="btn btn-danger" 
-                      onClick={handleCancel}
-                      disabled={loading}
-                    >
-                      Cancel
-                    </button>
+                  <div className="d-flex justify-content-between mt-4">
+                    <div className="">
+                      <button className="btn btnOutline" onClick={handleCancel}><i className="icofont-arrow-left"></i> <span>Back</span></button>
+                    </div>
+                    <div className="d-flex">
+                      <button
+                        type="button"
+                        className="btn btn-secondary me-2"
+                        onClick={handleCancel}
+                        disabled={loading}
+                      >Cancel</button>
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={!formData.code || !formData.templateName || !formData.modality || !formData.templateDescription || loading}
+                      >
+                        {loading ? "Saving..." : (editingTemplate ? 'Update' : 'Save')}
+                      </button>
+                    </div>
                   </div>
                 </form>
               )}
@@ -543,9 +544,9 @@ const RadiologyTemplateMaster = () => {
                     <div className="modal-content">
                       <div className="modal-header">
                         <h5 className="modal-title">Confirm Status Change</h5>
-                        <button 
-                          type="button" 
-                          className="btn-close" 
+                        <button
+                          type="button"
+                          className="btn-close"
                           onClick={() => handleConfirm(false)}
                           aria-label="Close"
                           disabled={loading}
@@ -557,17 +558,17 @@ const RadiologyTemplateMaster = () => {
                         </p>
                       </div>
                       <div className="modal-footer">
-                        <button 
-                          type="button" 
-                          className="btn btn-secondary" 
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
                           onClick={() => handleConfirm(false)}
                           disabled={loading}
                         >
                           Cancel
                         </button>
-                        <button 
-                          type="button" 
-                          className="btn btn-primary" 
+                        <button
+                          type="button"
+                          className="btn btn-primary"
                           onClick={() => handleConfirm(true)}
                           disabled={loading}
                         >
