@@ -246,7 +246,7 @@ const XRAYInvestigation = () => {
     <div className="content-wrapper">
       <div className="card form-card">
         <div className="card-header d-flex justify-content-between align-items-center">
-          <h4 className="card-title">XRAY Investigation</h4>
+          <h4 className="card-title mb-0">XRAY Investigation</h4>
         </div>
 
         <div className="card-body">
@@ -351,7 +351,7 @@ const XRAYInvestigation = () => {
                       <th>Modality</th>
                       <th>Investigation</th>
                       <th>Order Date/Time</th>
-                      <th>Action</th>
+                      <th className="text-center">Action</th>
                     </tr>
                   </thead>
 
@@ -369,7 +369,7 @@ const XRAYInvestigation = () => {
                           <td>{item.investigationName}</td>
                           <td>{item.orderDate} {item.orderTime}</td>
                           <td>
-                            <div className="btn-group" role="group">
+                            <div className="btn-group d-flex justify-content-center" role="group">
                               <button
                                 className="btn btn-sm btn-success me-1"
                                 onClick={() => handleCompleteClick(item)}

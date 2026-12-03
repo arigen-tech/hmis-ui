@@ -131,8 +131,8 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
               existingMembers = Array.isArray(resp)
                 ? resp
                 : Array.isArray(resp?.teamMembers)
-                ? resp.teamMembers
-                : [];
+                  ? resp.teamMembers
+                  : [];
               loadedMemberId =
                 resp?.otTeamMemberId ||
                 existingMembers[0]?.otTeamMemberId ||
@@ -262,7 +262,7 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
           userFullName: fullName,
           isPrimary:
             (role.roleCode || "").toUpperCase() === "PRIMARY_SURGEON" ||
-            roleId === 1
+              roleId === 1
               ? "Y"
               : "N",
         };
@@ -427,7 +427,7 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
       console.error("Error saving OT team members:", error);
       showPopup(
         error?.message ||
-          "Failed to save OT Team Assignment. Please try again.",
+        "Failed to save OT Team Assignment. Please try again.",
         "error"
       );
     } finally {
@@ -465,22 +465,16 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">
-                {isEditing ? "Assign OT Team" : "VIEW / Modify OT Team"}
-              </h4>
-              <button
-                className="btn btn-secondary"
-                onClick={handleCancel}
-                disabled={isSaving}
-              >
-                <i className="mdi mdi-arrow-left"></i> Back
-              </button>
+              <div class="d-flex align-items-center gap-1">
+                <button class="btn-back" title="Back" onClick={handleCancel} disabled={isSaving}><i class="icofont-arrow-left"></i></button>
+                <h4 class="card-title p-2 mb-0">{isEditing ? "Assign OT Team" : "View / Modify OT Team"}</h4>
+              </div>
             </div>
-            <div className="card-body">
+            <div className="card-body innerCard">
               {/* Patient & Surgery Details */}
               <div className="card mb-4">
                 <div className="card-header">
-                  <h5 className="mb-0">PATIENT & SURGERY DETAILS</h5>
+                  <h5 className="mb-0">Patient & Surgery Details</h5>
                 </div>
                 <div className="card-body">
                   <div className="row">
@@ -527,26 +521,21 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
                         type="text"
                         className="form-control"
                         readOnly
-                        value={`${
-                          bookingRecord.date ||
+                        value={`${bookingRecord.date ||
                           bookingRecord.preferredDate ||
                           "-"
-                        } ${
-                          bookingRecord.time || bookingRecord.preferredStartTime
-                            ? `(${
-                                bookingRecord.time ||
-                                bookingRecord.preferredStartTime
-                              }${
-                                bookingRecord.endTime ||
-                                bookingRecord.preferredEndTime
-                                  ? ` - ${
-                                      bookingRecord.endTime ||
-                                      bookingRecord.preferredEndTime
-                                    }`
-                                  : ""
-                              })`
+                          } ${bookingRecord.time || bookingRecord.preferredStartTime
+                            ? `(${bookingRecord.time ||
+                            bookingRecord.preferredStartTime
+                            }${bookingRecord.endTime ||
+                              bookingRecord.preferredEndTime
+                              ? ` - ${bookingRecord.endTime ||
+                              bookingRecord.preferredEndTime
+                              }`
+                              : ""
+                            })`
                             : ""
-                        }`.trim()}
+                          }`.trim()}
                       />
                     </div>
                   </div>
@@ -557,12 +546,12 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
                       <label className="form-label fw-bold">
                         Surgery List{" "}
                         {Array.isArray(bookingRecord.surgeries) &&
-                        bookingRecord.surgeries.length > 0
+                          bookingRecord.surgeries.length > 0
                           ? `(${bookingRecord.surgeries.length})`
                           : ""}
                       </label>
                       {Array.isArray(bookingRecord.surgeries) &&
-                      bookingRecord.surgeries.length > 0 ? (
+                        bookingRecord.surgeries.length > 0 ? (
                         <div className="table-responsive">
                           <table className="table table-bordered table-sm align-middle mb-0">
                             <thead className="table-light">
@@ -592,11 +581,10 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
                                   </td>
                                   <td>
                                     <span
-                                      className={`badge ${
-                                        surg.anesthesiaRequired === "Y"
-                                          ? "bg-warning text-dark"
-                                          : "bg-secondary"
-                                      }`}
+                                      className={`badge ${surg.anesthesiaRequired === "Y"
+                                        ? "bg-warning text-dark"
+                                        : "bg-secondary"
+                                        }`}
                                     >
                                       {surg.anesthesiaRequired === "Y"
                                         ? "Yes"
@@ -629,7 +617,7 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
               <div className="card mb-4">
                 <div className="card-header">
                   <h5 className="mb-0">
-                    {isEditing ? "ASSIGN OT TEAM" : "VIEW / MODIFY OT TEAM"}
+                    {isEditing ? "Assign OT Team" : "View / Modify OT Team"}
                   </h5>
                 </div>
                 <div className="card-body">
@@ -648,7 +636,7 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
                         const roleId = Number(role.otTeamRoleId);
                         const isPrimary =
                           (role.roleCode || "").toUpperCase() ===
-                            "PRIMARY_SURGEON" || roleId === 1;
+                          "PRIMARY_SURGEON" || roleId === 1;
 
                         const userList = getUsersForRole(role);
                         const assignment = assignedMembers[roleId] || {};
@@ -660,7 +648,7 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
 
                         return (
                           <div
-                            className="col-md-4 mb-3"
+                            className="col-md-3 mb-3"
                             key={roleId || role.roleCode}
                           >
                             <label className="form-label fw-bold">
@@ -686,8 +674,8 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
                                   {usersLoading
                                     ? "Loading users..."
                                     : userList.length === 0
-                                    ? `No ${role.roleName} users available`
-                                    : `Select ${role.roleName}`}
+                                      ? `No ${role.roleName} users available`
+                                      : `Select ${role.roleName}`}
                                 </option>
                                 {userList.map((user) => {
                                   const name = (user.fullName || "")
@@ -729,40 +717,46 @@ const OTTeamAssignment = ({ bookingRecord, onClose, onSave }) => {
                     )}
                   </div>
 
-                  {isEditing ? (
-                    <div className="d-flex justify-content-end mt-4 gap-2">
-                      <button
-                        className="btn btn-secondary"
-                        onClick={handleCancel}
-                        disabled={isSaving}
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        className="btn btn-primary"
-                        onClick={handleSave}
-                        disabled={isSaving}
-                      >
-                        {isSaving ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-2" />
-                            Saving...
-                          </>
-                        ) : (
-                          "Save Team Assignment"
-                        )}
-                      </button>
+                  <div className="d-flex justify-content-between mt-2">
+                    <div className="">
+                      <button className="btn btnOutline" onClick={handleCancel} disabled={isSaving}><i className="icofont-arrow-left"></i> <span>Back</span></button>
                     </div>
-                  ) : (
-                    <div className="d-flex justify-content-end mt-4">
-                      <button
-                        className="btn btn-primary"
-                        onClick={handleToggleEdit}
-                      >
-                        <i className="fa fa-pencil"></i> Modify Team
-                      </button>
-                    </div>
-                  )}
+
+                    {isEditing ? (
+                      <div className="d-flex gap-1">
+                        <button
+                          className="btn btn-secondary"
+                          onClick={handleCancel}
+                          disabled={isSaving}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          className="btn btn-primary"
+                          onClick={handleSave}
+                          disabled={isSaving}
+                        >
+                          {isSaving ? (
+                            <>
+                              <span className="spinner-border spinner-border-sm me-2" />
+                              Saving...
+                            </>
+                          ) : (
+                            "Save Team Assignment"
+                          )}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="">
+                        <button
+                          className="btn btn-primary"
+                          onClick={handleToggleEdit}
+                        >
+                          <i className="fa fa-pencil"></i> Modify Team
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

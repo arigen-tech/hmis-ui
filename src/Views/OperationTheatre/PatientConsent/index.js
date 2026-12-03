@@ -402,18 +402,17 @@ const PatientConsent = () => {
                                         <div className="detail-item">
                                             <span className="detail-label">Doctor Name</span>
                                             <span className="detail-value">{selectedPatient.doctorName || "-"}</span>
-                                        </div>
-
-                                        <div className="detail-item">
-                                            <span className="detail-label">Diagnosis</span>
-                                            <span className="detail-value">{selectedPatient.diagnosis || "-"}</span>
-                                        </div>
+                                        </div>                                       
 
                                         <div className="detail-item">
                                             <span className="detail-label">Admission Date / Time</span>
                                             <span className="detail-value">
                                                 {formatDateTimeForDisplay(selectedPatient.admissionDateTime, "-")}
                                             </span>
+                                        </div>
+                                        <div className="detail-item col-span-3">
+                                            <span className="detail-label">Diagnosis</span>
+                                            <span className="detail-value">{selectedPatient.diagnosis || "-"}</span>
                                         </div>
                                     </div>
                                 </section>
