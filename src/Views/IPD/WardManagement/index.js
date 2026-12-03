@@ -142,7 +142,9 @@ const WardManagement = () => {
           admissionTime: "",
           patientId: bed.patientId,
           inpatientId: bed.ipdPatientId,
-          doctorId: bed.doctorId
+          doctorId: bed.doctorId,
+          bloodGroupId: bed.bloodGroupId ?? null,
+          bloodGroup: bed.bloodGroup || null
         }))
         setPatientData(mappedBeds)
       } else {

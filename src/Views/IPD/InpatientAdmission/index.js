@@ -2,7 +2,28 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import Popup from "../../../Components/popup";
 import { getRequest, postRequestWithFormData } from "../../../service/apiService";
-import { PATIENT_FOLLOW_UP_DETAILS, MAS_COUNTRY, MAS_STATE, MAS_DISTRICT, ALL_RELATION, MAS_BLOODGROUP, MAS_WARD_CATEGORY_GET_ALL, MAS_WARDS_GET_BY_ID, MAS_BED_COUNT, MAS_ADMISSION_CATEGORY_GET_ALL, MAS_ADMISSION_TYPE_GET_ALL, MAS_ADMISSION_SOURCE_GET_ALL, MAS_PATIENT_CONDITION_GET_ALL, GET_WARD_BY_CATEGORY, GET_ROOM_BY_WARD, GET_BED_BY_ROOM, GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL, REQUEST_PARAM_DEPARTMENT_TYPE_CODE, SAVE_IPD_PATIENT_DETAILS, DOCTOR_BY_SPECIALITY, MAS_DIET_PREFERENCE_GET_ALL, GET_CURRENT_USER_PROFILE_BY_NAME, FILTER_OPD_DEPT, MAS_IPD_BILLING_TYPE, MAS_PAYMENT_MODE } from "../../../config/apiConfig";
+import { PATIENT_FOLLOW_UP_DETAILS,
+  MAS_COUNTRY, MAS_STATE, MAS_DISTRICT, 
+  ALL_RELATION, MAS_BLOODGROUP, 
+  MAS_WARD_CATEGORY_GET_ALL, 
+  MAS_WARDS_GET_BY_ID, 
+  MAS_BED_COUNT, 
+  MAS_ADMISSION_CATEGORY_GET_ALL, 
+  MAS_ADMISSION_TYPE_GET_ALL, 
+  MAS_ADMISSION_SOURCE_GET_ALL, 
+  MAS_PATIENT_CONDITION_GET_ALL, 
+  GET_WARD_BY_CATEGORY, 
+  GET_ROOM_BY_WARD, 
+  GET_BED_BY_ROOM, 
+  GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL, 
+  REQUEST_PARAM_DEPARTMENT_TYPE_CODE, 
+  SAVE_IPD_PATIENT_DETAILS, 
+  DOCTOR_BY_SPECIALITY, 
+  MAS_DIET_PREFERENCE_GET_ALL, 
+  GET_CURRENT_USER_PROFILE_BY_NAME, 
+  FILTER_OPD_DEPT, 
+  MAS_IPD_BILLING_TYPE, 
+  MAS_PAYMENT_MODE } from "../../../config/apiConfig";
 import { IPD_ADMISSION_LOAD_PATIENT_ERR, IPD_ADMISSION_CORRECT_ERRORS, IPD_ADMISSION_SAVE_SUCCESS, IPD_ADMISSION_SAVE_FAILURE } from "../../../config/constants";
 import LoadingScreen from "../../../Components/Loading";
 
@@ -266,6 +287,12 @@ const InpatientAdmission = () => {
           mobileNo: data.personal?.mobileNo || prev.mobileNo,
           age: data.personal?.age || prev.age,
           gender: data.personal?.genderName || (data.personal?.gender === 29 ? "Male" : data.personal?.gender === 30 ? "Female" : "Other") || prev.gender,
+          bloodGroup:
+            data.personal?.bloodGroupId !== null &&
+            data.personal?.bloodGroupId !== undefined &&
+            data.personal?.bloodGroupId !== ""
+              ? String(data.personal.bloodGroupId)
+              : "",
           dietPreference: data.personal?.dietPreferenceId || data.personal?.dietPreference || prev.dietPreference,
 
           patientAddress1: data.address?.address1 || prev.patientAddress1,
@@ -326,6 +353,12 @@ const InpatientAdmission = () => {
           patientData.careLevel === "Critical" ? "HDU" :
             patientData.careLevel === "ICU" ? "ICU" : prev.admissionCareType,
         // Add more auto-population as needed
+        bloodGroup:
+          patientData.bloodGroupId !== null &&
+          patientData.bloodGroupId !== undefined &&
+          patientData.bloodGroupId !== ""
+            ? String(patientData.bloodGroupId)
+            : prev.bloodGroup,
         dietPreference: patientData.dietPreferenceId || patientData.dietPreference || prev.dietPreference,
       }));
     }
@@ -1041,7 +1074,13 @@ const InpatientAdmission = () => {
       const formDataToSend = new FormData();
 
       formDataToSend.append("patientId", formData.patientId || "");
-      
+
+      if (formData.bloodGroup === null || formData.bloodGroup === undefined || formData.bloodGroup === "") {
+        formDataToSend.append("bloodGroupeId", "");
+      } else {
+        formDataToSend.append("bloodGroupeId", formData.bloodGroup);
+      }
+
       if (formData.visitId === null || formData.visitId === undefined || formData.visitId === "") {
         formDataToSend.append("visitId", "");
       } else {
