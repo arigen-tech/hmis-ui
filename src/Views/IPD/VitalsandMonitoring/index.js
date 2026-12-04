@@ -268,7 +268,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
       const response = await getRequest(`${GET_INTAKE_OUTPUT_DETAILS}/${inpatientId}`)
       if (response && response.status === 200 && Array.isArray(response.response)) {
         const sorted = [...response.response].sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime))
-        
+
         const intakeMapped = sorted
           .filter(entry => entry.ioType === "I")
           .map(entry => {
@@ -331,7 +331,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
 
   const handleVitalsSubmit = async () => {
     const lastRow = vitalsHistory[vitalsHistory.length - 1]
-    
+
     // Check if completely empty
     if (!lastRow.temperature && !lastRow.pulse && !lastRow.bpSystolic && !lastRow.respiration && !lastRow.o2Saturation && !lastRow.pain) {
       showPopup(VITALS_FILL_ONE_WARN, "warning")
@@ -556,7 +556,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
   }
 
   return (
-    <div>
+    <div className="innerCard">
       {popupMessage && (
         <Popup
           message={popupMessage.message}
@@ -576,21 +576,21 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
         <button
           className={`btn btn-sm ${activeView === "vitals" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveView("vitals")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
         >
           Vitals & Monitoring
         </button>
         <button
           className={`btn btn-sm ${activeView === "intakeOutput" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveView("intakeOutput")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
         >
           Intake & Output
         </button>
         <button
           className="btn btn-sm btn-success"
           onClick={handleOpenAddModal}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
           type="button"
         >
           + Add Intake/Output
@@ -794,9 +794,16 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                               >
                                 <option value="">Select</option>
                                 <option value="0">0 - No Pain</option>
-                                <option value="1">1 - Mild</option>
-                                <option value="2">2 - Moderate</option>
-                                <option value="3">3 - Severe</option>
+                                <option value="1">1 - Minimal</option>
+                                <option value="2">2 - Mild</option>
+                                <option value="3">3 - Mild</option>
+                                <option value="4">4 - Moderate</option>
+                                <option value="5">5 - Moderate</option>
+                                <option value="6">6 - Moderate</option>
+                                <option value="7">7 - Severe</option>
+                                <option value="8">8 - Severe</option>
+                                <option value="9">9 - Very Severe</option>
+                                <option value="10">10 - Worst Pain</option>
                               </select>
                             ) : (
                               <span>{vitals.pain || "—"}</span>
@@ -811,7 +818,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
             )}
           </div>
           <div className="d-flex gap-2 justify-content-end py-2 px-2">
-            <button className="btn btn-success btn-sm" onClick={handleVitalsSubmit} disabled={saving}>
+            <button className="btn btn-sm btn-success" onClick={handleVitalsSubmit} disabled={saving}>
               {saving ? (
                 <>
                   <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
@@ -821,7 +828,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                 "Save"
               )}
             </button>
-            <button className="btn btn-success btn-sm" onClick={handlePrintClick} disabled={isGeneratingReport}>
+            <button className="btn btn-sm btn-warning" onClick={handlePrintClick} disabled={isGeneratingReport}>
               {isGeneratingReport ? (
                 <>
                   <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
@@ -896,7 +903,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
 
           {/* Output Card */}
           <div className="card shadow-sm">
-            <div className="card-header bg-warning text-dark py-2">
+            <div className="card-header bg-warning py-2">
               <strong>Output Entry</strong>
             </div>
             <div className="card-body p-0">
@@ -952,23 +959,23 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
 
       {/* ─── ADD INTAKE/OUTPUT MODAL ─── */}
       {showAddModal && (
-        <div 
-          className="modal show d-block" 
-          tabIndex="-1" 
+        <div
+          className="modal show d-block"
+          tabIndex="-1"
           style={{
             backgroundColor: 'rgba(0,0,0,0.5)',
             zIndex: 1050,
             display: 'flex',
-            justifyContent: 'flex-end', 
+            justifyContent: 'flex-end',
             alignItems: 'center',
             paddingLeft: '5rem'
           }}
         >
           <div className="modal-dialog modal-dialog-centered modal-lg">
             <div className="modal-content">
-              <div className="modal-header bg-primary text-white">
-                <h5 className="modal-title">Add Intake / Output</h5>
-                <button type="button" className="btn-close btn-close-white" onClick={() => setShowAddModal(false)}></button>
+              <div className="modal-header bg-primary- text-white-">
+                <h4 className="modal-title fw-semibold">Add Intake / Output</h4>
+                <button type="button" className="btn-close btn-close-white-" onClick={() => setShowAddModal(false)}></button>
               </div>
               <div className="modal-body">
                 {/* Intake Section */}
@@ -986,7 +993,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                         <th style={{ width: "27%" }}>Type/Route</th>
                         <th style={{ width: "27%" }}>Item</th>
                         <th style={{ width: "23%" }}>Qty (ml)</th>
-                        <th style={{ width: "15%" }}>Action</th>
+                        <th className="text-center" style={{ width: "15%" }}>Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1034,14 +1041,10 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                             />
                           </td>
                           <td className="text-center">
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => deleteModalIntakeRow(row.id)}
-                              disabled={modalIntakeRows.length === 1}
-                            >
-                              X
-                            </button>
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => deleteModalIntakeRow(row.id)}
+                                disabled={modalIntakeRows.length === 1}><i class="icofont-trash"></i></button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1072,7 +1075,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                         <th style={{ width: "10%" }}>Sl.No</th>
                         <th style={{ width: "45%" }}>Item</th>
                         <th style={{ width: "30%" }}>Qty (ml)</th>
-                        <th style={{ width: "15%" }}>Action</th>
+                        <th className="text-center" style={{ width: "15%" }}>Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1103,14 +1106,10 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
                             />
                           </td>
                           <td className="text-center">
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => deleteModalOutputRow(row.id)}
-                              disabled={modalOutputRows.length === 1}
-                            >
-                              X
-                            </button>
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => deleteModalOutputRow(row.id)}
+                                disabled={modalOutputRows.length === 1}><i class="icofont-trash"></i></button>
+                            </div>
                           </td>
                         </tr>
                       ))}

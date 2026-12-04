@@ -307,7 +307,7 @@ const OrderTrackingReport = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header">
-                            <h4 className="card-title p-2 mb-0">ORDER TRACKING REPORT</h4>
+                            <h4 className="card-title p-2 mb-0 ps-0">Order Tracking Report</h4>
                         </div>
                         <div className="card-body">
                             <div className="row mb-4">

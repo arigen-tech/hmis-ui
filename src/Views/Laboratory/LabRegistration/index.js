@@ -1171,7 +1171,7 @@ const LabRegistration = () => {
         console.log("FINAL LAB DATA:", labData);
 
         const labResult = await postRequest(
-          `${LAB_REGISTRATION}`,labData);
+          `${LAB_REGISTRATION}`, labData);
         if (!labResult || labResult.status !== 200) {
           throw new Error(labResult?.message || "Lab registration failed.");
         }
@@ -1298,29 +1298,26 @@ const LabRegistration = () => {
   const paymentBreakdown = calculatePaymentBreakdown();
 
   return (
-    <div className="body d-flex py-3">
-      {popupMessage && (
-        <Popup
-          message={popupMessage.message}
-          type={popupMessage.type}
-          onClose={popupMessage.onClose}
-        />
-      )}
+    <>
+      <div className="content-wrapper">
+        {popupMessage && (
+          <Popup
+            message={popupMessage.message}
+            type={popupMessage.type}
+            onClose={popupMessage.onClose}
+          />
+        )}
 
-      <div className="container-fluid">
-        <div className="row align-items-center">
-          <div className="border-0 mb-4">
-            <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-              <h3 className="fw-bold mb-0">Lab Registration</h3>
-            </div>
+        <div className="card">
+          <div className="card-header">
+            <h4 class="card-title p-2 mb-0 ps-0">Lab Registration</h4>
           </div>
-        </div>
 
-        {/* Patient Personal Details */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3 border-bottom-1">
+          <div className="card-body innerCard">
+
+            {/* Patient Personal Details */}
+            <div className="card mb-3">
+              <div className="card-header py-2 border-bottom-1">
                 <h6 className="mb-0 fw-bold">Personal Details</h6>
               </div>
               <div className="card-body">
@@ -1527,10 +1524,10 @@ const LabRegistration = () => {
                             height="150"
                             style={{ display: "none" }}
                           ></canvas>
-                          <div className="mt-2">
+                          <div className="btnCamera">
                             <button
                               type="button"
-                              className="btn btn-primary me-2 mb-2"
+                              className="btn btn-primary btn-sm"
                               onClick={startCamera}
                               disabled={isCameraOn}
                             >
@@ -1539,7 +1536,7 @@ const LabRegistration = () => {
                             {isCameraOn && (
                               <button
                                 type="button"
-                                className="btn btn-success me-2 mb-2"
+                                className="btn btn-success btn-sm"
                                 onClick={capturePhoto}
                               >
                                 Take Photo
@@ -1547,7 +1544,7 @@ const LabRegistration = () => {
                             )}
                             <button
                               type="button"
-                              className="btn btn-danger mb-2"
+                              className="btn btn-danger btn-sm"
                               onClick={clearPhoto}
                             >
                               Clear Photo
@@ -1560,20 +1557,16 @@ const LabRegistration = () => {
                 </form>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Patient address */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3 border-bottom-1">
+            {/* Patient address */}
+            <div className="card mb-3">
+              <div className="card-header py-2 border-bottom-1">
                 <h6 className="mb-0 fw-bold">Patient Address</h6>
               </div>
               <div className="card-body">
                 <form>
                   <div className="row g-3">
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Address 1</label>
                       <input
                         type="text"
@@ -1584,7 +1577,7 @@ const LabRegistration = () => {
                         placeholder="Enter Address 1"
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Address 2</label>
                       <input
                         type="text"
@@ -1595,7 +1588,7 @@ const LabRegistration = () => {
                         placeholder="Enter Address 2"
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Country</label>
                       <select
                         className="form-select"
@@ -1614,7 +1607,7 @@ const LabRegistration = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">State</label>
                       <select
                         className="form-select"
@@ -1633,7 +1626,7 @@ const LabRegistration = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">District</label>
                       <select
                         className="form-select"
@@ -1651,7 +1644,7 @@ const LabRegistration = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">City</label>
                       <input
                         type="text"
@@ -1662,7 +1655,7 @@ const LabRegistration = () => {
                         placeholder="Enter City"
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Pin Code</label>
                       <input
                         type="text"
@@ -1685,20 +1678,16 @@ const LabRegistration = () => {
                 </form>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* NOK Details */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3 border-bottom-1">
+            {/* NOK Details */}
+            <div className="card mb-3">
+              <div className="card-header py-2 border-bottom-1">
                 <h6 className="mb-0 fw-bold">NOK Details</h6>
               </div>
               <div className="card-body">
                 <form>
                   <div className="row g-3">
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">First Name</label>
                       <input
                         type="text"
@@ -1709,7 +1698,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Middle Name</label>
                       <input
                         type="text"
@@ -1720,7 +1709,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Last Name</label>
                       <input
                         type="text"
@@ -1731,7 +1720,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Email</label>
                       <input
                         type="email"
@@ -1742,7 +1731,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Mobile No.</label>
                       <input
                         type="text"
@@ -1762,7 +1751,7 @@ const LabRegistration = () => {
                         </div>
                       )}
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Address 1</label>
                       <input
                         type="text"
@@ -1773,7 +1762,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Address 2</label>
                       <input
                         type="text"
@@ -1784,7 +1773,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Country</label>
                       <select
                         className="form-select"
@@ -1803,7 +1792,7 @@ const LabRegistration = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">State</label>
                       <select
                         className="form-select"
@@ -1822,7 +1811,7 @@ const LabRegistration = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">District</label>
                       <select
                         className="form-select"
@@ -1840,7 +1829,7 @@ const LabRegistration = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">City</label>
                       <input
                         type="text"
@@ -1851,7 +1840,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Pin Code</label>
                       <input
                         type="text"
@@ -1876,20 +1865,17 @@ const LabRegistration = () => {
                 </form>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Emergency Contact Details Section */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3 border-bottom-1">
+            {/* Emergency Contact Details Section */}
+
+            <div className="card mb-3">
+              <div className="card-header py-2 border-bottom-1">
                 <h6 className="mb-0 fw-bold">Emergency Contact Details</h6>
               </div>
               <div className="card-body">
                 <form>
                   <div className="row g-3">
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">First Name</label>
                       <input
                         type="text"
@@ -1900,7 +1886,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Last Name</label>
                       <input
                         type="text"
@@ -1911,7 +1897,7 @@ const LabRegistration = () => {
                         onChange={handleChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Mobile No.</label>
                       <input
                         type="text"
@@ -1936,14 +1922,11 @@ const LabRegistration = () => {
                 </form>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Lab Investigation/Package Details */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header border-bottom-1 py-3">
+
+            {/* Lab Investigation/Package Details */}
+            <div className="card mb-3">
+              <div className="card-header border-bottom-1 py-2">
                 <h6 className="fw-bold mb-0">
                   {formData.type === "investigation"
                     ? "Investigation Details"
@@ -1951,7 +1934,7 @@ const LabRegistration = () => {
                 </h6>
               </div>
               <div className="card-body">
-                <div className="mb-3">
+                <div className="d-flex mb-3">
                   <div className="form-check form-check-inline">
                     <input
                       className="form-check-input"
@@ -1999,7 +1982,7 @@ const LabRegistration = () => {
                       </th>
                       <th>Discount Amount</th>
                       <th>Net Amount</th>
-                      <th>Action</th>
+                      <th className="text-center">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2076,159 +2059,24 @@ const LabRegistration = () => {
                                   >
                                     {formData.type === "investigation"
                                       ? investigationItems
-                                          .filter((item) =>
-                                            item.investigationName
-                                              .toLowerCase()
-                                              .includes(row.name.toLowerCase()),
-                                          )
-                                          .map((item, i) => {
-                                            const hasDiscount =
-                                              item.disc && item.disc > 0;
-                                            const displayPrice =
-                                              item.price || 0;
-                                            const discountAmount = hasDiscount
-                                              ? item.disc
-                                              : 0;
-                                            const finalPrice = hasDiscount
-                                              ? displayPrice - discountAmount
-                                              : displayPrice;
+                                        .filter((item) =>
+                                          item.investigationName
+                                            .toLowerCase()
+                                            .includes(row.name.toLowerCase()),
+                                        )
+                                        .map((item, i) => {
+                                          const hasDiscount =
+                                            item.disc && item.disc > 0;
+                                          const displayPrice =
+                                            item.price || 0;
+                                          const discountAmount = hasDiscount
+                                            ? item.disc
+                                            : 0;
+                                          const finalPrice = hasDiscount
+                                            ? displayPrice - discountAmount
+                                            : displayPrice;
 
-                                            return (
-                                              <li
-                                                key={i}
-                                                className="list-group-item list-group-item-action"
-                                                style={{
-                                                  backgroundColor: "#e3e8e6",
-                                                  cursor: "pointer",
-                                                }}
-                                                onClick={() => {
-                                                  const currentRowDate =
-                                                    row.date ||
-                                                    new Date()
-                                                      .toISOString()
-                                                      .split("T")[0];
-
-                                                  if (
-                                                    isInvestigationInSelectedPackages(
-                                                      item.investigationId,
-                                                      currentRowDate,
-                                                    )
-                                                  ) {
-                                                    showPopup(
-                                                      DUPLICATE_INV_INCLUDE_PACKAGE,
-                                                      "warning",
-                                                    );
-                                                    return;
-                                                  }
-
-                                                  if (
-                                                    isInvestigationAlreadySelected(
-                                                      item.investigationId,
-                                                      currentRowDate,
-                                                    )
-                                                  ) {
-                                                    showPopup(
-                                                      DUPLICATE_INV_INCLUDE_PACKAGE,
-                                                      "warning",
-                                                    );
-                                                    return;
-                                                  }
-                                                  if (
-                                                    item.price === null ||
-                                                    item.price === 0 ||
-                                                    item.price === "0"
-                                                  ) {
-                                                    showPopup(
-                                                      INV_PRICE_WARNING_MSG,
-                                                      "warning",
-                                                    );
-                                                  } else {
-                                                    const hasDiscount =
-                                                      item.disc &&
-                                                      item.disc > 0;
-                                                    const displayPrice =
-                                                      item.price || 0;
-                                                    const discountAmount =
-                                                      hasDiscount
-                                                        ? item.disc
-                                                        : 0;
-                                                    const finalPrice =
-                                                      hasDiscount
-                                                        ? displayPrice -
-                                                          discountAmount
-                                                        : displayPrice;
-
-                                                    handleRowChange(
-                                                      index,
-                                                      "name",
-                                                      item.investigationName,
-                                                    );
-                                                    handleRowChange(
-                                                      index,
-                                                      "itemId",
-                                                      item.investigationId,
-                                                    );
-                                                    handleRowChange(
-                                                      index,
-                                                      "originalAmount",
-                                                      displayPrice,
-                                                    );
-                                                    handleRowChange(
-                                                      index,
-                                                      "discountAmount",
-                                                      discountAmount,
-                                                    );
-                                                    handleRowChange(
-                                                      index,
-                                                      "netAmount",
-                                                      finalPrice,
-                                                    );
-                                                    handleRowChange(
-                                                      index,
-                                                      "type",
-                                                      formData.type,
-                                                    );
-                                                    setActiveRowIndex(null);
-                                                  }
-                                                }}
-                                              >
-                                                <div>
-                                                  <strong>
-                                                    {item.investigationName}
-                                                  </strong>
-                                                  <div className="d-flex justify-content-between">
-                                                    <span>
-                                                      {item.price === null
-                                                        ? "Price not configured"
-                                                        : `₹${finalPrice.toFixed(2)}`}
-                                                    </span>
-                                                    {hasDiscount && (
-                                                      <span className="text-success">
-                                                        (Discount: ₹
-                                                        {discountAmount.toFixed(
-                                                          2,
-                                                        )}
-                                                        )
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                  {item.investigationType && (
-                                                    <small className="text-muted">
-                                                      Type:{" "}
-                                                      {item.investigationType}
-                                                    </small>
-                                                  )}
-                                                </div>
-                                              </li>
-                                            );
-                                          })
-                                      : packageItems
-                                          .filter((item) =>
-                                            item.packName
-                                              .toLowerCase()
-                                              .includes(row.name.toLowerCase()),
-                                          )
-                                          .map((item, i) => (
+                                          return (
                                             <li
                                               key={i}
                                               className="list-group-item list-group-item-action"
@@ -2236,59 +2084,245 @@ const LabRegistration = () => {
                                                 backgroundColor: "#e3e8e6",
                                                 cursor: "pointer",
                                               }}
-                                              onClick={async () => {
+                                              onClick={() => {
                                                 const currentRowDate =
                                                   row.date ||
                                                   new Date()
                                                     .toISOString()
                                                     .split("T")[0];
 
-                                                // Check for duplicate package
                                                 if (
-                                                  isPackageAlreadySelected(
-                                                    item.packageId,
+                                                  isInvestigationInSelectedPackages(
+                                                    item.investigationId,
                                                     currentRowDate,
                                                   )
                                                 ) {
                                                   showPopup(
-                                                    DUPLICATE_PACKAGE_WARN_MSG,
+                                                    DUPLICATE_INV_INCLUDE_PACKAGE,
                                                     "warning",
                                                   );
                                                   return;
                                                 }
 
-                                                const priceDetails =
-                                                  await fetchPackagePrice(
-                                                    item.packName,
-                                                  );
                                                 if (
-                                                  !priceDetails ||
-                                                  !priceDetails.actualCost
+                                                  isInvestigationAlreadySelected(
+                                                    item.investigationId,
+                                                    currentRowDate,
+                                                  )
                                                 ) {
                                                   showPopup(
-                                                    PACKAGE_PRICE_WARNING_MSG,
+                                                    DUPLICATE_INV_INCLUDE_PACKAGE,
                                                     "warning",
                                                   );
                                                   return;
                                                 }
-
-                                                const investigationIds =
-                                                  await getInvestigationIdsFromPackage(
-                                                    item.packageId,
-                                                    item.packName,
+                                                if (
+                                                  item.price === null ||
+                                                  item.price === 0 ||
+                                                  item.price === "0"
+                                                ) {
+                                                  showPopup(
+                                                    INV_PRICE_WARNING_MSG,
+                                                    "warning",
                                                   );
+                                                } else {
+                                                  const hasDiscount =
+                                                    item.disc &&
+                                                    item.disc > 0;
+                                                  const displayPrice =
+                                                    item.price || 0;
+                                                  const discountAmount =
+                                                    hasDiscount
+                                                      ? item.disc
+                                                      : 0;
+                                                  const finalPrice =
+                                                    hasDiscount
+                                                      ? displayPrice -
+                                                      discountAmount
+                                                      : displayPrice;
 
-                                                // Check if investigations in this package are already selected individually FOR THE SAME DATE
-                                                const alreadySelectedInvestigations =
-                                                  [];
-                                                investigationIds.forEach(
-                                                  (invId) => {
-                                                    if (
-                                                      isInvestigationAlreadySelected(
-                                                        invId,
-                                                        currentRowDate,
+                                                  handleRowChange(
+                                                    index,
+                                                    "name",
+                                                    item.investigationName,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "itemId",
+                                                    item.investigationId,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "originalAmount",
+                                                    displayPrice,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "discountAmount",
+                                                    discountAmount,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "netAmount",
+                                                    finalPrice,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "type",
+                                                    formData.type,
+                                                  );
+                                                  setActiveRowIndex(null);
+                                                }
+                                              }}
+                                            >
+                                              <div>
+                                                <strong>
+                                                  {item.investigationName}
+                                                </strong>
+                                                <div className="d-flex justify-content-between">
+                                                  <span>
+                                                    {item.price === null
+                                                      ? "Price not configured"
+                                                      : `₹${finalPrice.toFixed(2)}`}
+                                                  </span>
+                                                  {hasDiscount && (
+                                                    <span className="text-success">
+                                                      (Discount: ₹
+                                                      {discountAmount.toFixed(
+                                                        2,
+                                                      )}
                                                       )
-                                                    ) {
+                                                    </span>
+                                                  )}
+                                                </div>
+                                                {item.investigationType && (
+                                                  <small className="text-muted">
+                                                    Type:{" "}
+                                                    {item.investigationType}
+                                                  </small>
+                                                )}
+                                              </div>
+                                            </li>
+                                          );
+                                        })
+                                      : packageItems
+                                        .filter((item) =>
+                                          item.packName
+                                            .toLowerCase()
+                                            .includes(row.name.toLowerCase()),
+                                        )
+                                        .map((item, i) => (
+                                          <li
+                                            key={i}
+                                            className="list-group-item list-group-item-action"
+                                            style={{
+                                              backgroundColor: "#e3e8e6",
+                                              cursor: "pointer",
+                                            }}
+                                            onClick={async () => {
+                                              const currentRowDate =
+                                                row.date ||
+                                                new Date()
+                                                  .toISOString()
+                                                  .split("T")[0];
+
+                                              // Check for duplicate package
+                                              if (
+                                                isPackageAlreadySelected(
+                                                  item.packageId,
+                                                  currentRowDate,
+                                                )
+                                              ) {
+                                                showPopup(
+                                                  DUPLICATE_PACKAGE_WARN_MSG,
+                                                  "warning",
+                                                );
+                                                return;
+                                              }
+
+                                              const priceDetails =
+                                                await fetchPackagePrice(
+                                                  item.packName,
+                                                );
+                                              if (
+                                                !priceDetails ||
+                                                !priceDetails.actualCost
+                                              ) {
+                                                showPopup(
+                                                  PACKAGE_PRICE_WARNING_MSG,
+                                                  "warning",
+                                                );
+                                                return;
+                                              }
+
+                                              const investigationIds =
+                                                await getInvestigationIdsFromPackage(
+                                                  item.packageId,
+                                                  item.packName,
+                                                );
+
+                                              // Check if investigations in this package are already selected individually FOR THE SAME DATE
+                                              const alreadySelectedInvestigations =
+                                                [];
+                                              investigationIds.forEach(
+                                                (invId) => {
+                                                  if (
+                                                    isInvestigationAlreadySelected(
+                                                      invId,
+                                                      currentRowDate,
+                                                    )
+                                                  ) {
+                                                    const invItem =
+                                                      investigationItems.find(
+                                                        (inv) =>
+                                                          inv.investigationId ===
+                                                          invId,
+                                                      );
+                                                    if (invItem) {
+                                                      alreadySelectedInvestigations.push(
+                                                        invItem.investigationName,
+                                                      );
+                                                    }
+                                                  }
+                                                },
+                                              );
+
+                                              if (
+                                                alreadySelectedInvestigations.length >
+                                                0
+                                              ) {
+                                                showPopup(
+                                                  `${DUPLICATE_PACKAGE_WRT_INV}\n\nDuplicate investigations: ${alreadySelectedInvestigations.join(", ")}`,
+                                                  "warning",
+                                                );
+                                                return;
+                                              }
+
+                                              // Check if investigations in this package are already in other packages FOR THE SAME DATE
+                                              const alreadyInOtherPackage =
+                                                [];
+                                              investigationIds.forEach(
+                                                (invId) => {
+                                                  if (
+                                                    isInvestigationInSelectedPackages(
+                                                      invId,
+                                                      currentRowDate,
+                                                    )
+                                                  ) {
+                                                    const containingPackage =
+                                                      formData.rows.find(
+                                                        (row, idx) =>
+                                                          checkedRows[idx] &&
+                                                          row.type ===
+                                                          "package" &&
+                                                          row.investigationIds &&
+                                                          row.investigationIds.includes(
+                                                            invId,
+                                                          ) &&
+                                                          row.date ===
+                                                          currentRowDate,
+                                                      );
+                                                    if (containingPackage) {
                                                       const invItem =
                                                         investigationItems.find(
                                                           (inv) =>
@@ -2296,128 +2330,77 @@ const LabRegistration = () => {
                                                             invId,
                                                         );
                                                       if (invItem) {
-                                                        alreadySelectedInvestigations.push(
-                                                          invItem.investigationName,
+                                                        alreadyInOtherPackage.push(
+                                                          `${invItem.investigationName} (in package: ${containingPackage.name})`,
                                                         );
                                                       }
                                                     }
-                                                  },
-                                                );
+                                                  }
+                                                },
+                                              );
 
-                                                if (
-                                                  alreadySelectedInvestigations.length >
-                                                  0
-                                                ) {
-                                                  showPopup(
-                                                    `${DUPLICATE_PACKAGE_WRT_INV}\n\nDuplicate investigations: ${alreadySelectedInvestigations.join(", ")}`,
-                                                    "warning",
-                                                  );
-                                                  return;
-                                                }
+                                              if (
+                                                alreadyInOtherPackage.length >
+                                                0
+                                              ) {
+                                                showPopup(
+                                                  `${COMMON_INV_IN_PACKAGES}\n\nInvestigations already in packages: ${alreadyInOtherPackage.join(", ")}`,
+                                                  "warning",
+                                                );
+                                                return;
+                                              }
 
-                                                // Check if investigations in this package are already in other packages FOR THE SAME DATE
-                                                const alreadyInOtherPackage =
-                                                  [];
-                                                investigationIds.forEach(
-                                                  (invId) => {
-                                                    if (
-                                                      isInvestigationInSelectedPackages(
-                                                        invId,
-                                                        currentRowDate,
-                                                      )
-                                                    ) {
-                                                      const containingPackage =
-                                                        formData.rows.find(
-                                                          (row, idx) =>
-                                                            checkedRows[idx] &&
-                                                            row.type ===
-                                                              "package" &&
-                                                            row.investigationIds &&
-                                                            row.investigationIds.includes(
-                                                              invId,
-                                                            ) &&
-                                                            row.date ===
-                                                              currentRowDate,
-                                                        );
-                                                      if (containingPackage) {
-                                                        const invItem =
-                                                          investigationItems.find(
-                                                            (inv) =>
-                                                              inv.investigationId ===
-                                                              invId,
-                                                          );
-                                                        if (invItem) {
-                                                          alreadyInOtherPackage.push(
-                                                            `${invItem.investigationName} (in package: ${containingPackage.name})`,
-                                                          );
-                                                        }
-                                                      }
-                                                    }
-                                                  },
-                                                );
-
-                                                if (
-                                                  alreadyInOtherPackage.length >
-                                                  0
-                                                ) {
-                                                  showPopup(
-                                                    `${COMMON_INV_IN_PACKAGES}\n\nInvestigations already in packages: ${alreadyInOtherPackage.join(", ")}`,
-                                                    "warning",
-                                                  );
-                                                  return;
-                                                }
-
-                                                handleRowChange(
-                                                  index,
-                                                  "name",
-                                                  item.packName,
-                                                );
-                                                handleRowChange(
-                                                  index,
-                                                  "itemId",
-                                                  item.packageId ||
-                                                    priceDetails.packId,
-                                                );
-                                                handleRowChange(
-                                                  index,
-                                                  "originalAmount",
-                                                  priceDetails.baseCost ||
-                                                    priceDetails.actualCost,
-                                                );
-                                                handleRowChange(
-                                                  index,
-                                                  "discountAmount",
-                                                  priceDetails.disc || 0,
-                                                );
-                                                handleRowChange(
-                                                  index,
-                                                  "netAmount",
-                                                  priceDetails.actualCost,
-                                                );
-                                                handleRowChange(
-                                                  index,
-                                                  "type",
-                                                  formData.type,
-                                                );
-                                                handleRowChange(
-                                                  index,
-                                                  "investigationIds",
-                                                  investigationIds,
-                                                );
-                                                setActiveRowIndex(null);
-                                              }}
-                                            >
-                                              <div>
-                                                <strong>{item.packName}</strong>
-                                                <div className="d-flex justify-content-between">
-                                                  <span>
-                                                    ₹
-                                                    {item.actualCost.toFixed(2)}
-                                                  </span>
-                                                </div>
+                                              handleRowChange(
+                                                index,
+                                                "name",
+                                                item.packName,
+                                              );
+                                              handleRowChange(
+                                                index,
+                                                "itemId",
+                                                item.packageId ||
+                                                priceDetails.packId,
+                                              );
+                                              handleRowChange(
+                                                index,
+                                                "originalAmount",
+                                                priceDetails.baseCost ||
+                                                priceDetails.actualCost,
+                                              );
+                                              handleRowChange(
+                                                index,
+                                                "discountAmount",
+                                                priceDetails.disc || 0,
+                                              );
+                                              handleRowChange(
+                                                index,
+                                                "netAmount",
+                                                priceDetails.actualCost,
+                                              );
+                                              handleRowChange(
+                                                index,
+                                                "type",
+                                                formData.type,
+                                              );
+                                              handleRowChange(
+                                                index,
+                                                "investigationIds",
+                                                investigationIds,
+                                              );
+                                              setActiveRowIndex(null);
+                                            }}
+                                          >
+                                            <div>
+                                              <strong>{item.packName}</strong>
+                                              <div className="d-flex justify-content-between">
+                                                <span>
+                                                  ₹
+                                                  {item.actualCost.toFixed(2)}
+                                                </span>
                                               </div>
-                                            </li>
-                                          ))}
+                                            </div>
+                                          </li>
+                                        ))}
                                   </ul>
                                 )}
                             </div>
@@ -2477,15 +2460,9 @@ const LabRegistration = () => {
                         </td>
                         <td>
                           <div className="d-flex align-item-center gap-2">
-                            <div className="form-check form-check-muted m-0"></div>
-                            <button
-                              type="button"
-                              className="btn btn-danger"
-                              onClick={() => removeRow(index)}
-                              disabled={formData.rows.length === 1}
-                            >
-                              <i className="icofont-close"></i>
-                            </button>
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeRow(index)} disabled={formData.rows.length === 1}><i class="icofont-trash"></i></button>
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -2520,23 +2497,11 @@ const LabRegistration = () => {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Enhanced Payment Summary Section */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div
-              className="card shadow mb-3"
-              style={{
-                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                border: "none",
-              }}
-            >
-              <div
-                className="card-header py-3 text-white"
-                style={{ background: "rgba(255,255,255,0.1)", border: "none" }}
-              >
+
+            {/* Enhanced Payment Summary Section */}
+            <div className="card mb-3">
+              <div className="card-header py-3 text-white" style={{ background: "rgba(255,255,255,0.1)", border: "none" }}>
                 <div className="d-flex align-items-center gap-3">
                   <div
                     className="p-2 bg-white rounded"
@@ -2546,7 +2511,7 @@ const LabRegistration = () => {
                   </div>
                   <div>
                     <h5 className="mb-0 fw-bold text-white">Payment Summary</h5>
-                    <small className="text-white" style={{ opacity: 0.8 }}>
+                    <small className="text-white" style={{ opacity: 0.8, fontSize:"12px" }}>
                       {paymentBreakdown.itemCount} item
                       {paymentBreakdown.itemCount !== 1 ? "s" : ""} selected
                     </small>
@@ -2554,26 +2519,23 @@ const LabRegistration = () => {
                 </div>
               </div>
               <div className="card-body text-white">
-                <div className="row g-3 mb-4">
+                <div className="row g-3 mb-3">
                   <div className="col-md-3">
                     <div
                       className="card h-100"
                       style={{
-                        background: "rgba(255,255,255,0.15)",
-                        border: "1px solid rgba(255,255,255,0.2)",
-                      }}
+                          background: "#e8f1ff",
+                          border: "1px solid #d6e5ff",
+                        }}
                     >
                       <div className="card-body text-center">
                         <div className="mb-2">
-                          <i
-                            className="fa fa-receipt fa-2x text-white"
-                            style={{ opacity: 0.8 }}
-                          ></i>
+                          <i class="icofont-wallet fa-2x" style={{ color: "#2864bd" }}></i>
                         </div>
-                        <h6 className="card-title text-white mb-1">
+                        <h6 className="card-title mb-1">
                           Total Amount
                         </h6>
-                        <h4 className="text-white fw-bold">
+                        <h4 className="fw-bold text-primary">
                           ₹{paymentBreakdown.totalOriginalAmount}
                         </h4>
                       </div>
@@ -2584,15 +2546,16 @@ const LabRegistration = () => {
                     <div
                       className="card h-100"
                       style={{
-                        background: "rgba(40,167,69,0.2)",
-                        border: "1px solid rgba(40,167,69,0.3)",
-                      }}
+                          background: "#d9f0df",
+                          border: "1px solid #9bd7ad",
+                          color: "#176b43"
+                        }}
                     >
                       <div className="card-body text-center">
                         <div className="mb-2">
                           <i className="fa fa-percent fa-2x text-success"></i>
                         </div>
-                        <h6 className="card-title text-white mb-1">
+                        <h6 className="card-title mb-1">
                           Total Discount
                         </h6>
                         <h4 className="text-success fw-bold">
@@ -2613,12 +2576,12 @@ const LabRegistration = () => {
                       >
                         <div className="card-body text-center">
                           <div className="mb-2">
-                            <i className="fa fa-file-invoice fa-2x text-warning"></i>
+                            <i className="icofont-file-alt fa-2x" style={{color:"#D97706"}}></i>
                           </div>
-                          <h6 className="card-title text-white mb-1">
+                          <h6 className="card-title mb-1">
                             Tax ({paymentBreakdown.gstPercent}% GST)
                           </h6>
-                          <h4 className="text-warning fw-bold">
+                          <h4 className="fw-bold" style={{color:"#D97706"}}>
                             ₹{paymentBreakdown.totalGstAmount}
                           </h4>
                         </div>
@@ -2650,15 +2613,8 @@ const LabRegistration = () => {
                   </div>
                 </div>
 
-                <div
-                  className="card"
-                  style={{
-                    background: "rgba(255,255,255,0.95)",
-                    border: "none",
-                  }}
-                >
-                  <div className="card-body">
-                    <h6 className="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                <div className="">
+                    <h6 className="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
                       <i className="fa fa-list-alt text-primary"></i>
                       Payment Breakdown
                     </h6>
@@ -2700,7 +2656,7 @@ const LabRegistration = () => {
                             </span>
                           </div>
                         )}
-                        <div className="d-flex justify-content-between py-3 border-top">
+                        <div className="d-flex justify-content-between py-3 border-top pb-0">
                           <span className="h5 fw-bold text-dark">
                             Total Payable
                           </span>
@@ -2711,16 +2667,16 @@ const LabRegistration = () => {
                       </div>
                       <div className="col-md-4">
                         <div className="d-flex flex-wrap gap-2">
-                          <span className="badge bg-secondary px-3 py-2">
+                          <span className="badge bg-secondary px-3 py-2 fs-12">
                             {paymentBreakdown.itemCount} Items Selected
                           </span>
                           {Number(paymentBreakdown.totalDiscountAmount) > 0 && (
-                            <span className="badge bg-success px-3 py-2">
+                            <span className="badge bg-success px-3 py-2 fs-12">
                               Discount Applied
                             </span>
                           )}
                           {paymentBreakdown.gstApplicable && (
-                            <span className="badge bg-info px-3 py-2">
+                            <span className="badge bg-info px-3 py-2 fs-12">
                               GST Included
                             </span>
                           )}
@@ -2728,67 +2684,76 @@ const LabRegistration = () => {
                       </div>
                     </div>
                   </div>
-                </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Submit and Reset Buttons */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-body">
-                <div className="row g-3">
-                  <div className="mt-4">
-                    <button
-                      type="button"
-                      className="btn btn-primary me-2"
-                      disabled={isSubmitting || isDuplicatePatient}
-                      onClick={async () => {
-                        const missingFields = getMissingMandatoryFields();
-                        if (isSubmitting) return;
-                        if (missingFields.length > 0) {
-                          showPopup(MISSING_MANDOTORY_FIELD_MSG, "warning");
-                          return;
-                        }
-                        try {
-                          console.log("Pay Now button clicked");
-                          await handleSubmit(true);
-                        } catch (error) {
-                          console.error("Error in payment flow:", error);
-                        }
-                      }}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" />
-                          {labBillingEnabled ? "Paying..." : "Booking..."}
-                        </>
-                      ) : (
-                        <>
-                          <i className="fa fa-credit-card me-1"></i>
-                          {labBillingEnabled
-                            ? `Pay Now - ₹${paymentBreakdown.finalAmount}`
-                            : "Register & Book"}
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={handleReset}
-                    >
-                      Reset
-                    </button>
-                  </div>
-                </div>
-              </div>
+
+            {/* Submit and Reset Buttons */}
+            <div className="d-flex justify-content-end">
+              <button type="button" className="btn btn-secondary me-2" onClick={handleReset}>Reset</button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={isSubmitting || isDuplicatePatient}
+                onClick={async () => {
+                  const missingFields = getMissingMandatoryFields();
+                  if (isSubmitting) return;
+                  if (missingFields.length > 0) {
+                    showPopup(MISSING_MANDOTORY_FIELD_MSG, "warning");
+                    return;
+                  }
+                  try {
+                    console.log("Pay Now button clicked");
+                    await handleSubmit(true);
+                  } catch (error) {
+                    console.error("Error in payment flow:", error);
+                  }
+                }}
+              >
+                {isSubmitting ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" />
+                    {labBillingEnabled ? "Paying..." : "Booking..."}
+                  </>
+                ) : (
+                  <>
+                    <i className="fa fa-credit-card me-1"></i>
+                    {labBillingEnabled
+                      ? `Pay Now - ₹${paymentBreakdown.finalAmount}`
+                      : "Register & Book"}
+                  </>
+                )}
+              </button>
+
             </div>
+
+
           </div>
         </div>
       </div>
-    </div>
+
+      <style>
+        {`
+          .fs-12 {
+            font-size: 12px;
+          }
+          .btnCamera{
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px
+          }
+          .btnCamera button{
+            width: 48%
+          }
+          .img-fluid{
+            border-radius: 8px;
+          }
+
+        `}
+      </style>
+    </>
   );
 };
 

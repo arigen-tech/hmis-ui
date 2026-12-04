@@ -1,6 +1,15 @@
-import { useState } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import Swal from "sweetalert2"
-import { formatDateForDisplay } from "../../../utils/dateUtils"
+import { formatDateForDisplay, formatDateTimeForDisplay } from "../../../utils/dateUtils"
+import { getRequest, putRequest } from "../../../service/apiService"
+import {
+  MAS_ANAESTHESIA_TYPE,
+  MAS_ASA_GRADE,
+  OT_BOOKING_HISTORY,
+  OT_TEAM_MEMBER,
+  SENT_TO_OT,
+  SURGERY_ANAESTHESIA,
+} from "../../../config/apiConfig"
 
 // ─── STATUS FLOW ─────────────────────────────────────────────
 // Scheduled → Sent to OT → Received in OT → In Recovery / PACU → Sent to Ward/ICU → Reported to Ward
@@ -14,39 +23,225 @@ const OT_STATUS = {
   REPORTED_TO_WARD: "Reported to Ward"
 }
 
-// ─── DUMMY BOOKING DATA ─────────────────────────────────────
-const DUMMY_BOOKING = {
-  surgery: "Total Knee Replacement",
-  surgeryType: "Orthopaedic Surgery",
-  majorMinor: "Major",
-  surgeon: "Dr. Sharma",
-  otRoom: "Main OT-01",
-  surgeryDate: "20-Aug-2026",
-  scheduledTime: "10:00 AM - 12:00 PM",
-  priority: "Elective",
-  otStatus: "SCHEDULED"
-}
-
-const DUMMY_ANAESTHESIA = {
-  anaesthesiaType: "Spinal Anaesthesia",
-  anaesthetist: "Dr. Kumar",
-  anaesthesiaStatus: "Cleared",
-  instructions: [
-    "Keep patient NPO after 12:00 midnight",
-    "Ensure IV access",
-    "Review latest CBC and coagulation profile",
-    "Arrange one unit PRBC if required"
-  ]
-}
-
-const DUMMY_READINESS = {
-  bookingConfirmed: true,
-  investigationsAvailable: true,
-  bloodUnitsArranged: true,
-  requestNotCancelled: true
-}
-
 const OTDetails = ({ selectedPatient, selectedWard }) => {
+  // ─── OT BOOKING DATA (Dynamic API) ───────────────────────
+  const [bookingData, setBookingData] = useState(null)
+  const [loadingBooking, setLoadingBooking] = useState(false)
+  const [isSendingToOT, setIsSendingToOT] = useState(false)
+
+  // ─── SURGERY ANAESTHESIA DATA (Dynamic API) ──────────────
+  const [anaesthesiaResponse, setAnaesthesiaResponse] = useState(null)
+  const [loadingAnaesthesia, setLoadingAnaesthesia] = useState(false)
+  const [teamMembers, setTeamMembers] = useState([])
+  const [anaesthesiaTypes, setAnaesthesiaTypes] = useState([])
+  const [asaGrades, setAsaGrades] = useState([])
+
+  useEffect(() => {
+    const fetchMasters = async () => {
+      const [typesRes, gradesRes] = await Promise.allSettled([
+        getRequest(`${MAS_ANAESTHESIA_TYPE}/getAll/1`),
+        getRequest(`${MAS_ASA_GRADE}/getAll/1?page=0&size=50`),
+      ])
+
+      if (typesRes.status === "fulfilled" && Array.isArray(typesRes.value?.response)) {
+        setAnaesthesiaTypes(
+          typesRes.value.response.filter(
+            (item) => String(item.status || "Y").toUpperCase() === "Y"
+          )
+        )
+      }
+
+      if (gradesRes.status === "fulfilled") {
+        const items = Array.isArray(gradesRes.value?.response?.content)
+          ? gradesRes.value.response.content
+          : Array.isArray(gradesRes.value?.response)
+            ? gradesRes.value.response
+            : []
+        setAsaGrades(
+          items.filter((item) => String(item.status || "Y").toUpperCase() === "Y")
+        )
+      }
+    }
+
+    fetchMasters()
+  }, [])
+
+  const fetchBookingHistory = useCallback(async () => {
+    const patientId = selectedPatient?.patientId || selectedPatient?.id
+    if (!patientId) {
+      setBookingData(null)
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
+      setLoadingBooking(false)
+      return
+    }
+
+    try {
+      setLoadingBooking(true)
+      const res = await getRequest(
+        `${OT_BOOKING_HISTORY}?patientId=${patientId}&ipd=true&page=0&size=10`
+      )
+      const content =
+        res?.response?.content ||
+        (Array.isArray(res?.response) ? res.response : [])
+      if (content && content.length > 0) {
+        // Top data (latest booking)
+        setBookingData(content[0])
+      } else {
+        setBookingData(null)
+        setAnaesthesiaResponse(null)
+        setTeamMembers([])
+      }
+    } catch (error) {
+      console.error("Error fetching OT booking history:", error)
+      setBookingData(null)
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
+    } finally {
+      setLoadingBooking(false)
+    }
+  }, [selectedPatient?.patientId, selectedPatient?.id])
+
+  useEffect(() => {
+    fetchBookingHistory()
+  }, [fetchBookingHistory])
+
+  const anaesthesiaRequestRef = useRef(0)
+
+  const fetchSurgeryAnaesthesia = useCallback(async (otBookingId) => {
+    const requestId = ++anaesthesiaRequestRef.current
+    if (!otBookingId) {
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
+      return
+    }
+
+    setLoadingAnaesthesia(true)
+    try {
+      const [anaesthesiaRes, teamRes] = await Promise.allSettled([
+        getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`),
+        getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`),
+      ])
+
+      if (anaesthesiaRequestRef.current !== requestId) return
+
+      if (anaesthesiaRes.status === "fulfilled" && anaesthesiaRes.value?.response) {
+        setAnaesthesiaResponse(anaesthesiaRes.value.response)
+      } else {
+        if (
+          anaesthesiaRes.status === "rejected" &&
+          anaesthesiaRes.reason?.status !== 404
+        ) {
+          console.error("Error fetching surgery anaesthesia:", anaesthesiaRes.reason)
+        }
+        setAnaesthesiaResponse(null)
+      }
+
+      if (teamRes.status === "fulfilled" && teamRes.value?.response) {
+        const resp = teamRes.value.response
+        const list = Array.isArray(resp.teamMembers)
+          ? resp.teamMembers
+          : Array.isArray(resp)
+            ? resp
+            : []
+        setTeamMembers(list)
+      } else {
+        setTeamMembers([])
+      }
+    } finally {
+      if (anaesthesiaRequestRef.current === requestId) {
+        setLoadingAnaesthesia(false)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (bookingData?.otBookingId) {
+      fetchSurgeryAnaesthesia(bookingData.otBookingId)
+    } else {
+      setAnaesthesiaResponse(null)
+      setTeamMembers([])
+    }
+  }, [bookingData?.otBookingId, fetchSurgeryAnaesthesia])
+
+  // Derive display values from dynamic booking data
+  const otRoom = bookingData?.otName || "-"
+  const surgeryName =
+    bookingData?.surgeries?.map((s) => s.surgeryName).filter(Boolean).join(", ") ||
+    bookingData?.surgeryName ||
+    "-"
+  const surgeryType =
+    bookingData?.surgeries?.map((s) => s.surgeryTypeName).filter(Boolean).join(", ") ||
+    bookingData?.surgeryTypeName ||
+    bookingData?.departmentName ||
+    "-"
+  const majorMinor =
+    bookingData?.surgeries?.map((s) => s.surgeryLevel).filter(Boolean).join(", ") ||
+    bookingData?.surgeryLevel ||
+    "-"
+  const surgeon =
+    bookingData?.surgeonName ||
+    bookingData?.primarySurgeon ||
+    "-"
+  const priority = bookingData?.priority || "-"
+  const surgeryDate =
+    bookingData?.preferredDate
+      ? formatDateForDisplay(bookingData.preferredDate)
+      : bookingData?.bookedDate
+        ? formatDateForDisplay(bookingData.bookedDate)
+        : "-"
+  const scheduledTime =
+    bookingData?.preferredStartTime && bookingData?.preferredEndTime
+      ? `${bookingData.preferredStartTime} - ${bookingData.preferredEndTime}`
+      : bookingData?.preferredStartTime || "-"
+  const otStatus =
+    bookingData?.statusName ||
+    bookingData?.bookingStatus ||
+    "-"
+
+  // Derive Pre-Anaesthesia display values from surgeryAnaesthesia API
+  const anaesthesiaInfo = anaesthesiaResponse?.anaesthesia || null
+  const executionInfo = anaesthesiaResponse?.execution || null
+
+  const resolveTeamMemberName = (userId) => {
+    if (!userId) return "-"
+    const match = teamMembers.find(
+      (m) => Number(m.userId || m.id) === Number(userId)
+    )
+    return match ? (match.userFullName || match.userName || match.name || `User #${userId}`) : `User #${userId}`
+  }
+
+  const anaesthesiaTypeName = anaesthesiaInfo?.anaesthesiaTypeId
+    ? anaesthesiaTypes.find(
+        (t) => Number(t.anaesthesiaTypeId) === Number(anaesthesiaInfo.anaesthesiaTypeId)
+      )?.anaesthesiaTypeName ||
+      anaesthesiaInfo.anaesthesiaTypeName ||
+      `Type #${anaesthesiaInfo.anaesthesiaTypeId}`
+    : "-"
+
+  const matchedAsaGrade = anaesthesiaInfo?.asaGradeId
+    ? asaGrades.find((g) => Number(g.gradeId) === Number(anaesthesiaInfo.asaGradeId))
+    : null
+  const asaGradeLabel = anaesthesiaInfo?.asaGradeId
+    ? matchedAsaGrade
+      ? `${matchedAsaGrade.gradeName || matchedAsaGrade.gradeCode}${matchedAsaGrade.description ? ` - ${matchedAsaGrade.description}` : ""}`
+      : anaesthesiaInfo.asaGradeName || `ASA ${anaesthesiaInfo.asaGradeId}`
+    : "-"
+
+  const anaesthetistName = anaesthesiaInfo?.anaesthetistId
+    ? anaesthesiaInfo.anaesthetistName || resolveTeamMemberName(anaesthesiaInfo.anaesthetistId)
+    : "-"
+  const assistantAnaesthetistName = anaesthesiaInfo?.assistantAnaesthetistId
+    ? anaesthesiaInfo.assistantAnaesthetistName ||
+      resolveTeamMemberName(anaesthesiaInfo.assistantAnaesthetistId)
+    : "-"
+
+  // Only enabled when OT Status is Scheduled
+  const isScheduled =
+    Boolean(bookingData) &&
+    (String(otStatus).trim().toLowerCase() === "scheduled" ||
+      bookingData?.bookingStatusId === 3)
+
   // ─── OT PREPARATION FORM ─────────────────────────────────
   const [preparation, setPreparation] = useState({
     npoSinceDate: "",
@@ -80,11 +275,11 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
   }
 
   // ─── EMERGENCY OVERRIDE ───────────────────────────────────
-  const [isEmergency, setIsEmergency] = useState(false)
+  const [isEmergency] = useState(false)
   const [overrideReason, setOverrideReason] = useState("")
 
   // ─── PATIENT MOVEMENT / AUDIT TRAIL ──────────────────────
-  const [currentStatus, setCurrentStatus] = useState(OT_STATUS.SCHEDULED)
+  const [, setCurrentStatus] = useState(OT_STATUS.SCHEDULED)
   const [movementHistory, setMovementHistory] = useState([])
 
   const addHistory = (event, by, details) => {
@@ -92,86 +287,90 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
     setMovementHistory(prev => [...prev, { event, by, dateTime: now, details }])
   }
 
-  // Readiness checklist derived from preparation + booking + anaesthesia
-  const readinessChecklist = [
-    { label: "OT Booking Scheduled / Confirmed", met: DUMMY_READINESS.bookingConfirmed },
-    { label: "Anaesthesia Clearance", met: DUMMY_ANAESTHESIA.anaesthesiaStatus === "Cleared" },
-    { label: "Pre-OT Preparation Completed", met: preparationSaved },
-    { label: "Consent Available / Confirmed", met: preparation.consentAvailable === "Yes" },
-    { label: "NPO Status Confirmed", met: !!preparation.npoSinceDate },
-    { label: "Required Investigations Available", met: DUMMY_READINESS.investigationsAvailable },
-    { label: "Required Blood Units Arranged", met: DUMMY_READINESS.bloodUnitsArranged },
-    { label: "Pre-Op Medication Given / N/A", met: preparation.preOpMedication === "Given" || preparation.preOpMedication === "N/A" },
-    { label: "OT Request Not Cancelled / Postponed", met: DUMMY_READINESS.requestNotCancelled }
-  ]
-
-  const allReady = readinessChecklist.every(c => c.met)
-  const canSendToOT = allReady || (isEmergency && overrideReason.trim().length > 0)
-
   const handleSendToOT = () => {
-    if (!allReady && !isEmergency) {
-      Swal.fire({
-        title: "Cannot Send to OT",
-        text: "All readiness checklist items must be completed, or mark this as an Emergency OT with an override reason.",
-        icon: "warning"
-      })
-      return
-    }
-    if (isEmergency && !allReady && !overrideReason.trim()) {
+    const otBookingId = bookingData?.otBookingId
+    if (!otBookingId) {
       Swal.fire({
         title: "Warning",
-        text: "Please enter an override reason for the unmet readiness criteria.",
-        icon: "warning"
+        text: "OT Booking ID not found.",
+        icon: "warning",
       })
       return
     }
 
     const fromWardBed = `${selectedWard?.wardName || selectedPatient?.ward || "Ward"} / ${selectedPatient?.bedNo || ""}`
+    const destinationOT = otRoom || "Operation Theatre"
 
     Swal.fire({
       title: "Send Patient to OT?",
-      html: `Destination: <b>${DUMMY_BOOKING.otRoom}</b><br/>From: <b>${fromWardBed}</b>${!allReady && isEmergency ? `<br/><span class="text-danger">Emergency override in effect</span>` : ""}`,
+      html: `Destination: <b>${destinationOT}</b><br/>From: <b>${fromWardBed}</b>`,
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Send to OT",
-      cancelButtonText: "Cancel"
-    }).then((result) => {
+      cancelButtonText: "Cancel",
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        setCurrentStatus(OT_STATUS.SENT_TO_OT)
-        addHistory(
-          "Sent to OT",
-          "Nurse A",
-          !allReady && isEmergency
-            ? `From ${fromWardBed} to ${DUMMY_BOOKING.otRoom}. Emergency override reason: ${overrideReason}`
-            : `From ${fromWardBed} to ${DUMMY_BOOKING.otRoom}`
-        )
-        Swal.fire({
-          title: "Success",
-          text: "Patient sent to OT. Bed remains reserved.",
-          icon: "success"
-        })
+        try {
+          setIsSendingToOT(true)
+          const url = `${SENT_TO_OT}?otBookingId=${encodeURIComponent(
+            otBookingId
+          )}&status=SENT_TO_OT`
+          const res = await putRequest(url, {})
+
+          if (
+            res?.status === 200 ||
+            res?.status === 201 ||
+            res?.statuss === "success" ||
+            res?.message === "success" ||
+            res?.response
+          ) {
+            setCurrentStatus(OT_STATUS.SENT_TO_OT)
+            addHistory(
+              "Sent to OT",
+              "Nurse",
+              `From ${fromWardBed} to ${destinationOT}. Status updated to SENT_TO_OT.`
+            )
+
+            // Update status locally so button disables immediately
+            setBookingData((prev) =>
+              prev
+                ? {
+                  ...prev,
+                  statusName: "Sent to OT",
+                  status: "SENT_TO_OT",
+                  bookingStatusId: 4,
+                }
+                : prev
+            )
+
+            Swal.fire({
+              title: "Success",
+              text: "Patient sent to OT successfully.",
+              icon: "success",
+            })
+
+            fetchBookingHistory()
+          } else {
+            Swal.fire({
+              title: "Error",
+              text: res?.message || "Failed to send patient to OT.",
+              icon: "error",
+            })
+          }
+        } catch (error) {
+          console.error("Error sending patient to OT:", error)
+          Swal.fire({
+            title: "Error",
+            text:
+              error?.message ||
+              "Failed to send patient to OT. Please try again.",
+            icon: "error",
+          })
+        } finally {
+          setIsSendingToOT(false)
+        }
       }
     })
-  }
-
-  const handleReceivedInOT = () => {
-    setCurrentStatus(OT_STATUS.RECEIVED_IN_OT)
-    addHistory("Received in OT", "OT Nurse", `Received at ${DUMMY_BOOKING.otRoom}`)
-  }
-
-  const handleInRecovery = () => {
-    setCurrentStatus(OT_STATUS.IN_RECOVERY)
-    addHistory("Moved to Recovery / PACU", "OT Nurse", "Surgery completed")
-  }
-
-  const handleSentToWard = () => {
-    setCurrentStatus(OT_STATUS.SENT_TO_WARD)
-    addHistory("Sent to Ward/ICU", "PACU Nurse", "Patient appears in destination ward's Pending Transfers")
-  }
-
-  const handleReceivedInWard = () => {
-    setCurrentStatus(OT_STATUS.REPORTED_TO_WARD)
-    addHistory("Reported to Ward", "Nurse A", "Status returned to RW - Reported to Ward")
   }
 
   const getStatusBadge = (status) => {
@@ -181,221 +380,527 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
       [OT_STATUS.RECEIVED_IN_OT]: "info",
       [OT_STATUS.IN_RECOVERY]: "primary",
       [OT_STATUS.SENT_TO_WARD]: "warning",
-      [OT_STATUS.REPORTED_TO_WARD]: "success"
+      [OT_STATUS.REPORTED_TO_WARD]: "success",
+      Scheduled: "info",
+      Booked: "info",
+      Completed: "success",
+      Cancelled: "danger",
+      Rejected: "danger"
     }
     return map[status] || "secondary"
   }
 
   return (
-    <div>
-       
+    <>
+      <div>
+        {/* ─── SURGERY / BOOKING (read-only) ─── */}
+        <div className="mb-4">
 
-          {/* ─── SURGERY / BOOKING (read-only) ─── */}
-          <div className="mb-4">
-            <h6 className="fw-bold border-bottom pb-1 mb-3">Surgery / Booking</h6>
-            <div className="row g-3">
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Surgery</label>
-                <div className="fw-semibold">{DUMMY_BOOKING.surgery}</div>
+          <div className="patient-header d-flex justify-content-between align-items-center">
+            <div className="h4Title">
+              <h4>Surgery / Booking</h4>
+              {bookingData?.bookingNo && (
+                <p>Booking No: <strong> {bookingData.bookingNo}</strong></p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-warning btn-sm fw-semibold"
+              disabled={!isScheduled || isSendingToOT}
+              onClick={handleSendToOT}
+              title={
+                !isScheduled
+                  ? "Available only when OT Status is Scheduled"
+                  : "Send patient to OT"
+              }
+            >
+              {isSendingToOT ? (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm me-1"
+                    role="status"
+                  />
+                  Sending to OT...
+                </>
+              ) : (
+                <>
+                  <i className="fa fa-paper-plane me-1" />
+                  Send to OT
+                </>
+              )}
+            </button>
+          </div>
+
+
+          {loadingBooking ? (
+            <div className="py-3 text-center text-muted">
+              <span
+                className="spinner-border spinner-border-sm me-2"
+                role="status"
+              />
+              Loading booking details...
+            </div>
+          ) : !bookingData ? (
+            <section className="patient-card">
+              <div className="alert alert-info mb-0 py-3 text-center fw-semibold">
+                <i className="fa fa-info-circle me-2" />
+                OT Surgery Not Initiated
               </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Surgery Type</label>
-                <div className="fw-semibold">{DUMMY_BOOKING.surgeryType}</div>
+            </section>
+          ) : (
+            <>
+
+              <section className="patient-card">
+
+                <div className="details-grid grid-col-3">
+
+                  <div className="detail-item">
+                    <span className="detail-label">Surgery</span>
+                    <span className="detail-value">{surgeryName}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">Surgery Type</span>
+                    <span className="detail-value">{surgeryType}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">Major / Minor</span>
+                    <span className="detail-value">{majorMinor}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">Surgeon</span>
+                    <span className="detail-value">{surgeon}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">OT</span>
+                    <span className="detail-value">{otRoom}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">Priority</span>
+                    <span className="detail-value">{priority}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">Surgery Date</span>
+                    <span className="detail-value">{surgeryDate}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">Scheduled Time</span>
+                    <span className="detail-value" style={{ color: "#059669" }}>{scheduledTime}</span>
+                  </div>
+
+                  <div className="detail-item">
+                    <span className="detail-label">OT Status</span>
+                    {otStatus && otStatus !== "-" ? (
+                      <span className={`badgeCustom badge bg-${getStatusBadge(otStatus)}`}>
+                        {otStatus}
+                      </span>
+                    ) : (
+                      "-"
+                    )}
+                  </div>
+                </div>
+              </section>
+
+
+              {/* If multiple surgeries scheduled in the top booking */}
+              {bookingData?.surgeries && bookingData.surgeries.length > 1 && (
+                <div className="mt-3">
+                  <label className="form-label small text-muted mb-1">
+                    Surgeries List ({bookingData.surgeries.length})
+                  </label>
+                  <div className="table-responsive">
+                    <table
+                      className="table table-bordered table-sm mb-0"
+                      style={{ fontSize: "0.8rem" }}
+                    >
+                      <thead className="table-light">
+                        <tr>
+                          <th style={{ width: "40px" }} className="text-center">
+                            #
+                          </th>
+                          <th>Surgery Name</th>
+                          <th>Surgery Type</th>
+                          <th>Level</th>
+                          <th className="text-center">Anesthesia Required</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bookingData.surgeries.map((surg, idx) => (
+                          <tr
+                            key={
+                              surg.otBookingRequestDtId ||
+                              surg.surgeryId ||
+                              idx
+                            }
+                          >
+                            <td className="text-center">{idx + 1}</td>
+                            <td className="fw-semibold">
+                              {surg.surgeryName || "-"}
+                            </td>
+                            <td>{surg.surgeryTypeName || "-"}</td>
+                            <td>{surg.surgeryLevel || "-"}</td>
+                            <td className="text-center">
+                              <span
+                                className={`badge ${surg.anesthesiaRequired === "Y"
+                                  ? "bg-warning text-dark"
+                                  : "bg-secondary"
+                                  }`}
+                              >
+                                {surg.anesthesiaRequired === "Y" ? "Yes" : "No"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* ─── PRE-ANAESTHESIA (read-only) ─── */}
+        <div className="mb-4">
+
+          <section className="patient-card ">
+            <div className="patient-header h4Title">
+              <h4 className="mb-0">Pre-Anaesthesia</h4>
+            </div>
+
+            {loadingBooking || loadingAnaesthesia ? (
+              <div className="py-3 text-center text-muted">
+                <span
+                  className="spinner-border spinner-border-sm me-2"
+                  role="status"
+                />
+                Loading anaesthesia details...
               </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Major / Minor</label>
-                <div className="fw-semibold">{DUMMY_BOOKING.majorMinor}</div>
+            ) : !bookingData || !anaesthesiaInfo ? (
+              <div className="alert alert-info mb-0 py-3 text-center fw-semibold">
+                <i className="fa fa-info-circle me-2" />
+                Not Initiated
               </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Surgeon</label>
-                <div className="fw-semibold">{DUMMY_BOOKING.surgeon}</div>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">OT</label>
-                <div className="fw-semibold">{DUMMY_BOOKING.otRoom}</div>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Priority</label>
-                <div>{DUMMY_BOOKING.priority}
+            ) : (
+              <div className="details-grid grid-col-3">
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthesia Type</span>
+                  <span className="detail-value">{anaesthesiaTypeName}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthetist</span>
+                  <span className="detail-value">{anaesthetistName}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Assistant Anaesthetist</span>
+                  <span className="detail-value">{assistantAnaesthetistName}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Execution Status</span>
+                  <span className="detail-value">
+                    {executionInfo?.executionStatus ? (
+                      <span
+                        className={`badgeCustom badge bg-${
+                          String(executionInfo.executionStatus).toUpperCase() === "COMPLETED"
+                            ? "success"
+                            : "primary"
+                        }`}
+                      >
+                        {executionInfo.executionStatus}
+                      </span>
+                    ) : (
+                      "-"
+                    )}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">ASA Grade</span>
+                  <span className="detail-value">{asaGradeLabel}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Airway Management</span>
+                  <span className="detail-value">{anaesthesiaInfo.airwayManagement || "-"}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthesia Start</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.anaesthesiaStartDatetime
+                      ? formatDateTimeForDisplay(anaesthesiaInfo.anaesthesiaStartDatetime, "-")
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Anaesthesia End</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.anaesthesiaEndDatetime
+                      ? formatDateTimeForDisplay(anaesthesiaInfo.anaesthesiaEndDatetime, "-")
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Complication</span>
+                  <span className="detail-value">
+                    {String(anaesthesiaInfo.complication || "N").toUpperCase() === "Y"
+                      ? anaesthesiaInfo.complicationRemarks
+                        ? `Yes (${anaesthesiaInfo.complicationRemarks})`
+                        : "Yes"
+                      : "No"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Pre-Induction BP</span>
+                  <span className="detail-value">{anaesthesiaInfo.preInductionBp || "-"}</span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Pre-Induction Pulse</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.preInductionPulse !== null &&
+                    anaesthesiaInfo.preInductionPulse !== undefined
+                      ? `${anaesthesiaInfo.preInductionPulse} /min`
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item">
+                  <span className="detail-label">Pre-Induction SpO2</span>
+                  <span className="detail-value">
+                    {anaesthesiaInfo.preInductionSpo2 !== null &&
+                    anaesthesiaInfo.preInductionSpo2 !== undefined
+                      ? `${anaesthesiaInfo.preInductionSpo2}%`
+                      : "-"}
+                  </span>
+                </div>
+
+                <div className="detail-item col-span-3">
+                  <span className="detail-label">Anaesthesia Notes</span>
+                  <span className="detail-value">{anaesthesiaInfo.anaesthesiaNotes || "-"}</span>
                 </div>
               </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Surgery Date</label>
-                <div className="fw-semibold">{formatDateForDisplay(DUMMY_BOOKING.surgeryDate)}</div>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Scheduled Time</label>
-                <div className="fw-semibold">{DUMMY_BOOKING.scheduledTime}</div>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">OT Status</label>
-                <div>{DUMMY_BOOKING.otStatus}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* ─── PRE-ANAESTHESIA (read-only) ─── */}
-          <div className="mb-4">
-            <h6 className="fw-bold border-bottom pb-1 mb-3">Pre-Anaesthesia</h6>
-            <div className="row g-3 mb-2">
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Anaesthesia Type</label>
-                <div className="fw-semibold">{DUMMY_ANAESTHESIA.anaesthesiaType}</div>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Anaesthetist</label>
-                <div className="fw-semibold">{DUMMY_ANAESTHESIA.anaesthetist}</div>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label small text-muted mb-1">Anaesthesia Status</label>
-                <div>{DUMMY_ANAESTHESIA.anaesthesiaStatus}</div>
-              </div>
-            </div>
-            <label className="form-label small text-muted mb-1">Pre-Anaesthesia Instructions</label>
-            <ul className="mb-0 small">
-              {DUMMY_ANAESTHESIA.instructions.map((ins, idx) => <li key={idx}>{ins}</li>)}
-            </ul>
-          </div>
-
-          {/* ─── OT PREPARATION (editable) ─── */}
-          <div className="mb-4">
-            <h6 className="fw-bold border-bottom pb-1 mb-3">OT Preparation</h6>
-            <div className="row g-3">
-              <div className="col-md-3">
-                <label className="form-label small fw-bold">NPO Since Date <span className="text-danger">*</span></label>
-                <input
-                  type="date"
-                  className="form-control form-control-sm"
-                  value={preparation.npoSinceDate}
-                  onChange={(e) => handlePreparationChange("npoSinceDate", e.target.value)}
-                  disabled={preparationSaved}
-                />
-              </div>
-              <div className="col-md-3">
-                <label className="form-label small fw-bold">NPO Since Time <span className="text-danger">*</span></label>
-                <input
-                  type="time"
-                  className="form-control form-control-sm"
-                  value={preparation.npoSinceTime}
-                  onChange={(e) => handlePreparationChange("npoSinceTime", e.target.value)}
-                  disabled={preparationSaved}
-                />
-              </div>
-              <div className="col-md-3">
-                <label className="form-label small fw-bold">Consent Available <span className="text-danger">*</span></label>
-                <select
-                  className="form-select form-select-sm"
-                  value={preparation.consentAvailable}
-                  onChange={(e) => handlePreparationChange("consentAvailable", e.target.value)}
-                  disabled={preparationSaved}
-                >
-                  <option value="">Select</option>
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                </select>
-              </div>
-              <div className="col-md-3">
-                <label className="form-label small fw-bold">Patient Prepared <span className="text-danger">*</span></label>
-                <select
-                  className="form-select form-select-sm"
-                  value={preparation.patientPrepared}
-                  onChange={(e) => handlePreparationChange("patientPrepared", e.target.value)}
-                  disabled={preparationSaved}
-                >
-                  <option value="">Select</option>
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                </select>
-              </div>
-              <div className="col-md-3">
-                <label className="form-label small fw-bold">Pre-Op Medication <span className="text-danger">*</span></label>
-                <select
-                  className="form-select form-select-sm"
-                  value={preparation.preOpMedication}
-                  onChange={(e) => handlePreparationChange("preOpMedication", e.target.value)}
-                  disabled={preparationSaved}
-                >
-                  <option value="">Select</option>
-                  <option value="Given">Given</option>
-                  <option value="Not Given">Not Given</option>
-                  <option value="N/A">N/A</option>
-                </select>
-              </div>
-              <div className="col-md-9">
-                <label className="form-label small fw-bold">Remarks</label>
-                <input
-                  type="text"
-                  className="form-control form-control-sm"
-                  placeholder="Optional remarks"
-                  value={preparation.remarks}
-                  onChange={(e) => handlePreparationChange("remarks", e.target.value)}
-                  disabled={preparationSaved}
-                />
-              </div>
-              <div className="col-12">
-                <button
-                  className="btn btn-primary btn-sm"
-                  onClick={handleSavePreparation}
-                  disabled={preparationSaved}
-                >
-                  {preparationSaved ? "Preparation Saved" : "Save Preparation"}
-                </button>
-              </div>
-            </div>
-          </div>
-
-        
-          {/* ─── EMERGENCY OVERRIDE ─── */}
-          <div className="mb-4">
-           
-            {isEmergency && (
-              <div className="mt-2">
-                <label className="form-label small fw-bold">Override Reason <span className="text-danger">*</span></label>
-                <textarea
-                  className="form-control form-control-sm"
-                  rows={2}
-                  placeholder="Enter reason for overriding readiness checks..."
-                  value={overrideReason}
-                  onChange={(e) => setOverrideReason(e.target.value)}
-                />
-              </div>
             )}
+          </section>
+
+        </div>
+
+        {/* ─── OT PREPARATION (editable) ─── */}
+        <div className="mb-4">
+          <div className="patient-header mb-3">
+            <div className="h4Title">
+              <h4 className="mb-0">OT Preparation</h4>
+            </div>
           </div>
 
-          {/* ─── PATIENT MOVEMENT ─── */}
+          <div className="row g-3">
+            <div className="col-md-3">
+              <label className="form-label small fw-bold">
+                NPO Since Date <span className="text-danger">*</span>
+              </label>
+              <input
+                type="date"
+                className="form-control form-control-sm"
+                value={preparation.npoSinceDate}
+                onChange={(e) =>
+                  handlePreparationChange("npoSinceDate", e.target.value)
+                }
+                disabled={preparationSaved}
+              />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-bold">
+                NPO Since Time <span className="text-danger">*</span>
+              </label>
+              <input
+                type="time"
+                className="form-control form-control-sm"
+                value={preparation.npoSinceTime}
+                onChange={(e) =>
+                  handlePreparationChange("npoSinceTime", e.target.value)
+                }
+                disabled={preparationSaved}
+              />
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-bold">
+                Consent Available <span className="text-danger">*</span>
+              </label>
+              <select
+                className="form-select form-select-sm"
+                value={preparation.consentAvailable}
+                onChange={(e) =>
+                  handlePreparationChange("consentAvailable", e.target.value)
+                }
+                disabled={preparationSaved}
+              >
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-bold">
+                Patient Prepared <span className="text-danger">*</span>
+              </label>
+              <select
+                className="form-select form-select-sm"
+                value={preparation.patientPrepared}
+                onChange={(e) =>
+                  handlePreparationChange("patientPrepared", e.target.value)
+                }
+                disabled={preparationSaved}
+              >
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div className="col-md-3">
+              <label className="form-label small fw-bold">
+                Pre-Op Medication <span className="text-danger">*</span>
+              </label>
+              <select
+                className="form-select form-select-sm"
+                value={preparation.preOpMedication}
+                onChange={(e) =>
+                  handlePreparationChange("preOpMedication", e.target.value)
+                }
+                disabled={preparationSaved}
+              >
+                <option value="">Select</option>
+                <option value="Given">Given</option>
+                <option value="Not Given">Not Given</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+            <div className="col-md-9">
+              <label className="form-label small fw-bold">Remarks</label>
+              <input
+                type="text"
+                className="form-control form-control-sm"
+                placeholder="Optional remarks"
+                value={preparation.remarks}
+                onChange={(e) =>
+                  handlePreparationChange("remarks", e.target.value)
+                }
+                disabled={preparationSaved}
+              />
+            </div>
+            <div className="col-12">
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={handleSavePreparation}
+                disabled={preparationSaved}
+              >
+                {preparationSaved ? "Preparation Saved" : "Save Preparation"}
+              </button>
+            </div>
+          </div>
+        </div>
 
-
-          {/* ─── MOVEMENT / AUDIT TRAIL ─── */}
-          {movementHistory.length > 0 && (
-            <div className="mt-4">
-              <h6 className="fw-bold border-bottom pb-1 mb-3">Movement / Audit Trail</h6>
-              <div className="table-responsive">
-                <table className="table table-bordered table-sm" style={{ fontSize: "0.72rem" }}>
-                  <thead className="table-light">
-                    <tr>
-                      <th>Event</th>
-                      <th>By</th>
-                      <th>Date/Time</th>
-                      <th>Details</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {movementHistory.map((h, idx) => (
-                      <tr key={idx}>
-                        <td>{h.event}</td>
-                        <td>{h.by}</td>
-                        <td>{h.dateTime}</td>
-                        <td>{h.details}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+        {/* ─── EMERGENCY OVERRIDE ─── */}
+        <div className="mb-4">
+          {isEmergency && (
+            <div className="mt-2">
+              <label className="form-label small fw-bold">
+                Override Reason <span className="text-danger">*</span>
+              </label>
+              <textarea
+                className="form-control form-control-sm"
+                rows={2}
+                placeholder="Enter reason for overriding readiness checks..."
+                value={overrideReason}
+                onChange={(e) => setOverrideReason(e.target.value)}
+              />
             </div>
           )}
+        </div>
 
-    </div>
+        {/* ─── MOVEMENT / AUDIT TRAIL ─── */}
+        {movementHistory.length > 0 && (
+          <div className="mt-4">
+            <h6 className="fw-bold border-bottom pb-1 mb-3">
+              Movement / Audit Trail
+            </h6>
+            <div className="table-responsive">
+              <table
+                className="table table-bordered table-sm"
+                style={{ fontSize: "0.72rem" }}
+              >
+                <thead className="table-light">
+                  <tr>
+                    <th>Event</th>
+                    <th>By</th>
+                    <th>Date/Time</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {movementHistory.map((h, idx) => (
+                    <tr key={idx}>
+                      <td>{h.event}</td>
+                      <td>{h.by}</td>
+                      <td>{h.dateTime}</td>
+                      <td>{h.details}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <style>
+        {`
+          .badgeCustom {
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 30px;
+            padding: 4px 10px;
+          }
+          .h4Title h4{
+            font-size:14px !important;
+          }
+          .h4Title p{
+            font-weight:600;
+          }
+          .h4Title p strong{
+            font-weight:700;
+          }
+          .listStyle {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            padding: 0;
+            font-size:12px;
+            color: rgb(0 0 0/0.70);
+            padding-left:15px
+          }
+          .listStyle li::marker {
+            font-size: 16px;
+            color: rgb(0 0 0/0.70);
+          }
+        `}
+      </style>
+
+    </>
   )
 }
 
-export default OTDetails
+export default OTDetails;

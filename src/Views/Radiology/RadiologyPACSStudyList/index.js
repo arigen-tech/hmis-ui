@@ -532,9 +532,9 @@ const RadiologyPACSStudyList = () => {
                                 <th>Investigation</th>
                                 <th>Order Date/Time</th>
                                 <th>Study Date/Time</th>
-                                <th>Report Status</th>
-                                <th>Report</th>
-                                <th>DICOM</th>
+                                <th className="text-center">Report Status</th>
+                                <th className="text-center">Report</th>
+                                <th className="text-center">DICOM</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -559,7 +559,7 @@ const RadiologyPACSStudyList = () => {
                                     <td>{row.investigationName}</td>
                                     <td>{row.orderDate}</td>
                                     <td>{row.studyDate}</td>
-                                    <td>
+                                    <td className="text-center">
                                       <span className={getStatusBadgeClass(row.reportStatus)}>
                                         {getStatusText(row.reportStatus)}
                                       </span>
@@ -567,7 +567,7 @@ const RadiologyPACSStudyList = () => {
                                     <td className="text-center">
                                       {row.reportStatus?.toLowerCase() === `${STATUS_Y}`.toLowerCase() && (
                                         <button
-                                          className="btn btn-sm btn-success"
+                                          className="btn btn-sm btn-success d-flex align-items-center gap-1"
                                           onClick={() => handleViewReport(row.id)}
                                           disabled={isViewLoading && selectedReportId === row.id}
                                         >
@@ -579,7 +579,7 @@ const RadiologyPACSStudyList = () => {
                                           ) : (
                                             <>
                                               <i className="fa fa-eye me-1"></i>
-                                              View
+                                              <span>View</span>
                                             </>
                                           )}
                                         </button>
@@ -587,7 +587,7 @@ const RadiologyPACSStudyList = () => {
                                     </td>
                                     <td className="text-center">
                                       <button
-                                        className="btn btn-sm btn-success"
+                                        className="btn-view"
                                         onClick={() => handleDicomView(row)}
                                         disabled={isDicomLoading && selectedDicomRow === row.id}
                                       >
