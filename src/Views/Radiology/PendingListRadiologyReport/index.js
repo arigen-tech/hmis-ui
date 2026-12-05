@@ -42,11 +42,21 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Format date as dd/MM/yyyy
+  // Format date as dd/MM/yyyy (handles dd/MM/yyyy, yyyy-MM-dd, and ISO strings)
   const formatDate = (dateString) => {
     if (!dateString) return "-";
     try {
-      const date = new Date(dateString);
+      const str = String(dateString).trim();
+      const ddmmyyyyMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (ddmmyyyyMatch) {
+        return `${ddmmyyyyMatch[1]}/${ddmmyyyyMatch[2]}/${ddmmyyyyMatch[3]}`;
+      }
+      const yyyymmddMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (yyyymmddMatch) {
+        return `${yyyymmddMatch[3]}/${yyyymmddMatch[2]}/${yyyymmddMatch[1]}`;
+      }
+      const date = new Date(str);
+      if (Number.isNaN(date.getTime())) return "-";
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
@@ -56,11 +66,17 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Format time from ISO string
+  // Format time as HH:mm (handles "dd/MM/yyyy HH:mm", "HH:mm", and ISO strings)
   const formatTime = (dateTimeString) => {
     if (!dateTimeString) return "-";
     try {
-      const date = new Date(dateTimeString);
+      const str = String(dateTimeString).trim();
+      const timeMatch = str.match(/(?:^|\s|T)(\d{2}):(\d{2})(?::\d{2})?$/);
+      if (timeMatch) {
+        return `${timeMatch[1]}:${timeMatch[2]}`;
+      }
+      const date = new Date(str);
+      if (Number.isNaN(date.getTime())) return "-";
       const hours = String(date.getHours()).padStart(2, '0');
       const minutes = String(date.getMinutes()).padStart(2, '0');
       return `${hours}:${minutes}`;
@@ -69,9 +85,12 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Format study time from the studyTime object
+  // Format study time from a studyTime object or string
   const formatStudyTime = (studyTime) => {
     if (!studyTime) return "-";
+    if (typeof studyTime === "string") {
+      return formatTime(studyTime);
+    }
     try {
       const hours = String(studyTime.hour || 0).padStart(2, '0');
       const minutes = String(studyTime.minute || 0).padStart(2, '0');
