@@ -4162,13 +4162,14 @@ const GeneralMedicineWaitingList = () => {
           "Patient consultation submitted successfully!",
           "success",
           () => {
-            navigate("/ViewDownLoadReport", {
+            navigate("/ViewDownloadReportWithAbhaLink", {
               state: {
                 reportUrl: `${OPD_CASE_SHEET_REPORT}?visitId=${visitId}`,
+                returnPath: window.location.pathname,
                 title: INDENT_SAVE_TITLE,
                 fileName: INDENT_SAVE_FILE_NAME,
-                returnPath: window.location.pathname,
-                visitId: response.response?.visitId || selectedPatient.visitId,
+                patient: selectedPatient,
+                isAbhaLinked: selectedPatient?.isAbhaLinked === true,
               },
             });
             handleBackToList();

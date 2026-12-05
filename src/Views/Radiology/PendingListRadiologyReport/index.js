@@ -236,7 +236,7 @@ const PendingListRadiologyReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Pending List for Radiology Report</h4>
+              <h4 className="card-title p-2 mb-0 ps-0">Pending List for Radiology Report</h4>
             </div>
 
             <div className="card-body">

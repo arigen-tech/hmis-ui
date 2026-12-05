@@ -2460,7 +2460,6 @@ const PatientRegistrationRadiologyBooking = () => {
                         </td>
                         <td>
                           <div className="d-flex align-item-center gap-2">
-                            <div className="form-check form-check-muted m-0"></div>
                             <div className="btnCenter">
                               <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeRow(index)}
                               disabled={formData.rows.length === 1}><i class="icofont-trash"></i></button>
@@ -2509,7 +2508,7 @@ const PatientRegistrationRadiologyBooking = () => {
                   </div>
                   <div>
                     <h5 className="mb-0 fw-bold text-white">Payment Summary</h5>
-                    <small className="text-white" style={{ opacity: 0.8 }}>
+                    <small className="text-white" style={{ opacity: 0.8, fontSize:"12px" }}>
                       {paymentBreakdown.itemCount} item
                       {paymentBreakdown.itemCount !== 1 ? "s" : ""} selected
                     </small>

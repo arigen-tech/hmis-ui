@@ -272,6 +272,9 @@ import IPDDischargeRecords from './Views/IPD/Reports/IPDDischargeDocuments';
 import SurgeryTypeMaster from './Views/Masters/SurgeryTypeMaster';
 import AddPrescription from './Views/Dispensary/AddPrescription';
 import ViewDownloadWithUnlimitedButtons from './Components/ViewDownloadWithUnlimitedButtons';
+import ViewDownloadReportWithAbhaLink from './Components/ViewDownloadReportWithAbhaLink';
+
+
 
 
 import OperationTheatre from './Views/Masters/OperationTheatreMaster';
@@ -334,6 +337,7 @@ function App() {
             <Route path="radiology_payment_success" element={<RadiologyPaymentSuccess  />} />
             <Route path="ViewDownwload" element={<ViewDownwload />} />
             <Route path="ViewDownloadReport" element={<ViewDownloadReport />} />
+            <Route path="ViewDownloadReportWithAbhaLink" element={<ViewDownloadReportWithAbhaLink  />} />
             <Route path="ViewDownloadReportWithDynamicButton" element={<ViewDownloadWithUnlimitedButtons />} />
             {/* <Route path="templateResultEditor" element={<TemplateResultEditor />} /> */}
 

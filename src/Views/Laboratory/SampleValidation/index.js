@@ -61,7 +61,7 @@ const SampleValidation = () => {
       if (data.status === 200 && data.response) {
         const formattedData = formatHeaderData(data.response.content || []);
         setSampleList(formattedData);
-        console.log("Sample List is",formattedData);
+        console.log("Sample List is", formattedData);
         setTotalPages(data.response.totalPages || 0);
         setTotalElements(data.response.totalElements || 0);
         const hasFilters = searchData.patientName || searchData.mobileNo
@@ -445,9 +445,9 @@ const SampleValidation = () => {
   }
 
   // Detail View
+
   if (showDetailView && selectedSample) {
     const allDecided = areAllInvestigationsDecided();
-
     return (
       <div className="content-wrapper">
         {popupMessage && (
@@ -458,255 +458,269 @@ const SampleValidation = () => {
           />
         )}
         {loading && <LoadingScreen />}
-        <div className="row">
-          <div className="col-12 grid-margin stretch-card">
-            <div className="card form-card">
-              <div className="card-header">
-                <div className="d-flex justify-content-between align-items-center">
-                  <h4 className="card-title p-2">SAMPLE VALIDATION</h4>
-                  <div className="d-flex align-items-center">
-                    <button className="btn btn-secondary" onClick={handleBackToList}>
-                      <i className="mdi mdi-arrow-left"></i> Back to List
-                    </button>
-                  </div>
+        <div className="card form-card">
+          <div className="card-header">
+            <div className="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-1">
+                <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                <h4 class="card-title p-2 mb-0">Sample Validation</h4>
+              </div>
+            </div>
+          </div>
+
+          <div className="card-body">
+            {/* Patient Details */}
+            <div className="mb-4">
+              <div className="subTitle">
+                <h4 className="mb-0">Patient Details</h4>
+              </div>
+              <div className="row">
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Patient Name</label>
+                  <input type="text" className="form-control"
+                    value={selectedSample.patient_name}
+                    readOnly />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Mobile No.</label>
+                  <input type="text" className="form-control"
+                    value={selectedSample.mobile_no}
+                    readOnly />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Relation</label>
+                  <input type="text" className="form-control"
+                    value={selectedSample.relation}
+                    readOnly />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Age</label>
+                  <input type="text" className="form-control"
+                    value={selectedSample.age}
+                    readOnly />
+                </div>
+                <div className="col-md-3 mt-3">
+                  <label className="form-label fw-bold">Gender</label>
+                  <input type="text" className="form-control"
+                    value={selectedSample.gender}
+                    readOnly />
+                </div>
+                <div className="col-md-3 mt-3">
+                  <label className="form-label fw-bold">Department</label>
+                  <input type="text" className="form-control"
+                    value={selectedSample.department_name}
+                    readOnly />
+                </div>
+                <div className="col-md-6 mt-3">
+                  <label className="form-label fw-bold">Brief Clinical Notes</label>
+                  <textarea className="form-control" rows="2"
+                    value={selectedSample.clinical_notes}
+                    readOnly></textarea>
                 </div>
               </div>
+            </div>
 
-              <div className="card-body">
-                {/* Patient Details */}
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">PATIENT DETAILS</h5>
-                  </div>
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Patient Name</label>
-                        <input type="text" className="form-control" value={selectedSample.patient_name} readOnly />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Mobile No.</label>
-                        <input type="text" className="form-control" value={selectedSample.mobile_no} readOnly />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Relation</label>
-                        <input type="text" className="form-control" value={selectedSample.relation} readOnly />
-                      </div>
-                      <div className="col-md-4 mt-3">
-                        <label className="form-label fw-bold">Age</label>
-                        <input type="text" className="form-control" value={selectedSample.age} readOnly />
-                      </div>
-                      <div className="col-md-4 mt-3">
-                        <label className="form-label fw-bold">Gender</label>
-                        <input type="text" className="form-control" value={selectedSample.gender} readOnly />
-                      </div>
-                       <div className="col-md-4 mt-3">
-                        <label className="form-label fw-bold">Department</label>
-                        <input type="text" className="form-control" value={selectedSample.department_name} readOnly />
-                      </div>
-                      <div className="col-md-12 mt-3">
-                        <label className="form-label fw-bold">Brief Clinical Notes</label>
-                        <textarea className="form-control" rows="2" value={selectedSample.clinical_notes} readOnly></textarea>
-                      </div>
-                    </div>
-                  </div>
+            {/* Sample Details */}
+            <div className="mb-4">
+              <div className="subTitle">
+                <h4 className="mb-0">Sample Collection Details</h4>
+              </div>
+              <div className="row">
+                <div className="col-md-4">
+                  <label className="form-label fw-bold">Collection Date/Time</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={`${selectedSample.collection_date} - ${selectedSample.collection_time}`}
+                    readOnly
+                  />
                 </div>
+                <div className="col-md-4">
+                  <label className="form-label fw-bold">Collected By</label>
+                  <input type="text" className="form-control"
+                    value={selectedSample.collected_by}
+                    readOnly />
+                </div>
+              </div>
+            </div>
 
-                {/* Sample Details */}
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">SAMPLE COLLECTION DETAILS</h5>
-                  </div>
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Collection Date/Time</label>
+            {/* Investigations Table */}
+            <h4 className="fw-semibold mb-3">Investigations</h4>
+            <div className="table-responsive">
+              <table className="table table-bordered table-hover">
+                <thead className="table-light">
+                  <tr>
+                    <th>S.No.</th>
+                    <th>Sample Id</th>
+                    <th>Container Name</th>
+                    <th>Investigation Name</th>
+                    <th>Sample</th>
+                    <th>Qty</th>
+                    <th>Empanelled Lab</th>
+                    <th>
+                      <div className="d-flex align-items-center justify-content-center">
+                        <span className="me-2">Accept</span>
+                        <div className="form-check">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={masterAccept}
+                            style={{ width: "20px", height: "20px", border: "2px solid black" }}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                handleAcceptAll();
+                              } else {
+                                // Uncheck all accepts but don't touch reject state
+                                const updatedInvestigations = selectedSample.investigations.map(inv => ({
+                                  ...inv,
+                                  accepted: false
+                                }));
+                                setSelectedSample({ ...selectedSample, investigations: updatedInvestigations });
+                                setMasterAccept(false);
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </th>
+                    <th>
+                      <div className="d-flex align-items-center justify-content-center">
+                        <span className="me-2">Reject</span>
+                        <div className="form-check">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={areAllRejected()}
+                            style={{ width: "20px", height: "20px", border: "2px solid black" }}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                handleRejectAll();
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedSample.investigations.map((investigation) => (
+                    <tr key={investigation.id}>
+                      <td>{investigation.sr_no}</td>
+                      <td>
                         <input
                           type="text"
                           className="form-control"
-                          value={`${selectedSample.collection_date} - ${selectedSample.collection_time}`}
+                          value={investigation.test_code}
+                          style={{ width: "160px" }}
                           readOnly
                         />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Collected By</label>
-                        <input type="text" className="form-control" value={selectedSample.collected_by} readOnly />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                      </td>
+                      <td>
+                        <input type="text" className="form-control"
+                          value={investigation.container_name}
+                          readOnly />
+                      </td>
+                      <td>
+                        <input type="text" className="form-control"
+                          value={investigation.test_name}
+                          readOnly />
+                      </td>
+                      <td>
+                        <input type="text" className="form-control"
+                          value={investigation.sample}
+                          readOnly />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={investigation.quantity}
+                          style={{ width: "40px" }}
+                          readOnly
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={investigation.empanelled_lab}
+                          style={{ width: "60px" }}
+                          readOnly
+                        />
+                      </td>
 
-                {/* Investigations Table */}
-                <h5 className="mb-3">INVESTIGATIONS</h5>
-                <div className="table-responsive">
-                  <table className="table table-bordered table-hover">
-                    <thead className="table-light">
-                      <tr>
-                        <th>S.No.</th>
-                        <th>Sample Id</th>
-                        <th>Container Name</th>
-                        <th>Investigation Name</th>
-                        <th>Sample</th>
-                        <th>Qty</th>
-                        <th>Empanelled Lab</th>
-                        <th>
-                          <div className="d-flex align-items-center justify-content-center">
-                            <span className="me-2">Accept</span>
-                            <div className="form-check">
-                              <input
-                                className="form-check-input"
-                                type="checkbox"
-                                checked={masterAccept}
-                                style={{ width: "20px", height: "20px", border: "2px solid black" }}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    handleAcceptAll();
-                                  } else {
-                                    // Uncheck all accepts but don't touch reject state
-                                    const updatedInvestigations = selectedSample.investigations.map(inv => ({
-                                      ...inv,
-                                      accepted: false
-                                    }));
-                                    setSelectedSample({ ...selectedSample, investigations: updatedInvestigations });
-                                    setMasterAccept(false);
-                                  }
-                                }}
-                              />
-                            </div>
-                          </div>
-                        </th>
-                        <th>
-                          <div className="d-flex align-items-center justify-content-center">
-                            <span className="me-2">Reject</span>
-                            <div className="form-check">
-                              <input
-                                className="form-check-input"
-                                type="checkbox"
-                                checked={areAllRejected()}
-                                style={{ width: "20px", height: "20px", border: "2px solid black" }}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    handleRejectAll();
-                                  }
-                                }}
-                              />
-                            </div>
-                          </div>
-                        </th>
-                        <th>Reason</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {selectedSample.investigations.map((investigation) => (
-                        <tr key={investigation.id}>
-                          <td>{investigation.sr_no}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={investigation.test_code}
-                              style={{ width: "160px" }}
-                              readOnly
-                            />
-                          </td>
-                          <td>
-                            <input type="text" className="form-control" value={investigation.container_name} readOnly />
-                          </td>
-                          <td>
-                            <input type="text" className="form-control" value={investigation.test_name} readOnly />
-                          </td>
-                          <td>
-                            <input type="text" className="form-control" value={investigation.sample} readOnly />
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={investigation.quantity}
-                              style={{ width: "40px" }}
-                              readOnly
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={investigation.empanelled_lab}
-                              style={{ width: "60px" }}
-                              readOnly
-                            />
-                          </td>
+                      {/* ✅ FIX: Removed disabled prop — handleInvestigationChange handles mutual exclusion */}
+                      <td>
+                        <div className="form-check d-flex justify-content-center">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={investigation.accepted}
+                            style={{ width: "20px", height: "20px", border: "2px solid black" }}
+                            onChange={(e) =>
+                              handleInvestigationChange(investigation.id, "accepted", e.target.checked)
+                            }
+                          />
+                        </div>
+                      </td>
+                      <td>
+                        <div className="form-check d-flex justify-content-center">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={investigation.rejected}
+                            style={{ width: "20px", height: "20px", border: "2px solid black" }}
+                            onChange={(e) =>
+                              handleInvestigationChange(investigation.id, "rejected", e.target.checked)
+                            }
+                          />
+                        </div>
+                      </td>
+                      {/* ✅ FIX: Reason field enabled when rejected, disabled otherwise */}
+                      <td>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={investigation.reason}
+                          onChange={(e) => handleInvestigationChange(investigation.id, "reason", e.target.value)}
+                          disabled={!investigation.rejected}
+                          placeholder={investigation.rejected ? "Enter rejection reason..." : ""}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                          {/* ✅ FIX: Removed disabled prop — handleInvestigationChange handles mutual exclusion */}
-                          <td>
-                            <div className="form-check d-flex justify-content-center">
-                              <input
-                                className="form-check-input"
-                                type="checkbox"
-                                checked={investigation.accepted}
-                                style={{ width: "20px", height: "20px", border: "2px solid black" }}
-                                onChange={(e) =>
-                                  handleInvestigationChange(investigation.id, "accepted", e.target.checked)
-                                }
-                              />
-                            </div>
-                          </td>
-                          <td>
-                            <div className="form-check d-flex justify-content-center">
-                              <input
-                                className="form-check-input"
-                                type="checkbox"
-                                checked={investigation.rejected}
-                                style={{ width: "20px", height: "20px", border: "2px solid black" }}
-                                onChange={(e) =>
-                                  handleInvestigationChange(investigation.id, "rejected", e.target.checked)
-                                }
-                              />
-                            </div>
-                          </td>
-                          {/* ✅ FIX: Reason field enabled when rejected, disabled otherwise */}
-                          <td>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={investigation.reason}
-                              onChange={(e) => handleInvestigationChange(investigation.id, "reason", e.target.value)}
-                              disabled={!investigation.rejected}
-                              placeholder={investigation.rejected ? "Enter rejection reason..." : ""}
-                            />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="text-end mt-4">
-                  <button
-                    className="btn btn-primary me-3"
-                    onClick={handleSubmit}
-                    disabled={loading || !allDecided}
-                  >
-                    <i className="mdi mdi-content-save"></i> SUBMIT
-                  </button>
-                  <button className="btn btn-secondary me-3" onClick={handleReset} disabled={loading}>
-                    <i className="mdi mdi-refresh"></i> RESET
-                  </button>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> BACK
-                  </button>
-                </div>
-
-                {!allDecided && (
-                  <div className="alert alert-warning mt-3">
-                    <i className="mdi mdi-alert-circle-outline"></i>
-                    <strong>Important:</strong> All investigations must have a decision before submission.
-                    Please check either "Accepted" or "Rejected" for each row.
-                  </div>
-                )}
+            {/* Action Buttons */}
+            <div className="d-flex justify-content-between mt-1">
+              <div className="">
+                <button class="btn btnOutline" onClick={handleBackToList}><i class="icofont-arrow-left"></i> <span>Back</span></button>
+              </div>
+              <div className="d-flex gap-2">
+                <button className="btn btn-secondary" onClick={handleReset} disabled={loading}>
+                  <i className="mdi mdi-refresh"></i> Reset
+                </button>
+                <button
+                  className="btn btn-primary"
+                  onClick={handleSubmit}
+                  disabled={loading || !allDecided}
+                >
+                  <i className="mdi mdi-content-save"></i> Submit
+                </button>
               </div>
             </div>
+
+            {!allDecided && (
+              <div className="alert alert-warning mt-3">
+                <i className="mdi mdi-alert-circle-outline"></i>
+                <strong>Important:</strong> All investigations must have a decision before submission.
+                Please check either "Accepted" or "Rejected" for each row.
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -727,7 +741,7 @@ const SampleValidation = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">PENDING FOR SAMPLE VALIDATION</h4>
+              <h4 className="card-title p-2 mb-0 ps-0">Pending for Sample Validation</h4>
             </div>
 
             <div className="card-body">
@@ -736,76 +750,74 @@ const SampleValidation = () => {
               ) : (
                 <>
                   {/* Patient Search Section */}
-                  <div className="card-body">
-                    <form>
-                      <div className="row g-4 align-items-end">
-                        <div className="col-md-3">
-                          <label className="form-label">Bar Code Search</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="barCodeSearch"
-                            placeholder="Enter bar code"
-                            value={searchData.barCodeSearch}
-                            onChange={handleSearchChange}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label">Patient Name</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="patientName"
-                            placeholder="Enter patient name"
-                            value={searchData.patientName}
-                            onChange={handleSearchChange}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label">Mobile No.</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="mobileNo"
-                            placeholder="Enter mobile number"
-                            maxLength={10}
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            value={searchData.mobileNo}
-                            onChange={(e) => {
-                              const value = e.target.value.replace(/\D/g, "");
-                              handleSearchChange({ target: { id: "mobileNo", value } });
-                            }}
-                          />
-                        </div>
-                        <div className="col-md-3 d-flex">
-                          <button
-                            type="button"
-                            className="btn btn-primary me-2"
-                            onClick={handleSearch}
-                            disabled={isSearching}
-                          >
-                            {isSearching ? (
-                              <>
-                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                Searching...
-                              </>
-                            ) : (
-                              <>Search</>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={handleShowAll}
-                            disabled={isShowingAll}
-                          >
-                            <i className="mdi mdi-refresh"></i> Show All
-                          </button>
-                        </div>
+                  <form>
+                    <div className="row g-4 align-items-end mb-4">
+                      <div className="col-md-3">
+                        <label className="form-label">Bar Code Search</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="barCodeSearch"
+                          placeholder="Enter bar code"
+                          value={searchData.barCodeSearch}
+                          onChange={handleSearchChange}
+                        />
                       </div>
-                    </form>
-                  </div>
+                      <div className="col-md-3">
+                        <label className="form-label">Patient Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="patientName"
+                          placeholder="Enter patient name"
+                          value={searchData.patientName}
+                          onChange={handleSearchChange}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label">Mobile No.</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="mobileNo"
+                          placeholder="Enter mobile number"
+                          maxLength={10}
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          value={searchData.mobileNo}
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, "");
+                            handleSearchChange({ target: { id: "mobileNo", value } });
+                          }}
+                        />
+                      </div>
+                      <div className="col-md-3 d-flex">
+                        <button
+                          type="button"
+                          className="btn btn-primary me-2"
+                          onClick={handleSearch}
+                          disabled={isSearching}
+                        >
+                          {isSearching ? (
+                            <>
+                              <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                              Searching...
+                            </>
+                          ) : (
+                            <>Search</>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={handleShowAll}
+                          disabled={isShowingAll}
+                        >
+                          <i className="mdi mdi-refresh"></i> Show All
+                        </button>
+                      </div>
+                    </div>
+                  </form>
 
                   {/* Table */}
                   <div className="table-responsive packagelist">
