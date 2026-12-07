@@ -387,7 +387,7 @@ const OPDReports = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">OPD REPORTS</h4>
+              <h4 className="card-title p-2 mb-0 ps-0">OPD Reports</h4>
             </div>
 
             <div className="card-body">
@@ -397,120 +397,118 @@ const OPDReports = () => {
                 <>
                   {/* Search Section */}
                   <div className="mb-4">
-                    <div className="card-body">
-                      <div className="row g-3 align-items-end">
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">
-                            Patient Mobile No.
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="mobileNo"
-                            placeholder="Enter mobile number"
-                            value={searchData.mobileNo}
-                            onChange={handleSearchChange}
-                            onKeyPress={(e) => {
-                              if (e.key === "Enter") {
-                                handleSearch();
-                              }
-                            }}
-                            disabled={isSearching || isResetting}
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label fw-semibold">
-                            Patient Name
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="patientName"
-                            placeholder="Enter patient name"
-                            value={searchData.patientName}
-                            onChange={handleSearchChange}
-                            onKeyPress={(e) => {
-                              if (e.key === "Enter") {
-                                handleSearch();
-                              }
-                            }}
-                            disabled={isSearching || isResetting}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">
-                            Specialty
-                          </label>
-                          <select
-                            className="form-select"
-                            id="departmentId"
-                            value={searchData.departmentId}
-                            onChange={handleSpecialtyChange}
-                            disabled={
-                              isSearching || isResetting || isSpecialtyLoading
+                    <div className="row g-3 align-items-end">
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">
+                          Patient Mobile No.
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="mobileNo"
+                          placeholder="Enter mobile number"
+                          value={searchData.mobileNo}
+                          onChange={handleSearchChange}
+                          onKeyPress={(e) => {
+                            if (e.key === "Enter") {
+                              handleSearch();
                             }
+                          }}
+                          disabled={isSearching || isResetting}
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label fw-semibold">
+                          Patient Name
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="patientName"
+                          placeholder="Enter patient name"
+                          value={searchData.patientName}
+                          onChange={handleSearchChange}
+                          onKeyPress={(e) => {
+                            if (e.key === "Enter") {
+                              handleSearch();
+                            }
+                          }}
+                          disabled={isSearching || isResetting}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">
+                          Specialty
+                        </label>
+                        <select
+                          className="form-select"
+                          id="departmentId"
+                          value={searchData.departmentId}
+                          onChange={handleSpecialtyChange}
+                          disabled={
+                            isSearching || isResetting || isSpecialtyLoading
+                          }
+                        >
+                          <option value="">
+                            {isSpecialtyLoading
+                              ? "Loading specialties..."
+                              : "All Specialties"}
+                          </option>
+                          {specialtyList.map((dept) => {
+                            const deptId = dept.id ?? dept.departmentId;
+                            return (
+                              <option
+                                key={deptId}
+                                value={deptId}
+                              >
+                                {dept.departmentName}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                      <div className="col-md-2">
+                        <div className="d-flex gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary flex-fill"
+                            onClick={handleSearch}
+                            disabled={isSearching || isResetting}
                           >
-                            <option value="">
-                              {isSpecialtyLoading
-                                ? "Loading specialties..."
-                                : "All Specialties"}
-                            </option>
-                            {specialtyList.map((dept) => {
-                              const deptId = dept.id ?? dept.departmentId;
-                              return (
-                                <option
-                                  key={deptId}
-                                  value={deptId}
-                                >
-                                  {dept.departmentName}
-                                </option>
-                              );
-                            })}
-                          </select>
-                        </div>
-                        <div className="col-md-2">
-                          <div className="d-flex gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-primary flex-fill"
-                              onClick={handleSearch}
-                              disabled={isSearching || isResetting}
-                            >
-                              {isSearching ? (
-                                <>
-                                  <span
-                                    className="spinner-border spinner-border-sm me-2"
-                                    role="status"
-                                    aria-hidden="true"
-                                  ></span>
-                                  Searching...
-                                </>
-                              ) : (
-                                <>
-                                  <i className="mdi mdi-magnify"></i> Search
-                                </>
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary flex-fill"
-                              onClick={handleReset}
-                              disabled={isSearching || isResetting}
-                            >
-                              {isResetting ? (
-                                <>
-                                  <span
-                                    className="spinner-border spinner-border-sm me-2"
-                                    role="status"
-                                    aria-hidden="true"
-                                  ></span>
-                                  Resetting...
-                                </>
-                              ) : (
-                                "Reset"
-                              )}
-                            </button>
-                          </div>
+                            {isSearching ? (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm me-2"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                Searching...
+                              </>
+                            ) : (
+                              <>
+                                <i className="mdi mdi-magnify"></i> Search
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary flex-fill"
+                            onClick={handleReset}
+                            disabled={isSearching || isResetting}
+                          >
+                            {isResetting ? (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm me-2"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                Resetting...
+                              </>
+                            ) : (
+                              "Reset"
+                            )}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -644,7 +642,7 @@ const OPDReports = () => {
                                 </td>
                                 <td className="text-center">
                                   {patient.prescriptionStatus === "y" &&
-                                  patient.prescriptionHdId ? (
+                                    patient.prescriptionHdId ? (
                                     <button
                                       className="btn btn-primary btn-sm"
                                       onClick={() => {
