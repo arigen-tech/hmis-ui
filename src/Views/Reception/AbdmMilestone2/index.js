@@ -48,12 +48,21 @@ const AbdmMilestone2 = () => {
   // --- Health Records & Dropdown States ---
   const [documentTypes, setDocumentTypes] = useState([]);
   const [selectedHiType, setSelectedHiType] = useState("");
+  const [selectedLinkingStatus, setSelectedLinkingStatus] = useState(""); 
   const [healthRecords, setHealthRecords] = useState([]);
   const [recordsTotalItems, setRecordsTotalItems] = useState(0);
   const [recordsCurrentPage, setRecordsCurrentPage] = useState(1);
   const [isHealthRecordsLoading, setIsHealthRecordsLoading] = useState(false);
   const [selectedRecordRefs, setSelectedRecordRefs] = useState([]); 
   
+  // --- Summary Counts States ---
+  const [recordCounts, setRecordCounts] = useState({
+    totalRecords: 0,
+    linkedCount: 0,
+    notLinkedCount: 0
+  });
+  const [isCountsLoading, setIsCountsLoading] = useState(false);
+
   // --- Linking Spinner States ---
   const [isLinkingSelected, setIsLinkingSelected] = useState(false);
   const [linkingRowId, setLinkingRowId] = useState(null);
@@ -164,9 +173,9 @@ const AbdmMilestone2 = () => {
 
   const buildCareContext = (record) => {
     return {
-      referenceNumber: String(record.visitId),
-      display: `${record.departmentName} visit ${record.visitDate}`,
-      hiType: record.documentType
+      source: record.source,
+      sourceId: String(record.sourceId),
+      display: `${record.source} visit ${record.orderDate}`
     };
   };
 
@@ -177,12 +186,12 @@ const AbdmMilestone2 = () => {
       return;
     }
 
-    // Capture current state values before async operations
     const currentPatientId = selectedPatient.id;
     const currentHiType = selectedHiType;
+    const currentStatus = selectedLinkingStatus;
     const currentPage = recordsCurrentPage;
 
-    setLinkingRowId(record.visitId);
+    setLinkingRowId(record.sourceId); 
     try {
       const payload = {
         patientId: String(selectedPatient.id),
@@ -199,12 +208,12 @@ const AbdmMilestone2 = () => {
       if (res && (res.status === true || res.status === 200)) {
         showPopup(res.message || "Care context link request submitted.", "success");
         
-        // Wait 1 second for DB transaction to commit, then refresh
         setTimeout(async () => {
-            await fetchPatientRecords(currentPatientId, currentHiType, currentPage);
+            await fetchPatientRecords(currentPatientId, currentHiType, currentStatus, currentPage);
+            await fetchRecordCounts(currentPatientId, currentHiType); // Refresh counts
             setLinkingRowId(null);
         }, 1000);
-        return; // Skip finally block clearing spinner to let setTimeout handle it
+        return; 
       } else {
         showPopup(res.message || "Failed to link record.", "error");
       }
@@ -212,8 +221,7 @@ const AbdmMilestone2 = () => {
       showPopup(error.message || "An error occurred while linking.", "error");
     } 
     
-    // Clear spinner immediately if we didn't trigger the setTimeout refresh
-    if (linkingRowId === record.visitId) {
+    if (linkingRowId === record.sourceId) {
         setLinkingRowId(null);
     }
   };
@@ -230,9 +238,9 @@ const AbdmMilestone2 = () => {
       return;
     }
 
-    // Capture current state values before async operations
     const currentPatientId = selectedPatient.id;
     const currentHiType = selectedHiType;
+    const currentStatus = selectedLinkingStatus;
     const currentPage = recordsCurrentPage;
 
     setIsLinkingSelected(true);
@@ -255,14 +263,14 @@ const AbdmMilestone2 = () => {
 
       if (res && (res.status === true || res.status === 200)) {
         showPopup(res.message || "Care contexts link request submitted.", "success");
-        setSelectedRecordRefs([]); // Clear selections
+        setSelectedRecordRefs([]); 
         
-        // Wait 1 second for DB transaction to commit, then refresh
         setTimeout(async () => {
-            await fetchPatientRecords(currentPatientId, currentHiType, currentPage);
+            await fetchPatientRecords(currentPatientId, currentHiType, currentStatus, currentPage);
+            await fetchRecordCounts(currentPatientId, currentHiType); // Refresh counts
             setIsLinkingSelected(false);
         }, 1000);
-        return; // Skip finally block clearing spinner
+        return; 
       } else {
         showPopup(res.message || "Failed to link records.", "error");
       }
@@ -270,7 +278,6 @@ const AbdmMilestone2 = () => {
       showPopup(error.message || "An error occurred while linking.", "error");
     } 
     
-    // Clear spinner immediately if we didn't trigger the setTimeout refresh
     if (isLinkingSelected) {
         setIsLinkingSelected(false);
     }
@@ -352,14 +359,44 @@ const AbdmMilestone2 = () => {
     setSelectedRecordRefs([]);
     setDocumentTypes([]);
     setSelectedHiType("");
+    setSelectedLinkingStatus("");
+    setRecordCounts({ totalRecords: 0, linkedCount: 0, notLinkedCount: 0 });
+  };
+
+  // --- Summary Counts Fetching Logic ---
+  const fetchRecordCounts = async (patientId, hiType) => {
+    if (!patientId || !hiType) return;
+    setIsCountsLoading(true);
+    try {
+      const res = await getRequest(`/api/v1/abdm/m2/records/count/${patientId}?hiType=${hiType}`);
+      if (res && res.status === 200 && res.response) {
+        setRecordCounts({
+          totalRecords: res.response.totalRecords || 0,
+          linkedCount: res.response.linkedCount || 0,
+          notLinkedCount: res.response.notLinkedCount || 0,
+        });
+      } else {
+        setRecordCounts({ totalRecords: 0, linkedCount: 0, notLinkedCount: 0 });
+      }
+    } catch (error) {
+      console.error("Error fetching record counts:", error);
+      setRecordCounts({ totalRecords: 0, linkedCount: 0, notLinkedCount: 0 });
+    } finally {
+      setIsCountsLoading(false);
+    }
   };
 
   // --- Health Records Fetching Logic ---
-  const fetchPatientRecords = async (patientId, hiType, page) => {
+  const fetchPatientRecords = async (patientId, hiType, status, page) => {
     setIsHealthRecordsLoading(true);
     try {
-      // Added &_t=${Date.now()} to bust browser cache and force fresh data from DB
-      const res = await getRequest(`/api/v1/abdm/m2/records/${patientId}?page=${page - 1}&size=5&hiType=${hiType}&_t=${Date.now()}`);
+      let url = `/api/v1/abdm/m2/records/${patientId}?page=${page - 1}&size=5&hiType=${hiType}`;
+      
+      if (status === "y" || status === "n") {
+        url += `&abhaLinkedStatus=${status}`;
+      }
+      
+      const res = await getRequest(url);
       if (res && res.status === 200 && res.response) {
         setHealthRecords(res.response.content || []);
         setRecordsTotalItems(res.response.totalElements || 0);
@@ -383,6 +420,8 @@ const AbdmMilestone2 = () => {
     setRecordsTotalItems(0);
     setRecordsCurrentPage(1);
     setSelectedRecordRefs([]); 
+    setSelectedLinkingStatus(""); 
+    setRecordCounts({ totalRecords: 0, linkedCount: 0, notLinkedCount: 0 });
 
     try {
       const hiTypeRes = await getRequest("/master/fhir-hi-types/1");
@@ -392,7 +431,10 @@ const AbdmMilestone2 = () => {
         if (hiTypeRes.response.length > 0) {
           const firstTypeCode = hiTypeRes.response[0].hiTypeCode;
           setSelectedHiType(firstTypeCode);
-          fetchPatientRecords(patient.id || patient.patientId, firstTypeCode, 1);
+          
+          // Fetch both records and counts in parallel
+          fetchPatientRecords(patient.id || patient.patientId, firstTypeCode, "", 1);
+          fetchRecordCounts(patient.id || patient.patientId, firstTypeCode);
         }
       }
     } catch (error) {
@@ -407,7 +449,28 @@ const AbdmMilestone2 = () => {
     setRecordsCurrentPage(1);
     setSelectedRecordRefs([]);
     if (selectedPatient) {
-      fetchPatientRecords(selectedPatient.id || selectedPatient.patientId, newType, 1);
+      fetchPatientRecords(selectedPatient.id || selectedPatient.patientId, newType, selectedLinkingStatus, 1);
+      fetchRecordCounts(selectedPatient.id || selectedPatient.patientId, newType);
+    }
+  };
+
+  const handleApplyFilters = () => {
+    setRecordsCurrentPage(1);
+    setSelectedRecordRefs([]);
+    if (selectedPatient) {
+      fetchPatientRecords(selectedPatient.id || selectedPatient.patientId, selectedHiType, selectedLinkingStatus, 1);
+    }
+  };
+
+  const handleResetFilters = () => {
+    const firstType = documentTypes.length > 0 ? documentTypes[0].hiTypeCode : "";
+    setSelectedHiType(firstType);
+    setSelectedLinkingStatus("");
+    setRecordsCurrentPage(1);
+    setSelectedRecordRefs([]);
+    if (selectedPatient) {
+      fetchPatientRecords(selectedPatient.id || selectedPatient.patientId, firstType, "", 1);
+      fetchRecordCounts(selectedPatient.id || selectedPatient.patientId, firstType);
     }
   };
 
@@ -415,7 +478,7 @@ const AbdmMilestone2 = () => {
     setRecordsCurrentPage(newPage);
     setSelectedRecordRefs([]);
     if (selectedPatient && selectedHiType) {
-      fetchPatientRecords(selectedPatient.id || selectedPatient.patientId, selectedHiType, newPage);
+      fetchPatientRecords(selectedPatient.id || selectedPatient.patientId, selectedHiType, selectedLinkingStatus, newPage);
     }
   };
 
@@ -611,34 +674,46 @@ const AbdmMilestone2 = () => {
                   </div>
                 </section>
 
-                <section className="summaryGrid mb-4">
+                {/* Summary Cards with Individual Loaders */}
+                <section className="summaryGrid mb-4" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
                   <div className="summaryCard total">
                     <div className="d-flex align-items-center gap-1">
                       <div className="card-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h8M8 13h8M8 17h5" /></svg></div>
                       <div><p>Total Records</p><span>All records</span></div>
                     </div>
-                    <h2>{recordsTotalItems || 0}</h2>
+                    {isCountsLoading ? (
+                      <div className="d-flex align-items-center" style={{ height: '40px' }}>
+                        <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
+                      </div>
+                    ) : (
+                      <h2>{recordCounts.totalRecords}</h2>
+                    )}
                   </div>
                   <div className="summaryCard linked">
                     <div className="d-flex align-items-center gap-1">
                       <div className="card-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" /><path d="m9 12 2 2 4-4" /></svg></div>
                       <div><p>Linked</p><span>Successfully linked</span></div>
                     </div>
-                    <h2>2</h2>
+                    {isCountsLoading ? (
+                      <div className="d-flex align-items-center" style={{ height: '40px' }}>
+                        <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
+                      </div>
+                    ) : (
+                      <h2>{recordCounts.linkedCount}</h2>
+                    )}
                   </div>
                   <div className="summaryCard not-linked">
                     <div className="d-flex align-items-center gap-1">
                       <div className="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg></div>
                       <div><p>Not Linked</p><span>Pending linkage</span></div>
                     </div>
-                    <h2>3</h2>
-                  </div>
-                  <div className="summaryCard failed">
-                    <div className="d-flex align-items-center gap-1">
-                      <div className="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m15 9-6 6M9 9l6 6" /></svg></div>
-                      <div><p>Failed</p><span>Linking failed</span></div>
-                    </div>
-                    <h2>2</h2>
+                    {isCountsLoading ? (
+                      <div className="d-flex align-items-center" style={{ height: '40px' }}>
+                        <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
+                      </div>
+                    ) : (
+                      <h2>{recordCounts.notLinkedCount}</h2>
+                    )}
                   </div>
                 </section>
 
@@ -658,15 +733,17 @@ const AbdmMilestone2 = () => {
                     </div>
                     <div className="col-md-3">
                       <label className="form-label fw-bold">Linking Status</label>
-                      <select className="form-select">
+                      <select className="form-select" value={selectedLinkingStatus} onChange={(e) => setSelectedLinkingStatus(e.target.value)}>
                         <option value="">All</option>
+                        <option value="y">Linked</option>
+                        <option value="n">Not Linked</option>
                       </select>
                     </div>
                     <div className="col-md-3 d-flex gap-2">
-                      <button className="btn btn-primary" onClick={() => handleHiTypeChange({ target: { value: selectedHiType } })}>
+                      <button className="btn btn-primary" onClick={handleApplyFilters}>
                         <i className="fa fa-filter"></i><span> Apply Filters</span>
                       </button>
-                      <button className="btn btn-secondary" onClick={() => { /* Implement reset if needed */ }}>
+                      <button className="btn btn-secondary" onClick={handleResetFilters}>
                         <i className="fa fa-refresh me-1"></i><span> Reset Filters</span>
                       </button>
                     </div>
@@ -688,7 +765,7 @@ const AbdmMilestone2 = () => {
                         <tr>
                           <th className="text-center" style={{ width: "75px" }}>Select</th>
                           <th>Document Type / Reference No.</th>
-                          <th>Record Date</th>
+                          <th>Order Date</th>
                           <th className="text-center">Status</th>
                           <th>Linked Date</th>
                           <th className="text-center">Action</th>
@@ -715,7 +792,7 @@ const AbdmMilestone2 = () => {
                                   <span>{record.referenceNo}</span>, <span> {record.departmentName}</span>
                                 </div>
                               </td>
-                              <td>{formatRecordDate(record.visitDate)}</td>
+                              <td>{formatRecordDate(record.orderDate)}</td>
                               <td className="text-center">
                                 {record.abhaLinkedStatus === "Y" ? (
                                   <span className="status-tag linked">Linked</span>
@@ -728,7 +805,7 @@ const AbdmMilestone2 = () => {
                                 <button 
                                   className="btn btn-sm btn-outline-primary" 
                                   title={record.abhaLinkedStatus === "Y" ? "View Records" : "Link Records"}
-                                  disabled={linkingRowId === record.visitId}
+                                  disabled={linkingRowId === record.sourceId}
                                   onClick={() => {
                                     if (record.abhaLinkedStatus === "Y") {
                                       setShowSuccessLinked(true);
@@ -737,7 +814,7 @@ const AbdmMilestone2 = () => {
                                     }
                                   }}
                                 >
-                                  {linkingRowId === record.visitId ? (
+                                  {linkingRowId === record.sourceId ? (
                                     <span className="spinner-border spinner-border-sm"></span>
                                   ) : record.abhaLinkedStatus === "Y" ? (
                                     "View"

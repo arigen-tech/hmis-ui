@@ -68,6 +68,7 @@ import {
   PACS_STUDY_LIST_GET_API,
   ALL_DEPARTMENT,
   DOCTOR_BY_SPECIALITY,
+  OPD_SOURCE_TYPE,
 } from "../../../config/apiConfig";
 import {
   getRequest,
@@ -4158,19 +4159,25 @@ const GeneralMedicineWaitingList = () => {
         const indentMId = response.response?.indentMId;
         const visitId = response.response?.visitId || selectedPatient.visitId;
 
+        const savedOpdPatientDetailsId = response.response.opdPatientDetailsId;
+        const savedOpdDate = response.response.opdDate;
+
         showConfirmationPopup(
           "Patient consultation submitted successfully!",
           "success",
           () => {
             navigate("/ViewDownloadReportWithAbhaLink", {
               state: {
-                reportUrl: `${OPD_CASE_SHEET_REPORT}?visitId=${visitId}`,
-                returnPath: window.location.pathname,
-                title: INDENT_SAVE_TITLE,
-                fileName: INDENT_SAVE_FILE_NAME,
-                patient: selectedPatient,
-                isAbhaLinked: selectedPatient?.isAbhaLinked === true,
-              },
+        reportUrl: `${OPD_CASE_SHEET_REPORT}?visitId=${visitId}`,
+        returnPath:window.location.pathname,
+        title: INDENT_SAVE_TITLE,
+        fileName: INDENT_SAVE_FILE_NAME,
+        patient: selectedPatient,
+        isAbhaLinked: selectedPatient?.isAbhaLinked === true, // or selectedPatient?.isAbhaLinked
+        source: OPD_SOURCE_TYPE,
+        sourceId: savedOpdPatientDetailsId, // <--- Passed from response (428)
+        orderDate: savedOpdDate,           // <--- Passed from response (Your OPD Date)
+      },
             });
             handleBackToList();
           },
