@@ -716,7 +716,7 @@ const BillingRefundDetails = () => {
         </div>
 
         <div className="card-body">
-          <div className="mb-3">
+          <div className="mb-2">
             <div className="row g-3 align-items-end mb-4">
               <div className="col-md-3">
                 <div className="form-group mb-0">
@@ -879,7 +879,7 @@ const BillingRefundDetails = () => {
             </div>
 
             <div className="d-flex justify-content-end gap-2 mt-3">
-                <button type="button" className="btn btn-info" onClick={handleExport}><i className="me-1"></i> Export Refund Register</button>
+                <button type="button" className="btn btn-info btn-sm" onClick={handleExport}><i className="me-1"></i> Export Refund Register</button>
               </div>
           </div>
 
