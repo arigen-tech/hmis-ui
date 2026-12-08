@@ -448,7 +448,7 @@ const PendingIpdBillList = () => {
                 {showDetails && (
                   <button class="btn-back" title="Back to list" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
                 )}
-                <h4 class="card-title p-2 mb-0 ps-0">{showDetails ? "Pending IPD Bill Details" : "Pending Tracking - IPD Bill List"}</h4>
+                <h4 class="card-title p-1 mb-0 ps-0">{showDetails ? "Pending IPD Bill Details" : "Pending Tracking - IPD Bill List"}</h4>
               </div>
             </div>
 
