@@ -1001,7 +1001,7 @@ const IndentCreation = () => {
           <div className="card form-card">
             {/* Header Section */}
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Indent Creation</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Indent Creation</h4>
             </div>
 
             <div className="card-body">
@@ -1276,10 +1276,10 @@ const IndentCreation = () => {
               </div>
 
               {/* Import Buttons */}
-              <div className="d-flex justify-content-end gap-2 mt-3 mb-4">
+              <div className="d-flex justify-content-end gap-2 mb-3">
                 <button
                   type="button"
-                  className="btn btn-success- btn-info"
+                  className="btn btn-sm btn-info"
                   onClick={handleImportROL}
                   disabled={loading}
                 >
@@ -1287,7 +1287,7 @@ const IndentCreation = () => {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-success- btn-info"
+                  className="btn btn-sm btn-info"
                   onClick={handleImportPreviousIndent}
                 >
                   Import from Previous Indent
@@ -1295,7 +1295,7 @@ const IndentCreation = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="d-flex justify-content-end gap-2 mt-4">
+              <div className="d-flex justify-content-end gap-2">
                 <button
                   type="button"
                   className="btn btn-success"
