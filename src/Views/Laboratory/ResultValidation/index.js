@@ -18,10 +18,13 @@ import {
   DETECT_RESULT_FLAG_END_URL,
   RESULT_FLAG_DETECT_DEBOUNCE_MS,
   REQUEST_PARAM_RESULT,
-  REQUEST_PARAM_NORMAL_RANGE
+  REQUEST_PARAM_NORMAL_RANGE,
+  LAB_REPORT_URL_WRT_ORDER_HD,
+  REQUEST_PARAM_ORDER_HD_ID,
 } from "../../../config/apiConfig"
 import LoadingScreen from "../../../Components/Loading"
 import Popup from "../../../Components/popup"
+import ConfirmationPopup from "../../../Components/ConfirmationPopup"
 import { FETCH_RESULT_ENTRY_ERR_MSG, INVALID_PAGE_NO_WARN_MSG, RESULT_ENTRY_WARN_MSG, RESULT_SELECT_WARN_MSG, RESULT_VALIDATE_ERR_MSG, RESULT_VALIDATE_SUCC_MSG, RESULT_VALIDATE_WARN_MSG } from "../../../config/constants"
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { checkInRange, getResultTextStyle } from "../../../utils/rangeCheckService";
@@ -31,6 +34,7 @@ const ResultValidation = () => {
   const [resultList, setResultList] = useState([])
   const [loading, setLoading] = useState(true)
   const [isSearching, setIsSearching] = useState(false)
+  const [isValidating, setIsValidating] = useState(false)
   const [isShowingAll, setIsShowingAll] = useState(true)
   const [searchData, setSearchData] = useState({
     barCodeSearch: "",
@@ -38,7 +42,15 @@ const ResultValidation = () => {
     mobileNo: "",
   })
   const [popupMessage, setPopupMessage] = useState(null)
-  const [confirmationPopup, setConfirmationPopup] = useState(null);
+  const [confirmationPopup, setConfirmationPopup] = useState({
+    show: false,
+    message: "",
+    type: "success",
+    onConfirm: null,
+    onCancel: null,
+    confirmText: "Yes",
+    cancelText: "No",
+  });
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedResult, setSelectedResult] = useState(null)
   const [showDetailView, setShowDetailView] = useState(false)
@@ -274,10 +286,16 @@ const ResultValidation = () => {
       clinical_notes: "",
       validated_by: item.validatedBy || '',
       result_entered_by: item.resultEnteredBy || '',
-      patientId: 0,
+      patientId: item.patientId || 0,
       mobile_no: item.patientPhnNum || '',
       orderHdId: item.orderHdId || 0,
       orderNo: item.orderNo || '',
+      // ---- Fields required to build the ABHA payload for ViewDownloadReportWithAbhaLink ----
+      birthYear: item.birthYear || '',
+      isAbhaLinked: item.isAbhaLinked === true,
+      patientAbhaNum: item.patientAbhaNum || '',
+      patientAbhaAddress: item.patientAbhaAddress || '',
+      // ------------------------------------------------------------------------------------
       investigations: []
     }))
   }
@@ -310,6 +328,7 @@ const ResultValidation = () => {
     }
   }
 
+  // ─── Popup (for every API except the validation PUT) ───
   const showPopup = (message, type = "info") => {
     setPopupMessage({
       message,
@@ -319,6 +338,44 @@ const ResultValidation = () => {
       },
     })
   }
+
+  // ─── ConfirmationPopup (exclusively for the validation PUT flow) ───
+  const showConfirmationPopup = (
+    message,
+    type = "success",
+    onConfirm = null,
+    onCancel = null,
+    confirmText = "Yes",
+    cancelText = "No"
+  ) => {
+    setConfirmationPopup({
+      show: true,
+      message,
+      type,
+      onConfirm,
+      onCancel,
+      confirmText,
+      cancelText,
+    });
+  };
+
+  const handleConfirmPopupClose = (confirmed) => {
+    const { onConfirm, onCancel } = confirmationPopup;
+
+    // Run the callback FIRST (navigate), THEN reset the popup state — same as OPD
+    if (confirmed && onConfirm) onConfirm();
+    else if (!confirmed && onCancel) onCancel();
+
+    setConfirmationPopup({
+      show: false,
+      message: "",
+      type: "success",
+      onConfirm: null,
+      onCancel: null,
+      confirmText: "Yes",
+      cancelText: "No",
+    });
+  };
 
   const handleResultChange = (investigationId, value, selectedFixedId = null) => {
     setSelectedResult((prevResult) => {
@@ -875,7 +932,8 @@ const ResultValidation = () => {
       return;
     }
 
-    setLoading(true);
+    // Button-scoped spinner — NOT the global LoadingScreen
+    setIsValidating(true);
 
     try {
       const validationList = [];
@@ -912,7 +970,6 @@ const ResultValidation = () => {
 
       if (validationList.length === 0) {
         showPopup(RESULT_SELECT_WARN_MSG, "warning");
-        setLoading(false);
         return;
       }
 
@@ -924,27 +981,91 @@ const ResultValidation = () => {
       console.log("Submitting validation request:", requestPayload);
 
       const response = await putRequest(`${RESULT_VALIDATE_END_URL}`, requestPayload);
+      console.log("Validation API raw response:", response);
 
-      if (response.status === 200) {
-        setConfirmationPopup({
-          message: RESULT_VALIDATE_SUCC_MSG,
-          onConfirm: onConfirmPrint,
-          onCancel: () => {
-            setConfirmationPopup(null);
-            handleValidationSuccess();
-          },
-          confirmText: "Yes",
-          cancelText: "No",
-          type: "success"
-        });
-      } else {
+      // Defensive extraction of the validation response payload
+      const apiBody =
+        (response && response.response) ||
+        (response && response.data && response.data.response) ||
+        (response && response.data) ||
+        response ||
+        {};
+
+      console.log("Validation extracted apiBody:", apiBody);
+
+      const isSuccess =
+        response?.status === 200 ||
+        response?.success === true ||
+        response?.data?.status === 200;
+
+      if (!isSuccess) {
+        // Only non-success → Popup
         showPopup(RESULT_VALIDATE_ERR_MSG, "error");
+        return;
       }
+
+      // ✅ Success → ALWAYS ConfirmationPopup (never Popup)
+      showConfirmationPopup(
+        RESULT_VALIDATE_SUCC_MSG,
+        "success",
+        () => {
+          // onConfirm → navigate FIRST (OPD pattern), then reset state
+          const dgOrderHdId = apiBody?.dgOrderHdId;
+          const flagValue = String(apiBody?.dgOrderResultStatus ?? "").trim().toLowerCase();
+
+          // If there is no order ID, nothing to navigate to → just refresh
+          if (!dgOrderHdId) {
+            handleValidationSuccess();
+            return;
+          }
+
+          const patient = {
+            patientId: selectedResult.patientId,
+            patientName: selectedResult.patient_name,
+            gender: selectedResult.gender,
+            birthYear: selectedResult.birthYear,
+            abhaNumber: selectedResult.patientAbhaNum,
+            abhaAddress: selectedResult.patientAbhaAddress,
+          };
+
+          // ABHA link allowed ONLY if header says linked AND validation response says result is ready
+          const isAbhaLinked =
+            selectedResult.isAbhaLinked === true && flagValue === 'y';
+
+          navigate('/ViewDownloadReportWithAbhaLink', {
+            state: {
+              reportUrl: `${LAB_REPORT_URL_WRT_ORDER_HD}?${REQUEST_PARAM_ORDER_HD_ID}=${dgOrderHdId}`,
+              returnPath: window.location.pathname,
+              title: 'Lab Report',
+              fileName: 'LabReport',
+              patient,
+              isAbhaLinked,
+              source: apiBody?.source,           // "LAB"
+              sourceId: dgOrderHdId,             // dgOrderHdId
+              orderDate: apiBody?.orderDate,
+            }
+          });
+
+          // Reset state AFTER navigate
+          setShowDetailView(false);
+          setSelectedResult(null);
+          setMasterValidate(false);
+          setMasterReject(false);
+        },
+        () => {
+          // onCancel → refresh the list
+          handleValidationSuccess();
+        },
+        "View Report",
+        "Back to List"
+      );
     } catch (error) {
       console.error("Error submitting validation:", error);
+      // Exception → Popup (not ConfirmationPopup)
       showPopup(RESULT_VALIDATE_ERR_MSG, "error");
     } finally {
-      setLoading(false);
+      // Stop the button spinner as soon as the popup opens / error is shown
+      setIsValidating(false);
     }
   };
 
@@ -954,18 +1075,6 @@ const ResultValidation = () => {
     setSelectedResult(null);
     setMasterValidate(false);
     setMasterReject(false);
-  };
-
-  const onConfirmPrint = () => {
-    // Navigate to ViewDownload page with the selected result data
-    navigate('/ViewDownwload', {
-      state: {
-        resultData: selectedResult,
-        orderHdId: selectedResult.orderHdId
-      }
-    });
-    setConfirmationPopup(null);
-    handleValidationSuccess(); // This will refresh the list
   };
 
   const getPriorityColor = (priority) => {
@@ -989,6 +1098,7 @@ const ResultValidation = () => {
   if (showDetailView && selectedResult) {
     return (
       <div className="content-wrapper">
+        {/* Popup — for every API except the validation PUT */}
         {popupMessage && (
           <Popup
             message={popupMessage.message}
@@ -997,59 +1107,16 @@ const ResultValidation = () => {
           />
         )}
 
-        {confirmationPopup && (
-          <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-            <div className="modal-dialog modal-dialog-centered">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title">
-                    {confirmationPopup.type === 'success' ? 'Success' : 'Confirmation'}
-                  </h5>
-                  <button
-                    type="button"
-                    className="btn-close"
-                    onClick={confirmationPopup.onCancel}
-                  ></button>
-                </div>
-                <div className="modal-body">
-                  <div className="d-flex align-items-center">
-                    <div className="me-3">
-                      {confirmationPopup.type === 'success' ? (
-                        <i className="mdi mdi-check-circle-outline text-success" style={{ fontSize: '24px' }}></i>
-                      ) : (
-                        <i className="mdi mdi-alert-circle-outline text-warning" style={{ fontSize: '24px' }}></i>
-                      )}
-                    </div>
-                    <div>
-                      <p className="mb-0">{confirmationPopup.message}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="modal-footer justify-content-center">
-                  {confirmationPopup.cancelText && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={confirmationPopup.onCancel}
-                    >
-                      {confirmationPopup.cancelText}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={`btn ${confirmationPopup.type === 'success' ? 'btn-success' :
-                      confirmationPopup.type === 'warning' ? 'btn-warning' :
-                        confirmationPopup.type === 'danger' ? 'btn-danger' : 'btn-primary'
-                      }`}
-                    onClick={() => { if (confirmationPopup.onConfirm) confirmationPopup.onConfirm(); }}
-                  >
-                    {confirmationPopup.confirmText || "Yes"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* ConfirmationPopup — only for the validation PUT flow */}
+        <ConfirmationPopup
+          show={confirmationPopup.show}
+          message={confirmationPopup.message}
+          type={confirmationPopup.type}
+          onConfirm={() => handleConfirmPopupClose(true)}
+          onCancel={() => handleConfirmPopupClose(false)}
+          confirmText={confirmationPopup.confirmText}
+          cancelText={confirmationPopup.cancelText}
+        />
 
         {loading && <LoadingScreen />}
 
@@ -1423,11 +1490,15 @@ const ResultValidation = () => {
                
                 <button class="btn btnOutline" onClick={handleBackToList}><i class="icofont-arrow-left"></i> <span>Back to List</span></button>
                
-                  <button className="btn btn-success" onClick={handleSubmit} disabled={loading}>
-                    {loading ? (
+                  <button
+                    className="btn btn-success"
+                    onClick={handleSubmit}
+                    disabled={isValidating}
+                  >
+                    {isValidating ? (
                       <>
                         <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        Processing...
+                        Validating...
                       </>
                     ) : (
                       <>
@@ -1449,6 +1520,7 @@ const ResultValidation = () => {
   return (
     <>
       <div className="content-wrapper">
+        {/* Popup — for every API except the validation PUT */}
         {popupMessage && (
           <Popup
             message={popupMessage.message}
@@ -1456,6 +1528,7 @@ const ResultValidation = () => {
             onClose={popupMessage.onClose}
           />
         )}
+
         <div className="row">
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
