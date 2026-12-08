@@ -29,6 +29,7 @@ const AdmissionDetails = ({ selectedPatient }) => {
           setPatientInformation({
             patientName: data.patientName || "",
             uhid: data.uhid || "",
+            bloodGroup: data.bloodGroup || "",
             ageGender: `${data.age || ""} / ${data.gender || ""}`,
             patientContactNo: data.contactNo || "",
             emergencyContactNo: data.emergencyContactNo || ""
@@ -113,6 +114,10 @@ const AdmissionDetails = ({ selectedPatient }) => {
                     <tr>
                       <td className="fw-bold">UHID</td>
                       <td>{patientInformation.uhid}</td>
+                    </tr>
+                    <tr>
+                      <td className="fw-bold">Blood Group</td>
+                      <td>{patientInformation.bloodGroup}</td>
                     </tr>
                     <tr>
                       <td className="fw-bold">Age / Gender</td>
@@ -343,20 +348,20 @@ const AdmissionDetails = ({ selectedPatient }) => {
                           <td>{doc.remarks}</td>
                           <td>{doc.fileName}</td>
                           <td>
-                          <div className="btnCenter">
-                            <button
-                              className="btn-view" style={{width:"32px", height:"32px"}}
-                              title="View"
-                              onClick={() => {
-                                if (doc.filePath) {
-                                  setPreviewFilePath(doc.filePath);
-                                }
-                              }}
-                            >
-                              <i className="fa fa-eye"></i>
-                            </button>
-                          </div>
-                            
+                            <div className="btnCenter">
+                              <button
+                                className="btn-view" style={{ width: "32px", height: "32px" }}
+                                title="View"
+                                onClick={() => {
+                                  if (doc.filePath) {
+                                    setPreviewFilePath(doc.filePath);
+                                  }
+                                }}
+                              >
+                                <i className="fa fa-eye"></i>
+                              </button>
+                            </div>
+
                             {/* <button className="btn btn-sm btn-outline-secondary" title="Download">
                             <i className="fa fa-download"></i>
                           </button> */}

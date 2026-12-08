@@ -235,9 +235,20 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   const [isDicomLoading, setIsDicomLoading] = useState(false);
   const [selectedDicomRow, setSelectedDicomRow] = useState(null);
 
-  // Refs for portal dropdowns
+  // Refs for portal dropdowns and blur timers
   const labInputRefs = useRef({});
   const radiologyInputRefs = useRef({});
+  const labBlurTimersRef = useRef({});
+  const radiologyBlurTimersRef = useRef({});
+
+  useEffect(() => {
+    const labTimers = labBlurTimersRef.current;
+    const radioTimers = radiologyBlurTimersRef.current;
+    return () => {
+      Object.values(labTimers).forEach((timer) => clearTimeout(timer));
+      Object.values(radioTimers).forEach((timer) => clearTimeout(timer));
+    };
+  }, []);
 
   // ---------- Fetch investigations for dropdowns ----------
   useEffect(() => {
@@ -562,23 +573,36 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   // ---------- Lab order handlers ----------
+  const clearLabBlurTimer = (id) => {
+    if (labBlurTimersRef.current[id]) {
+      clearTimeout(labBlurTimersRef.current[id]);
+      delete labBlurTimersRef.current[id];
+    }
+  };
+
   const addLabRow = () => {
-    setLabRows([...labRows, createLabRow()]);
+    Object.keys(labBlurTimersRef.current).forEach(clearLabBlurTimer);
+    setLabRows((prev) => [
+      ...prev.map((row) => (row.dropdownOpen ? { ...row, dropdownOpen: false } : row)),
+      createLabRow(),
+    ]);
   };
 
   const updateLabRow = (id, field, value) => {
-    setLabRows(
-      labRows.map((row) => (row.id === id ? { ...row, [field]: value } : row))
+    setLabRows((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
     );
   };
 
   const selectLabTest = (id, test) => {
+    clearLabBlurTimer(id);
     const testName = test.investigationName || test.testName || "";
-    setLabRows(
-      labRows.map((row) =>
+    setLabRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
             ...row,
+            selectedId: test.id ?? null,
             testName,
             sample: test.sample,
             container: test.container,
@@ -592,16 +616,18 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   const deleteLabRow = (id) => {
-    if (labRows.length === 1) return;
-    setLabRows(labRows.filter((row) => row.id !== id));
+    clearLabBlurTimer(id);
+    setLabRows((prev) => (prev.length === 1 ? prev : prev.filter((row) => row.id !== id)));
   };
 
   const handleLabTestNameChange = (id, value) => {
-    setLabRows(
-      labRows.map((row) =>
+    clearLabBlurTimer(id);
+    setLabRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
             ...row,
+            selectedId: null,
             searchText: value,
             testName: "",
             sample: "",
@@ -615,23 +641,28 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   const openLabDropdown = (id) => {
-    setLabRows(
-      labRows.map((row) =>
-        row.id === id ? { ...row, dropdownOpen: true } : row
+    clearLabBlurTimer(id);
+    setLabRows((prev) =>
+      prev.map((row) =>
+        row.id === id ? { ...row, dropdownOpen: true } : { ...row, dropdownOpen: false }
       )
     );
   };
 
   const toggleLabDropdown = (id, open) => {
-    setLabRows(
-      labRows.map((row) =>
+    setLabRows((prev) =>
+      prev.map((row) =>
         row.id === id ? { ...row, dropdownOpen: open } : row
       )
     );
   };
 
   const handleLabBlur = (id) => {
-    setTimeout(() => toggleLabDropdown(id, false), 150);
+    clearLabBlurTimer(id);
+    labBlurTimersRef.current[id] = setTimeout(() => {
+      delete labBlurTimersRef.current[id];
+      toggleLabDropdown(id, false);
+    }, 150);
   };
 
   const getLabTestKey = (test) =>
@@ -666,25 +697,38 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   // ---------- Radiology order handlers ----------
+  const clearRadiologyBlurTimer = (id) => {
+    if (radiologyBlurTimersRef.current[id]) {
+      clearTimeout(radiologyBlurTimersRef.current[id]);
+      delete radiologyBlurTimersRef.current[id];
+    }
+  };
+
   const addRadiologyRow = () => {
-    setRadiologyRows([...radiologyRows, createRadiologyRow()]);
+    Object.keys(radiologyBlurTimersRef.current).forEach(clearRadiologyBlurTimer);
+    setRadiologyRows((prev) => [
+      ...prev.map((row) => (row.dropdownOpen ? { ...row, dropdownOpen: false } : row)),
+      createRadiologyRow(),
+    ]);
   };
 
   const updateRadiologyRow = (id, field, value) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id ? { ...row, [field]: value } : row
       )
     );
   };
 
   const selectRadiologyTest = (id, test) => {
+    clearRadiologyBlurTimer(id);
     const investigationName = getRadiologyInvestigationLabel(test);
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
             ...row,
+            selectedId: test.id ?? null,
             investigationName,
             searchText: investigationName,
             dropdownOpen: false,
@@ -695,16 +739,18 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   const deleteRadiologyRow = (id) => {
-    if (radiologyRows.length === 1) return;
-    setRadiologyRows(radiologyRows.filter((row) => row.id !== id));
+    clearRadiologyBlurTimer(id);
+    setRadiologyRows((prev) => (prev.length === 1 ? prev : prev.filter((row) => row.id !== id)));
   };
 
   const handleRadiologySearchChange = (id, value) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    clearRadiologyBlurTimer(id);
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
             ...row,
+            selectedId: null,
             searchText: value,
             investigationName: "",
             dropdownOpen: true,
@@ -715,23 +761,28 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   const openRadiologyDropdown = (id) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
-        row.id === id ? { ...row, dropdownOpen: true } : row
+    clearRadiologyBlurTimer(id);
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
+        row.id === id ? { ...row, dropdownOpen: true } : { ...row, dropdownOpen: false }
       )
     );
   };
 
   const toggleRadiologyDropdown = (id, open) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id ? { ...row, dropdownOpen: open } : row
       )
     );
   };
 
   const handleRadiologyBlur = (id) => {
-    setTimeout(() => toggleRadiologyDropdown(id, false), 150);
+    clearRadiologyBlurTimer(id);
+    radiologyBlurTimersRef.current[id] = setTimeout(() => {
+      delete radiologyBlurTimersRef.current[id];
+      toggleRadiologyDropdown(id, false);
+    }, 150);
   };
 
   const getRadiologyTestKey = (test) =>
