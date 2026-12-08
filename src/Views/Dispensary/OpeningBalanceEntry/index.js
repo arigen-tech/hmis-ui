@@ -856,12 +856,12 @@ const OpeningBalanceEntry = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Opening Balance Entry</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Opening Balance Entry</h4>
             </div>
 
             <div className="card-body">
               <div className="mb-4">
-                <h5 className="mb-3">Entry Details:</h5>
+                <h4 className="fw-semibold mb-3">Entry Details</h4>
                 <div className="row g-3">
                   <div className="col-md-3">
                     <label className="form-label fw-bold">Balance Entry Date</label>

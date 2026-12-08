@@ -6,7 +6,7 @@ import PdfViewer from "../../../Components/PdfViewModel/PdfViewer"
 import { GET_OPENING_BALANCE_ENTRY_HEADERS_WITHOUT_PAGINATION, REQUEST_PARAM_HOSPITAL_ID, REQUEST_PARAM_DEPARTMENT_ID, GET_OPENING_BALANCE_ENTRY_DETAILS, APPROVE_OPENING_BALANCE_ENTRY, OPENING_BALANCE_REPORT_URL, REQUEST_PARAM_BALANCE_M_ID, STATUS_D } from "../../../config/apiConfig";
 import { getRequest, putRequest, fetchPdfReportForViewAndPrint } from "../../../service/apiService"
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
-import {formatDateForDisplay} from "../../../utils/dateUtils";
+import { formatDateForDisplay } from "../../../utils/dateUtils";
 import {
   WARNING_SELECT_ACTION, WARNING_REMARKS_MANDATORY, CONFIRM_OPENING_BALANCE_ACTION, CONFIRM_OPENING_BALANCE_RESULT, ERROR_PROCESS_REQUEST_FAILED,
   OPENING_BALANCE_APPROVE_TITLE,
@@ -25,11 +25,11 @@ const OpeningBalanceApproval = () => {
   const [action, setAction] = useState("");
   const [remark, setRemark] = useState("");
   const [confirmationPopup, setConfirmationPopup] = useState(null);
-  
+
   // States for PDF report viewer
   const [reportPdfUrl, setReportPdfUrl] = useState(null);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
-  
+
   const hospitalId = sessionStorage.getItem("hospitalId") || localStorage.getItem("hospitalId");
   const departmentId = sessionStorage.getItem("departmentId") || localStorage.getItem("departmentId");
 
@@ -91,7 +91,7 @@ const OpeningBalanceApproval = () => {
     return d.toISOString().split("T")[0];
   };
 
-  
+
 
   // Filtered data based on date range (only when both dates are present)
   const filteredApprovalData = approvalData.filter((item) => {
@@ -110,14 +110,14 @@ const OpeningBalanceApproval = () => {
   const fetchOpeningBalanceDetails = async (balanceMId) => {
     try {
       const response = await getRequest(`${GET_OPENING_BALANCE_ENTRY_DETAILS}/${balanceMId}`);
-      
+
       if (response && response.response && Array.isArray(response.response)) {
         setDetailEntries(response.response);
         console.log("Fetched details:", response.response);
       }
     } catch (err) {
       console.error("Error fetching opening balance details:", err);
-      showConfirmationPopup(FETCH_OPENING_BALANCE_DEATAILS_ERR_MSG, "error", () => {});
+      showConfirmationPopup(FETCH_OPENING_BALANCE_DEATAILS_ERR_MSG, "error", () => { });
     }
   };
 
@@ -145,12 +145,12 @@ const OpeningBalanceApproval = () => {
   // Helper function to handle the actual submit logic
   const handleSubmitLogic = async () => {
     if (!action) {
-      showConfirmationPopup(WARNING_SELECT_ACTION, "warning", () => {});
+      showConfirmationPopup(WARNING_SELECT_ACTION, "warning", () => { });
       return { success: false, message: "Please select an action" };
     }
 
     if (!remark.trim()) {
-      showConfirmationPopup(WARNING_REMARKS_MANDATORY, "warning", () => {});
+      showConfirmationPopup(WARNING_REMARKS_MANDATORY, "warning", () => { });
       return { success: false, message: "Remarks are mandatory" };
     }
 
@@ -168,7 +168,7 @@ const OpeningBalanceApproval = () => {
       return {
         success: false,
         message: error?.message || "Failed to process the request. Please try again."
-    };
+      };
     } finally {
       setIsProcessing(false);
     }
@@ -178,16 +178,16 @@ const OpeningBalanceApproval = () => {
   const handleSubmit = async () => {
     const actionText = action === "a" ? "approve" : action === "r" ? "reject" : "submit";
     const actionDisplayText = action === "a" ? "Approve" : action === "r" ? "Reject" : "Submit";
-    
+
     showConfirmationPopup(
       CONFIRM_OPENING_BALANCE_ACTION(actionText),
       "info",
       async () => {
         const result = await handleSubmitLogic();
-        
+
         if (result?.success) {
           const balanceMId = result.balanceMId;
-          
+
           showConfirmationPopup(
             CONFIRM_OPENING_BALANCE_RESULT(action),
             "success",
@@ -202,7 +202,7 @@ const OpeningBalanceApproval = () => {
                   }
                 });
               }
-              
+
               fetchOpenBalanceHeaders();
               setCurrentView("list");
               setSelectedRecord(null);
@@ -223,7 +223,7 @@ const OpeningBalanceApproval = () => {
           showConfirmationPopup(
             result?.message || ERROR_PROCESS_REQUEST_FAILED,
             "error",
-            () => {},
+            () => { },
             null,
             "OK",
             "Close"
@@ -250,12 +250,12 @@ const OpeningBalanceApproval = () => {
         setReportPdfUrl(fileURL);
       } catch (error) {
         console.error("Error generating report:", error);
-        showConfirmationPopup(REPORT_GEN_FAILED_ERR_MSG, "error", () => {});
+        showConfirmationPopup(REPORT_GEN_FAILED_ERR_MSG, "error", () => { });
       } finally {
         setIsGeneratingReport(false);
       }
     } else {
-      showConfirmationPopup(OPENING_BALANCE_NOT_FOUND, "error", () => {});
+      showConfirmationPopup(OPENING_BALANCE_NOT_FOUND, "error", () => { });
     }
   };
 
@@ -270,26 +270,28 @@ const OpeningBalanceApproval = () => {
             onClose={() => setReportPdfUrl(null)}
           />
         )}
-        
+
         <ConfirmationPopup
           show={confirmationPopup !== null}
           message={confirmationPopup?.message || ''}
           type={confirmationPopup?.type || 'info'}
-          onConfirm={confirmationPopup?.onConfirm || (() => {})}
+          onConfirm={confirmationPopup?.onConfirm || (() => { })}
           onCancel={confirmationPopup?.onCancel}
           confirmText={confirmationPopup?.confirmText || 'OK'}
           cancelText={confirmationPopup?.cancelText}
         />
-        
+
         <div className="row">
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               {/* Header Section */}
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">Opening Balance Entry Details</h4>
-                <button type="button" className="btn btn-secondary" onClick={handleBackToList}>
-                  Back to List
-                </button>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Opening Balance Entry Details</h4>
+                </div>
+
               </div>
 
               <div className="card-body">
@@ -546,7 +548,7 @@ const OpeningBalanceApproval = () => {
                 </div>
 
                 <div className="row mb-3 mt-3">
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold mb-1">Action</label>
                     <select
                       className="form-select"
@@ -559,21 +561,25 @@ const OpeningBalanceApproval = () => {
                       <option value="r">Reject</option>
                     </select>
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold mb-1">Remark</label>
-                    <input
+                    <textarea className="form-control" placeholder="Enter your remark here" value={remark}
+                      onChange={(e) => setRemark(e.target.value)}
+                      disabled={isProcessing}></textarea>
+                    {/* <input
                       type="text"
                       className="form-control"
-                      style={{ height: "100px" }}
+                      style={{ height: "60px" }}
                       placeholder="Enter your remark here"
                       value={remark}
                       onChange={(e) => setRemark(e.target.value)}
                       disabled={isProcessing}
-                    />
+                    /> */}
                   </div>
                 </div>
 
                 <div className="d-flex justify-content-end mt-4">
+                <button type="button" className="btn btn-secondary me-2" onClick={handleBackToList} disabled={isProcessing}>Cancel</button>
                   <button
                     type="button"
                     className="btn btn-info me-2"
@@ -590,10 +596,10 @@ const OpeningBalanceApproval = () => {
                       "Report"
                     )}
                   </button>
-                  
+
                   <button
                     type="button"
-                    className="btn me-2 btn-success"
+                    className="btn btn-primary"
                     onClick={handleSubmit}
                     disabled={isProcessing || !action}
                   >
@@ -606,14 +612,7 @@ const OpeningBalanceApproval = () => {
                       action === "a" ? "Approve" : action === "r" ? "Reject" : "Submit"
                     )}
                   </button>
-                  <button 
-                    type="button" 
-                    className="btn btn-danger" 
-                    onClick={handleBackToList}
-                    disabled={isProcessing}
-                  >
-                    Cancel
-                  </button>
+                  
                 </div>
               </div>
             </div>
@@ -630,18 +629,18 @@ const OpeningBalanceApproval = () => {
         show={confirmationPopup !== null}
         message={confirmationPopup?.message || ''}
         type={confirmationPopup?.type || 'info'}
-        onConfirm={confirmationPopup?.onConfirm || (() => {})}
+        onConfirm={confirmationPopup?.onConfirm || (() => { })}
         onCancel={confirmationPopup?.onCancel}
         confirmText={confirmationPopup?.confirmText || 'OK'}
         cancelText={confirmationPopup?.cancelText}
       />
-      
+
       <div className="row">
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             {/* Header Section */}
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Opening Balance Approval List</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Opening Balance Approval List</h4>
             </div>
 
             <div className="card-body">
@@ -689,7 +688,7 @@ const OpeningBalanceApproval = () => {
                       <th>Balance No.</th>
                       <th>Opening Balance Date</th>
                       <th>Department</th>
-                      <th>Submitted By</th> 
+                      <th>Submitted By</th>
                       <th>Drug / Non Drug</th>
                       <th>Status</th>
                       <th>Action</th>
