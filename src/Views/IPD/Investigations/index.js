@@ -234,6 +234,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   const [selectedReportId, setSelectedReportId] = useState(null);
   const [isDicomLoading, setIsDicomLoading] = useState(false);
   const [selectedDicomRow, setSelectedDicomRow] = useState(null);
+  const [savingOrderType, setSavingOrderType] = useState(null);
 
   // Refs for portal dropdowns and blur timers
   const labInputRefs = useRef({});
@@ -948,6 +949,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       investigationReq,
     };
 
+    setSavingOrderType(type);
     try {
       const response = await postRequest(SAVE_IPD_INVESTIGATION_ORDER, payload);
       if (response?.status === 200) {
@@ -975,6 +977,8 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
         title: "Save failed",
         text: "Something went wrong while saving investigations.",
       });
+    } finally {
+      setSavingOrderType(null);
     }
   };
 
@@ -1167,9 +1171,21 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
               <button
                 className="btn btn-primary btn-sm"
                 onClick={handleSaveLab}
+                disabled={savingOrderType === "lab"}
                 type="button"
               >
-                Save Lab Orders
+                {savingOrderType === "lab" ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    />
+                    Saving Lab Orders...
+                  </>
+                ) : (
+                  "Save Lab Orders"
+                )}
               </button>
             </div>
           </div>
@@ -1300,9 +1316,21 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
               <button
                 className="btn btn-primary btn-sm"
                 onClick={handleSaveRadiology}
+                disabled={savingOrderType === "radiology"}
                 type="button"
               >
-                Save Radiology Orders
+                {savingOrderType === "radiology" ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    />
+                    Saving Radiology Orders...
+                  </>
+                ) : (
+                  "Save Radiology Orders"
+                )}
               </button>
             </div>
           </div>
