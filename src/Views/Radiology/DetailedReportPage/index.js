@@ -26,6 +26,7 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
   const reportEditorRef = useRef(null);
   const reportInclusionRef = useRef(null);
   const submitTimeoutRef = useRef(null);
+  const templateBlurTimerRef = useRef(null);
 
   // Form data state - populated from passed data
   const [formData, setFormData] = useState({
@@ -120,6 +121,9 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
       if (submitTimeoutRef.current) {
         clearTimeout(submitTimeoutRef.current);
       }
+      if (templateBlurTimerRef.current) {
+        clearTimeout(templateBlurTimerRef.current);
+      }
     };
   }, [formData.modalityId, formData.radOrderDtId]);
 
@@ -129,11 +133,21 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
     template.templateCode?.toLowerCase().includes(templateSearchQuery.toLowerCase())
   );
 
-  // Handle template selection
+  // Handle template selection (clears existing manual/previous content and applies template content)
   const handleTemplateSelect = (template) => {
+    if (templateBlurTimerRef.current) {
+      clearTimeout(templateBlurTimerRef.current);
+    }
+    const nextContent = template?.templateText ?? template?.templateDescription ?? "";
+    if (reportEditorRef.current) {
+      reportEditorRef.current.setData("");
+      if (nextContent) {
+        reportEditorRef.current.setData(nextContent);
+      }
+    }
     setFormData(prev => ({
       ...prev,
-      reportContent: template.templateText || "",
+      reportContent: nextContent,
       templateCode: template.templateCode || "",
       templateName: template.templateName || ""
     }));
@@ -143,8 +157,30 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
 
   // Handle template search
   const handleTemplateSearch = (e) => {
-    setTemplateSearchQuery(e.target.value);
+    const value = e.target.value;
+    setTemplateSearchQuery(value);
     setShowTemplateSearch(true);
+    if (!value.trim()) {
+      setFormData(prev => ({
+        ...prev,
+        templateCode: "",
+        templateName: ""
+      }));
+    }
+  };
+
+  // Clear report content & selected template so user can enter fresh manual result
+  const handleClearReportContent = () => {
+    if (reportEditorRef.current) {
+      reportEditorRef.current.setData("");
+    }
+    setFormData(prev => ({
+      ...prev,
+      reportContent: "",
+      templateCode: "",
+      templateName: ""
+    }));
+    setTemplateSearchQuery("");
   };
 
   // Handle input change
@@ -161,9 +197,12 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
 
   // Prepare payload for API - Updated to match RadiologyReportRequest
   const preparePayload = () => {
+    const latestContent = reportEditorRef.current
+      ? reportEditorRef.current.getData()
+      : formData.reportContent;
     return {
       radOrderDtId: formData.radOrderDtId,
-      reportDesc: formData.reportContent
+      reportDesc: latestContent
     };
   };
 
@@ -399,17 +438,28 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
                               placeholder="Type template name..."
                               value={templateSearchQuery}
                               onChange={handleTemplateSearch}
-                              onFocus={() => setShowTemplateSearch(true)}
+                              onFocus={() => {
+                                if (templateBlurTimerRef.current) {
+                                  clearTimeout(templateBlurTimerRef.current);
+                                }
+                                setShowTemplateSearch(true);
+                              }}
+                              onBlur={() => {
+                                templateBlurTimerRef.current = setTimeout(() => {
+                                  setShowTemplateSearch(false);
+                                }, 150);
+                              }}
                               disabled={templateData.length === 0}
                             />
                           )}
-                          {showTemplateSearch && templateSearchQuery && templateData.length > 0 && (
+                          {showTemplateSearch && templateData.length > 0 && (
                             <div className="position-absolute w-100 mt-1 bg-white border rounded shadow-sm" style={{ zIndex: 1000, maxHeight: '200px', overflowY: 'auto' }}>
                               {filteredTemplates.length > 0 ? (
                                 filteredTemplates.map(template => (
                                   <div
                                     key={template.pacsTemplateId || template.id}
                                     className="p-2 border-bottom hover-bg-light"
+                                    onMouseDown={(e) => e.preventDefault()}
                                     onClick={() => handleTemplateSelect(template)}
                                     style={{ cursor: 'pointer' }}
                                   >
@@ -467,14 +517,30 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
                       </div>
                       {/* Report Content - CKEditor */}
                       <div className="mb-4">
-                        <label className="form-label fw-bold">Report Content</label>
+                        <div className="d-flex justify-content-between align-items-center mb-1">
+                          <label className="form-label fw-bold mb-0">Report Content</label>
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary btn-sm"
+                            onClick={handleClearReportContent}
+                            disabled={saving || submitting}
+                          >
+                            Clear
+                          </button>
+                        </div>
                         <div
+                          onClick={(e) => {
+                            if (e.target === e.currentTarget) {
+                              reportEditorRef.current?.editing?.view?.focus();
+                            }
+                          }}
                           style={{
                             border: "1px solid #ced4da",
                             borderRadius: "6px",
                             padding: "8px",
                             backgroundColor: "#fff",
-                            minHeight: "350px"
+                            minHeight: "350px",
+                            cursor: "text"
                           }}
                         >
                           <div ref={reportInclusionRef}></div>
@@ -490,6 +556,13 @@ const DetailedRadiologyReportPage = ({ reportData: reportDataProp, onBack }) => 
                             }}
                             onReady={(editor) => {
                               reportEditorRef.current = editor;
+                              editor.editing.view.change((writer) => {
+                                writer.setStyle(
+                                  "min-height",
+                                  "280px",
+                                  editor.editing.view.document.getRoot(),
+                                );
+                              });
                               if (reportInclusionRef.current) {
                                 reportInclusionRef.current.innerHTML = "";
                                 reportInclusionRef.current.appendChild(
