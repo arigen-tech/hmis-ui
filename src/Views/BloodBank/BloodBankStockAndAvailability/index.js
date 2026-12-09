@@ -319,361 +319,349 @@ const BloodBankStockAndAvailability = () => {
         />
       )}
 
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header">
-              <h4 className="card-title p-2 mb-0">
-                BLOOD BANK STOCK AND AVAILABILITY
-              </h4>
+      <div className="card form-card">
+        <div className="card-header">
+          <h4 className="card-title p-1 mb-0 ps-0"> Blood Bank Stock and Availability</h4>
+        </div>
+        <div className="card-body">
+          {/* TOP FILTERS: Blood Group & Component Type */}
+          <div className="row align-items-end mb-2">
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Blood Group</label>
+              <select
+                className="form-select"
+                name="bloodGroupId"
+                value={filters.bloodGroupId}
+                onChange={handleFilterChange}
+              >
+                <option value="">Select Blood Group</option>
+                {bloodGroups.map((bg) => (
+                  <option key={bg.id} value={bg.id}>
+                    {bg.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="card-body">
-              {/* TOP FILTERS: Blood Group & Component Type */}
-              <div className="row mb-4">
-                <div className="col-md-4">
-                  <label className="form-label fw-bold">Blood Group</label>
-                  <select
-                    className="form-select"
-                    name="bloodGroupId"
-                    value={filters.bloodGroupId}
-                    onChange={handleFilterChange}
-                  >
-                    <option value="">Select Blood Group</option>
-                    {bloodGroups.map((bg) => (
-                      <option key={bg.id} value={bg.id}>
-                        {bg.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Component Type</label>
+              <select
+                className="form-select"
+                name="componentId"
+                value={filters.componentId}
+                onChange={handleFilterChange}
+              >
+                <option value="">Select Component Type</option>
+                {componentData.map((comp) => (
+                  <option key={comp.id} value={comp.id}>
+                    {comp.name}
+                    {" [ " + comp.code + " ]"}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-                <div className="col-md-4">
-                  <label className="form-label fw-bold">Component Type</label>
-                  <select
-                    className="form-select"
-                    name="componentId"
-                    value={filters.componentId}
-                    onChange={handleFilterChange}
-                  >
-                    <option value="">Select Component Type</option>
-                    {componentData.map((comp) => (
-                      <option key={comp.id} value={comp.id}>
-                        {comp.name}
-                        {" [ " + comp.code + " ]"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+            {/* INVENTORY FILTERS + ACTION BUTTONS */}
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Inventory Status</label>
+              <select
+                className="form-select"
+                name="inventoryStatus"
+                value={filters.inventoryStatus}
+                onChange={handleFilterChange}
+              >
+                <option value="">Select Inventory Status</option>
+                {inventoryStatusData.map((status) => (
+                  <option key={status.id} value={status.id}>
+                    {status.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-              {/* INVENTORY FILTERS + ACTION BUTTONS */}
-              <div className="row mb-4 align-items-end">
-                <div className="col-md-3">
-                  <label className="form-label fw-bold">Inventory Status</label>
-                  <select
-                    className="form-select"
-                    name="inventoryStatus"
-                    value={filters.inventoryStatus}
-                    onChange={handleFilterChange}
-                  >
-                    <option value="">Select Inventory Status</option>
-                    {inventoryStatusData.map((status) => (
-                      <option key={status.id} value={status.id}>
-                        {status.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Expiry</label>
+              <select
+                className="form-select"
+                name="expiryFilter"
+                value={filters.expiryFilter}
+                onChange={handleFilterChange}
+              >
+                <option value="">Select Expiry</option>
+                <option value="24">24 hrs</option>
+                <option value="3">3 days</option>
+                <option value="7">7 days</option>
+              </select>
+            </div>
 
-                <div className="col-md-3">
-                  <label className="form-label fw-bold">Expiry</label>
-                  <select
-                    className="form-select"
-                    name="expiryFilter"
-                    value={filters.expiryFilter}
-                    onChange={handleFilterChange}
-                  >
-                    <option value="">Select Expiry</option>
-                    <option value="24">24 hrs</option>
-                    <option value="3">3 days</option>
-                    <option value="7">7 days</option>
-                  </select>
-                </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Collection Type</label>
+              <select
+                className="form-select"
+                name="collectionType"
+                value={filters.collectionType}
+                onChange={handleFilterChange}
+              >
+                <option value="">Select Collection Type</option>
+                {collectionTypeData.map((type) => (
+                  <option key={type.id} value={type.id}>
+                    {type.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-                <div className="col-md-3">
-                  <label className="form-label fw-bold">Collection Type</label>
-                  <select
-                    className="form-select"
-                    name="collectionType"
-                    value={filters.collectionType}
-                    onChange={handleFilterChange}
-                  >
-                    <option value="">Select Collection Type</option>
-                    {collectionTypeData.map((type) => (
-                      <option key={type.id} value={type.id}>
-                        {type.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* BUTTONS */}
-                <div className="col-md-3 d-flex gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleSearch}
-                    disabled={isTableLoading}
-                  >
-                    {isTableLoading ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2"></span>
-                        Searching...
-                      </>
-                    ) : (
-                      "Search"
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleReset}
-                    disabled={isTableLoading}
-                  >
-                    Reset
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={generateReport}
-                    disabled={reportLoading || isTableLoading}
-                  >
-                    {reportLoading ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2"></span>
-                        Generating...
-                      </>
-                    ) : (
-                      "Report"
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* TABLE VIEW SELECTOR with Report Button inline */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex align-items-center justify-content-between">
-                  <div>
-                    <label className="form-label fw-bold d-block mb-2">
-                      Select View
-                    </label>
-                    <div className="form-check form-check-inline">
-                      <input
-                        className="form-check-input"
-                        type="radio"
-                        name="tableView"
-                        id="viewSummary"
-                        checked={tableView === "S"}
-                        onChange={() => {
-                          setTableView("S");
-                        }}
-                      />
-                      <label className="form-check-label" htmlFor="viewSummary">
-                        Blood Bank Stock Summary
-                      </label>
-                    </div>
-                    <div className="form-check form-check-inline">
-                      <input
-                        className="form-check-input"
-                        type="radio"
-                        name="tableView"
-                        id="viewDetail"
-                        checked={tableView === "SL"}
-                        onChange={() => {
-                          setTableView("SL");
-                        }}
-                      />
-                      <label className="form-check-label" htmlFor="viewDetail">
-                        Detailed Blood Stock List
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* TABLE DISPLAY */}
-              {tableView === "S" && (
-                <div className="card mb-3">
-                  <div className="card-header py-3 border-bottom-1 d-flex justify-content-between align-items-center">
-                    <h6 className="mb-0 fw-bold">Blood Bank Stock Summary</h6>
-                    {totalElements > 0 && (
-                      <span className="badge bg-primary">
-                        Total Records: {totalElements}
-                      </span>
-                    )}
-                  </div>
-                  <div className="card-body p-0 position-relative">
-                    <div className="table-responsive">
-                      <table className="table table-bordered table-hover align-middle mb-0">
-                        <thead className="table-light">
-                          <tr>
-                            <th>Blood Group</th>
-                            <th>PRBC</th>
-                            <th>Plasma</th>
-                            <th>Platelets</th>
-                            <th>Cryo</th>
-                            <th>Total Units</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {isTableLoading ? (
-                            <tr>
-                              <td colSpan="6" className="text-center py-4">
-                                <div
-                                  className="spinner-border spinner-border-sm text-primary me-2"
-                                  role="status"
-                                >
-                                  <span className="visually-hidden">Loading...</span>
-                                </div>
-                                Loading blood stock summary...
-                              </td>
-                            </tr>
-                          ) : currentTableData.length === 0 ? (
-                            <tr>
-                              <td colSpan="6" className="text-center py-4">
-                                No data found
-                              </td>
-                            </tr>
-                          ) : (
-                            currentTableData.map((row, i) => (
-                              <tr key={i}>
-                                <td>
-                                  <span className="badge bg-danger">
-                                    {row.bloodGroup}
-                                  </span>
-                                </td>
-                                <td>{row.prbc}</td>
-                                <td>{row.plasma}</td>
-                                <td>{row.platelets}</td>
-                                <td>{row.cryo}</td>
-                                <td className="fw-bold">{row.totalUnits}</td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                    {totalElements > 0 && (
-                      <div className="p-3">
-                        <Pagination
-                          totalItems={totalElements}
-                          itemsPerPage={pageSize}
-                          currentPage={currentPage}
-                          onPageChange={handlePageChange}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {tableView === "SL" && (
-                <div className="card mb-3">
-                  <div className="card-header py-3 border-bottom-1 d-flex justify-content-between align-items-center">
-                    <h6 className="mb-0 fw-bold">Detailed Blood Stock List</h6>
-                    {totalElements > 0 && (
-                      <span className="badge bg-primary">
-                        Total Units: {totalElements}
-                      </span>
-                    )}
-                  </div>
-                  <div className="card-body p-0 position-relative">
-                    <div className="table-responsive">
-                      <table className="table table-bordered table-hover align-middle mb-0">
-                        <thead className="table-light">
-                          <tr>
-                            <th>Unit No.</th>
-                            <th>Component</th>
-                            <th>Blood Group</th>
-                            <th>Volume(ml)</th>
-                            <th>Expiry Date</th>
-                            <th>Status</th>
-                            <th>Reserved For</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {isTableLoading ? (
-                            <tr>
-                              <td colSpan="7" className="text-center py-4">
-                                <div
-                                  className="spinner-border spinner-border-sm text-primary me-2"
-                                  role="status"
-                                >
-                                  <span className="visually-hidden">Loading...</span>
-                                </div>
-                                Loading blood stock list...
-                              </td>
-                            </tr>
-                          ) : currentTableData.length === 0 ? (
-                            <tr>
-                              <td colSpan="7" className="text-center py-4">
-                                No data found
-                              </td>
-                            </tr>
-                          ) : (
-                            currentTableData.map((row, i) => (
-                              <tr key={row.unitNo ? `${row.unitNo}-${i}` : i}>
-                                <td className="fw-semibold">{row.unitNo}</td>
-                                <td>
-                                  <span className="badge bg-light text-dark border">
-                                    {row.component}
-                                  </span>
-                                </td>
-                                <td>
-                                  <span className="badge bg-danger">
-                                    {row.bloodGroup}
-                                  </span>
-                                </td>
-                                <td>{row.volumeMl}</td>
-                                <td>{row.expiryDate}</td>
-                                <td>{getStatusBadge(row.status)}</td>
-                                <td>{row.reservedFor || "-"}</td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                    {totalElements > 0 && (
-                      <div className="p-3">
-                        <Pagination
-                          totalItems={totalElements}
-                          itemsPerPage={pageSize}
-                          currentPage={currentPage}
-                          onPageChange={handlePageChange}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              {pdfUrl && (
-                <PdfViewer
-                  pdfUrl={pdfUrl}
-                  name={
-                    tableView === "S"
-                      ? "Stock Summary Report"
-                      : "Stock Detail Report"
-                  }
-                  onClose={() => setPdfUrl(null)}
-                />
-              )}
+            {/* BUTTONS */}
+            <div className="col-md-3 mb-3 d-flex gap-2">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleReset}
+                disabled={isTableLoading}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleSearch}
+                disabled={isTableLoading}
+              >
+                {isTableLoading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2"></span>
+                    Searching...
+                  </>
+                ) : (
+                  "Search"
+                )}
+              </button>
+              <button
+                type="button"
+                className="btn btn-info"
+                onClick={generateReport}
+                disabled={reportLoading || isTableLoading}
+              >
+                {reportLoading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2"></span>
+                    Generating...
+                  </>
+                ) : (
+                  "Report"
+                )}
+              </button>
             </div>
           </div>
+
+          {/* TABLE VIEW SELECTOR with Report Button inline */}
+          <div className="">
+            <label className="form-label fw-bold d-block">
+              Select View
+            </label>
+            <div className="d-flex mb-3">
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="tableView"
+                  id="viewSummary"
+                  checked={tableView === "S"}
+                  onChange={() => {
+                    setTableView("S");
+                  }}
+                />
+                <label className="form-check-label" htmlFor="viewSummary">
+                  Blood Bank Stock Summary
+                </label>
+              </div>
+              <div className="form-check form-check-inline">
+                <input
+                  className="form-check-input"
+                  type="radio"
+                  name="tableView"
+                  id="viewDetail"
+                  checked={tableView === "SL"}
+                  onChange={() => {
+                    setTableView("SL");
+                  }}
+                />
+                <label className="form-check-label" htmlFor="viewDetail">
+                  Detailed Blood Stock List
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* TABLE DISPLAY */}
+          {tableView === "S" && (
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Blood Bank Stock Summary</h4>
+                {totalElements > 0 && (
+                  <span className="badge bg-primary">
+                    Total Records: {totalElements}
+                  </span>
+                )}
+              </div>
+              <div className="card-body p-0 position-relative">
+                <div className="table-responsive">
+                  <table className="table table-bordered table-hover align-middle mb-0">
+                    <thead className="table-light">
+                      <tr>
+                        <th>Blood Group</th>
+                        <th>PRBC</th>
+                        <th>Plasma</th>
+                        <th>Platelets</th>
+                        <th>Cryo</th>
+                        <th>Total Units</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {isTableLoading ? (
+                        <tr>
+                          <td colSpan="6" className="text-center py-4">
+                            <div
+                              className="spinner-border spinner-border-sm text-primary me-2"
+                              role="status"
+                            >
+                              <span className="visually-hidden">Loading...</span>
+                            </div>
+                            Loading blood stock summary...
+                          </td>
+                        </tr>
+                      ) : currentTableData.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="text-center py-4">
+                            No data found
+                          </td>
+                        </tr>
+                      ) : (
+                        currentTableData.map((row, i) => (
+                          <tr key={i}>
+                            <td>
+                              <span className="badge bg-danger">
+                                {row.bloodGroup}
+                              </span>
+                            </td>
+                            <td>{row.prbc}</td>
+                            <td>{row.plasma}</td>
+                            <td>{row.platelets}</td>
+                            <td>{row.cryo}</td>
+                            <td className="fw-bold">{row.totalUnits}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                {totalElements > 0 && (
+                  <div className="p-3">
+                    <Pagination
+                      totalItems={totalElements}
+                      itemsPerPage={pageSize}
+                      currentPage={currentPage}
+                      onPageChange={handlePageChange}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {tableView === "SL" && (
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Detailed Blood Stock List</h4>
+                {totalElements > 0 && (
+                  <span className="badge bg-primary">
+                    Total Units: {totalElements}
+                  </span>
+                )}
+              </div>
+              <div className="card-body p-0 position-relative">
+                <div className="table-responsive">
+                  <table className="table table-bordered table-hover align-middle mb-0">
+                    <thead className="table-light">
+                      <tr>
+                        <th>Unit No.</th>
+                        <th>Component</th>
+                        <th>Blood Group</th>
+                        <th>Volume(ml)</th>
+                        <th>Expiry Date</th>
+                        <th className="text-center">Status</th>
+                        <th>Reserved For</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {isTableLoading ? (
+                        <tr>
+                          <td colSpan="7" className="text-center py-4">
+                            <div
+                              className="spinner-border spinner-border-sm text-primary me-2"
+                              role="status"
+                            >
+                              <span className="visually-hidden">Loading...</span>
+                            </div>
+                            Loading blood stock list...
+                          </td>
+                        </tr>
+                      ) : currentTableData.length === 0 ? (
+                        <tr>
+                          <td colSpan="7" className="text-center py-4">
+                            No data found
+                          </td>
+                        </tr>
+                      ) : (
+                        currentTableData.map((row, i) => (
+                          <tr key={row.unitNo ? `${row.unitNo}-${i}` : i}>
+                            <td className="fw-semibold">{row.unitNo}</td>
+                            <td>
+                              <span className="badge bg-light text-dark border">
+                                {row.component}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="badge bg-danger">
+                                {row.bloodGroup}
+                              </span>
+                            </td>
+                            <td>{row.volumeMl}</td>
+                            <td>{row.expiryDate}</td>
+                            <td className="text-center">{getStatusBadge(row.status)}</td>
+                            <td>{row.reservedFor || "-"}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                {totalElements > 0 && (
+                  <div className="p-3">
+                    <Pagination
+                      totalItems={totalElements}
+                      itemsPerPage={pageSize}
+                      currentPage={currentPage}
+                      onPageChange={handlePageChange}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          {pdfUrl && (
+            <PdfViewer
+              pdfUrl={pdfUrl}
+              name={
+                tableView === "S"
+                  ? "Stock Summary Report"
+                  : "Stock Detail Report"
+              }
+              onClose={() => setPdfUrl(null)}
+            />
+          )}
         </div>
       </div>
+
     </div>
   );
 };
