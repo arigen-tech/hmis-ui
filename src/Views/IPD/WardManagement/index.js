@@ -185,7 +185,7 @@ const WardManagement = () => {
     vacantBeds: patientData.filter(p => p.status === 'VACANT').length,
     reportedToWard: patientData.filter(p => p.status === 'RW').length,
     transferPending: patientData.filter(p => p.status === 'TRP').length,
-    inOperationTheater: patientData.filter(p => p.status === 'OT').length,
+    inOperationTheater: patientData.filter(p => p.status === 'IOT').length,
     inLaborRoom: patientData.filter(p => p.status === 'LR').length,
     readyForDischarge: patientData.filter(p => p.status === 'RFD').length,
     dischargeInProcess: patientData.filter(p => p.status === 'DIP').length,
@@ -282,7 +282,7 @@ const WardManagement = () => {
       case "NRW": return "#f8d7da"
       case "RW": return "#cce5ff"
       case "TRP": return "#fff3cd"
-      case "OT": return "#d1ecf1"
+      case "IOT": return "#d1ecf1"
       case "LR": return "#f8d7da"
       case "RFD": return "#fff3cd"
       case "DIP": return "#e2e3e5"
@@ -298,7 +298,7 @@ const WardManagement = () => {
       case "NRW": return "#dc3545"
       case "RW": return "#007bff"
       case "TRP": return "#fd7e14"
-      case "OT": return "#17a2b8"
+      case "IOT": return "#17a2b8"
       case "LR": return "#e83e8c"
       case "RFD": return "#ffc107"
       case "DIP": return "#17a2b8"
@@ -312,7 +312,7 @@ const WardManagement = () => {
       case "NRW": return "danger"
       case "RW": return "primary"
       case "TRP": return "warning"
-      case "OT": return "info"
+      case "IOT": return "info"
       case "LR": return "danger"
       case "RFD": return "warning"
       case "DIP": return "info"
@@ -924,7 +924,7 @@ const WardManagement = () => {
                           <div className="col-md-6 gridTwoCol">
                             <div className="d-flex align-items-center gap-3 mb-2">
                               <div style={{ width: "20px", height: "20px", backgroundColor: "#d1ecf1", border: "2px solid #17a2b8", borderRadius: "4px" }}></div>
-                              <span><strong>OT</strong> - In Operation Theater</span>
+                              <span><strong>IOT</strong> - In Operation Theater</span>
                             </div>
                             <div className="d-flex align-items-center gap-3 mb-2">
                               <div style={{ width: "20px", height: "20px", backgroundColor: "#f8d7da", border: "2px solid #e83e8c", borderRadius: "4px" }}></div>

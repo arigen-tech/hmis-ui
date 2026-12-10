@@ -201,7 +201,29 @@ const OperativeTab = ({
     </div>
 
 
-    <div className="d-flex justify-content-end">
+    <div className="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        className="btn btn-secondary"
+        onClick={() => handleSaveTab("Operative draft")}
+        disabled={Boolean(savingTab) || isSelectedPatientPacPending}
+        title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
+      >
+        {savingTab === "operativeDraft" ? (
+          <>
+            <span
+              className="spinner-border spinner-border-sm me-2"
+              role="status"
+              aria-hidden="true"
+            ></span>
+            Saving Draft...
+          </>
+        ) : (
+          <>
+            <i className="fa fa-save me-1"></i> Save Draft
+          </>
+        )}
+      </button>
       <button
         type="button"
         className="btn btn-primary"
@@ -216,11 +238,11 @@ const OperativeTab = ({
               role="status"
               aria-hidden="true"
             ></span>
-            Saving Operative Details...
+            Submitting Operative Details...
           </>
         ) : (
           <>
-            <i className="fa fa-save me-1"></i> Save Operative Details
+            <i className="fa fa-save me-1"></i> Submit Operative Details
           </>
         )}
       </button>

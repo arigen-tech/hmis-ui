@@ -71,10 +71,7 @@ const DrugTabOverlays = ({
             <div className="d-flex justify-content-between text-muted mt-1" style={{ fontSize: "11px" }}>
               <span>Code: {item.pvmsNo || "-"} | Class: {item.itemClassName || "-"}</span>
               <span>
-                Unit: <strong className="text-dark">{item.dispUnitName || item.unitAuName || "-"}</strong> | Stock:{" "}
-                <strong className={(item.storestocks || 0) > 0 ? "text-success" : "text-danger"}>
-                  {item.storestocks ?? 0}
-                </strong>
+                Unit: <strong className="text-dark">{item.dispUnitName || item.unitAuName || "-"}</strong>
               </span>
             </div>
           </li>
@@ -120,7 +117,7 @@ const DrugTabOverlays = ({
             <div className="fw-bold text-primary">{item.nomenclature}</div>
             <div className="d-flex justify-content-between text-muted" style={{ fontSize: "10.5px" }}>
               <span>Code: {item.pvmsNo || "-"}</span>
-              <span>Unit: {item.dispUnitName || item.unitAuName || "-"} | Stock: {item.storestocks ?? 0}</span>
+              <span>Unit: {item.dispUnitName || item.unitAuName || "-"}</span>
             </div>
           </li>
         ))}

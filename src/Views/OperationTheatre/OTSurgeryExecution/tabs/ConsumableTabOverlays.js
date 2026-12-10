@@ -71,10 +71,7 @@ const ConsumableTabOverlays = ({
             <div className="d-flex justify-content-between text-muted mt-1" style={{ fontSize: "11px" }}>
               <span>Code: {item.pvmsNo || "-"} | Class: {item.itemClassName || "-"}</span>
               <span>
-                Unit: <strong className="text-dark">{item.unitAuName || item.dispUnitName || item.unitName || "-"}</strong> | Stock:{" "}
-                <strong className={(item.storestocks || 0) > 0 ? "text-success" : "text-danger"}>
-                  {item.storestocks ?? 0}
-                </strong>
+                Unit: <strong className="text-dark">{item.unitAuName || item.dispUnitName || item.unitName || "-"}</strong>
               </span>
             </div>
           </li>
