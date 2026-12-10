@@ -3,17 +3,18 @@ import { useNavigate } from 'react-router-dom'
 import Popup from "../../../Components/popup"
 import ConfirmationPopup from "../../../Components/ConfirmationPopup"
 import PdfViewer from "../../../Components/PdfViewModel/PdfViewer"
-import {GET_ALL_ITEMS_BY_NAME,REQUEST_PARAM_HOSPITAL_ID, GET_INDENT_DETAILS_FOR_VIEW_UPDATE, GET_INDENT_HEADERS_FOR_VIEW_UPDATE, GET_ITEM_DETAILS_BY_ID, INDENT_REPORT_URL, INVENTORY, REQUERST_PARAM_INDENT_M_ID, REQUEST_PARAM_CURRENT_DEPT_ID, REQUEST_PARAM_DEPARTMENT_ID, REQUEST_PARAM_FROM_DATE, REQUEST_PARAM_KEYWORD, REQUEST_PARAM_PAGE, REQUEST_PARAM_REQUESTED_DEPT_ID, REQUEST_PARAM_SECTION_ID, REQUEST_PARAM_SIZE, REQUEST_PARAM_STATUS, REQUEST_PARAM_TO_DATE, SAVE_INDENT, STATUS_D, SUBMIT_INDENT, REQUEST_PARAM_SECTION_CODE, SECTION_CODE_FOR_DRUGS, SECTION_CODE_FOR_NON_DRUGS } from "../../../config/apiConfig"
+import { GET_ALL_ITEMS_BY_NAME, REQUEST_PARAM_HOSPITAL_ID, GET_INDENT_DETAILS_FOR_VIEW_UPDATE, GET_INDENT_HEADERS_FOR_VIEW_UPDATE, GET_ITEM_DETAILS_BY_ID, INDENT_REPORT_URL, INVENTORY, REQUERST_PARAM_INDENT_M_ID, REQUEST_PARAM_CURRENT_DEPT_ID, REQUEST_PARAM_DEPARTMENT_ID, REQUEST_PARAM_FROM_DATE, REQUEST_PARAM_KEYWORD, REQUEST_PARAM_PAGE, REQUEST_PARAM_REQUESTED_DEPT_ID, REQUEST_PARAM_SECTION_ID, REQUEST_PARAM_SIZE, REQUEST_PARAM_STATUS, REQUEST_PARAM_TO_DATE, SAVE_INDENT, STATUS_D, SUBMIT_INDENT, REQUEST_PARAM_SECTION_CODE, SECTION_CODE_FOR_DRUGS, SECTION_CODE_FOR_NON_DRUGS } from "../../../config/apiConfig"
 import { getRequest, postRequest, fetchPdfReportForViewAndPrint } from "../../../service/apiService"
 import LoadingScreen from "../../../Components/Loading"
 import { createPortal } from "react-dom"
 import DatePicker from "../../../Components/DatePicker"
-import Pagination, {DEFAULT_ITEMS_PER_PAGE} from "../../../Components/Pagination"
-import {ERROR_FETCH_INDENTS,WARNING_DRUG_ALREADY_ADDED,ERROR_AT_LEAST_ONE_ITEM_REQUIRED,SUCCESS_INDENT_SAVED_PRINT,
-SUCCESS_INDENT_SUBMITTED_PRINT,ERROR_SAVE_SUBMIT_INDENT,
-INVALID_DATE_PICK_WARN_MSG,
-INDENT_ID_NOT_FOUND,
-}  from  "../../../config/constants";
+import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination"
+import {
+  ERROR_FETCH_INDENTS, WARNING_DRUG_ALREADY_ADDED, ERROR_AT_LEAST_ONE_ITEM_REQUIRED, SUCCESS_INDENT_SAVED_PRINT,
+  SUCCESS_INDENT_SUBMITTED_PRINT, ERROR_SAVE_SUBMIT_INDENT,
+  INVALID_DATE_PICK_WARN_MSG,
+  INDENT_ID_NOT_FOUND,
+} from "../../../config/constants";
 
 // PortalDropdown Component - Fixed positioning like in IndentCreation
 const PortalDropdown = ({ anchorRef, show, children }) => {
@@ -82,15 +83,15 @@ const IndentViewUpdate = () => {
   const [isSearchMode, setIsSearchMode] = useState(false)
   const [userSessionData, setUserSessionData] = useState(null)
   const [isInitialLoadDone, setIsInitialLoadDone] = useState(false)
-  
+
   // New state for button spinners
   const [isSearching, setIsSearching] = useState(false);
   const [isShowingAll, setIsShowingAll] = useState(false);
-  
+
   // New state for Save/Submit spinners
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   // New state for Report PDF
   const [reportPdfUrl, setReportPdfUrl] = useState(null);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
@@ -103,19 +104,19 @@ const IndentViewUpdate = () => {
   const [isItemLoading, setIsItemLoading] = useState(false);
   const [activeRowIndex, setActiveRowIndex] = useState(null);
   const [itemDropdown, setItemDropdown] = useState([]);
-  
+
   // Refs for debounce and dropdown
   const debounceItemRef = useRef(null);
 
   // Add navigate hook
   const navigate = useNavigate();
-   const departmentName = sessionStorage.getItem('departmentName')
+  const departmentName = sessionStorage.getItem('departmentName')
 
   // Get user data from session storage
   const getUserDataFromSession = () => {
     try {
       const departmentId = sessionStorage.getItem('departmentId')
-     
+
 
       if (departmentId && departmentName) {
         return {
@@ -210,7 +211,7 @@ const IndentViewUpdate = () => {
     const hasFromDate = fromDate !== "";
     const hasToDate = toDate !== "";
     const hasStatus = statusFilter !== "";
-    
+
     // At least one filter should be selected
     return hasFromDate || hasToDate || hasStatus;
   };
@@ -237,7 +238,7 @@ const IndentViewUpdate = () => {
   const fetchItems = async (page, searchText = "") => {
     try {
       setIsItemLoading(true);
-      
+
       // Determine section ID based on indent type from selectedRecord
       const params = new URLSearchParams();
 
@@ -277,7 +278,7 @@ const IndentViewUpdate = () => {
       const currentDeptId = userSessionData?.departmentId || "";
       const url = `${GET_ITEM_DETAILS_BY_ID}/${itemId}?${REQUEST_PARAM_HOSPITAL_ID}=${hospitalId}&${REQUEST_PARAM_REQUESTED_DEPT_ID}=${requestedDeptId}&${REQUEST_PARAM_CURRENT_DEPT_ID}=${currentDeptId}`;
       const response = await getRequest(url);
-      
+
       if (response.status === 200 && response.response) {
         const itemData = response.response;
         return {
@@ -301,14 +302,14 @@ const IndentViewUpdate = () => {
       console.error("Error fetching item details:", error);
       showPopup("Error fetching item details", "error");
       return null;
-    } 
+    }
   };
 
   // Handle item search with debounce - Now per row
   const handleItemSearch = (value, index) => {
     setItemSearch(value);
     setActiveRowIndex(index);
-    
+
     // Update the itemName in the entry
     const newEntries = [...indentEntries];
     newEntries[index] = {
@@ -316,7 +317,7 @@ const IndentViewUpdate = () => {
       itemName: value
     };
     setIndentEntries(newEntries);
-    
+
     // Clear selections when user types
     if (!value.trim() || (newEntries[index].itemId && !value.includes(newEntries[index].itemName))) {
       newEntries[index] = {
@@ -329,7 +330,7 @@ const IndentViewUpdate = () => {
         drugData: null
       };
       setIndentEntries(newEntries);
-      
+
       // Update selected drugs tracking
       if (newEntries[index].itemId) {
         setSelectedDrugs(selectedDrugs.filter(id => id !== newEntries[index].itemId));
@@ -387,10 +388,10 @@ const IndentViewUpdate = () => {
 
     // Fetch complete item details
     const itemDetails = await fetchItemDetails(item.itemId);
-    
+
     if (itemDetails) {
       const newEntries = [...indentEntries];
-      
+
       // Update the selected row with complete item information from API response
       newEntries[index] = {
         ...newEntries[index],
@@ -414,12 +415,12 @@ const IndentViewUpdate = () => {
       };
 
       setIndentEntries(newEntries);
-      
+
       // Update selected drugs tracking
       const newSelectedDrugs = selectedDrugs.filter(id => id !== newEntries[index].itemId);
       newSelectedDrugs.push(itemDetails.itemId);
       setSelectedDrugs(newSelectedDrugs);
-      
+
       setItemSearch(""); // Clear the search after selection
       setShowItemDropdown(false); // Hide dropdown
       setActiveRowIndex(null);
@@ -430,7 +431,7 @@ const IndentViewUpdate = () => {
     // Get user data from session
     const userData = getUserDataFromSession()
     setUserSessionData(userData)
-    
+
     // Fetch drugs for dropdown (keeping this as fallback)
     // fetchAllDrugs()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -458,10 +459,10 @@ const IndentViewUpdate = () => {
       } else {
         setLoading(true)
       }
-      
+
       // Get department ID from session
       const deptId = userSessionData?.departmentId
-      
+
       if (!deptId) {
         console.error("No department ID found")
         setIndentData([])
@@ -472,7 +473,7 @@ const IndentViewUpdate = () => {
 
       // Build URL with query parameters
       let url = `${GET_INDENT_HEADERS_FOR_VIEW_UPDATE}?${REQUEST_PARAM_DEPARTMENT_ID}=${deptId}&${REQUEST_PARAM_PAGE}=${page}&${REQUEST_PARAM_SIZE}=${DEFAULT_ITEMS_PER_PAGE}`
-      
+
       // Add date filters if they exist
       if (fromDate) {
         url += `&${REQUEST_PARAM_FROM_DATE}=${fromDate}`
@@ -531,7 +532,7 @@ const IndentViewUpdate = () => {
     if (fromDate && toDate) {
       const from = new Date(fromDate)
       const to = new Date(toDate)
-      
+
       if (from > to) {
         showPopup(INVALID_DATE_PICK_WARN_MSG, "error")
         return
@@ -619,7 +620,7 @@ const IndentViewUpdate = () => {
     setSelectedRecord(record)
 
     // Fetch indent details using indentMId
-    const items = await fetchIndentDetails(record.indentMId,record.toDepartmentId)
+    const items = await fetchIndentDetails(record.indentMId, record.toDepartmentId)
 
     // Initialize entries from the fetched items
     let entries = []
@@ -678,55 +679,55 @@ const IndentViewUpdate = () => {
     setReportPdfUrl(null) // Close PDF viewer if open
   }
 
- 
-const handleShowAll = async () => {
-  setIsShowingAll(true);
-  
-  // Clear date filters in state
-  setFromDate("");
-  setToDate("");
-  setStatusFilter("");
-  setCurrentPage(0);
-  
-  // Fetch initial unfiltered data from page 0
-  try {
-    // Get department ID from session
-    const deptId = userSessionData?.departmentId;
-    
-    if (!deptId) {
-      console.error("No department ID found");
+
+  const handleShowAll = async () => {
+    setIsShowingAll(true);
+
+    // Clear date filters in state
+    setFromDate("");
+    setToDate("");
+    setStatusFilter("");
+    setCurrentPage(0);
+
+    // Fetch initial unfiltered data from page 0
+    try {
+      // Get department ID from session
+      const deptId = userSessionData?.departmentId;
+
+      if (!deptId) {
+        console.error("No department ID found");
+        setIndentData([]);
+        setTotalPages(0);
+        setTotalElements(0);
+        return;
+      }
+
+      // Build URL without any date filters
+      let url = `${GET_INDENT_HEADERS_FOR_VIEW_UPDATE}?${REQUEST_PARAM_DEPARTMENT_ID}=${deptId}&${REQUEST_PARAM_PAGE}=0&${REQUEST_PARAM_SIZE}=${DEFAULT_ITEMS_PER_PAGE}`;
+
+      console.log("Fetching all indents from URL:", url);
+
+      const response = await getRequest(url);
+
+      if (response && response.response) {
+        setIndentData(response.response.content || []);
+        setTotalPages(response.response.totalPages || 0);
+        setTotalElements(response.response.totalElements || 0);
+      } else {
+        setIndentData([]);
+        setTotalPages(0);
+        setTotalElements(0);
+      }
+    } catch (err) {
+      console.error("Error fetching indents:", err);
+      showPopup(ERROR_FETCH_INDENTS, "error");
       setIndentData([]);
       setTotalPages(0);
       setTotalElements(0);
-      return;
+    } finally {
+      setIsShowingAll(false);
     }
-
-    // Build URL without any date filters
-    let url = `${GET_INDENT_HEADERS_FOR_VIEW_UPDATE}?${REQUEST_PARAM_DEPARTMENT_ID}=${deptId}&${REQUEST_PARAM_PAGE}=0&${REQUEST_PARAM_SIZE}=${DEFAULT_ITEMS_PER_PAGE}`;
-    
-    console.log("Fetching all indents from URL:", url);
-
-    const response = await getRequest(url);
-
-    if (response && response.response) {
-      setIndentData(response.response.content || []);
-      setTotalPages(response.response.totalPages || 0);
-      setTotalElements(response.response.totalElements || 0);
-    } else {
-      setIndentData([]);
-      setTotalPages(0);
-      setTotalElements(0);
-    }
-  } catch (err) {
-    console.error("Error fetching indents:", err);
-    showPopup(ERROR_FETCH_INDENTS, "error");
-    setIndentData([]);
-    setTotalPages(0);
-    setTotalElements(0);
-  } finally {
-    setIsShowingAll(false);
-  }
-};
+  };
 
   // Handle page change
   const handlePageChange = (page) => {
@@ -809,7 +810,7 @@ const handleShowAll = async () => {
     console.log("Current indent entries:", indentEntries);
     // Check if we have at least one valid item
     const validItems = indentEntries.filter(entry =>
-     entry.itemName && entry.requestedQty && entry.requestedQty > 0
+      entry.itemName && entry.requestedQty && entry.requestedQty > 0
     )
 
     if (validItems.length === 0) {
@@ -819,7 +820,7 @@ const handleShowAll = async () => {
 
     // Convert status to uppercase for backend
     const backendStatus = status.toUpperCase()
-    
+
     // Set appropriate spinner
     if (backendStatus === "S") {
       setIsSaving(true);
@@ -835,7 +836,7 @@ const handleShowAll = async () => {
       indentType:
         selectedRecord?.indentType === "Drug" || selectedRecord?.indentType === "drug"
           ? SECTION_CODE_FOR_DRUGS
-          :  SECTION_CODE_FOR_NON_DRUGS,
+          : SECTION_CODE_FOR_NON_DRUGS,
       status: backendStatus,
       deletedT: dtRecord.length > 0 ? dtRecord : [],
       items: validItems.map((entry) => {
@@ -858,11 +859,11 @@ const handleShowAll = async () => {
     console.log("Submitting payload:", JSON.stringify(payload, null, 2))
 
     try {
-      const url = backendStatus === "S" ? SAVE_INDENT :SUBMIT_INDENT;
+      const url = backendStatus === "S" ? SAVE_INDENT : SUBMIT_INDENT;
       const response = await postRequest(url, payload)
-      
+
       const indentMId = response.response?.indentMId
-      
+
       // Show confirmation popup instead of regular popup
       if (backendStatus === "S") {
         showConfirmationPopup(
@@ -918,17 +919,17 @@ const handleShowAll = async () => {
 
     } catch (error) {
       console.error("Error submitting indent:", error)
-      
+
       // Show error popup
       showConfirmationPopup(
         ERROR_SAVE_SUBMIT_INDENT(backendStatus),
         "error",
-        () => {},
+        () => { },
         null,
         "OK",
         "Close"
       );
-      
+
     } finally {
       setProcessing(false);
       if (backendStatus === "S") {
@@ -950,7 +951,7 @@ const handleShowAll = async () => {
     }
   }
 
-  // Detail View
+  // Detail View ---- 
   if (currentView === "detail") {
     const statusInfo = getStatusInfo(selectedRecord?.statusName);
     const isRecordEditable = isEditable(selectedRecord);
@@ -958,7 +959,7 @@ const handleShowAll = async () => {
     return (
       <div className="content-wrapper">
         {loading && <LoadingScreen />}
-        
+
         {/* PDF Viewer Modal */}
         {reportPdfUrl && (
           <PdfViewer
@@ -967,26 +968,27 @@ const handleShowAll = async () => {
             onClose={() => setReportPdfUrl(null)}
           />
         )}
-        
+
         {/* Add ConfirmationPopup component */}
         <ConfirmationPopup
           show={confirmationPopup !== null}
           message={confirmationPopup?.message || ''}
           type={confirmationPopup?.type || 'info'}
-          onConfirm={confirmationPopup?.onConfirm || (() => {})}
+          onConfirm={confirmationPopup?.onConfirm || (() => { })}
           onCancel={confirmationPopup?.onCancel}
           confirmText={confirmationPopup?.confirmText || 'OK'}
           cancelText={confirmationPopup?.cancelText}
         />
-        
+
         <div className="row">
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">INDENT VIEW / UPDATE</h4>
-                <button type="button" className="btn btn-secondary" onClick={handleBackToList}>
-                  Back to List
-                </button>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Indent View / Update</h4>
+                </div>
               </div>
               <div className="card-body">
                 <div className="row mb-4">
@@ -1085,7 +1087,7 @@ const handleShowAll = async () => {
                             textAlign: "center"
                           }}
                         >
-                         {selectedRecord?.toDepartmentName }<br/> Avl Stk
+                          {selectedRecord?.toDepartmentName}<br /> Avl Stk
                         </th>
 
                         <th
@@ -1096,7 +1098,7 @@ const handleShowAll = async () => {
                             textAlign: "center"
                           }}
                         >
-                         {selectedRecord?.deptName }<br/> Avl Stk
+                          {selectedRecord?.deptName}<br /> Avl Stk
                         </th>
                         <th style={{ width: "100px" }}>
                           Reason for Indent
@@ -1115,8 +1117,8 @@ const handleShowAll = async () => {
                         <tr>
                           <td colSpan={isRecordEditable ? 9 : 7} className="text-center text-muted">
                             No items found. {isRecordEditable && "Click 'Add' to add items."}
-                           </td>
-                         </tr>
+                          </td>
+                        </tr>
                       ) : (
                         indentEntries.map((entry, index) => (
                           <tr key={entry.id || index}>
@@ -1194,7 +1196,7 @@ const handleShowAll = async () => {
                                           </div>
                                         );
                                       })}
-                                      
+
                                       {/* Infinite scroll sentinel */}
                                       {!itemLastPage && (
                                         <div
@@ -1310,8 +1312,9 @@ const handleShowAll = async () => {
 
                 {/* Action buttons based on editability */}
                 {isRecordEditable ? (
-                  <div className="d-flex justify-content-end gap-2 mt-4">
+                  <div className="d-flex justify-content-end gap-2">
                     {/* Report Button with spinner */}
+                    <button type="button" className="btn btn-secondary" onClick={handleBackToList}>Cancel</button>
                     <button
                       type="button"
                       className="btn btn-info"
@@ -1329,7 +1332,7 @@ const handleShowAll = async () => {
                     </button>
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn btn-success"
                       onClick={() => handleSubmit("s")}
                       disabled={processing || isGeneratingReport}
                     >
@@ -1344,7 +1347,7 @@ const handleShowAll = async () => {
                     </button>
                     <button
                       type="button"
-                      className="btn btn-warning"
+                      className="btn btn-primary"
                       onClick={() => handleSubmit("y")}
                       disabled={processing || isGeneratingReport}
                     >
@@ -1357,12 +1360,11 @@ const handleShowAll = async () => {
                         "Submit"
                       )}
                     </button>
-                    <button type="button" className="btn btn-danger" onClick={handleBackToList}>
-                      Cancel
-                    </button>
+                    
                   </div>
                 ) : (
-                  <div className="d-flex justify-content-end gap-2 mt-4">
+                  <div className="d-flex justify-content-end gap-2">
+                  <button type="button" className="btn btn-secondary" onClick={handleBackToList}>Close</button>
                     <button
                       type="button"
                       className="btn btn-info"
@@ -1378,9 +1380,7 @@ const handleShowAll = async () => {
                         "Report"
                       )}
                     </button>
-                    <button type="button" className="btn btn-danger" onClick={handleBackToList}>
-                      Close
-                    </button>
+                    
                   </div>
                 )}
               </div>
@@ -1406,7 +1406,7 @@ const handleShowAll = async () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Indent List</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Indent List</h4>
             </div>
             <div className="card-body">
               <div className="row mb-4">
@@ -1414,7 +1414,7 @@ const handleShowAll = async () => {
                   <DatePicker
                     label="From Date"
                     value={fromDate}
-                    onChange={setFromDate}  
+                    onChange={setFromDate}
                     compact={true}
                   />
                 </div>
@@ -1454,9 +1454,9 @@ const handleShowAll = async () => {
                       "Search"
                     )}
                   </button>
-                   <button 
-                    type="button" 
-                    className="btn btn-secondary flex-shrink-0" 
+                  <button
+                    type="button"
+                    className="btn btn-secondary flex-shrink-0"
                     onClick={handleShowAll}
                     disabled={loading || searchLoading || isSearching || isShowingAll}
                   >
@@ -1470,27 +1470,27 @@ const handleShowAll = async () => {
                     )}
                   </button>
                 </div>
-                 
+
               </div>
 
               <div className="table-responsive">
                 <table className="table table-bordered table-hover align-middle">
                   <thead style={{ backgroundColor: "#9db4c0", color: "black" }}>
                     <tr>
-  <th>Indent Date</th>
-  <th>Indent No</th>
-  <th>From Dept</th>
-  <th>To Dept</th>
-  <th>Created By</th>
-  <th>Status</th>
-  <th>Drug/Non Drug</th>
-</tr>
+                      <th>Indent Date</th>
+                      <th>Indent No</th>
+                      <th>From Dept</th>
+                      <th>To Dept</th>
+                      <th>Created By</th>
+                      <th>Status</th>
+                      <th>Drug/Non Drug</th>
+                    </tr>
                   </thead>
                   <tbody>
                     {indentData.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="text-center">
-                          {loading || searchLoading || isSearching || isShowingAll ? <LoadingScreen/> : "No records found."}
+                          {loading || searchLoading || isSearching || isShowingAll ? <LoadingScreen /> : "No records found."}
                         </td>
                       </tr>
                     ) : (
@@ -1498,11 +1498,11 @@ const handleShowAll = async () => {
                         const statusInfo = getStatusInfo(item.statusName);
                         return (
                           <tr key={item.indentMId} onClick={(e) => handleEditClick(item, e)} style={{ cursor: "pointer" }}>
-  <td>{formatDate(item.indentDate)}</td>
-  <td>{item.indentNo}</td>
-  <td>{item.deptName}</td>
-  <td>{item.toDepartmentName}</td>
-  <td>{item.createdBy}</td>
+                            <td>{formatDate(item.indentDate)}</td>
+                            <td>{item.indentNo}</td>
+                            <td>{item.deptName}</td>
+                            <td>{item.toDepartmentName}</td>
+                            <td>{item.createdBy}</td>
                             <td>
                               <span
                                 className={`badge ${statusInfo.badge} ${statusInfo.textColor}`}

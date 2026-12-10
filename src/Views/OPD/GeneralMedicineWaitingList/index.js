@@ -68,6 +68,7 @@ import {
   PACS_STUDY_LIST_GET_API,
   ALL_DEPARTMENT,
   DOCTOR_BY_SPECIALITY,
+  OPD_SOURCE_TYPE,
 } from "../../../config/apiConfig";
 import {
   getRequest,
@@ -4158,19 +4159,25 @@ const GeneralMedicineWaitingList = () => {
         const indentMId = response.response?.indentMId;
         const visitId = response.response?.visitId || selectedPatient.visitId;
 
+        const savedOpdPatientDetailsId = response.response.opdPatientDetailsId;
+        const savedOpdDate = response.response.opdDate;
+
         showConfirmationPopup(
           "Patient consultation submitted successfully!",
           "success",
           () => {
             navigate("/ViewDownloadReportWithAbhaLink", {
               state: {
-                reportUrl: `${OPD_CASE_SHEET_REPORT}?visitId=${visitId}`,
-                returnPath: window.location.pathname,
-                title: INDENT_SAVE_TITLE,
-                fileName: INDENT_SAVE_FILE_NAME,
-                patient: selectedPatient,
-                isAbhaLinked: selectedPatient?.isAbhaLinked === true,
-              },
+        reportUrl: `${OPD_CASE_SHEET_REPORT}?visitId=${visitId}`,
+        returnPath:window.location.pathname,
+        title: INDENT_SAVE_TITLE,
+        fileName: INDENT_SAVE_FILE_NAME,
+        patient: selectedPatient,
+        isAbhaLinked: selectedPatient?.isAbhaLinked === true, // or selectedPatient?.isAbhaLinked
+        source: OPD_SOURCE_TYPE,
+        sourceId: savedOpdPatientDetailsId, // <--- Passed from response (428)
+        orderDate: savedOpdDate,           // <--- Passed from response (Your OPD Date)
+      },
             });
             handleBackToList();
           },
@@ -9200,87 +9207,85 @@ const GeneralMedicineWaitingList = () => {
             </div>
 
             <div className="card-body">
-              <div className="card mb-3">
-                <div className="card-body">
-                  <div className="row g-3 align-items-end">
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">
-                        Doctor List <span>*</span>
-                      </label>
-                      <select
-                        className="form-select"
-                        value={searchFilters.doctorList}
-                        onChange={(e) =>
-                          handleFilterChange("doctorList", e.target.value)
-                        }
-                      >
-                        <option value="">Select</option>
-                        {doctorData.map((d) => (
-                          <option key={d.userId} value={d.userId}>
-                            {[d.firstName, d.middleName, d.lastName]
-                              .filter(Boolean)
-                              .join(" ")}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+              <div className="mb-4">
+                <div className="row g-3 align-items-end">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">
+                      Doctor List <span>*</span>
+                    </label>
+                    <select
+                      className="form-select"
+                      value={searchFilters.doctorList}
+                      onChange={(e) =>
+                        handleFilterChange("doctorList", e.target.value)
+                      }
+                    >
+                      <option value="">Select</option>
+                      {doctorData.map((d) => (
+                        <option key={d.userId} value={d.userId}>
+                          {[d.firstName, d.middleName, d.lastName]
+                            .filter(Boolean)
+                            .join(" ")}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Mobile No.</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={searchFilters.mobileNo}
-                        onChange={(e) =>
-                          handleFilterChange("mobileNo", e.target.value)
-                        }
-                        maxLength={20}
-                      />
-                    </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Mobile No.</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={searchFilters.mobileNo}
+                      onChange={(e) =>
+                        handleFilterChange("mobileNo", e.target.value)
+                      }
+                      maxLength={20}
+                    />
+                  </div>
 
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Patient Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={searchFilters.patientName}
-                        onChange={(e) =>
-                          handleFilterChange("patientName", e.target.value)
-                        }
-                        maxLength={30}
-                      />
-                    </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Patient Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={searchFilters.patientName}
+                      onChange={(e) =>
+                        handleFilterChange("patientName", e.target.value)
+                      }
+                      maxLength={30}
+                    />
+                  </div>
 
-                    <div className="col-md-3 d-flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-primary w-100"
-                        onClick={handleSearch}
-                        disabled={isSearching}
-                      >
-                        {isSearching ? (
-                          <>
-                            <span
-                              className="spinner-border spinner-border-sm me-2"
-                              role="status"
-                              aria-hidden="true"
-                            ></span>
-                            Searching...
-                          </>
-                        ) : (
-                          <>
-                            <i className="mdi mdi-magnify"></i> Search
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary w-100"
-                        onClick={handleReset}
-                      >
-                        RESET
-                      </button>
-                    </div>
+                  <div className="col-md-3 d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary w-100"
+                      onClick={handleSearch}
+                      disabled={isSearching}
+                    >
+                      {isSearching ? (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm me-2"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          Searching...
+                        </>
+                      ) : (
+                        <>
+                          <i className="mdi mdi-magnify"></i> Search
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary w-100"
+                      onClick={handleReset}
+                    >
+                      RESET
+                    </button>
                   </div>
                 </div>
               </div>

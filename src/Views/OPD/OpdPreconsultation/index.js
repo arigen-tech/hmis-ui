@@ -302,7 +302,7 @@ const OpdPreconsultation = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">OPD Pre-Consultation</h4>
+              <h4 className="card-title p-2 mb-0 ps-0">OPD Pre-Consultation</h4>
               <div className="d-flex justify-content-end align-items-center">
                 {/* <button type="button" className="btn btn-success me-2">
                   <i className="mdi mdi-plus"></i> Generate Report
@@ -312,8 +312,7 @@ const OpdPreconsultation = () => {
             <div className="card-body">
               {/* New Search Section (matching OPDReports) */}
               <div className="mb-4">
-                <div className="card-body">
-                  <div className="row g-4 align-items-end">
+                <div className="row g-4 align-items-end">
                     <div className="col-md-3">
                       <label className="form-label fw-semibold">
                         Patient Mobile No.
@@ -373,7 +372,6 @@ const OpdPreconsultation = () => {
                       </div>
                     </div>
                   </div>
-                </div>
               </div>
 
               {/* Patients Table */}

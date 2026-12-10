@@ -140,12 +140,12 @@ const BloodRequestTracking = () => {
         Array.isArray(request.allocationIds) && request.allocationIds.length > 0
           ? request.allocationIds.map((id) => Number(id)).filter((id) => !Number.isNaN(id))
           : request.allocationId != null
-          ? [Number(request.allocationId)]
-          : request.bloodAllocationId != null
-          ? [Number(request.bloodAllocationId)]
-          : request.requestDtId != null
-          ? [Number(request.requestDtId)]
-          : [];
+            ? [Number(request.allocationId)]
+            : request.bloodAllocationId != null
+              ? [Number(request.bloodAllocationId)]
+              : request.requestDtId != null
+                ? [Number(request.requestDtId)]
+                : [];
 
       if (allocationIds.length === 0) {
         throw new Error("No allocation ID found for this blood request.");
@@ -172,8 +172,8 @@ const BloodRequestTracking = () => {
       if (!isSuccess && response?.status >= 400) {
         throw new Error(
           response?.data?.message ||
-            response?.message ||
-            "Failed to acknowledge blood request."
+          response?.message ||
+          "Failed to acknowledge blood request."
         );
       }
 
@@ -301,69 +301,65 @@ const BloodRequestTracking = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title">Blood Request Tracking</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Blood Request Tracking</h4>
             </div>
             <div className="card-body">
-              <div className="row mb-3">
-                <div className="col-sm-12">
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-3">
-                        <label className="form-label fw-semibold">
-                          Inpatient Number
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter inpatient number"
-                          value={inpatientNo}
-                          onChange={(event) =>
-                            setInpatientNo(event.target.value)
-                          }
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-semibold">
-                          Patient Name
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter patient name"
-                          value={patientName}
-                          onChange={(event) =>
-                            setPatientName(event.target.value)
-                          }
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-semibold">
-                          Request Number
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter request number"
-                          value={requestNumber}
-                          onChange={(event) =>
-                            setRequestNumber(event.target.value)
-                          }
-                        />
-                      </div>
-                      <div className="col-md-2 d-flex align-items-end">
-                        <button
-                          type="button"
-                          className="btn btn-success"
-                          onClick={handleSearch}
-                          disabled={isLoading}
-                        >
-                          {isLoading ? "Searching..." : "Search"}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+              <div className="row mb-4">
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold">
+                    Inpatient Number
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter inpatient number"
+                    value={inpatientNo}
+                    onChange={(event) =>
+                      setInpatientNo(event.target.value)
+                    }
+                  />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold">
+                    Patient Name
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter patient name"
+                    value={patientName}
+                    onChange={(event) =>
+                      setPatientName(event.target.value)
+                    }
+                  />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-semibold">
+                    Request Number
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter request number"
+                    value={requestNumber}
+                    onChange={(event) =>
+                      setRequestNumber(event.target.value)
+                    }
+                  />
+                </div>
+                <div className="col-md-2 d-flex align-items-end">
+                  <button
+                    type="button"
+                    className={`btn ${isLoading ? "btn-success" : "btn-primary"}`} 
+                    onClick={handleSearch}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Searching..." : "Search"}
+                  </button>
                 </div>
               </div>
+
+
               <div className="table-responsive">
                 <table className="table table-bordered table-hover align-middle">
                   <thead className="table-light">
@@ -371,16 +367,16 @@ const BloodRequestTracking = () => {
                       <th>Request No</th>
                       <th>Inpatient No</th>
                       <th>Patient Name</th>
-                      <th>Blood Group</th>
+                      <th className="text-center">Blood Group</th>
                       <th>Component</th>
                       <th className="text-center">Units</th>
                       <th className="text-center">Issued</th>
                       <th className="text-center">Acknowledged</th>
                       <th className="text-center">Pending</th>
-                      <th>Urgency</th>
+                      <th className="text-center">Urgency</th>
                       <th>Requested Date &amp; Time</th>
                       <th>Required By</th>
-                      <th>Tracking Status</th>
+                      <th className="text-center">Tracking Status</th>
                       <th className="text-center" style={{ minWidth: "140px" }}>
                         Acknowledgement
                       </th>
@@ -415,7 +411,7 @@ const BloodRequestTracking = () => {
                             <td className="fw-semibold">{displayValue(request.requestNo) || "-"}</td>
                             <td>{displayValue(request.inpatientNo) || "-"}</td>
                             <td>{displayValue(request.patientName) || "-"}</td>
-                            <td>
+                            <td className="text-center">
                               {request.bloodGroup ? (
                                 <span className="badge bg-danger">
                                   {request.bloodGroup}
@@ -432,8 +428,8 @@ const BloodRequestTracking = () => {
                               {request.fulfilledUnits != null
                                 ? request.fulfilledUnits
                                 : request.issuedUnits != null
-                                ? request.issuedUnits
-                                : 0}
+                                  ? request.issuedUnits
+                                  : 0}
                             </td>
                             <td className="text-center fw-bold">
                               {request.acknowledgedUnits != null
@@ -445,14 +441,14 @@ const BloodRequestTracking = () => {
                                 ? request.pendingUnits
                                 : 0}
                             </td>
-                            <td>{getUrgencyBadge(request.urgency)}</td>
+                            <td className="text-center">{getUrgencyBadge(request.urgency)}</td>
                             <td>{formatDateTime(request.requestedDateTime) || "-"}</td>
                             <td>
                               {formatDateTime(
                                 request.requiredByDateTime || request.requiredBy,
                               ) || "-"}
                             </td>
-                            <td>
+                            <td className="text-center">
                               {getTrackingStatusBadge(request.trackingStatus)}
                             </td>
                             <td className="text-center">
@@ -471,11 +467,10 @@ const BloodRequestTracking = () => {
                               ) : (
                                 <button
                                   type="button"
-                                  className={`btn btn-sm ${
-                                    canAck
+                                  className={`btn btn-sm ${canAck
                                       ? "btn-primary shadow-sm"
                                       : "btn-outline-secondary opacity-60"
-                                  }`}
+                                    }`}
                                   style={{
                                     fontSize: "12px",
                                     padding: "4px 10px",
@@ -537,11 +532,11 @@ const BloodRequestTracking = () => {
           <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: "480px" }}>
             <div className="modal-content shadow-lg border-0 rounded-3 overflow-hidden">
               {/* Modal Header */}
-              <div className="modal-header py-2 px-3 bg-light border-bottom">
-                <h6 className="modal-title fw-bold mb-0 text-dark d-flex align-items-center">
+              <div className="modal-header py-2- px-3 bg-light border-bottom">
+                <h5 className="modal-title fw-semibold mb-0 text-dark d-flex align-items-center">
                   <i className="fa fa-check-square-o text-primary me-2"></i>
                   Acknowledge Blood Request
-                </h6>
+                </h5>
                 <button
                   type="button"
                   className="btn-close"
@@ -740,7 +735,7 @@ const BloodRequestTracking = () => {
               <div className="modal-footer py-2 px-3 bg-light border-top d-flex justify-content-end gap-2">
                 <button
                   type="button"
-                  className="btn btn-outline-secondary btn-sm px-3"
+                  className="btn btn-secondary px-3"
                   style={{ fontSize: "12.5px", borderRadius: "5px" }}
                   onClick={handleCloseModal}
                   disabled={isSubmittingAck}
@@ -749,11 +744,10 @@ const BloodRequestTracking = () => {
                 </button>
                 <button
                   type="button"
-                  className={`btn btn-sm px-3 fw-semibold ${
-                    selectedAction === "Reject"
+                  className={`btn px-3 fw-semibold ${selectedAction === "Reject"
                       ? "btn-danger"
                       : "btn-success"
-                  }`}
+                    }`}
                   style={{ fontSize: "12.5px", borderRadius: "5px" }}
                   onClick={handleModalSubmit}
                   disabled={isSubmittingAck || !selectedAction}

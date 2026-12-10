@@ -232,18 +232,13 @@ const ActiveAdmissionList = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">
-                {showDetails ? "Active Admission Details" : "Active Admission List"}
-              </h4>
-              {showDetails && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  Back to list
-                </button>
-              )}
+
+              <div class="d-flex align-items-center gap-2">
+                {showDetails && (
+                  <button class="btn-back" title="Back to list" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                )}
+                <h4 class="card-title p-1 mb-0 ps-0">{showDetails ? "Active Admission Details" : "Active Admission List"}</h4>
+              </div>
             </div>
 
             <div className="card-body">
@@ -252,77 +247,75 @@ const ActiveAdmissionList = () => {
                 <>
                   {/* ---------- Search Section ---------- */}
                   <div className="mb-4">
-                    <div className="card-body">
-                      <div className="row g-3 align-items-end">
-                        <div className="col-md-2">
-                          <label className="form-label fw-semibold">Patient Name</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter patient name"
-                            value={searchPatientName}
-                            onChange={(e) => setSearchPatientName(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label fw-semibold">Admission No.</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter admission no."
-                            value={searchAdmissionNo}
-                            onChange={(e) => setSearchAdmissionNo(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label fw-semibold">Mobile No.</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter mobile number"
-                            value={searchMobileNo}
-                            onChange={(e) => setSearchMobileNo(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">Ward</label>
-                          <select
-                            className="form-select"
-                            value={searchWard}
-                            onChange={(e) => setSearchWard(e.target.value)}
+                    <div className="row g-3 align-items-end">
+                      <div className="col-md-2">
+                        <label className="form-label fw-semibold">Patient Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter patient name"
+                          value={searchPatientName}
+                          onChange={(e) => setSearchPatientName(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label fw-semibold">Admission No.</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter admission no."
+                          value={searchAdmissionNo}
+                          onChange={(e) => setSearchAdmissionNo(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        />
+                      </div>
+                      <div className="col-md-2">
+                        <label className="form-label fw-semibold">Mobile No.</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter mobile number"
+                          value={searchMobileNo}
+                          onChange={(e) => setSearchMobileNo(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">Ward</label>
+                        <select
+                          className="form-select"
+                          value={searchWard}
+                          onChange={(e) => setSearchWard(e.target.value)}
+                        >
+                          <option value="">All Wards</option>
+                          {wardOptions.map((w) => (
+                            <option key={w.wardId} value={w.wardId}>
+                              {w.wardName}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="col-md-3">
+                        <div className="d-flex align-items-end gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary me-2"
+                            onClick={handleSearch}
+                            disabled={isLoading}
                           >
-                            <option value="">All Wards</option>
-                            {wardOptions.map((w) => (
-                              <option key={w.wardId} value={w.wardId}>
-                                {w.wardName}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="col-md-3">
-                          <div className="d-flex align-items-end gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-primary me-2"
-                              onClick={handleSearch}
-                              disabled={isLoading}
-                            >
-                              {isLoading ? (
-                                <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Searching...</>
-                              ) : "Search"}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary"
-                              onClick={handleShowAll}
-                              disabled={isLoading}
-                            >
-                              Show All
-                            </button>
-                          </div>
+                            {isLoading ? (
+                              <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Searching...</>
+                            ) : "Search"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={handleShowAll}
+                            disabled={isLoading}
+                          >
+                            Show All
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -410,9 +403,9 @@ const ActiveAdmissionList = () => {
                 <div className="row mb-3">
                   <div className="col-sm-12">
                     {/* Section 1: Patient Information */}
-                    <div className="card shadow mb-3">
-                      <div className="card-header bg-light">
-                        <h6 className="mb-0 fw-bold">Patient Information</h6>
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <h4>Patient Information</h4>
                       </div>
                       <div className="card-body">
                         <div className="row g-3">
@@ -471,9 +464,9 @@ const ActiveAdmissionList = () => {
                     </div>
 
                     {/* Section 2: Admission Information */}
-                    <div className="card shadow mb-3">
-                      <div className="card-header bg-light">
-                        <h6 className="mb-0 fw-bold">Admission Information</h6>
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <h4>Admission Information</h4>
                       </div>
                       <div className="card-body">
                         <div className="row g-3">
@@ -552,9 +545,9 @@ const ActiveAdmissionList = () => {
                     </div>
 
                     {/* Section 3: Doctor & Location */}
-                    <div className="card shadow mb-3">
-                      <div className="card-header bg-light">
-                        <h6 className="mb-0 fw-bold">Doctor & Location</h6>
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <h4>Doctor & Location</h4>
                       </div>
                       <div className="card-body">
                         <div className="row g-3">
@@ -633,9 +626,9 @@ const ActiveAdmissionList = () => {
                     </div>
 
                     {/* Section 4: Clinical Details at Admission */}
-                    <div className="card shadow mb-3">
-                      <div className="card-header bg-light">
-                        <h6 className="mb-0 fw-bold">Clinical Details at Admission</h6>
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <h4>Clinical Details at Admission</h4>
                       </div>
                       <div className="card-body">
                         <div className="row g-3">
@@ -704,9 +697,9 @@ const ActiveAdmissionList = () => {
                     </div>
 
                     {/* Section 5: NOK Details */}
-                    <div className="card shadow mb-3">
-                      <div className="card-header bg-light">
-                        <h6 className="mb-0 fw-bold">NOK Details</h6>
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <h4>NOK Details</h4>
                       </div>
                       <div className="card-body">
                         <div className="row g-3">
@@ -756,9 +749,9 @@ const ActiveAdmissionList = () => {
 
                     {/* Section 6: Referral / Transfer Details (conditional) */}
                     {selectedAdmission.referralTransfer && (
-                      <div className="card shadow mb-3">
-                        <div className="card-header bg-light">
-                          <h6 className="mb-0 fw-bold">Referral / Transfer Details</h6>
+                      <div className="card mb-3">
+                        <div className="subTitle mb-0">
+                          <h4>Referral / Transfer Details</h4>
                         </div>
                         <div className="card-body">
                           <div className="row g-3">
@@ -798,9 +791,9 @@ const ActiveAdmissionList = () => {
                     )}
 
                     {/* Section 7: Document Details */}
-                    <div className="card shadow mb-3">
-                      <div className="card-header bg-light">
-                        <h6 className="mb-0 fw-bold">Document Details</h6>
+                    <div className="card">
+                      <div className="subTitle mb-0">
+                        <h4>Document Details</h4>
                       </div>
                       <div className="card-body">
                         <div className="table-responsive">
@@ -811,7 +804,7 @@ const ActiveAdmissionList = () => {
                                 <th>Document Name</th>
                                 <th>Remarks</th>
                                 <th>File Name</th>
-                                <th>Action</th>
+                                <th className="text-center">Action</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -821,18 +814,15 @@ const ActiveAdmissionList = () => {
                                   <td>{doc.documentName}</td>
                                   <td>{doc.documentRemarks || ""}</td>
                                   <td>{doc.fileName}</td>
-                                  <td>
-                                    <button 
-                                      className="btn btn-sm btn-outline-primary me-1" 
-                                      title="View"
-                                      onClick={() => {
+                                  <td className="text-center">
+                                  <div className="btnCenter">
+                                    <button class="btn-view" title="View" onClick={() => {
                                         if (doc.filePath) {
                                           setPreviewFilePath(doc.filePath);
                                         }
-                                      }}
-                                    >
-                                      <i className="fa fa-eye"></i>
-                                    </button>
+                                      }}><i class="fa fa-eye"></i></button>
+                                  </div>
+                                  
                                   </td>
                                 </tr>
                               ))}

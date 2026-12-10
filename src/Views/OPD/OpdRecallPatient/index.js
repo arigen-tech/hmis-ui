@@ -8785,97 +8785,95 @@ const OpdRRecallPatient = () => {
           <div className="card form-card">
             <div className="card-header">
               <div className="d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">OPD Recall List</h4>
+                <h4 className="card-title p-2 mb-0 ps-0">OPD Recall List</h4>
               </div>
             </div>
             {loading && <LoadingScreen />}{" "}
             <div className="card-body">
-              <div className="card mb-3">
-                <div className="card-body">
-                  <div className="row g-3 align-items-end">
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Mobile No.</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={searchFilters.mobileNumber}
-                        onChange={(e) => handleMobileChange(e)}
-                        placeholder="Mobile Number"
-                        maxLength={10}
-                      />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Patient Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={searchFilters.patientName}
-                        onChange={(e) =>
-                          handleFilterChange("patientName", e.target.value)
-                        }
-                        placeholder="Patient Name"
-                        maxLength={30}
-                      />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Date</label>
-                      <input
-                        type="date"
-                        className="form-control"
-                        value={searchFilters.date}
-                        onChange={(e) =>
-                          handleFilterChange("date", e.target.value)
-                        }
-                      />
-                    </div>
-                    <div className="col-md-3">
-                      <label
-                        className="form-label fw-bold"
-                        style={{ visibility: "hidden" }}
+              <div className="mb-4">
+                <div className="row g-3 align-items-end">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Mobile No.</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={searchFilters.mobileNumber}
+                      onChange={(e) => handleMobileChange(e)}
+                      placeholder="Mobile Number"
+                      maxLength={10}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Patient Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={searchFilters.patientName}
+                      onChange={(e) =>
+                        handleFilterChange("patientName", e.target.value)
+                      }
+                      placeholder="Patient Name"
+                      maxLength={30}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Date</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      value={searchFilters.date}
+                      onChange={(e) =>
+                        handleFilterChange("date", e.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label
+                      className="form-label fw-bold"
+                      style={{ visibility: "hidden" }}
+                    >
+                      DUALWYYYY
+                    </label>
+                    <div className="d-flex gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleSearch}
+                        disabled={searchLoading || resetLoading}
                       >
-                        DUALWYYYY
-                      </label>
-                      <div className="d-flex gap-2">
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={handleSearch}
-                          disabled={searchLoading || resetLoading}
-                        >
-                          {searchLoading ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-1"
-                                role="status"
-                                aria-hidden="true"
-                              />
-                              Searching...
-                            </>
-                          ) : (
-                            "Search"
-                          )}
-                        </button>
+                        {searchLoading ? (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm me-1"
+                              role="status"
+                              aria-hidden="true"
+                            />
+                            Searching...
+                          </>
+                        ) : (
+                          "Search"
+                        )}
+                      </button>
 
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={handleReset}
-                          disabled={searchLoading || resetLoading}
-                        >
-                          {resetLoading ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-1"
-                                role="status"
-                                aria-hidden="true"
-                              />
-                              Resetting...
-                            </>
-                          ) : (
-                            "Reset"
-                          )}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={handleReset}
+                        disabled={searchLoading || resetLoading}
+                      >
+                        {resetLoading ? (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm me-1"
+                              role="status"
+                              aria-hidden="true"
+                            />
+                            Resetting...
+                          </>
+                        ) : (
+                          "Reset"
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>

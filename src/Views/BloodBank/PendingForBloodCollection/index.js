@@ -504,7 +504,7 @@ const PendingBloodCollection = () => {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = filteredDonors.slice(indexOfFirstItem, indexOfLastItem);
 
-  // ============= DETAIL VIEW (SCREEN 5) =============
+  // ============= DETAIL VIEW (SCREEN 5) ============= 
   if (showDetailView && selectedDonor) {
     const selectedDonationType = donationTypeData.find(
       (dt) =>
@@ -522,7 +522,7 @@ const PendingBloodCollection = () => {
     const isWBCollection = selectedCollectionType?.code === "WB";
 
     return (
-      <div className="body d-flex py-3">
+      <div className="content-wrapper">
         {popupMessage && (
           <Popup
             message={popupMessage.message}
@@ -532,482 +532,453 @@ const PendingBloodCollection = () => {
         )}
         {loading && <LoadingScreen />}
 
-        <div className="container-fluid">
-          <div className="row align-items-center mb-4">
-            <div className="border-0">
-              <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-                <h3 className="fw-bold mb-0">Pending For Blood Collection </h3>
-                <button
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  <i className="fa fa-arrow-left me-2"></i>
-                  Back to List
-                </button>
-              </div>
+        <div className="card">
+
+          <div className="card-header">
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+              <h4 class="card-title p-2 mb-0 ps-0">Pending For Blood Collection</h4>
             </div>
           </div>
 
-          {/* Personal Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3 border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Personal Details</h6>
-                </div>
-                <div className="card-body">
-                  <div className="row g-3">
-                    <div className="col-md-4">
-                      <label className="form-label  ">Donor Reg. No.</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={collectionForm.donorRegNo}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Donor Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={collectionForm.donorName}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Blood Group</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={collectionForm.bloodGroup}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Mobile No.</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.mobileNo}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Gender</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.gender}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Date of Birth</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={formatDate(collectionForm.dob)}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Last Screening</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={formatDate(collectionForm.lastScreening)}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-2">
-                      <label className="form-label">Screen Result</label>
-                      <input
-                        type="text"
-                        className="form-control bg-success text-white fw-bold"
-                        value="PASS"
-                        readOnly
-                        style={{ backgroundColor: "#28a745" }}
-                      />
-                    </div>
+          <div className="card-body">
+
+            {/* Personal Details */}
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Personal Details</h4>
+              </div>
+              <div className="card-body">
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label  ">Donor Reg. No.</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={collectionForm.donorRegNo}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Donor Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={collectionForm.donorName}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Blood Group</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={collectionForm.bloodGroup}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Mobile No.</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.mobileNo}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Gender</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.gender}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Date of Birth</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={formatDate(collectionForm.dob)}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Last Screening</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={formatDate(collectionForm.lastScreening)}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-2">
+                    <label className="form-label">Screen Result</label>
+                    <input
+                      type="text"
+                      className="form-control bg-success text-white fw-bold"
+                      value="PASS"
+                      readOnly
+                      style={{ backgroundColor: "#28a745" }}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Address Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3 border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Address Details</h6>
-                </div>
-                <div className="card-body">
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label className="form-label">Address 1</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.address1}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label">Address 2</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.address2}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Country</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.country}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">State</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.state}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">District</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.district}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">City</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.city}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Pin Code</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.pinCode}
-                        readOnly
-                      />
-                    </div>
+
+            {/* Address Details */}
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Address Details</h4>
+              </div>
+              <div className="card-body">
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label">Address 1</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.address1}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label">Address 2</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.address2}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Country</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.country}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">State</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.state}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">District</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.district}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">City</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.city}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Pin Code</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.pinCode}
+                      readOnly
+                    />
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Screening Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3 border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Screening Details</h6>
-                </div>
-                <div className="card-body">
-                  <div className="row g-3">
-                    <div className="col-md-4">
-                      <label className="form-label">Hemoglobin (g/dL)</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.hemoglobin}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Weight (kg)</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.weight}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Height (cm)</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.height}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Blood Pressure</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.bloodPressure}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Pulse Rate (bpm)</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.pulse}
-                        readOnly
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Temperature (°C)</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        value={collectionForm.temperature}
-                        readOnly
-                      />
-                    </div>
+            {/* Screening Details */}
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Screening Details</h4>
+              </div>
+              <div className="card-body">
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label">Hemoglobin (g/dL)</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.hemoglobin}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Weight (kg)</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.weight}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Height (cm)</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.height}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Blood Pressure</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.bloodPressure}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Pulse Rate (bpm)</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.pulse}
+                      readOnly
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Temperature (°C)</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      value={collectionForm.temperature}
+                      readOnly
+                    />
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Collection Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3 border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Collection Details</h6>
-                </div>
-                <div className="card-body">
-                  <div className="row g-3">
-                    <div className="col-md-4">
-                      <label className="form-label">
-                        Donation Type <span className="text-danger">*</span>
-                      </label>
-                      <select
-                        className={`form-select ${errors.donationType ? "is-invalid" : ""}`}
-                        name="donationType"
-                        value={collectionForm.donationType}
-                        onChange={handleCollectionChange}
-                      >
-                        <option value="">Select Donation Type</option>
-                        {donationTypeData.map((type) => (
-                          <option
-                            key={type.donationTypeId}
-                            value={type.donationTypeId}
-                          >
-                            {type.donationTypeName}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.donationType && (
-                        <div className="invalid-feedback">
-                          {errors.donationType}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="col-md-4">
-                      <label className="form-label">
-                        Collection Type <span className="text-danger">*</span>
-                      </label>
-                      <select
-                        className={`form-select ${errors.collectionType ? "is-invalid" : ""}`}
-                        name="collectionType"
-                        value={collectionForm.collectionType}
-                        onChange={handleCollectionChange}
-                      >
-                        <option value="">Select Collection Type</option>
-                        {collectionTypeData.map((type) => (
-                          <option key={type.id} value={type.id}>
-                            {type.collectionTypeName}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.collectionType && (
-                        <div className="invalid-feedback">
-                          {errors.collectionType}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="col-md-4">
-                      <label className="form-label">
-                        Bag Type{" "}
-                        {isWBCollection && (
-                          <span className="text-danger">*</span>
-                        )}
-                      </label>
-                      <select
-                        className={`form-select ${errors.bagType ? "is-invalid" : ""}`}
-                        name="bagType"
-                        value={collectionForm.bagType}
-                        onChange={handleCollectionChange}
-                        disabled={!isWBCollection}
-                      >
-                        <option value="">Select Bag Type</option>
-                        {bagTypeData.map((bag) => (
-                          <option key={bag.id} value={bag.id}>
-                            {bag.bagTypeName} ({bag.volume}ml)
-                          </option>
-                        ))}
-                      </select>
-                      {errors.bagType && (
-                        <div className="invalid-feedback">{errors.bagType}</div>
-                      )}
-                    </div>
-
-                    <div className="col-md-6">
-                      <label className="form-label">Bag Number</label>
-                      <input
-                        type="text"
-                        className="form-control  "
-                        name="bagNumber"
-                        value=""
-                        readOnly
-                        placeholder="Auto-generated"
-                      />
-                    </div>
-
-                    <div className="col-md-6">
-                      <label className="form-label">
-                        Total Volume (ml) <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        type="number"
-                        className={`form-control ${errors.totalVolume ? "is-invalid" : ""}`}
-                        name="totalVolume"
-                        value={collectionForm.totalVolume}
-                        onChange={handleCollectionChange}
-                        placeholder="Enter volume in ml"
-                        step="1"
-                      />
-                      {errors.totalVolume && (
-                        <div className="invalid-feedback">
-                          {errors.totalVolume}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+            {/* Collection Details */}
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Collection Details</h4>
               </div>
-            </div>
-          </div>
-
-          {/* Conditional Fields for Replacement/Autologous */}
-          {showPatientFields && (
-            <div className="row mb-3">
-              <div className="col-sm-12">
-                <div className="card shadow mb-3 ">
-                  <div className="card-header py-3 bg-opacity-10">
-                    <h6 className="mb-0 fw-bold ">
-                      <i className="fa fa-hospital me-2"></i>
-                      Patient Information (for{" "}
-                      {selectedDonationType?.donationTypeName})
-                    </h6>
-                  </div>
-                  <div className="card-body">
-                    <div className="row g-3">
-                      <div className="col-md-6">
-                        <label className="form-label">
-                          Patient ID / Inpatient ID{" "}
-                          <span className="text-danger">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          className={`form-control ${errors.patientId ? "is-invalid" : ""}`}
-                          name="patientId"
-                          value={collectionForm.patientId}
-                          onChange={handleCollectionChange}
-                          placeholder="Enter Patient ID or Inpatient ID"
-                        />
-                        {errors.patientId && (
-                          <div className="invalid-feedback">
-                            {errors.patientId}
-                          </div>
-                        )}
+              <div className="card-body">
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label">
+                      Donation Type <span className="text-danger">*</span>
+                    </label>
+                    <select
+                      className={`form-select ${errors.donationType ? "is-invalid" : ""}`}
+                      name="donationType"
+                      value={collectionForm.donationType}
+                      onChange={handleCollectionChange}
+                    >
+                      <option value="">Select Donation Type</option>
+                      {donationTypeData.map((type) => (
+                        <option
+                          key={type.donationTypeId}
+                          value={type.donationTypeId}
+                        >
+                          {type.donationTypeName}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.donationType && (
+                      <div className="invalid-feedback">
+                        {errors.donationType}
                       </div>
-                      <div className="col-md-6">
-                        <label className="form-label">
-                          Inpatient ID (Alternative)
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          name="inpatientId"
-                          value={collectionForm.inpatientId}
-                          onChange={handleCollectionChange}
-                          placeholder="Enter Inpatient ID"
-                        />
-                      </div>
-                    </div>
+                    )}
                   </div>
-                </div>
-              </div>
-            </div>
-          )}
 
-          {/* Buttons */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-center">
-                    <div>
-                      <button
-                        type="button"
-                        className="btn btn-primary me-2"
-                        onClick={handleSubmitCollection}
-                        disabled={loading}
-                      >
-                        {loading ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-2"></span>
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            <i className="fa fa-save me-2"></i>
-                            Save Collection
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary me-2"
-                        onClick={handleReset}
-                        disabled={loading}
-                      >
-                        <i className="fa fa-refresh me-2"></i>
-                        Reset
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={handleBackToList}
-                        disabled={loading}
-                      >
-                        <i className="fa fa-times me-2"></i>
-                        Cancel
-                      </button>
-                    </div>
+                  <div className="col-md-3">
+                    <label className="form-label">
+                      Collection Type <span className="text-danger">*</span>
+                    </label>
+                    <select
+                      className={`form-select ${errors.collectionType ? "is-invalid" : ""}`}
+                      name="collectionType"
+                      value={collectionForm.collectionType}
+                      onChange={handleCollectionChange}
+                    >
+                      <option value="">Select Collection Type</option>
+                      {collectionTypeData.map((type) => (
+                        <option key={type.id} value={type.id}>
+                          {type.collectionTypeName}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.collectionType && (
+                      <div className="invalid-feedback">
+                        {errors.collectionType}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="col-md-3">
+                    <label className="form-label">
+                      Bag Type{" "}
+                      {isWBCollection && (
+                        <span className="text-danger">*</span>
+                      )}
+                    </label>
+                    <select
+                      className={`form-select ${errors.bagType ? "is-invalid" : ""}`}
+                      name="bagType"
+                      value={collectionForm.bagType}
+                      onChange={handleCollectionChange}
+                      disabled={!isWBCollection}
+                    >
+                      <option value="">Select Bag Type</option>
+                      {bagTypeData.map((bag) => (
+                        <option key={bag.id} value={bag.id}>
+                          {bag.bagTypeName} ({bag.volume}ml)
+                        </option>
+                      ))}
+                    </select>
+                    {errors.bagType && (
+                      <div className="invalid-feedback">{errors.bagType}</div>
+                    )}
+                  </div>
+
+                  <div className="col-md-3">
+                    <label className="form-label">Bag Number</label>
+                    <input
+                      type="text"
+                      className="form-control  "
+                      name="bagNumber"
+                      value=""
+                      readOnly
+                      placeholder="Auto-generated"
+                    />
+                  </div>
+
+                  <div className="col-md-3">
+                    <label className="form-label">
+                      Total Volume (ml) <span className="text-danger">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      className={`form-control ${errors.totalVolume ? "is-invalid" : ""}`}
+                      name="totalVolume"
+                      value={collectionForm.totalVolume}
+                      onChange={handleCollectionChange}
+                      placeholder="Enter volume in ml"
+                      step="1"
+                    />
+                    {errors.totalVolume && (
+                      <div className="invalid-feedback">
+                        {errors.totalVolume}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
+
+
+            {/* Conditional Fields for Replacement/Autologous */}
+            {showPatientFields && (
+              <div className="card mb-3 ">
+                <div className="subTitle mb-0">
+                  <h4>
+                    <i className="fa fa-hospital me-2"></i>
+                    Patient Information (for{" "}
+                    {selectedDonationType?.donationTypeName})
+                  </h4>
+                </div>
+                <div className="card-body">
+                  <div className="row g-3">
+                    <div className="col-md-3">
+                      <label className="form-label">
+                        Patient ID / Inpatient ID{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className={`form-control ${errors.patientId ? "is-invalid" : ""}`}
+                        name="patientId"
+                        value={collectionForm.patientId}
+                        onChange={handleCollectionChange}
+                        placeholder="Enter Patient ID or Inpatient ID"
+                      />
+                      {errors.patientId && (
+                        <div className="invalid-feedback">
+                          {errors.patientId}
+                        </div>
+                      )}
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">
+                        Inpatient ID (Alternative)
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        name="inpatientId"
+                        value={collectionForm.inpatientId}
+                        onChange={handleCollectionChange}
+                        placeholder="Enter Inpatient ID"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Buttons */}
+            <div className="d-flex justify-content-end gap-2">
+            <button
+                type="button"
+                className="btn btnOutline"
+                onClick={handleBackToList}
+                disabled={loading}
+              >
+                <i className="fa fa-times me-2"></i>
+                Cancel
+              </button>
+            <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleReset}
+                disabled={loading}
+              >
+                <i className="fa fa-refresh me-2"></i>
+                Reset
+              </button>
+              
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleSubmitCollection}
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2"></span>
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <i className="fa fa-save me-2"></i>
+                    Save Collection
+                  </>
+                )}
+              </button>              
+            </div>
+
           </div>
+
         </div>
       </div>
     );
@@ -1028,10 +999,7 @@ const PendingBloodCollection = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">
-                <i className="mdi mdi-blood-bag me-2 text-danger"></i>
-                PENDING FOR BLOOD COLLECTION
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Pending for Blood Collection</h4>
             </div>
 
             <div className="card-body">
@@ -1040,10 +1008,10 @@ const PendingBloodCollection = () => {
               ) : (
                 <>
                   {/* Search Section */}
-                  <div className=" mb-3">
+                  <div className="mb-4">
                     <form>
                       <div className="row g-4 align-items-end">
-                        <div className="col-md-4">
+                        <div className="col-md-3">
                           <label className="form-label">Donor Reg. No.</label>
                           <input
                             type="text"
@@ -1054,7 +1022,7 @@ const PendingBloodCollection = () => {
                             onChange={handleSearchChange}
                           />
                         </div>
-                        <div className="col-md-4">
+                        <div className="col-md-3">
                           <label className="form-label">Donor Name</label>
                           <input
                             type="text"
@@ -1065,7 +1033,7 @@ const PendingBloodCollection = () => {
                             onChange={handleSearchChange}
                           />
                         </div>
-                        <div className="col-md-4 d-flex">
+                        <div className="col-md-3 d-flex">
                           <button
                             type="button"
                             className="btn btn-primary me-2"

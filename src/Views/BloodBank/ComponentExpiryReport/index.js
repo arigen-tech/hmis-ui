@@ -333,13 +333,13 @@ const ComponentExpiryReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">COMPONENT EXPIRY REPORT</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Component Expiry Report</h4>
             </div>
             <div className="card-body">
               {/* Search Parameters Section */}
-              <div className="row mb-4">
+              <div className="row align-items-end mb-4">
                 {/* Select Days */}
-                <div className="col-md-2">
+                <div className="col-md-3">
                   <label className="form-label">Select Days</label>
                   <select
                     className="form-select"
@@ -355,7 +355,7 @@ const ComponentExpiryReport = () => {
                 </div>
 
                 {/* Expiry From Date */}
-                <div className="col-md-2">
+                <div className="col-md-3">
                   <label className="form-label">Expiry From Date</label>
                   <input
                     type="date"
@@ -367,7 +367,7 @@ const ComponentExpiryReport = () => {
                 </div>
 
                 {/* Expiry To Date */}
-                <div className="col-md-2">
+                <div className="col-md-3">
                   <label className="form-label">Expiry To Date</label>
                   <input
                     type="date"
@@ -378,7 +378,7 @@ const ComponentExpiryReport = () => {
                 </div>
 
                 {/* Component */}
-                <div className="col-md-2">
+                <div className="col-md-3">
                   <label className="form-label">Component</label>
                   <select
                     className="form-select"
@@ -397,7 +397,7 @@ const ComponentExpiryReport = () => {
                 </div>
 
                 {/* Blood Group */}
-                <div className="col-md-2">
+                <div className="col-md-3">
                   <label className="form-label">Blood Group</label>
                   <select
                     className="form-select"
@@ -416,7 +416,7 @@ const ComponentExpiryReport = () => {
                 </div>
 
                 {/* Inventory Status — default AVAILABLE */}
-                <div className="col-md-2">
+                <div className="col-md-3">
                   <label className="form-label">Inventory Status</label>
                   <select
                     className="form-select"
@@ -436,14 +436,13 @@ const ComponentExpiryReport = () => {
                     ))}
                   </select>
                 </div>
-              </div>
 
-              {/* Search / Reset buttons */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex justify-content-end gap-2">
+                {/* Search / Reset buttons */}
+
+                <div className="col-md-3">
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary me-2"
                     onClick={handleSearch}
                     disabled={isGenerating || isRefreshing}
                   >
@@ -471,11 +470,11 @@ const ComponentExpiryReport = () => {
               </div>
 
               {/* View / Print buttons row */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex justify-content-end gap-2">
+              <div className="mb-1">
+                <div className="d-flex justify-content-end gap-2">
                   <button
                     type="button"
-                    className="btn btn-success btn-sm"
+                    className="btn btn-success"
                     onClick={handleViewReport}
                     disabled={isGenerating || isRefreshing || isViewLoading}
                   >
@@ -490,13 +489,13 @@ const ComponentExpiryReport = () => {
                       </>
                     ) : (
                       <>
-                        <i className="fa fa-eye me-2"></i> VIEW/DOWNLOAD
+                        <i className="fa fa-eye me-2"></i> View/Download
                       </>
                     )}
                   </button>
                   <button
                     type="button"
-                    className="btn btn-warning btn-sm"
+                    className="btn btn-warning"
                     onClick={handlePrintReport}
                     disabled={isGenerating || isRefreshing || isPrintLoading}
                   >
@@ -511,7 +510,7 @@ const ComponentExpiryReport = () => {
                       </>
                     ) : (
                       <>
-                        <i className="fa fa-print me-2"></i> PRINT
+                        <i className="fa fa-print me-2"></i> Print
                       </>
                     )}
                   </button>

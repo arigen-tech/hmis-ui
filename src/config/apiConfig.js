@@ -976,6 +976,8 @@ export const BLOOD_COMPONENT_DISCARD_API = "/bloodBank/discard";
 export const EXPIRED_REASON_CODE = "EXPIRED";
 export const OTHER_REASON_CODE = "OTHER";
 
+export const OPD_SOURCE_TYPE = "OPD";
+
 
 
 

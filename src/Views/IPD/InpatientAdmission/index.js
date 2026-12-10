@@ -2,28 +2,30 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import Popup from "../../../Components/popup";
 import { getRequest, postRequestWithFormData } from "../../../service/apiService";
-import { PATIENT_FOLLOW_UP_DETAILS,
-  MAS_COUNTRY, MAS_STATE, MAS_DISTRICT, 
-  ALL_RELATION, MAS_BLOODGROUP, 
-  MAS_WARD_CATEGORY_GET_ALL, 
-  MAS_WARDS_GET_BY_ID, 
-  MAS_BED_COUNT, 
-  MAS_ADMISSION_CATEGORY_GET_ALL, 
-  MAS_ADMISSION_TYPE_GET_ALL, 
-  MAS_ADMISSION_SOURCE_GET_ALL, 
-  MAS_PATIENT_CONDITION_GET_ALL, 
-  GET_WARD_BY_CATEGORY, 
-  GET_ROOM_BY_WARD, 
-  GET_BED_BY_ROOM, 
-  GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL, 
-  REQUEST_PARAM_DEPARTMENT_TYPE_CODE, 
-  SAVE_IPD_PATIENT_DETAILS, 
-  DOCTOR_BY_SPECIALITY, 
-  MAS_DIET_PREFERENCE_GET_ALL, 
-  GET_CURRENT_USER_PROFILE_BY_NAME, 
-  FILTER_OPD_DEPT, 
-  MAS_IPD_BILLING_TYPE, 
-  MAS_PAYMENT_MODE } from "../../../config/apiConfig";
+import {
+  PATIENT_FOLLOW_UP_DETAILS,
+  MAS_COUNTRY, MAS_STATE, MAS_DISTRICT,
+  ALL_RELATION, MAS_BLOODGROUP,
+  MAS_WARD_CATEGORY_GET_ALL,
+  MAS_WARDS_GET_BY_ID,
+  MAS_BED_COUNT,
+  MAS_ADMISSION_CATEGORY_GET_ALL,
+  MAS_ADMISSION_TYPE_GET_ALL,
+  MAS_ADMISSION_SOURCE_GET_ALL,
+  MAS_PATIENT_CONDITION_GET_ALL,
+  GET_WARD_BY_CATEGORY,
+  GET_ROOM_BY_WARD,
+  GET_BED_BY_ROOM,
+  GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL,
+  REQUEST_PARAM_DEPARTMENT_TYPE_CODE,
+  SAVE_IPD_PATIENT_DETAILS,
+  DOCTOR_BY_SPECIALITY,
+  MAS_DIET_PREFERENCE_GET_ALL,
+  GET_CURRENT_USER_PROFILE_BY_NAME,
+  FILTER_OPD_DEPT,
+  MAS_IPD_BILLING_TYPE,
+  MAS_PAYMENT_MODE
+} from "../../../config/apiConfig";
 import { IPD_ADMISSION_LOAD_PATIENT_ERR, IPD_ADMISSION_CORRECT_ERRORS, IPD_ADMISSION_SAVE_SUCCESS, IPD_ADMISSION_SAVE_FAILURE } from "../../../config/constants";
 import LoadingScreen from "../../../Components/Loading";
 
@@ -31,10 +33,10 @@ const InpatientAdmission = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { patientId } = useParams();
-  
+
   // Get patient data from navigation state
   const patientData = location.state?.patientData || null;
-  
+
   // Main state
   const [formData, setFormData] = useState({
     // Patient Details 
@@ -51,7 +53,7 @@ const InpatientAdmission = () => {
     allergies: "",
     bloodGroup: "",
     address: "",
-    
+
     // NEW: Patient Address Section (from image)
     patientAddress1: "",
     patientAddress2: "",
@@ -60,7 +62,7 @@ const InpatientAdmission = () => {
     patientDistrict: "",
     patientCity: "",
     patientPinCode: "",
-    
+
     // Admission Details - UPDATED
     admissionDate: "",
     admissionTime: "",
@@ -73,7 +75,7 @@ const InpatientAdmission = () => {
     admissionAdvisedFrom: "",
     admissionRemarks: "",
     expectedStay: "",
-    
+
     // Ward/Bed Details
     wardCategory: "",
     wardId: "",
@@ -82,14 +84,14 @@ const InpatientAdmission = () => {
     roomNumber: "",
     bedId: "",
     bedNumber: "",
-    
+
     // Doctor & Diagnosis
     admittingDoctorId: "",
     admittingDoctorName: "",
     department: "",
     provisionalDiagnosis: "",
     workingDiagnosis: "",
-    
+
     // NOK Details (Next of Kin)
     nokFirstName: "",
     nokMiddleName: "",
@@ -104,25 +106,25 @@ const InpatientAdmission = () => {
     nokCity: "",
     nokPinCode: "",
     nokRelation: "",
-    
+
     // Emergency Contact
     emergencyFirstName: "",
     emergencyLastName: "",
     emergencyMobile: "",
     emergencyRelation: "",
-    
+
     // Consent & Legal
     consentGiven: false,
     consentType: "General",
     consentDate: "",
     legalGuardian: "",
-    
+
     // NEW: Enhanced Consent & Legal Section
     admissionConsentTaken: "No",
     consentTakenBy: "",
     mlcCase: "No",
     policeIntimationRequired: "No",
-    
+
     // NEW: Financial Section - UPDATED to array structure
     financialDetails: [
       {
@@ -131,12 +133,12 @@ const InpatientAdmission = () => {
         advanceCollected: "No",
         advanceAmount: "",
         paymentMode: "",
-       
+
       }
     ],
     estimationCost: "",
-    
-    
+
+
     // NEW: Document Upload
     documents: [
       {
@@ -148,12 +150,12 @@ const InpatientAdmission = () => {
       }
     ]
   });
-  
+
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [popupMessage, setPopupMessage] = useState(null);
   const [errors, setErrors] = useState({});
-  
+
   // Dropdown data states
   const [wardCategories, setWardCategories] = useState([]);
   const [wards, setWards] = useState([]);
@@ -166,12 +168,12 @@ const InpatientAdmission = () => {
   const [bedStats, setBedStats] = useState(null);
   const [nokStateData, setNokStateData] = useState([]);
   const [nokDistrictData, setNokDistrictData] = useState([]);
-  
+
   // NEW: Patient Address dropdown data
   const [patientStateData, setPatientStateData] = useState([]);
   const [patientDistrictData, setPatientDistrictData] = useState([]);
   const [dietPreferenceData, setDietPreferenceData] = useState([]);
-  
+
   // Master data states - NEW
   const [admissionCategories, setAdmissionCategories] = useState([]);
   const [admissionTypes, setAdmissionTypes] = useState([]);
@@ -179,7 +181,7 @@ const InpatientAdmission = () => {
   const [admissionCareTypes, setAdmissionCareTypes] = useState([]);
   const [admissionSources, setAdmissionSources] = useState([]);
   const [departments, setDepartments] = useState([]);
-  
+
   // NEW: Document Type Master Data
   const [documentTypes, setDocumentTypes] = useState([
     { id: 1, docTypeName: "Admission Consent Form", status: "Active" },
@@ -195,14 +197,14 @@ const InpatientAdmission = () => {
     { id: 11, docTypeName: "Photo", status: "Active" },
     { id: 12, docTypeName: "Other", status: "Active" },
   ]);
-  
+
   // Dropdown options
   const bloodGroupOptions = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"];
   const maritalStatusOptions = ["Single", "Married", "Divorced", "Widowed", "Separated"];
   const nationalityOptions = ["Indian", "Other"];
   const consentTypeOptions = ["General", "Surgical", "Anesthesia", "Blood", "Other"];
   const relationOptions = ["Father", "Mother", "Spouse", "Son", "Daughter", "Brother", "Sister", "Other"];
-  
+
   // NEW: Dropdown options for new sections
   const yesNoOptions = ["Yes", "No"];
   const [paymentTypeOptions, setPaymentTypeOptions] = useState([]);
@@ -251,7 +253,7 @@ const InpatientAdmission = () => {
 
         const pCountry = data.address?.country;
         const nCountry = data.nok?.country;
-        
+
         if (pCountry && pCountry === nCountry) {
           getRequest(`${MAS_STATE}/getByCountryId/${pCountry}`).then(res => {
             if (res?.response) {
@@ -266,7 +268,7 @@ const InpatientAdmission = () => {
 
         const pState = data.address?.state;
         const nState = data.nok?.state;
-        
+
         if (pState && pState === nState) {
           getRequest(`${MAS_DISTRICT}/getByState/${pState}`).then(res => {
             if (res?.response) {
@@ -289,8 +291,8 @@ const InpatientAdmission = () => {
           gender: data.personal?.genderName || (data.personal?.gender === 29 ? "Male" : data.personal?.gender === 30 ? "Female" : "Other") || prev.gender,
           bloodGroup:
             data.personal?.bloodGroupId !== null &&
-            data.personal?.bloodGroupId !== undefined &&
-            data.personal?.bloodGroupId !== ""
+              data.personal?.bloodGroupId !== undefined &&
+              data.personal?.bloodGroupId !== ""
               ? String(data.personal.bloodGroupId)
               : "",
           dietPreference: data.personal?.dietPreferenceId || data.personal?.dietPreference || prev.dietPreference,
@@ -355,14 +357,14 @@ const InpatientAdmission = () => {
         // Add more auto-population as needed
         bloodGroup:
           patientData.bloodGroupId !== null &&
-          patientData.bloodGroupId !== undefined &&
-          patientData.bloodGroupId !== ""
+            patientData.bloodGroupId !== undefined &&
+            patientData.bloodGroupId !== ""
             ? String(patientData.bloodGroupId)
             : prev.bloodGroup,
         dietPreference: patientData.dietPreferenceId || patientData.dietPreference || prev.dietPreference,
       }));
     }
-    
+
     // Set default dates
     const today = new Date();
     const formattedDate = formatDateForDisplay(today);
@@ -370,10 +372,10 @@ const InpatientAdmission = () => {
     const ampm = today.getHours() >= 12 ? 'PM' : 'AM';
     const hours12 = today.getHours() % 12 || 12;
     const formattedDateTime = `${formattedDate} ${hours12}:${today.getMinutes().toString().padStart(2, '0')} ${ampm}`;
-    
+
     // Set transaction date for financial details
     const todayISO = today.toISOString().split('T')[0];
-    
+
     setFormData(prev => ({
       ...prev,
       visitId: patientData?.visitId || patientData?.opdPatientDetailsId || null,
@@ -386,7 +388,7 @@ const InpatientAdmission = () => {
         transactionDate: todayISO
       }))
     }));
-    
+
     // Fetch all dropdown data
     fetchDropdownData();
     fetchMasterData(); // NEW: Fetch master data
@@ -395,7 +397,7 @@ const InpatientAdmission = () => {
     fetchBloodGroupData();
     fetchWardCategories();
   }, [patientId, patientData]);
-  
+
   // Format date as "16-Aug-2025"
   const formatDateForDisplay = (date) => {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -404,7 +406,7 @@ const InpatientAdmission = () => {
     const year = date.getFullYear();
     return `${day}-${month}-${year}`;
   };
-  
+
   // Format time as "08:10 AM"
   const formatTimeForDisplay = (time) => {
     const [hours, minutes] = time.split(':');
@@ -423,54 +425,54 @@ const InpatientAdmission = () => {
       if (response && response.response) {
         setAdmissionCategories(response.response);
       }
-      
+
       const typeResponse = await getRequest(MAS_ADMISSION_TYPE_GET_ALL);
       if (typeResponse && typeResponse.response) {
         setAdmissionTypes(typeResponse.response);
       }
-      
+
       const sourceResponse = await getRequest(MAS_ADMISSION_SOURCE_GET_ALL);
       if (sourceResponse && sourceResponse.response) {
         setAdmissionSources(sourceResponse.response);
       }
-      
+
       const conditionResponse = await getRequest(MAS_PATIENT_CONDITION_GET_ALL);
       if (conditionResponse && conditionResponse.response) {
         setPatientConditions(conditionResponse.response);
       }
-      
+
       const deptResponse = await getRequest(`${GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL}?${REQUEST_PARAM_DEPARTMENT_TYPE_CODE}=${FILTER_OPD_DEPT}`);
       if (deptResponse && deptResponse.response) {
         setDepartments(deptResponse.response);
       }
-      
+
       const dietResponse = await getRequest(MAS_DIET_PREFERENCE_GET_ALL);
       if (dietResponse && dietResponse.response) {
         setDietPreferenceData(dietResponse.response);
       }
-      
+
       setAdmissionCareTypes([
         { id: 1, careLevelName: "General", status: "Active" },
         { id: 2, careLevelName: "ICU", status: "Active" },
         { id: 3, careLevelName: "HDU", status: "Active" },
         { id: 4, careLevelName: "Isolation", status: "Active" },
       ]);
-      
+
       const paymentTypeRes = await getRequest(`${MAS_IPD_BILLING_TYPE}/getAll/1`);
       if (paymentTypeRes && paymentTypeRes.response) {
         setPaymentTypeOptions(paymentTypeRes.response);
       }
-      
+
       const paymentModeRes = await getRequest(`${MAS_PAYMENT_MODE}/getAll/1`);
       if (paymentModeRes && paymentModeRes.response) {
         setPaymentModeOptions(paymentModeRes.response);
       }
-      
+
     } catch (error) {
       console.error("Error fetching master data:", error);
     }
   };
-  
+
   const fetchDropdownData = async () => {
     try {
       // Dropdown data fetches
@@ -478,7 +480,7 @@ const InpatientAdmission = () => {
       console.error("Error fetching dropdown data:", error);
     }
   };
-  
+
   const fetchCountryData = async () => {
     try {
       const response = await getRequest(`${MAS_COUNTRY}/getAll/1`);
@@ -522,7 +524,7 @@ const InpatientAdmission = () => {
       console.error("Error fetching ward categories:", error);
     }
   };
-  
+
   // NEW: Fetch patient states
   const fetchPatientStates = async (countryId) => {
     try {
@@ -540,7 +542,7 @@ const InpatientAdmission = () => {
       console.error("Error fetching patient states:", error);
     }
   };
-  
+
   // NEW: Fetch patient districts
   const fetchPatientDistrict = async (stateId) => {
     try {
@@ -558,7 +560,7 @@ const InpatientAdmission = () => {
       console.error("Error fetching patient districts:", error);
     }
   };
-  
+
   const fetchNokStates = async (countryId) => {
     try {
       if (countryId) {
@@ -575,7 +577,7 @@ const InpatientAdmission = () => {
       console.error("Error fetching states:", error);
     }
   };
-  
+
   const fetchNokDistrict = async (stateId) => {
     try {
       if (stateId) {
@@ -592,7 +594,7 @@ const InpatientAdmission = () => {
       console.error("Error fetching districts:", error);
     }
   };
-  
+
   const fetchWardsByCategory = async (categoryId) => {
     try {
       if (!categoryId) {
@@ -610,14 +612,14 @@ const InpatientAdmission = () => {
         }));
         return;
       }
-      
+
       const response = await getRequest(`${GET_WARD_BY_CATEGORY}/${categoryId}`);
       if (response && response.response) {
         setWards(response.response);
       } else {
         setWards([]);
       }
-      
+
       // Clear room and bed selections
       setRooms([]);
       setBeds([]);
@@ -630,13 +632,13 @@ const InpatientAdmission = () => {
         bedId: "",
         bedNumber: "",
       }));
-      
+
     } catch (error) {
       console.error("Error fetching wards:", error);
       setWards([]);
     }
   };
-  
+
   const fetchBedCountByWard = async (wardId) => {
     try {
       if (!wardId) {
@@ -654,7 +656,7 @@ const InpatientAdmission = () => {
       setBedStats(null);
     }
   };
-  
+
   const fetchRoomsByWard = async (wardId) => {
     try {
       if (!wardId) {
@@ -667,7 +669,7 @@ const InpatientAdmission = () => {
           setRooms([]);
         }
       }
-      
+
       // Clear bed selection
       setBeds([]);
       setFormData(prev => ({
@@ -677,13 +679,13 @@ const InpatientAdmission = () => {
         bedId: "",
         bedNumber: "",
       }));
-      
+
     } catch (error) {
       console.error("Error fetching rooms:", error);
       setRooms([]);
     }
   };
-  
+
   const fetchBedsByRoom = async (roomId) => {
     try {
       if (!roomId) {
@@ -696,20 +698,20 @@ const InpatientAdmission = () => {
           setBeds([]);
         }
       }
-      
+
       // Clear bed selection
       setFormData(prev => ({
         ...prev,
         bedId: "",
         bedNumber: "",
       }));
-      
+
     } catch (error) {
       console.error("Error fetching beds:", error);
       setBeds([]);
     }
   };
-  
+
   // NEW: Handle document changes
   const handleDocumentChange = (index, field, value) => {
     setFormData(prev => {
@@ -724,7 +726,7 @@ const InpatientAdmission = () => {
       };
     });
   };
-  
+
   // NEW: Add new document row
   const addDocumentRow = () => {
     setFormData(prev => ({
@@ -741,7 +743,7 @@ const InpatientAdmission = () => {
       ]
     }));
   };
-  
+
   // NEW: Remove document row
   const removeDocumentRow = (index) => {
     if (formData.documents.length > 1) {
@@ -751,7 +753,7 @@ const InpatientAdmission = () => {
       }));
     }
   };
-  
+
   // NEW: Handle file upload
   const handleFileUpload = (index, e) => {
     const file = e.target.files[0];
@@ -760,7 +762,7 @@ const InpatientAdmission = () => {
       handleDocumentChange(index, 'fileName', file.name);
     }
   };
-  
+
   // NEW: Handle financial details changes
   const handleFinancialChange = (index, field, value) => {
     setFormData(prev => {
@@ -769,19 +771,19 @@ const InpatientAdmission = () => {
         ...newFinancialDetails[index],
         [field]: value
       };
-      
+
       // Clear advanceAmount and paymentMode if advanceCollected is "No"
       if (field === "advanceCollected" && value === "No") {
         newFinancialDetails[index].advanceAmount = "";
         newFinancialDetails[index].paymentMode = "";
       }
-      
+
       return {
         ...prev,
         financialDetails: newFinancialDetails
       };
     });
-    
+
     // Clear error for this field
     if (errors[`financial_${index}_${field}`]) {
       setErrors(prev => ({
@@ -790,7 +792,7 @@ const InpatientAdmission = () => {
       }));
     }
   };
-  
+
   // NEW: Add new financial details row
   const addFinancialRow = () => {
     setFormData(prev => ({
@@ -807,7 +809,7 @@ const InpatientAdmission = () => {
       ]
     }));
   };
-  
+
   // NEW: Remove financial details row
   const removeFinancialRow = (index) => {
     if (formData.financialDetails.length > 1) {
@@ -817,16 +819,16 @@ const InpatientAdmission = () => {
       }));
     }
   };
-  
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    
+
     setFormData(prev => {
       const updated = {
         ...prev,
         [name]: type === "checkbox" ? checked : value,
       };
-      
+
       // Update admissionDateTime when date or time changes
       if (name === "admissionDate" || name === "admissionTime") {
         if (updated.admissionDate && updated.admissionTime) {
@@ -836,15 +838,15 @@ const InpatientAdmission = () => {
           updated.admissionDateTime = formatDateForDisplay(date) + " " + formatTimeForDisplay(updated.admissionTime);
         }
       }
-      
+
       // Clear consentTakenBy if admissionConsentTaken is "No"
       if (name === "admissionConsentTaken" && value === "No") {
         updated.consentTakenBy = "";
       }
-      
+
       return updated;
     });
-    
+
     // Clear error for this field
     if (errors[name]) {
       setErrors(prev => ({
@@ -853,7 +855,7 @@ const InpatientAdmission = () => {
       }));
     }
   };
-  
+
   const handleWardCategoryChange = (categoryId) => {
     setFormData(prev => ({
       ...prev,
@@ -865,11 +867,11 @@ const InpatientAdmission = () => {
       bedId: "",
       bedNumber: "",
     }));
-    
+
     setBedStats(null);
     fetchWardsByCategory(categoryId);
   };
-  
+
   const handleWardChange = (wardId) => {
     const selectedWard = wards.find(w => w.id == wardId || w.wardId == wardId);
     setFormData(prev => ({
@@ -881,11 +883,11 @@ const InpatientAdmission = () => {
       bedId: "",
       bedNumber: "",
     }));
-    
+
     fetchRoomsByWard(wardId);
     fetchBedCountByWard(wardId);
   };
-  
+
   const handleRoomChange = (roomId) => {
     const selectedRoom = rooms.find(r => r.id == roomId || r.roomId == roomId);
     setFormData(prev => ({
@@ -895,10 +897,10 @@ const InpatientAdmission = () => {
       bedId: "",
       bedNumber: "",
     }));
-    
+
     fetchBedsByRoom(roomId);
   };
-  
+
   const handleBedChange = (bedId) => {
     const selectedBed = beds.find(b => b.id == bedId || b.bedId == bedId);
     setFormData(prev => ({
@@ -907,10 +909,10 @@ const InpatientAdmission = () => {
       bedNumber: selectedBed?.bedName || selectedBed?.bedNumber || "",
     }));
   };
-  
+
   const handleDepartmentChange = async (deptId) => {
     const selectedDept = departments.find(d => d.id == deptId);
-    
+
     setFormData(prev => ({
       ...prev,
       department: selectedDept ? selectedDept.departmentName : "",
@@ -957,7 +959,7 @@ const InpatientAdmission = () => {
       setErrors(prev => ({ ...prev, admittingDoctorId: "" }));
     }
   };
-  
+
   const showPopup = (message, type = "info", callback = null) => {
     setPopupMessage({
       message,
@@ -968,10 +970,10 @@ const InpatientAdmission = () => {
       },
     });
   };
-  
+
   const validateForm = () => {
     const newErrors = {};
-    
+
     // Required fields validation
     if (!formData.admissionCategory) newErrors.admissionCategory = "Admission Category is required";
     if (!formData.admissionType) newErrors.admissionType = "Admission Type is required";
@@ -991,12 +993,12 @@ const InpatientAdmission = () => {
     if (!formData.nokRelation) newErrors.nokRelation = "NOK Relation is required";
     // Diet Preference is mandatory (used with orElseThrow in service)
     if (!formData.dietPreference) newErrors.dietPreference = "Diet Preference is required";
-    
+
     // Validate new consent fields
     if (formData.admissionConsentTaken === "Yes" && !formData.consentTakenBy) {
       newErrors.consentTakenBy = "Consent taken by is required";
     }
-    
+
     // Validate financial details
     formData.financialDetails.forEach((financial, index) => {
       // Validate advance amount if advance collected is Yes
@@ -1006,12 +1008,12 @@ const InpatientAdmission = () => {
         } else if (isNaN(financial.advanceAmount) || Number(financial.advanceAmount) <= 0) {
           newErrors[`financial_${index}_advanceAmount`] = "Please enter a valid advance amount";
         }
-        
+
         if (!financial.paymentMode) {
           newErrors[`financial_${index}_paymentMode`] = "Payment mode is required";
         }
       }
-      
+
       // Validate transaction date if provided
       if (financial.transactionDate) {
         const transactionDate = new Date(financial.transactionDate);
@@ -1021,23 +1023,23 @@ const InpatientAdmission = () => {
         }
       }
     });
-    
+
     // Mobile number validation
     if (!formData.nokMobile) {
       newErrors.nokMobile = "NOK Mobile Number is required";
     } else if (!/^\d{10}$/.test(formData.nokMobile)) {
       newErrors.nokMobile = "Please enter a valid 10-digit mobile number";
     }
-    
+
     if (formData.emergencyMobile && !/^\d{10}$/.test(formData.emergencyMobile)) {
       newErrors.emergencyMobile = "Please enter a valid 10-digit mobile number";
     }
-    
+
     // Pin code validation for patient address
     if (formData.patientPinCode && !/^\d{6}$/.test(formData.patientPinCode)) {
       newErrors.patientPinCode = "Please enter a valid 6-digit pin code";
     }
-    
+
     // Pin code validation for NOK
     if (formData.nokPinCode && !/^\d{6}$/.test(formData.nokPinCode)) {
       newErrors.nokPinCode = "Please enter a valid 6-digit pin code";
@@ -1054,22 +1056,22 @@ const InpatientAdmission = () => {
         }
       }
     });
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       showPopup(IPD_ADMISSION_CORRECT_ERRORS, "error");
       return;
     }
-    
+
     try {
       setSaving(true);
-      
+
       // Prepare payload using FormData
       const formDataToSend = new FormData();
 
@@ -1088,7 +1090,7 @@ const InpatientAdmission = () => {
       }
 
       formDataToSend.append("admissionDate", formData.admissionDate || "");
-      
+
       let admissionTime = formData.admissionTime || "";
       if (admissionTime && admissionTime.split(":").length === 2) {
         admissionTime += ":00";
@@ -1122,7 +1124,7 @@ const InpatientAdmission = () => {
       formDataToSend.append("nokName", nokName);
       formDataToSend.append("nokRelationId", formData.nokRelation || "");
       formDataToSend.append("contactNo", formData.nokMobile || "");
-      
+
       const addressLine = [formData.nokAddress1, formData.nokAddress2].filter(Boolean).join(", ");
       formDataToSend.append("addressLine", addressLine);
       formDataToSend.append("city", formData.nokCity || "");
@@ -1141,7 +1143,7 @@ const InpatientAdmission = () => {
             formDataToSend.append(`paymentRequests[${index}].paymentType`, financial.paymentType);
             formDataToSend.append(`paymentRequests[${index}].advanceCollected`, financial.advanceCollected === "Yes" ? "y" : "n");
             formDataToSend.append(`paymentRequests[${index}].advanceAmount`, financial.advanceAmount || "");
-            
+
             if (financial.paymentMode) {
               formDataToSend.append(`paymentRequests[${index}].paymentMode`, financial.paymentMode);
             }
@@ -1169,10 +1171,10 @@ const InpatientAdmission = () => {
           formDataToSend.append(`documents[${idx}].ipDocumentUploads`, doc.file);
         }
       });
-      
+
       // Submit to API
       const response = await postRequestWithFormData(SAVE_IPD_PATIENT_DETAILS, formDataToSend);
-      
+
       if (response && (response.status === 200 || response.status === 201)) {
         showPopup(response.message || IPD_ADMISSION_SAVE_SUCCESS, "success", () => {
           navigate(-1); // Go back to patient list
@@ -1180,7 +1182,7 @@ const InpatientAdmission = () => {
       } else {
         showPopup(response?.message || IPD_ADMISSION_SAVE_FAILURE, "error");
       }
-      
+
     } catch (error) {
       console.error("Error admitting patient:", error);
       showPopup(IPD_ADMISSION_SAVE_FAILURE, "error");
@@ -1188,15 +1190,15 @@ const InpatientAdmission = () => {
       setSaving(false);
     }
   };
-  
+
   const handleCancel = () => {
     navigate(-1);
   };
-  
+
   if (loading) {
     return <LoadingScreen />;
   }
-  
+
   return (
     <div className="content-wrapper">
       {/* Popup Component */}
@@ -1207,25 +1209,25 @@ const InpatientAdmission = () => {
           onClose={popupMessage.onClose}
         />
       )}
-      
+
       <div className="row">
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             {/* Header Section */}
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">Inpatient Admission - Patient Details</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Inpatient Admission - Patient Details</h4>
             </div>
-            
+
             <form onSubmit={handleSubmit}>
               <div className="card-body">
                 {/* Patient Details (Auto-populated) */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0 fw-bold">Patient Details</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Patient Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Patient Name</label>
                         <input
                           type="text"
@@ -1234,7 +1236,7 @@ const InpatientAdmission = () => {
                           readOnly
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Patient ID / UHID</label>
                         <input
                           type="text"
@@ -1243,7 +1245,7 @@ const InpatientAdmission = () => {
                           readOnly
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Mobile No</label>
                         <input
                           type="text"
@@ -1252,7 +1254,7 @@ const InpatientAdmission = () => {
                           readOnly
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Age / Gender</label>
                         <input
                           type="text"
@@ -1261,7 +1263,7 @@ const InpatientAdmission = () => {
                           readOnly
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Marital Status</label>
                         <select
                           className="form-select"
@@ -1275,7 +1277,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Nationality</label>
                         <select
                           className="form-select"
@@ -1289,7 +1291,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Diet Preference <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.dietPreference ? "is-invalid" : ""}`}
@@ -1304,7 +1306,7 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.dietPreference && <div className="invalid-feedback">{errors.dietPreference}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Allergies</label>
                         <input
                           type="text"
@@ -1315,7 +1317,7 @@ const InpatientAdmission = () => {
                           placeholder="Enter any allergies"
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Blood Group</label>
                         <select
                           className="form-select"
@@ -1329,7 +1331,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-12">
+                      <div className="col-md-9 mb-2">
                         <label className="form-label fw-bold">Address</label>
                         <textarea
                           className="form-control"
@@ -1344,14 +1346,14 @@ const InpatientAdmission = () => {
                   </div>
                 </div>
 
-                 {/* Emergency Contact Details */}
+                {/* Emergency Contact Details */}
                 <div className="card mb-4">
-                  <div className="card-header py-3 border-bottom-1">
-                    <h6 className="mb-0 fw-bold">Emergency Contact Details</h6>
+                  <div className="subTitle mb-0">
+                    <h4>Emergency Contact Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-2">
                         <label className="form-label">First Name</label>
                         <input
                           type="text"
@@ -1362,7 +1364,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-2">
                         <label className="form-label">Last Name</label>
                         <input
                           type="text"
@@ -1373,7 +1375,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-2">
                         <label className="form-label">Relation</label>
                         <select
                           className="form-select"
@@ -1389,7 +1391,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-2">
                         <label className="form-label">Mobile No.</label>
                         <input
                           type="text"
@@ -1409,11 +1411,11 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* NEW: Patient Address Section */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0 fw-bold">Patient Address</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Patient Address</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
@@ -1439,7 +1441,7 @@ const InpatientAdmission = () => {
                           placeholder="Enter Address 2"
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Country</label>
                         <select
                           className="form-select"
@@ -1458,7 +1460,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">State</label>
                         <select
                           className="form-select"
@@ -1477,7 +1479,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">District</label>
                         <select
                           className="form-select"
@@ -1493,7 +1495,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">City</label>
                         <input
                           type="text"
@@ -1504,7 +1506,7 @@ const InpatientAdmission = () => {
                           placeholder="Enter City"
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Pin Code</label>
                         <input
                           type="text"
@@ -1524,16 +1526,16 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Admission Details - UPDATED */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0 fw-bold">Admission Details</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Admission Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
                       {/* Admission Date & Time Display */}
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Admission Date & Time <span className="text-danger">*</span></label>
                         <div className="input-group">
                           <input
@@ -1556,8 +1558,8 @@ const InpatientAdmission = () => {
                         {errors.admissionDate && <div className="invalid-feedback d-block">{errors.admissionDate}</div>}
                         {errors.admissionTime && <div className="invalid-feedback d-block">{errors.admissionTime}</div>}
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Admission Category <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.admissionCategory ? "is-invalid" : ""}`}
@@ -1575,8 +1577,8 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.admissionCategory && <div className="invalid-feedback">{errors.admissionCategory}</div>}
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Admission Type <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.admissionType ? "is-invalid" : ""}`}
@@ -1594,8 +1596,8 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.admissionType && <div className="invalid-feedback">{errors.admissionType}</div>}
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Admission Source <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.admissionSource ? "is-invalid" : ""}`}
@@ -1613,8 +1615,8 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.admissionSource && <div className="invalid-feedback">{errors.admissionSource}</div>}
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Patient Condition <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.patientCondition ? "is-invalid" : ""}`}
@@ -1632,8 +1634,8 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.patientCondition && <div className="invalid-feedback">{errors.patientCondition}</div>}
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Admission Care Type <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.admissionCareType ? "is-invalid" : ""}`}
@@ -1651,8 +1653,8 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.admissionCareType && <div className="invalid-feedback">{errors.admissionCareType}</div>}
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Admission Advised From</label>
                         <input
                           type="text"
@@ -1663,8 +1665,8 @@ const InpatientAdmission = () => {
                           placeholder="e.g., OPD - Medicine"
                         />
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Expected Stay (Days)</label>
                         <input
                           type="number"
@@ -1676,8 +1678,8 @@ const InpatientAdmission = () => {
                           min="1"
                         />
                       </div>
-                      
-                      <div className="col-md-4">
+
+                      <div className="col-md-6">
                         <label className="form-label fw-bold">Remarks</label>
                         <textarea
                           className="form-control"
@@ -1691,15 +1693,15 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Ward / Bed Details */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0 fw-bold">Ward / Bed Details</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Ward / Bed Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Ward Category <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.wardCategory ? "is-invalid" : ""}`}
@@ -1716,7 +1718,7 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.wardCategory && <div className="invalid-feedback">{errors.wardCategory}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Ward <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.wardId ? "is-invalid" : ""}`}
@@ -1741,7 +1743,7 @@ const InpatientAdmission = () => {
                           </div>
                         )}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Room No <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.roomId ? "is-invalid" : ""}`}
@@ -1759,7 +1761,7 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.roomId && <div className="invalid-feedback">{errors.roomId}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Bed No <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.bedId ? "is-invalid" : ""}`}
@@ -1780,15 +1782,15 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Doctor & Diagnosis */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0 fw-bold">Doctor & Diagnosis</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Doctor & Diagnosis</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Department <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.department ? "is-invalid" : ""}`}
@@ -1804,7 +1806,7 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.department && <div className="invalid-feedback">{errors.department}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Admitting / Treating Doctor <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.admittingDoctorId ? "is-invalid" : ""}`}
@@ -1822,7 +1824,7 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.admittingDoctorId && <div className="invalid-feedback">{errors.admittingDoctorId}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Provisional / Working Diagnosis <span className="text-danger">*</span></label>
                         <input
                           type="text"
@@ -1835,15 +1837,15 @@ const InpatientAdmission = () => {
                         />
                         {errors.provisionalDiagnosis && <div className="invalid-feedback">{errors.provisionalDiagnosis}</div>}
                       </div>
-                      
+
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Enhanced Consent & Legal Section */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0 fw-bold"> Consent & Legal Details</h5>
+                  <div className="subTitle mb-0">
+                    <h4> Consent & Legal Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
@@ -1862,7 +1864,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      
+
                       <div className="col-md-3">
                         <label className="form-label fw-bold">Consent Taken By</label>
                         <select
@@ -1878,7 +1880,7 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.consentTakenBy && <div className="invalid-feedback">{errors.consentTakenBy}</div>}
                       </div>
-                      
+
                       <div className="col-md-3">
                         <label className="form-label fw-bold">MLC Case <span className="text-danger">*</span></label>
                         <select
@@ -1894,7 +1896,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      
+
                       <div className="col-md-3">
                         <label className="form-label fw-bold">Police Intimation Required <span className="text-danger">*</span></label>
                         <select
@@ -1911,10 +1913,10 @@ const InpatientAdmission = () => {
                         </select>
                       </div>
                     </div>
-                    
+
                     {/* Original Consent & Legal Section */}
                     <div className="row g-3 mt-2">
-                      
+
                       {formData.consentGiven && (
                         <>
                           <div className="col-md-4">
@@ -1956,18 +1958,16 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Document Upload Section */}
                 <div className="card mb-4">
-                  <div className="card-header d-flex justify-content-between align-items-center">
-                    <h5 className="mb-0 fw-bold">Document Upload</h5>
-                    <button 
-                      type="button" 
+                  <div className="subTitle mb-0">
+                    <h4>Document Upload</h4>
+                    <button
+                      type="button"
                       className="btn btn-primary btn-sm"
                       onClick={addDocumentRow}
-                    >
-                       + Add Document
-                    </button>
+                    >+ Add Document</button>
                   </div>
                   <div className="card-body">
                     <div className="table-responsive">
@@ -1977,7 +1977,7 @@ const InpatientAdmission = () => {
                             <th width="250">Document Type <span className="text-danger">*</span></th>
                             <th>Remarks</th>
                             <th width="200">File Upload <span className="text-danger">*</span></th>
-                            <th width="80">Action</th>
+                            <th className="text-center" width="80">Action</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -2029,15 +2029,11 @@ const InpatientAdmission = () => {
                                 )}
                               </td>
                               <td className="text-center">
-                                {formData.documents.length > 1 && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-danger btn-sm"
-                                    onClick={() => removeDocumentRow(index)}
-                                  >
-                                    X
-                                  </button>
-                                )}
+                                <div className="btnCenter">
+                                  {formData.documents.length > 1 && (
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeDocumentRow(index)}><i class="icofont-trash"></i></button>
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           ))}
@@ -2046,17 +2042,17 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Financial Section with Add/Delete Functionality */}
                 <div className="card mb-4">
-                  <div className="card-header d-flex justify-content-between align-items-center">
-                    <h5 className="mb-0 fw-bold">Financial Details</h5>
-                    <button 
-                      type="button" 
+                  <div className="subTitle mb-0">
+                    <h4>Financial Details</h4>
+                    <button
+                      type="button"
                       className="btn btn-primary btn-sm"
                       onClick={addFinancialRow}
                     >
-                       + Add Financial Details
+                      + Add Financial Details
                     </button>
                   </div>
                   <div className="card-body">
@@ -2069,7 +2065,7 @@ const InpatientAdmission = () => {
                             <th width="150">Advance Collected</th>
                             <th width="150">Advance Amount</th>
                             <th width="150">Payment Mode</th>
-                            <th width="80">Action</th>
+                            <th className="text-center" width="80">Action</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -2129,28 +2125,22 @@ const InpatientAdmission = () => {
                                   <div className="invalid-feedback d-block">{errors[`financial_${index}_paymentMode`]}</div>
                                 )}
                               </td>
-                              
-                              
-                              
+
                               <td className="text-center">
-                                {formData.financialDetails.length > 1 && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-danger btn-sm"
-                                    onClick={() => removeFinancialRow(index)}
-                                  >
-                                    X
-                                  </button>
-                                )}
+                                <div className="btnCenter">
+                                  {formData.financialDetails.length > 1 && (
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeFinancialRow(index)}><i class="icofont-trash"></i></button>
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
-                    
-                    <div className="row mt-3">
-                      <div className="col-md-4">
+
+                    <div className="row">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Estimate Cost</label>
                         <input
                           type="number"
@@ -2166,15 +2156,15 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* NOK Details (Next of Kin) */}
-                <div className="card mb-4">
-                  <div className="card-header py-3 border-bottom-1">
-                    <h6 className="mb-0 fw-bold">NOK Details</h6>
+                <div className="card mb-3">
+                  <div className="subTitle mb-0">
+                    <h4>NOK Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">First Name <span className="text-danger">*</span></label>
                         <input
                           type="text"
@@ -2187,7 +2177,7 @@ const InpatientAdmission = () => {
                         />
                         {errors.nokFirstName && <div className="invalid-feedback">{errors.nokFirstName}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Middle Name</label>
                         <input
                           type="text"
@@ -2198,7 +2188,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Last Name</label>
                         <input
                           type="text"
@@ -2209,7 +2199,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Relation <span className="text-danger">*</span></label>
                         <select
                           className={`form-select ${errors.nokRelation ? "is-invalid" : ""}`}
@@ -2227,7 +2217,7 @@ const InpatientAdmission = () => {
                         </select>
                         {errors.nokRelation && <div className="invalid-feedback">{errors.nokRelation}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Email</label>
                         <input
                           type="email"
@@ -2238,7 +2228,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label fw-bold">Mobile No. <span className="text-danger">*</span></label>
                         <input
                           type="text"
@@ -2256,7 +2246,7 @@ const InpatientAdmission = () => {
                         />
                         {errors.nokMobile && <div className="invalid-feedback">{errors.nokMobile}</div>}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Address 1</label>
                         <input
                           type="text"
@@ -2267,7 +2257,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Address 2</label>
                         <input
                           type="text"
@@ -2278,7 +2268,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Country</label>
                         <select
                           className="form-select"
@@ -2297,7 +2287,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">State</label>
                         <select
                           className="form-select"
@@ -2316,7 +2306,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">District</label>
                         <select
                           className="form-select"
@@ -2332,7 +2322,7 @@ const InpatientAdmission = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">City</label>
                         <input
                           type="text"
@@ -2343,7 +2333,7 @@ const InpatientAdmission = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Pin Code</label>
                         <input
                           type="text"
@@ -2363,14 +2353,23 @@ const InpatientAdmission = () => {
                     </div>
                   </div>
                 </div>
-                
-               
-                
+
+
+
                 {/* Action Buttons */}
-                <div className="text-center mt-4">
+                <div className="d-flex justify-content-end">                  
+                  <button
+                    type="button"
+                    className="btn btn-secondary me-3"
+                    onClick={handleCancel}
+                    disabled={saving}
+                  >
+                    <i className="mdi mdi-cancel me-2"></i>
+                    Cancel
+                  </button>
                   <button
                     type="submit"
-                    className="btn btn-primary me-3"
+                    className="btn btn-primary"
                     disabled={saving}
                   >
                     {saving ? (
@@ -2384,15 +2383,6 @@ const InpatientAdmission = () => {
                         Admit Patient
                       </>
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleCancel}
-                    disabled={saving}
-                  >
-                    <i className="mdi mdi-cancel me-2"></i>
-                    Cancel
                   </button>
                 </div>
               </div>

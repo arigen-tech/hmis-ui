@@ -209,7 +209,8 @@ const PreAuthViewAndUpdate = () => {
     const isEditable = detailForm.status === "s" || detailForm.status === "r"
 
     return (
-      <div className="content-wrapper">
+      <>
+        <div className="content-wrapper">
         {(loading || loadingDetails) && <LoadingScreen />}
         {popupMessage && <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />}
         <ConfirmationPopup
@@ -222,140 +223,148 @@ const PreAuthViewAndUpdate = () => {
           cancelText={confirmationPopup?.cancelText}
         />
 
-        <div className="row">
-          <div className="col-12 grid-margin stretch-card">
-            <div className="card form-card">
-              <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">Pre‑Auth Request Details</h4>
-                <button type="button" className="btn btn-secondary" onClick={handleBackToList}>
-                  Back to List
-                </button>
+
+        <div className="card form-card">
+          <div className="card-header d-flex justify-content-between align-items-center">
+
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+              <h4 class="card-title p-2 mb-0 ps-0">Pre‑Auth Request Details</h4>
+            </div>
+          </div>
+
+          <div className="card-body">
+            {/* Header info */}
+            <div className="row mb-4">
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Request No</label>
+                <input type="text" className="form-control" value={detailForm.reqNo} readOnly />
               </div>
-
-              <div className="card-body">
-                {/* Header info */}
-                <div className="row mb-4">
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Request No</label>
-                    <input type="text" className="form-control" value={detailForm.reqNo} readOnly />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Request Date</label>
-                    <input type="text" className="form-control" value={detailForm.reqDate} readOnly />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Status</label>
-                    <div>
-                      <span className="badge mt-1" style={getStatusColor(detailForm.status)}>
-                        {getStatusLabel(detailForm.status)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Editable fields */}
-                <div className="row mb-4">
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Patient Name</label>
-                    <input
-                      type="text" className="form-control"
-                      value={detailForm.patient}
-                      onChange={(e) => handleDetailFieldChange("patient", e.target.value)}
-                      readOnly={!isEditable}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">UHID</label>
-                    <input
-                      type="text" className="form-control"
-                      value={detailForm.uhid}
-                      onChange={(e) => handleDetailFieldChange("uhid", e.target.value)}
-                      readOnly={!isEditable}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Admission No</label>
-                    <input
-                      type="text" className="form-control"
-                      value={detailForm.admNo}
-                      onChange={(e) => handleDetailFieldChange("admNo", e.target.value)}
-                      readOnly={!isEditable}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Insurance</label>
-                    {isEditable ? (
-                      <select
-                        className="form-select"
-                        value={detailForm.insurance}
-                        onChange={(e) => handleDetailFieldChange("insurance", e.target.value)}
-                      >
-                        <option value="">Select Insurance</option>
-                        {insuranceOptions.map(opt => (
-                          <option key={opt.id} value={opt.name}>{opt.name}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input type="text" className="form-control" value={detailForm.insurance} readOnly />
-                    )}
-                  </div>
-                </div>
-
-                <div className="row mb-4">
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Estimated Amount</label>
-                    <input
-                      type="number" className="form-control"
-                      value={detailForm.estAmt}
-                      onChange={(e) => handleDetailFieldChange("estAmt", e.target.value)}
-                      readOnly={!isEditable}
-                    />
-                  </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Approved Amount</label>
-                    <input
-                      type="number" className="form-control"
-                      value={detailForm.approved}
-                      onChange={(e) => handleDetailFieldChange("approved", e.target.value)}
-                      readOnly={!isEditable}
-                    />
-                  </div>
-                </div>
-
-                {/* Action buttons */}
-                <div className="d-flex justify-content-end mt-4">
-                  {isEditable ? (
-                    <>
-                      <button
-                        type="button" className="btn btn-warning me-2"
-                        onClick={() => handleUpdateOrSubmit("s")}
-                        disabled={isUpdating || isSubmitting || loadingDetails}
-                      >
-                        {isUpdating ? (
-                          <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Updating...</>
-                        ) : "Update"}
-                      </button>
-                      <button
-                        type="button" className="btn btn-success me-2"
-                        onClick={() => handleUpdateOrSubmit("p")}
-                        disabled={isUpdating || isSubmitting || loadingDetails}
-                      >
-                        {isSubmitting ? (
-                          <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Submitting...</>
-                        ) : "Submit"}
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" className="btn btn-secondary me-2" onClick={handleBackToList}>
-                      Back
-                    </button>
-                  )}
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Request Date</label>
+                <input type="text" className="form-control" value={detailForm.reqDate} readOnly />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Status</label>
+                <div>
+                  <span className="badge mt-1" style={getStatusColor(detailForm.status)}>
+                    {getStatusLabel(detailForm.status)}
+                  </span>
                 </div>
               </div>
+            </div>
+
+            {/* Editable fields */}
+            <div className="row mb-4">
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Patient Name</label>
+                <input
+                  type="text" className="form-control"
+                  value={detailForm.patient}
+                  onChange={(e) => handleDetailFieldChange("patient", e.target.value)}
+                  readOnly={!isEditable}
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label fw-bold">UHID</label>
+                <input
+                  type="text" className="form-control"
+                  value={detailForm.uhid}
+                  onChange={(e) => handleDetailFieldChange("uhid", e.target.value)}
+                  readOnly={!isEditable}
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Admission No</label>
+                <input
+                  type="text" className="form-control"
+                  value={detailForm.admNo}
+                  onChange={(e) => handleDetailFieldChange("admNo", e.target.value)}
+                  readOnly={!isEditable}
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Insurance</label>
+                {isEditable ? (
+                  <select
+                    className="form-select"
+                    value={detailForm.insurance}
+                    onChange={(e) => handleDetailFieldChange("insurance", e.target.value)}
+                  >
+                    <option value="">Select Insurance</option>
+                    {insuranceOptions.map(opt => (
+                      <option key={opt.id} value={opt.name}>{opt.name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input type="text" className="form-control" value={detailForm.insurance} readOnly />
+                )}
+              </div>
+            </div>
+
+            <div className="row mb-4">
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Estimated Amount</label>
+                <input
+                  type="number" className="form-control"
+                  value={detailForm.estAmt}
+                  onChange={(e) => handleDetailFieldChange("estAmt", e.target.value)}
+                  readOnly={!isEditable}
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label fw-bold">Approved Amount</label>
+                <input
+                  type="number" className="form-control"
+                  value={detailForm.approved}
+                  onChange={(e) => handleDetailFieldChange("approved", e.target.value)}
+                  readOnly={!isEditable}
+                />
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="d-flex justify-content-end mt-4">
+              {isEditable ? (
+                <>
+                  <button
+                    type="button" className="btn btn-warning me-2"
+                    onClick={() => handleUpdateOrSubmit("s")}
+                    disabled={isUpdating || isSubmitting || loadingDetails}
+                  >
+                    {isUpdating ? (
+                      <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Updating...</>
+                    ) : "Update"}
+                  </button>
+                  <button
+                    type="button" className="btn btn-primary me-2"
+                    onClick={() => handleUpdateOrSubmit("p")}
+                    disabled={isUpdating || isSubmitting || loadingDetails}
+                  >
+                    {isSubmitting ? (
+                      <><span className="spinner-border spinner-border-sm me-2" role="status"></span>Submitting...</>
+                    ) : "Submit"}
+                  </button>
+                </>
+              ) : (
+                <button class="btn btnOutline" onClick={handleBackToList}><i class="icofont-arrow-left"></i> <span>Back</span></button>
+              )}
             </div>
           </div>
         </div>
       </div>
+      <style>
+        {`
+          .badge {
+            font-size: 12px;
+            padding: 6px 12px;
+            font-weight: 600;
+            border-radius: 30px;
+            line-height: normal;
+          }
+        `}
+      </style>
+      </>
     )
   }
 
@@ -378,7 +387,7 @@ const PreAuthViewAndUpdate = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Preauth Request List</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Preauth Request List</h4>
             </div>
 
             <div className="card-body">
@@ -462,7 +471,7 @@ const PreAuthViewAndUpdate = () => {
               </div>
 
               {/* Table */}
-              <div className="table-responsive">
+              <div className="table-responsive pt-2">
                 <table className="table table-bordered table-hover align-middle">
                   <thead style={{ backgroundColor: "#95a5a6", color: "white" }}>
                     <tr>
@@ -474,7 +483,7 @@ const PreAuthViewAndUpdate = () => {
                       <th>Insurance</th>
                       <th>Est. Amt</th>
                       <th>Approved</th>
-                      <th>Status</th>
+                      <th className="text-center">Status</th>
                       <th className="text-center">Action</th>
                     </tr>
                   </thead>
@@ -502,7 +511,7 @@ const PreAuthViewAndUpdate = () => {
                           <td>{item.insurance}</td>
                           <td>₹{item.estAmt?.toLocaleString()}</td>
                           <td>{item.approved ? `₹${item.approved.toLocaleString()}` : "-"}</td>
-                          <td>
+                          <td className="text-center">
                             <span className="badge" style={getStatusColor(item.status)}>
                               {getStatusLabel(item.status)}
                             </span>

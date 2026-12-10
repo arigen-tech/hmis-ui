@@ -224,13 +224,13 @@ const DonorDeferralHistoryReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">DONOR DEFERRAL HISTORY REPORT</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Donor Deferral History Report</h4>
             </div>
             <div className="card-body">
               {/* Search Parameters Section */}
-              <div className="row mb-4">
+              <div className="row">
                 {/* Donor ID / Name */}
-                <div className="col-md-3">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">Donor ID / Name</label>
                   <input
                     type="text"
@@ -244,7 +244,7 @@ const DonorDeferralHistoryReport = () => {
                 </div>
 
                 {/* Deferral Type */}
-                <div className="col-md-3">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">Deferral Type</label>
                   <select
                     className="form-select"
@@ -263,7 +263,7 @@ const DonorDeferralHistoryReport = () => {
                 </div>
 
                 {/* From Date */}
-                <div className="col-md-3">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">From Date</label>
                   <input
                     type="date"
@@ -277,7 +277,7 @@ const DonorDeferralHistoryReport = () => {
                 </div>
 
                 {/* To Date */}
-                <div className="col-md-3">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">To Date</label>
                   <input
                     type="date"
@@ -289,11 +289,8 @@ const DonorDeferralHistoryReport = () => {
                     }
                   />
                 </div>
-              </div>
-
-              {/* Search / Reset buttons */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex justify-content-end gap-2">
+                {/* Search / Reset buttons */}
+                <div className="col-md-3 mb-3 d-flex gap-2">
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -323,12 +320,15 @@ const DonorDeferralHistoryReport = () => {
                 </div>
               </div>
 
+              
+  
+
               {/* View / Print buttons row */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex justify-content-end gap-2">
+              <div className="mb-1">
+                <div className="d-flex justify-content-end gap-2">
                   <button
                     type="button"
-                    className="btn btn-success btn-sm"
+                    className="btn btn-success"
                     onClick={handleViewReport}
                     disabled={isGenerating || isRefreshing || isViewLoading}
                   >
@@ -349,7 +349,7 @@ const DonorDeferralHistoryReport = () => {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-warning btn-sm"
+                    className="btn btn-warning"
                     onClick={handlePrintReport}
                     disabled={isGenerating || isRefreshing || isPrintLoading}
                   >

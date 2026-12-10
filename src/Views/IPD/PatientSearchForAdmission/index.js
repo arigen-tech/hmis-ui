@@ -49,13 +49,13 @@ const PatientSearchForAdmission = () => {
                 patientName: formData.patientName || null
             };
             const response = await postRequest(`${FOLLOWUP_PATIENTS_LIST}?page=${page - 1}&size=${itemsPerPage}`, payload);
-            
+
             if (response?.response) {
                 const pageData = response.response;
                 setPatients(pageData.content || []);
                 setTotalItems(pageData.totalElements || 0);
                 setSearchPerformed(true);
-                
+
                 if (!pageData.content || pageData.content.length === 0) {
                     showPopup("No patients found matching your search criteria", "info");
                 }
@@ -126,8 +126,8 @@ const PatientSearchForAdmission = () => {
     // Removed global LoadingScreen return
 
     return (
-        <div className="body d-flex py-3">
-            <div className="container-fluid">
+        <div className="content-wrapper">
+            <div className="card form-card">
                 {popupMessage && (
                     <Popup
                         message={popupMessage.message}
@@ -136,159 +136,155 @@ const PatientSearchForAdmission = () => {
                     />
                 )}
 
-                <div className="row align-items-center">
-                    <div className="border-0 mb-4">
-                        <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-                            <h3 className="fw-bold mb-0">Search Patient for Admission</h3>
-                            <button
-                                className="btn btn-secondary ms-auto"
-                                onClick={() => navigate(-1)}
-                            >
-                                <i className="icofont-arrow-left me-1"></i> Back
-                            </button>
-                        </div>
+
+                <div className="card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn-back" title="Back" onClick={() => navigate(-1)}><i class="icofont-arrow-left"></i></button>
+                        <h4 class="card-title p-2 mb-0 ps-0">Search Patient for Admission</h4>
                     </div>
                 </div>
 
-                <div className="row mb-3">
-                    <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                            <div className="card-header py-3 border-bottom-1">
-                                <h6 className="mb-0 fw-bold">Search Patient</h6>
-                            </div>
-                            <div className="card-body">
-                                <form onSubmit={handleFormSubmit}>
-                                    <div className="row g-3">
-                                        <div className="col-md-3">
-                                            <label className="form-label">Mobile No.</label>
-                                            <input
-                                                type="text"
-                                                className="form-control"
-                                                placeholder="Enter Mobile No."
-                                                name="mobileNo"
-                                                value={formData.mobileNo}
-                                                onChange={handleChangeSearch}
-                                                maxLength={10}
-                                            />
-                                        </div>
-                                        <div className="col-md-3">
-                                            <label className="form-label">Patient Name</label>
-                                            <input
-                                                type="text"
-                                                className="form-control"
-                                                placeholder="Enter Patient Name"
-                                                name="patientName"
-                                                value={formData.patientName}
-                                                onChange={handleChangeSearch}
-                                            />
-                                        </div>
-                                    </div>
+                <div className="card-body">
 
-                                    <div className="mt-3 mb-3">
-                                        <button type="submit" className="btn btn-primary me-2" disabled={loading}>
-                                            {loading ? (
-                                                <>
-                                                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                                    Searching...
-                                                </>
-                                            ) : (
-                                                "Search"
-                                            )}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="btn btn-secondary"
-                                            onClick={handleReset}
-                                            disabled={loading}
-                                        >
-                                            Reset
-                                        </button>
-                                    </div>
+                    <div className="subTitle mb-2">
+                        <h4>Search Patient</h4>
+                    </div>
 
-                                    {loading ? (
-                                        <div className="col-md-12 text-center p-5">
-                                            <div className="spinner-border text-primary" role="status">
-                                                <span className="visually-hidden">Loading...</span>
-                                            </div>
-                                            <p className="mt-2 text-muted">Searching patients...</p>
-                                        </div>
-                                    ) : (
-                                        <>
-                                            {searchPerformed && patients.length > 0 && (
-                                                <div className="col-md-12">
-                                                    <div className="table-responsive packagelist">
-                                                        <table className="table table-bordered table-hover align-middle">
-                                                            <thead className="table-light">
-                                                                <tr>
-                                                                    <th>Patient Name</th>
-                                                                    <th>Mobile No.</th>
-                                                                    <th>UHID No.</th>
-                                                                    <th>Age</th>
-                                                                    <th>Gender</th>
-                                                                    <th>Email</th>
-                                                                    <th>ABHA ID</th>
-                                                                    <th>Action</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {currentItems.map((patient) => {
-                                                                    const fullName = [patient.firstName, patient.middleName, patient.lastName].filter(Boolean).join(" ");
-                                                                    return (
-                                                                    <tr key={patient.patientId || patient.id || patient.uhidNo} className="table-row-hover">
-                                                                        <td>{fullName || patient.patientName || patient.fullName || "N/A"}</td>
-                                                                        <td>{patient.mobileNo || patient.patientMobileNumber || "N/A"}</td>
-                                                                        <td>{patient.uhidNo || patient.uhid || "N/A"}</td>
-                                                                        <td>{patient.age || patient.patientAge || "N/A"}</td>
-                                                                        <td>{patient.gender || "N/A"}</td>
-                                                                        <td>{patient.email || patient.emailId || patient.patientEmailId || "N/A"}</td>
-                                                                        <td>{patient.abhaNo || patient.abhaId || patient.patientAbhaId || "N/A"}</td>
-                                                                        <td>
-                                                                            <button
-                                                                                type="button"
-                                                                                className="btn btn-success btn-sm"
-                                                                                onClick={() =>
-                                                                                    handleProceedForAdmission(patient)
-                                                                                }
-                                                                            >
-                                                                                Proceed for Admission
-                                                                            </button>
-                                                                        </td>
-                                                                    </tr>
-                                                                )})}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {searchPerformed && patients.length === 0 && (
-                                                <div className="alert alert-info d-flex justify-content-between align-items-center" role="alert">
-                                                    <span>No patients found matching your search criteria.</span>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-outline-dark btn-sm"
-                                                        onClick={() => navigate("/NewPatientAppointment")}
-                                                    >
-                                                        Register New Patient
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
-                                </form>
-
-                                {searchPerformed && patients.length > 0 && (
-                                    <Pagination
-                                        totalItems={totalItems}
-                                        itemsPerPage={itemsPerPage}
-                                        currentPage={currentPage}
-                                        onPageChange={handleSearch}
+                    <div className="">
+                        <form onSubmit={handleFormSubmit}>
+                            <div className="row align-items-end g-3 mb-3">
+                                <div className="col-md-3 mb-3">
+                                    <label className="form-label">Mobile No.</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="Enter Mobile No."
+                                        name="mobileNo"
+                                        value={formData.mobileNo}
+                                        onChange={handleChangeSearch}
+                                        maxLength={10}
                                     />
-                                )}
+                                </div>
+                                <div className="col-md-3 mb-3">
+                                    <label className="form-label">Patient Name</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="Enter Patient Name"
+                                        name="patientName"
+                                        value={formData.patientName}
+                                        onChange={handleChangeSearch}
+                                    />
+                                </div>
+                                <div className="col-md-3 mb-3">
+                                    <button type="submit" className="btn btn-primary me-2" disabled={loading}>
+                                        {loading ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                Searching...
+                                            </>
+                                        ) : (
+                                            "Search"
+                                        )}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={handleReset}
+                                        disabled={loading}
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+
+
+
+                            {loading ? (
+                                <div className="col-md-12 text-center p-5">
+                                    <div className="spinner-border text-primary" role="status">
+                                        <span className="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p className="mt-2 text-muted">Searching patients...</p>
+                                </div>
+                            ) : (
+                                <>
+                                    {searchPerformed && patients.length > 0 && (
+                                        <div className="col-md-12">
+                                            <div className="table-responsive packagelist">
+                                                <table className="table table-bordered table-hover align-middle">
+                                                    <thead className="table-light">
+                                                        <tr>
+                                                            <th>Patient Name</th>
+                                                            <th>Mobile No.</th>
+                                                            <th>UHID No.</th>
+                                                            <th>Age</th>
+                                                            <th>Gender</th>
+                                                            <th>Email</th>
+                                                            <th>ABHA ID</th>
+                                                            <th className="text-center">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {currentItems.map((patient) => {
+                                                            const fullName = [patient.firstName, patient.middleName, patient.lastName].filter(Boolean).join(" ");
+                                                            return (
+                                                                <tr key={patient.patientId || patient.id || patient.uhidNo} className="table-row-hover">
+                                                                    <td>{fullName || patient.patientName || patient.fullName || "N/A"}</td>
+                                                                    <td>{patient.mobileNo || patient.patientMobileNumber || "N/A"}</td>
+                                                                    <td>{patient.uhidNo || patient.uhid || "N/A"}</td>
+                                                                    <td>{patient.age || patient.patientAge || "N/A"}</td>
+                                                                    <td>{patient.gender || "N/A"}</td>
+                                                                    <td>{patient.email || patient.emailId || patient.patientEmailId || "N/A"}</td>
+                                                                    <td>{patient.abhaNo || patient.abhaId || patient.patientAbhaId || "N/A"}</td>
+                                                                    <td className="text-center">
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn btn-success btn-sm"
+                                                                            onClick={() =>
+                                                                                handleProceedForAdmission(patient)
+                                                                            }
+                                                                        >
+                                                                            Proceed for Admission
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            )
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {searchPerformed && patients.length === 0 && (
+                                        <div className="alert alert-info d-flex justify-content-between align-items-center" role="alert">
+                                            <span>No patients found matching your search criteria.</span>
+                                            <button
+                                                type="button"
+                                                className="btn btn-outline-dark btn-sm"
+                                                onClick={() => navigate("/NewPatientAppointment")}
+                                            >
+                                                Register New Patient
+                                            </button>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </form>
                     </div>
+
+                    {searchPerformed && patients.length > 0 && (
+                        <Pagination
+                            totalItems={totalItems}
+                            itemsPerPage={itemsPerPage}
+                            currentPage={currentPage}
+                            onPageChange={handleSearch}
+                        />
+                    )}
+
                 </div>
+
             </div>
         </div>
     );

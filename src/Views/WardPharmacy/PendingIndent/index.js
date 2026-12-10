@@ -4,15 +4,17 @@ import { useNavigate } from 'react-router-dom'
 import Popup from "../../../Components/popup"
 import ConfirmationPopup from "../../../Components/ConfirmationPopup"
 import PdfViewer from "../../../Components/PdfViewModel/PdfViewer"
-import {  REQUEST_PARAM_CURRENT_DEPT_ID,REQUEST_PARAM_HOSPITAL_ID,REQUEST_PARAM_PAGE,REQUEST_PARAM_SIZE,REQUEST_PARAM_REQUESTED_DEPT_ID,REQUEST_PARAM_KEYWORD,REQUEST_PARAM_SECTION_ID,APPROVE_INDENT, GET_ALL_ITEMS_BY_NAME, GET_INDENT_DETAILS_FOR_APPROVAL, GET_INDENT_HEADERS_FOR_APPROVAL, GET_ITEM_DETAILS_BY_ID, INDENT_REPORT_URL, INVENTORY, REQUERST_PARAM_INDENT_M_ID, REQUEST_PARAM_DEPARTMENT_ID, STATUS_D, SECTION_CODE_FOR_DRUGS, REQUEST_PARAM_SECTION_CODE } from "../../../config/apiConfig"
+import { REQUEST_PARAM_CURRENT_DEPT_ID, REQUEST_PARAM_HOSPITAL_ID, REQUEST_PARAM_PAGE, REQUEST_PARAM_SIZE, REQUEST_PARAM_REQUESTED_DEPT_ID, REQUEST_PARAM_KEYWORD, REQUEST_PARAM_SECTION_ID, APPROVE_INDENT, GET_ALL_ITEMS_BY_NAME, GET_INDENT_DETAILS_FOR_APPROVAL, GET_INDENT_HEADERS_FOR_APPROVAL, GET_ITEM_DETAILS_BY_ID, INDENT_REPORT_URL, INVENTORY, REQUERST_PARAM_INDENT_M_ID, REQUEST_PARAM_DEPARTMENT_ID, STATUS_D, SECTION_CODE_FOR_DRUGS, REQUEST_PARAM_SECTION_CODE } from "../../../config/apiConfig"
 import { getRequest, postRequest, fetchPdfReportForViewAndPrint } from "../../../service/apiService"
 import LoadingScreen from "../../../Components/Loading"
 import DatePicker from "../../../Components/DatePicker"
-import Pagination, {DEFAULT_ITEMS_PER_PAGE} from "../../../Components/Pagination";
-import {ERROR_FETCH_PENDING_INDENTS,WARNING_SELECT_ACTION,WARNING_REMARKS_MANDATORY,SUCCESS_INDENT_REJECTED_PRINT,
-SUCCESS_INDENT_APPROVED_PRINT,ERROR_PROCESS_INDENT,
-INDENT_ID_NOT_FOUND,
-REPORT_GENERATION_ERR_MSG,} from  "../../../config/constants";
+import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
+import {
+  ERROR_FETCH_PENDING_INDENTS, WARNING_SELECT_ACTION, WARNING_REMARKS_MANDATORY, SUCCESS_INDENT_REJECTED_PRINT,
+  SUCCESS_INDENT_APPROVED_PRINT, ERROR_PROCESS_INDENT,
+  INDENT_ID_NOT_FOUND,
+  REPORT_GENERATION_ERR_MSG,
+} from "../../../config/constants";
 
 // PortalDropdown Component
 const PortalDropdown = ({ anchorRef, show, children }) => {
@@ -384,26 +386,26 @@ const PendingIndentApproval = () => {
   }, [departmentId])
 
   const handleSearch = () => {
-  if (!fromDate || !toDate) {
-    setFilteredIndentData(indentData);
-    return;
-  }
-  const from = new Date(fromDate);
-  from.setHours(0, 0, 0, 0);
-  const to = new Date(toDate);
-  to.setHours(23, 59, 59, 999);
-  const filtered = indentData.filter((item) => {
-    const itemDate = new Date(item.indentDate);
-    return itemDate >= from && itemDate <= to;
-  });
-  setFilteredIndentData(filtered);
-  setCurrentPage(1);
-};
+    if (!fromDate || !toDate) {
+      setFilteredIndentData(indentData);
+      return;
+    }
+    const from = new Date(fromDate);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(toDate);
+    to.setHours(23, 59, 59, 999);
+    const filtered = indentData.filter((item) => {
+      const itemDate = new Date(item.indentDate);
+      return itemDate >= from && itemDate <= to;
+    });
+    setFilteredIndentData(filtered);
+    setCurrentPage(1);
+  };
 
   const handleEditClick = async (record, e) => {
     e.stopPropagation()
     setSelectedRecord(record)
-    await fetchIndentDetails(record.indentMId,record.toDepartmentId)
+    await fetchIndentDetails(record.indentMId, record.toDepartmentId)
     setAction("")
     setRemarks("")
     setCurrentView("detail")
@@ -526,7 +528,7 @@ const PendingIndentApproval = () => {
       deletedT: dtRecord.length > 0 ? dtRecord : [],
       items: validEntries.map((entry) => ({
         indentTId: entry.id ?? null,          // non-null → backend UPDATEs existing row
-                                              // null     → backend INSERTs new row
+        // null     → backend INSERTs new row
         itemId: entry.itemId ? Number(entry.itemId) : null,
         requestedQty: entry.requestedQty ? Number(entry.requestedQty) : 0,
         reason: entry.reasonForIndent || "",
@@ -597,7 +599,7 @@ const PendingIndentApproval = () => {
       showConfirmationPopup(
         ERROR_PROCESS_INDENT,
         "error",
-        () => {},
+        () => { },
         null,
         "OK",
         "Close"
@@ -650,7 +652,7 @@ const PendingIndentApproval = () => {
           show={confirmationPopup !== null}
           message={confirmationPopup?.message || ''}
           type={confirmationPopup?.type || 'info'}
-          onConfirm={confirmationPopup?.onConfirm || (() => {})}
+          onConfirm={confirmationPopup?.onConfirm || (() => { })}
           onCancel={confirmationPopup?.onCancel}
           confirmText={confirmationPopup?.confirmText || 'OK'}
           cancelText={confirmationPopup?.cancelText}
@@ -660,10 +662,11 @@ const PendingIndentApproval = () => {
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">Pending for Indent Approval - Request Department</h4>
-                <button type="button" className="btn btn-secondary" onClick={handleBackToList}>
-                  Back to List
-                </button>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Pending for Indent Approval - Request Department</h4>
+                </div>
               </div>
               <div className="card-body">
                 {/* Header fields */}
@@ -709,8 +712,8 @@ const PendingIndentApproval = () => {
                         <th style={{ width: "350px", minWidth: "300px" }}>Item Name/Code</th>
                         <th style={{ width: "80px", minWidth: "80px", textAlign: "center" }}>A/U</th>
                         <th style={{ width: "80px", minWidth: "80px", whiteSpace: "normal", lineHeight: "1.1", textAlign: "center" }}>Req<br />Qty</th>
-                        <th style={{ width: "70px", minWidth: "70px", whiteSpace: "normal", lineHeight: "1.1", textAlign: "center" }}>{toDepartmentName}<br/>Avl Stk</th>
-                        <th style={{ width: "70px", minWidth: "70px", whiteSpace: "normal", lineHeight: "1.1", textAlign: "center" }}>{fromDepartmentName}<br/>Avl Stk</th>
+                        <th style={{ width: "70px", minWidth: "70px", whiteSpace: "normal", lineHeight: "1.1", textAlign: "center" }}>{toDepartmentName}<br />Avl Stk</th>
+                        <th style={{ width: "70px", minWidth: "70px", whiteSpace: "normal", lineHeight: "1.1", textAlign: "center" }}>{fromDepartmentName}<br />Avl Stk</th>
                         <th style={{ width: "250px", minWidth: "200px" }}>Reason for Indent</th>
                         <th style={{ width: "50px", textAlign: "center" }}>Add</th>
                         <th style={{ width: "50px", textAlign: "center" }}>Remove</th>
@@ -899,6 +902,7 @@ const PendingIndentApproval = () => {
 
                 {/* Buttons */}
                 <div className="d-flex justify-content-end gap-2 mt-4">
+                <button type="button" className="btn btn-secondary" onClick={handleBackToList}>Close</button>
                   <button type="button" className="btn btn-info" onClick={handleReportClick}
                     disabled={!selectedRecord?.indentMId || loadingDetails || isGeneratingReport}>
                     {isGeneratingReport ? (
@@ -908,10 +912,9 @@ const PendingIndentApproval = () => {
                   <button type="button" className="btn btn-success" onClick={handleSubmit}
                     disabled={processing || !action || !remarks.trim() || loadingDetails || isGeneratingReport}>
                     {isSubmitting ? (
-                      <><span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Submitting...</>
+                      <><span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>Submitting...</>
                     ) : "Submit"}
-                  </button>
-                  <button type="button" className="btn btn-danger" onClick={handleBackToList}>Close</button>
+                  </button>                  
                 </div>
               </div>
             </div>
@@ -932,7 +935,7 @@ const PendingIndentApproval = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Pending For Indent Approval - Request Department</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Pending For Indent Approval - Request Department</h4>
             </div>
             <div className="card-body">
               <div className="row mb-4">
@@ -944,7 +947,7 @@ const PendingIndentApproval = () => {
                 </div>
                 <div className="col-md-2 d-flex align-items-end">
                   <button type="button" className="btn btn-primary me-2" onClick={handleSearch} disabled={loading}>
-                    {loading ? <LoadingScreen/> : "Search"}
+                    {loading ? <LoadingScreen /> : "Search"}
                   </button>
                 </div>
                 <div className="col-md-6 d-flex justify-content-end align-items-end">
@@ -969,7 +972,7 @@ const PendingIndentApproval = () => {
                     {currentItems.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="text-center">
-                          {loading ? <LoadingScreen/> : "No pending indents found."}
+                          {loading ? <LoadingScreen /> : "No pending indents found."}
                         </td>
                       </tr>
                     ) : (

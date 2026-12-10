@@ -30,7 +30,7 @@ const DieticianDashboard = () => {
   const [totalElements, setTotalElements] = useState(0);
 
   const [dietData, setDietData] = useState([]);
-  
+
   const [wards, setWards] = useState([]);
   const [dietCategoryOptions, setDietCategoryOptions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -51,11 +51,11 @@ const DieticianDashboard = () => {
           getRequest(MAS_DIET_TYPE_GET_ALL),
           userProfilePromise
         ]);
-        
+
         if (wardsRes?.status === 200 && wardsRes.response) {
           setWards(wardsRes.response);
         }
-        
+
         if (categoriesRes?.status === 200 && categoriesRes.response) {
           setDietCategoryOptions(categoriesRes.response.map(cat => ({
             value: cat.dietTypeId,
@@ -67,7 +67,7 @@ const DieticianDashboard = () => {
           const docName = userProfileRes.response.firstName
             ? [userProfileRes.response.firstName, userProfileRes.response.middleName, userProfileRes.response.lastName].filter(Boolean).join(" ")
             : (userProfileRes.response.name || userProfileRes.response.userName || username);
-          
+
           setCurrentUserName(docName);
           setNewDietEntry(prev => ({ ...prev, orderedBy: docName }));
         }
@@ -341,7 +341,7 @@ const DieticianDashboard = () => {
   const handleSaveNewDiet = async (e) => {
     e.preventDefault();
     if (!validateNewEntry()) return;
-    
+
     setIsSaving(true);
     try {
       const payload = {
@@ -353,9 +353,9 @@ const DieticianDashboard = () => {
       };
 
       const res = await postRequest(SAVE_DIET_ORDER_BY_INPATIENT, payload);
-      
+
       if (res?.status === 200) {
-        
+
         setNewDietEntry({
           ...newDietEntry,
           dietCategory: "",
@@ -364,7 +364,7 @@ const DieticianDashboard = () => {
           orderedBy: currentUserName,
         });
         setErrors({});
-        
+
         await Swal.fire({
           icon: "success",
           title: "Success",
@@ -609,45 +609,45 @@ const DieticianDashboard = () => {
                             No execution history found.
                           </div>
                         ) : (
-                        <div className="table-responsive">
-                          <table className="table table-bordered align-middle">
-                            <thead>
-                              <tr>
-                                <th>Meal</th>
-                                <th>Date</th>
-                                <th>Served</th>
-                                <th>Time Served</th>
-                                <th>Quantity</th>
-                                <th>Reason (if Nil)</th>
-                                <th>Shift</th>
-                                <th>Entered By</th>
-                                <th>Status</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {executionEntries.map((entry) => (
-                                <tr key={entry.id}>
-                                  <td>{entry.meal}</td>
-                                  <td>{entry.date}</td>
-                                  <td>{entry.served}</td>
-                                  <td>{entry.timeServed}</td>
-                                  <td>{entry.quantity}</td>
-                                  <td>{entry.reasonIfNil}</td>
-                                  <td>{entry.shift}</td>
-                                  <td>{entry.enteredBy}</td>
-                                  <td>
-                                    <span
-                                      className="badge"
-                                      style={getStatusColor(entry.status)}
-                                    >
-                                      {entry.status}
-                                    </span>
-                                  </td>
+                          <div className="table-responsive">
+                            <table className="table table-bordered align-middle">
+                              <thead>
+                                <tr>
+                                  <th>Meal</th>
+                                  <th>Date</th>
+                                  <th>Served</th>
+                                  <th>Time Served</th>
+                                  <th>Quantity</th>
+                                  <th>Reason (if Nil)</th>
+                                  <th>Shift</th>
+                                  <th>Entered By</th>
+                                  <th>Status</th>
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
+                              </thead>
+                              <tbody>
+                                {executionEntries.map((entry) => (
+                                  <tr key={entry.id}>
+                                    <td>{entry.meal}</td>
+                                    <td>{entry.date}</td>
+                                    <td>{entry.served}</td>
+                                    <td>{entry.timeServed}</td>
+                                    <td>{entry.quantity}</td>
+                                    <td>{entry.reasonIfNil}</td>
+                                    <td>{entry.shift}</td>
+                                    <td>{entry.enteredBy}</td>
+                                    <td>
+                                      <span
+                                        className="badge"
+                                        style={getStatusColor(entry.status)}
+                                      >
+                                        {entry.status}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -673,17 +673,14 @@ const DieticianDashboard = () => {
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">Patient Diet Entry</h4>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToDashboard}
-                >
-                  Back to Dashboard
-                </button>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back to Dashboard" onClick={handleBackToDashboard}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Patient Diet Entry</h4>
+                </div>
               </div>
 
-              <div className="card-body p-2 pb-0">
+              <div className="card-body">
                 {isLoading && (
                   <div className="alert alert-info d-flex align-items-center gap-2 py-2 mb-3">
                     <span
@@ -696,161 +693,158 @@ const DieticianDashboard = () => {
                 )}
 
                 {/* Patient Profile */}
-                <div className="row mb-3">
-                  <div className="col-md-12">
-                    <div className="card shadow mb-3">
-                      <div className="card-header py-2">
-                        <h6 className="fw-bold mb-0">Patient Profile</h6>
-                      </div>
-                      <div className="card-body">
-                        <div className="row g-3">
-                          <div className="col-md-3">
-                            <label className="form-label">Patient ID (UHID)</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={patientProfile.patientId}
-                              readOnly
-                              disabled
-                            />
-                          </div>
-                          <div className="col-md-3">
-                            <label className="form-label">Patient Name</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={patientProfile.patientName}
-                              readOnly
-                              disabled
-                            />
-                          </div>
-                          <div className="col-md-3">
-                            <label className="form-label">Gender</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={patientProfile.gender}
-                              readOnly
-                              disabled
-                            />
-                          </div>
-                          <div className="col-md-3">
-                            <label className="form-label">Age</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={patientProfile.age}
-                              readOnly
-                              disabled
-                            />
-                          </div>
+                <div className="mb-3">
+
+                  <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                      <h4>Patient Profile</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-3">
+                          <label className="form-label">Patient ID (UHID)</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={patientProfile.patientId}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">Patient Name</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={patientProfile.patientName}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">Gender</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={patientProfile.gender}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">Age</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={patientProfile.age}
+                            readOnly
+                            disabled
+                          />
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="col-md-12">
-                    <div className="card shadow mb-3">
-                      <div className="card-header py-2">
-                        <h6 className="fw-bold mb-0">Health Information</h6>
-                      </div>
-                      <div className="card-body p-0">
-                        {vitalsLoading ? (
-                          <div className="text-center py-4">
-                            <div className="spinner-border text-primary" role="status">
-                              <span className="visually-hidden">Loading...</span>
-                            </div>
+
+                  <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                      <h4>Health Information</h4>
+                    </div>
+                    <div className="card-body">
+                      {vitalsLoading ? (
+                        <div className="text-center py-4">
+                          <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
                           </div>
-                        ) : vitalsHistory.length === 0 ? (
-                          <div className="text-center py-4 text-muted">
-                            No vitals recorded.
-                          </div>
-                        ) : (
-                          <div className="table-responsive">
-                            <table className="table table-bordered table-hover mb-0 align-middle" style={{ fontSize: "0.8rem" }}>
-                              <thead className="table-light">
-                                <tr>
-                                  <th style={{ maxWidth: "60px" }}>Date</th>
-                                  <th style={{ minWidth: "60px" }}>Time</th>
-                                  <th style={{ minWidth: "90px" }}>Temp.</th>
-                                  <th style={{ minWidth: "90px" }}>Pulse (bpm)</th>
-                                  <th style={{ minWidth: "60px" }}>Respiration</th>
-                                  <th style={{ minWidth: "60px" }}>BP (mm/Hg)</th>
-                                  <th style={{ minWidth: "60px" }}>O₂ Saturation</th>
-                                  <th style={{ minWidth: "60px" }}>Pain</th>
+                        </div>
+                      ) : vitalsHistory.length === 0 ? (
+                        <div className="text-center py-4 text-muted">
+                          No vitals recorded.
+                        </div>
+                      ) : (
+                        <div className="table-responsive">
+                          <table className="table table-bordered table-hover mb-0 align-middle" style={{ fontSize: "0.8rem" }}>
+                            <thead className="table-light">
+                              <tr>
+                                <th style={{ maxWidth: "60px" }}>Date</th>
+                                <th style={{ minWidth: "60px" }}>Time</th>
+                                <th style={{ minWidth: "90px" }}>Temp.</th>
+                                <th style={{ minWidth: "90px" }}>Pulse (bpm)</th>
+                                <th style={{ minWidth: "60px" }}>Respiration</th>
+                                <th style={{ minWidth: "60px" }}>BP (mm/Hg)</th>
+                                <th style={{ minWidth: "60px" }}>O₂ Saturation</th>
+                                <th style={{ minWidth: "60px" }}>Pain</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {vitalsHistory.map((vitals) => (
+                                <tr key={vitals.id}>
+                                  <td>{vitals.date}</td>
+                                  <td>{vitals.time}</td>
+                                  <td>{vitals.temperature}</td>
+                                  <td>{vitals.pulse}</td>
+                                  <td>{vitals.respiration}</td>
+                                  <td>{vitals.bp}</td>
+                                  <td>{vitals.o2Saturation}</td>
+                                  <td>{vitals.pain}</td>
                                 </tr>
-                              </thead>
-                              <tbody>
-                                {vitalsHistory.map((vitals) => (
-                                  <tr key={vitals.id}>
-                                    <td>{vitals.date}</td>
-                                    <td>{vitals.time}</td>
-                                    <td>{vitals.temperature}</td>
-                                    <td>{vitals.pulse}</td>
-                                    <td>{vitals.respiration}</td>
-                                    <td>{vitals.bp}</td>
-                                    <td>{vitals.o2Saturation}</td>
-                                    <td>{vitals.pain}</td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
-                      </div>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
                     </div>
                   </div>
+
                 </div>
 
                 {/* Ward Details */}
-                <div className="row mb-3">
-                  <div className="col-md-12">
-                    <div className="card shadow mb-3">
-                      <div className="card-header py-2">
-                        <h6 className="fw-bold mb-0">Ward Details</h6>
-                      </div>
-                      <div className="card-body">
-                        <div className="row g-3">
-                          <div className="col-md-3">
-                            <label className="form-label">Ward / Bed</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={wardDetails.wardBed}
-                              readOnly
-                              disabled
-                            />
-                          </div>
-                          <div className="col-md-3">
-                            <label className="form-label">Admission No</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={wardDetails.admissionNo}
-                              readOnly
-                              disabled
-                            />
-                          </div>
-                          <div className="col-md-3">
-                            <label className="form-label">Admission Date</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={wardDetails.admissionDate}
-                              readOnly
-                              disabled
-                            />
-                          </div>
-                          <div className="col-md-3">
-                            <label className="form-label">Attending Doctor</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              value={wardDetails.attendingDoctor}
-                              readOnly
-                              disabled
-                            />
-                          </div>
+                <div className="mb-3">
+                  <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                      <h4>Ward Details</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-3">
+                          <label className="form-label">Ward / Bed</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={wardDetails.wardBed}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">Admission No</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={wardDetails.admissionNo}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">Admission Date</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={wardDetails.admissionDate}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">Attending Doctor</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={wardDetails.attendingDoctor}
+                            readOnly
+                            disabled
+                          />
                         </div>
                       </div>
                     </div>
@@ -859,68 +853,63 @@ const DieticianDashboard = () => {
 
                 {/* Diet History */}
                 {dietHistory.length > 0 && (
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header d-flex justify-content-between align-items-center">
-                          <h6 className="fw-bold mb-0">Diet History</h6>
-                          <button
-                            type="button"
-                            className="btn btn-light btn-sm"
-                            onClick={handleViewFullDietHistory}
-                          >
-                            View Full Diet History / Nursing Tracking
-                          </button>
-                        </div>
-                        <div className="card-body">
-                          <div className="table-responsive">
-                            <table className="table table-bordered align-middle">
-                              <thead>
-                                <tr>
-                                  <th>Diet Category</th>
-                                  <th>From Date-Time</th>
-                                  <th>To Date-Time</th>
-                                  <th>Special Instruction</th>
-                                  <th>Ordered By</th>
-                                  <th>Status</th>
+                  <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                      <h4>Diet History</h4>
+                      <button
+                        type="button"
+                        className="btn btn-outline-primary btn-sm"
+                        onClick={handleViewFullDietHistory}
+                      >
+                        View Full Diet History / Nursing Tracking
+                      </button>
+                    </div>
+                    <div className="card-body">
+                      <div className="table-responsive">
+                        <table className="table table-bordered align-middle">
+                          <thead>
+                            <tr>
+                              <th>Diet Category</th>
+                              <th>From Date-Time</th>
+                              <th>To Date-Time</th>
+                              <th>Special Instruction</th>
+                              <th>Ordered By</th>
+                              <th className="text-center">Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {dietHistory.map((entry) => {
+                              const displayStatus = entry.status === 'A' ? 'Active' : entry.status === 'C' ? 'Completed' : entry.status;
+                              return (
+                                <tr key={entry.dietOrderId || Math.random()}>
+                                  <td>{entry.dietTypeName}</td>
+                                  <td>{entry.fromDate}</td>
+                                  <td>{entry.toDate || "-"}</td>
+                                  <td>{entry.specialInstruction}</td>
+                                  <td>{entry.orderedBy}</td>
+                                  <td className="text-center">
+                                    <span
+                                      className="badge"
+                                      style={getStatusColor(displayStatus)}
+                                    >
+                                      {displayStatus}
+                                    </span>
+                                  </td>
                                 </tr>
-                              </thead>
-                              <tbody>
-                                {dietHistory.map((entry) => {
-                                  const displayStatus = entry.status === 'A' ? 'Active' : entry.status === 'C' ? 'Completed' : entry.status;
-                                  return (
-                                    <tr key={entry.dietOrderId || Math.random()}>
-                                      <td>{entry.dietTypeName}</td>
-                                      <td>{entry.fromDate}</td>
-                                      <td>{entry.toDate || "-"}</td>
-                                      <td>{entry.specialInstruction}</td>
-                                      <td>{entry.orderedBy}</td>
-                                      <td>
-                                        <span
-                                          className="badge"
-                                          style={getStatusColor(displayStatus)}
-                                        >
-                                          {displayStatus}
-                                        </span>
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
+                              );
+                            })}
+                          </tbody>
+                        </table>
                       </div>
                     </div>
                   </div>
                 )}
 
                 {/* New Diet Entry (Remarks field removed, layout rebalanced) */}
-                <div className="row mb-3">
-                  <div className="col-sm-12">
-                    <div className="card shadow mb-3">
-                      <div className="card-header border-bottom-1 py-3">
-                        <h6 className="fw-bold mb-0">New Diet Entry</h6>
+        
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <h4>New Diet Entry</h4>
                       </div>
                       <div className="card-body">
                         <div className="row g-3">
@@ -985,11 +974,11 @@ const DieticianDashboard = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
-                </div>
+
 
                 {/* Action Buttons */}
-                <div className="form-group col-md-12 d-flex justify-content-end mt-2 pb-3">
+                <div className="d-flex justify-content-between mt-2 pb-3">
+                  <button class="btn btnOutline" onClick={handleBackToDashboard}><i class="icofont-arrow-left"></i> <span>Back</span></button>
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -1029,9 +1018,7 @@ const DieticianDashboard = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">
-                Diet Management
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Diet Management</h4>
             </div>
 
             <div className="card-body">
@@ -1142,78 +1129,78 @@ const DieticianDashboard = () => {
                 )}
                 <div className="table-responsive">
                   <table className="table table-bordered table-hover align-middle">
-                  <thead style={{ backgroundColor: "#95a5a6", color: "white" }}>
-                    <tr>
-                      <th>Patient Name / UHID</th>
-                      <th>Mobile No</th>
-                      <th>Admission No</th>
-                      <th>Ward / Bed</th>
-                      <th>Current Diet Category</th>
-                      <th>Diet Status</th>
-                      <th>Special Instruction</th>
-                      <th className="text-center">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {dietData.length === 0 ? (
+                    <thead style={{ backgroundColor: "#95a5a6", color: "white" }}>
                       <tr>
-                        <td colSpan={8} className="text-center py-4 text-muted">
-                          No patients found.
-                        </td>
+                        <th>Patient Name / UHID</th>
+                        <th>Mobile No</th>
+                        <th>Admission No</th>
+                        <th>Ward / Bed</th>
+                        <th>Current Diet Category</th>
+                        <th className="text-center">Diet Status</th>
+                        <th>Special Instruction</th>
+                        <th className="text-center">Action</th>
                       </tr>
-                    ) : (
-                      dietData.map((item, index) => {
-                        const displayStatus = item.dietStatus === 'A' ? 'Active' : item.dietStatus === 'C' ? 'Complete' : 'Not Assigned';
-                        return (
-                          <tr key={`${item.uhid || 'row'}-${index}`}>
-                            <td>
-                              {item.patientName}
-                              <br />
-                              <small className="text-muted">{item.uhid}</small>
-                            </td>
-                            <td>{item.mobileNo}</td>
-                            <td>{item.admissionNo}</td>
-                            <td>{item.ward && item.bed ? `${item.ward} / ${item.bed}` : '-'}</td>
-                            <td>{item.dietTypeName || '-'}</td>
-                            <td>
-                              <span
-                                className="badge"
-                                style={getDietStatusColor(displayStatus)}
-                              >
-                                {displayStatus}
-                              </span>
-                            </td>
-                            <td>{item.specialInstruction || "-"}</td>
-                            <td className="text-center">
-                              {displayStatus === "Not Assigned" ? (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-success"
-                                  onClick={(e) => handleDietAction(item, e)}
+                    </thead>
+                    <tbody>
+                      {dietData.length === 0 ? (
+                        <tr>
+                          <td colSpan={8} className="text-center py-4 text-muted">
+                            No patients found.
+                          </td>
+                        </tr>
+                      ) : (
+                        dietData.map((item, index) => {
+                          const displayStatus = item.dietStatus === 'A' ? 'Active' : item.dietStatus === 'C' ? 'Complete' : 'Not Assigned';
+                          return (
+                            <tr key={`${item.uhid || 'row'}-${index}`}>
+                              <td>
+                                {item.patientName}
+                                <br />
+                                <small className="text-muted">{item.uhid}</small>
+                              </td>
+                              <td>{item.mobileNo}</td>
+                              <td>{item.admissionNo}</td>
+                              <td>{item.ward && item.bed ? `${item.ward} / ${item.bed}` : '-'}</td>
+                              <td>{item.dietTypeName || '-'}</td>
+                              <td className="text-center">
+                                <span
+                                  className="badge"
+                                  style={getDietStatusColor(displayStatus)}
                                 >
-                                  <i className="fa fa-plus me-1"></i>
-                                  New Diet Entry
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-primary"
-                                  onClick={(e) => handleDietAction(item, e)}
-                                >
-                                  Change Diet
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
+                                  {displayStatus}
+                                </span>
+                              </td>
+                              <td>{item.specialInstruction || "-"}</td>
+                              <td className="text-center">
+                                {displayStatus === "Not Assigned" ? (
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm btn-success"
+                                    onClick={(e) => handleDietAction(item, e)}
+                                  >
+                                    <i className="fa fa-plus me-1"></i>
+                                    New Diet Entry
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm btn-primary"
+                                    onClick={(e) => handleDietAction(item, e)}
+                                  >
+                                    Change Diet
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
 
-            <Pagination
+              <Pagination
                 totalItems={totalElements}
                 itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
                 currentPage={currentPage}

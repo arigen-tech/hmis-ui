@@ -370,9 +370,7 @@ const StockStatusReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title mb-0">
-                Stock Status Report
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Stock Status Report</h4>
             </div>
             <div className="card-body">
 
@@ -531,7 +529,7 @@ const StockStatusReport = () => {
                 </div>
               </div>
 
-              <div className="d-flex align-items-center mb-4">
+              <div className="d-flex align-items-center mb-3">
                   <div className="form-check form-check-inline">
                     <input
                       className="form-check-input"
@@ -565,21 +563,21 @@ const StockStatusReport = () => {
                 </div>
 
               {/* Report Type Selection + Action Buttons */}
-              <div className="d-flex justify-content-between align-items-end mb-4">
+              <div className="d-flex justify-content-between align-items-end mb-1">
               <div className="">
                 <button
                     type="button"
-                    className="btn btn-secondary me-2"
+                    className="btn btn-secondary"
                     onClick={handleReset}
                   >
                     Reset
                   </button>
               </div>                
 
-                <div className="d-flex">
+                <div className="d-flex gap-2">
                   <button
                     type="button"
-                    className="btn btn-primary me-2"
+                    className="btn btn-primary"
                     onClick={handleGenerateReport}
                     disabled={isSearching}
                   >
@@ -592,7 +590,7 @@ const StockStatusReport = () => {
                   </button>  
                   <button
                     type="button"
-                    className="btn btn-success me-2"
+                    className="btn btn-success"
                     onClick={handleViewDownload}
                     disabled={isGeneratingPDF || stocks.length === 0}
                   >

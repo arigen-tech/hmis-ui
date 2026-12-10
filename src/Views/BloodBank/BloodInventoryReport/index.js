@@ -316,7 +316,7 @@ const BloodBankStockReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">BLOOD BANK INVENTORY</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Blood Bank Inventory</h4>
             </div>
             <div className="card-body">
               {/* Search Parameters Section */}
@@ -379,7 +379,7 @@ const BloodBankStockReport = () => {
                 </div>
 
                 {/* View mode radios */}
-                <div className="col-md-3">
+                <div className="col-md-2">
                   <label className="form-label d-block">View</label>
                   <div
                     className="d-flex align-items-center"
@@ -448,11 +448,11 @@ const BloodBankStockReport = () => {
               </div>
 
               {/* View / Print buttons row */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex justify-content-end gap-2">
+              <div className="mb-1">
+                <div className="d-flex justify-content-end gap-2">
                   <button
                     type="button"
-                    className="btn btn-success btn-sm"
+                    className="btn btn-success"
                     onClick={handleViewReport}
                     disabled={isGenerating || isRefreshing || isViewLoading || !viewMode}
                   >
@@ -467,13 +467,13 @@ const BloodBankStockReport = () => {
                       </>
                     ) : (
                       <>
-                        <i className="fa fa-eye me-2"></i> VIEW/DOWNLOAD
+                        <i className="fa fa-eye me-2"></i> View/Download
                       </>
                     )}
                   </button>
                   <button
                     type="button"
-                    className="btn btn-warning btn-sm"
+                    className="btn btn-warning"
                     onClick={handlePrintReport}
                     disabled={isGenerating || isRefreshing || isPrintLoading || !viewMode}
                   >
@@ -488,7 +488,7 @@ const BloodBankStockReport = () => {
                       </>
                     ) : (
                       <>
-                        <i className="fa fa-print me-2"></i> PRINT
+                        <i className="fa fa-print me-2"></i> Print
                       </>
                     )}
                   </button>

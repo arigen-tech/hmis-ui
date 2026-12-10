@@ -22,7 +22,7 @@ const ViewDownloadReportWithAbhaLink = () => {
   const [isAbhaLinked, setIsAbhaLinked] = useState(false);
   const [patientData, setPatientData] = useState(null);
   const [loadingAbha, setLoadingAbha] = useState(false);
-  const [isAbhaLinkSuccess, setIsAbhaLinkSuccess] = useState(false); // NEW: Track success state
+  const [isAbhaLinkSuccess, setIsAbhaLinkSuccess] = useState(false); // Track success state
 
   useEffect(() => {
     if (!location.state?.reportUrl) {
@@ -95,6 +95,11 @@ const ViewDownloadReportWithAbhaLink = () => {
     try {
       setLoadingAbha(true);
 
+      // Extract the dynamic source, sourceId, and orderDate from location.state
+      const sourceValue = location.state?.source; 
+      const sourceIdValue = location.state?.sourceId;
+      const displayDate = location.state?.orderDate; 
+
       // Construct the exact payload requested
       const payload = {
         patientId: String(patientData.patientId || ""),
@@ -112,11 +117,9 @@ const ViewDownloadReportWithAbhaLink = () => {
         abhaAddress: patientData.abhaAddress || "",
         careContexts: [
           {
-            referenceNumber: String(patientData.visitId || ""),
-            display: `${patientData.departmentName || ""} visit ${
-              patientData.opdDate || ""
-            }`,
-            hiType: "OPConsultation",
+            source: sourceValue,
+            sourceId: String(sourceIdValue),
+            display: `${sourceValue} visit ${displayDate}`,
           },
         ],
       };
@@ -129,7 +132,7 @@ const ViewDownloadReportWithAbhaLink = () => {
 
       // Response format: { status: true, message: "..." }
       if (response && response.status) {
-        setIsAbhaLinkSuccess(true); // NEW: Disable the button on success
+        setIsAbhaLinkSuccess(true); // Disable the button on success
         showPopup(
           response.message || "Care context link request submitted.",
           "success"
@@ -300,13 +303,13 @@ const ViewDownloadReportWithAbhaLink = () => {
                   <button
                     className="btn-abdm btn-abdm-primary"
                     onClick={handleInitiateLinking}
-                    disabled={loadingAbha || isAbhaLinkSuccess} // NEW: Disable if successfully linked
+                    disabled={loadingAbha || isAbhaLinkSuccess} // Disable if successfully linked
                     style={{
                       borderRadius: "4px",
                       padding: "8px 20px",
                       fontWeight: 500,
                       fontSize: "0.875rem",
-                      opacity: (loadingAbha || isAbhaLinkSuccess) ? 0.65 : 1, // Optional: dim the button when disabled
+                      opacity: (loadingAbha || isAbhaLinkSuccess) ? 0.65 : 1, // Dim the button when disabled
                     }}
                   >
                     {loadingAbha ? (
