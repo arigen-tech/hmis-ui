@@ -1500,10 +1500,13 @@ const useSurgeryExecutionTabs = ({
     setOperativeErrors((prev) => ({ ...prev, [field]: err }));
   };
 
-  const validateAllOperative = () => {
+  const validateAllOperative = (isDraft = false) => {
     const newErrors = {};
     let isValid = true;
-    ["primarySurgeon", "surgeryEndTime", "estimatedBloodLoss"].forEach((f) => {
+    const fieldsToValidate = isDraft
+      ? ["surgeryEndTime", "estimatedBloodLoss"]
+      : ["primarySurgeon", "surgeryEndTime", "estimatedBloodLoss"];
+    fieldsToValidate.forEach((f) => {
       const err = validateOperativeField(f, operativeDetails[f], operativeDetails);
       if (err) {
         newErrors[f] = err;
@@ -2468,7 +2471,7 @@ const useSurgeryExecutionTabs = ({
       }
     };
 
-  const handleSaveOperative = async () => {
+  const handleSaveOperative = async (isDraft = false) => {
     if (isSelectedPatientPacPending) {
       showPopup(
         "PAC Clearance is pending for this patient. Data cannot be saved.",
@@ -2477,7 +2480,7 @@ const useSurgeryExecutionTabs = ({
       return;
     }
 
-    if (!validateAllOperative()) {
+    if (!validateAllOperative(isDraft)) {
       showPopup(
         "Please resolve validation errors in Operative details before saving.",
         "error"
@@ -2491,10 +2494,11 @@ const useSurgeryExecutionTabs = ({
       return;
     }
 
-    setSavingTab("operative");
+    setSavingTab(isDraft ? "operativeDraft" : "operative");
     try {
       const isComplicationYes = toYesNoFlag(operativeDetails.complication, "N") === "Y";
       const payload = {
+        status: isDraft ? "D" : "Y",
         otBookingId: bookingId,
         surgeryStartDatetime: toIsoStringOrNull(operativeDetails.surgeryStartTime),
         surgeryEndDatetime: toIsoStringOrNull(operativeDetails.surgeryEndTime),
@@ -2541,7 +2545,13 @@ const useSurgeryExecutionTabs = ({
       };
 
       const res = await postRequest(SURGERY_DETAIL, payload);
-      showPopup(res?.message || "Operative details saved successfully!", "success");
+      showPopup(
+        res?.message ||
+          (isDraft
+            ? "Operative details saved as draft!"
+            : "Operative details submitted successfully!"),
+        "success"
+      );
 
       const savedDetail = res?.response;
       if (savedDetail && typeof savedDetail === "object") {
@@ -2611,7 +2621,7 @@ const useSurgeryExecutionTabs = ({
         handleSaveConsumables();
         return;
       } else if (currentTab === "operative" || labelLower.includes("operative")) {
-        handleSaveOperative();
+        handleSaveOperative(labelLower.includes("draft"));
         return;
       }
 

@@ -403,33 +403,6 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                 <p>Booking No: <strong> {bookingData.bookingNo}</strong></p>
               )}
             </div>
-
-            <button
-              type="button"
-              className="btn btn-warning btn-sm fw-semibold"
-              disabled={!isScheduled || isSendingToOT}
-              onClick={handleSendToOT}
-              title={
-                !isScheduled
-                  ? "Available only when OT Status is Scheduled"
-                  : "Send patient to OT"
-              }
-            >
-              {isSendingToOT ? (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm me-1"
-                    role="status"
-                  />
-                  Sending to OT...
-                </>
-              ) : (
-                <>
-                  <i className="fa fa-paper-plane me-1" />
-                  Send to OT
-                </>
-              )}
-            </button>
           </div>
 
 
@@ -700,6 +673,35 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
 
         {/* ─── OT PREPARATION (editable) ─── */}
         <div className="mb-4">
+          <div className="mb-3 d-flex justify-content-start">
+            <button
+              type="button"
+              className="btn btn-warning btn-sm fw-semibold"
+              disabled={!isScheduled || isSendingToOT}
+              onClick={handleSendToOT}
+              title={
+                !isScheduled
+                  ? "Available only when OT Status is Scheduled"
+                  : "Send patient to OT"
+              }
+            >
+              {isSendingToOT ? (
+                <>
+                  <span
+                    className="spinner-border spinner-border-sm me-1"
+                    role="status"
+                  />
+                  Sending to OT...
+                </>
+              ) : (
+                <>
+                  <i className="fa fa-paper-plane me-1" />
+                  Send to OT
+                </>
+              )}
+            </button>
+          </div>
+
           <div className="patient-header mb-3">
             <div className="h4Title">
               <h4 className="mb-0">OT Preparation</h4>
