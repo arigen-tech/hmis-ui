@@ -247,13 +247,13 @@ const UsageByWardOTReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">USAGE BY WARD / OT REPORT</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Usage by Ward / OT Report</h4>
             </div>
             <div className="card-body">
               {/* Search Parameters Section */}
-              <div className="row mb-4">
+              <div className="row">
                 {/* Issue From Date */}
-                <div className="col-md-2">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">Issue From Date</label>
                   <input
                     type="date"
@@ -267,7 +267,7 @@ const UsageByWardOTReport = () => {
                 </div>
 
                 {/* Issue To Date */}
-                <div className="col-md-2">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">Issue To Date</label>
                   <input
                     type="date"
@@ -281,7 +281,7 @@ const UsageByWardOTReport = () => {
                 </div>
 
                 {/* Ward / OT */}
-                <div className="col-md-2">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">Ward / OT</label>
                   <select
                     className="form-select"
@@ -300,7 +300,7 @@ const UsageByWardOTReport = () => {
                 </div>
 
                 {/* Component */}
-                <div className="col-md-2">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">Component</label>
                   <select
                     className="form-select"
@@ -319,7 +319,7 @@ const UsageByWardOTReport = () => {
                 </div>
 
                 {/* Blood Group */}
-                <div className="col-md-2">
+                <div className="col-md-3 mb-3">
                   <label className="form-label">Blood Group</label>
                   <select
                     className="form-select"
@@ -338,7 +338,7 @@ const UsageByWardOTReport = () => {
                 </div>
 
                 {/* Search / Reset buttons */}
-                <div className="col-md-2 d-flex align-items-end">
+                <div className="col-md-3 mb-3 d-flex align-items-end">
                   <button
                     type="button"
                     className="btn btn-primary me-2"
@@ -369,11 +369,11 @@ const UsageByWardOTReport = () => {
               </div>
 
               {/* View / Print buttons row */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex justify-content-end gap-2">
+              <div className="mb-1">
+                <div className="d-flex justify-content-end gap-2">
                   <button
                     type="button"
-                    className="btn btn-success btn-sm"
+                    className="btn btn-success"
                     onClick={handleViewReport}
                     disabled={isGenerating || isRefreshing || isViewLoading}
                   >
@@ -394,7 +394,7 @@ const UsageByWardOTReport = () => {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-warning btn-sm"
+                    className="btn btn-warning"
                     onClick={handlePrintReport}
                     disabled={isGenerating || isRefreshing || isPrintLoading}
                   >

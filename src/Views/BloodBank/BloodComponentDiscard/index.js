@@ -398,7 +398,7 @@ const BloodComponentDiscard = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">BLOOD COMPONENT DISCARD</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Blood Component Discard</h4>
             </div>
             <div className="card-body">
               {/* ---------- Search Parameters ---------- */}
@@ -503,13 +503,12 @@ const BloodComponentDiscard = () => {
                       <th>Component</th>
                       <th>Blood Group</th>
                       <th>Expiry Date</th>
-                      <th>Inventory Status</th>
-                      <th>Volume (ml)</th>
+                      <th className="text-center">Inventory Status</th>
+                      <th className="text-center">Volume (ml)</th>
                       <th style={{ minWidth: "200px" }}>Discard Reason</th>
                       <th style={{ minWidth: "180px" }}>Remarks</th>
                       <th className="text-center" style={{ width: "95px" }}>
-                        <div className="d-flex flex-column align-items-center">
-                          <span className="mb-1">Discard</span>
+                        <div className="d-flex align-items-center gap-2">
                           <input
                             ref={masterCheckboxRef}
                             type="checkbox"
@@ -518,6 +517,7 @@ const BloodComponentDiscard = () => {
                             onChange={handleSelectAll}
                             disabled={pagedData.length === 0 || isLoading}
                           />
+                            <span>Discard</span>
                         </div>
                       </th>
                     </tr>
@@ -557,7 +557,7 @@ const BloodComponentDiscard = () => {
                             <td>{getComponentName(unit.componentCode)}</td>
                             <td>{unit.bloodGroupCode}</td>
                             <td>{formatDisplayDate(unit.expiryDate)}</td>
-                            <td>
+                            <td className="text-center">
                               <span
                                 className={`badge ${getStatusBadgeClass(
                                   unit.statusCode
@@ -566,7 +566,7 @@ const BloodComponentDiscard = () => {
                                 {formatStatusLabel(unit.statusCode)}
                               </span>
                             </td>
-                            <td>{unit.volumeMl}</td>
+                            <td className="text-center">{unit.volumeMl}</td>
                             <td>
                               <select
                                 className={`form-select form-select-sm ${
