@@ -337,6 +337,7 @@ const OTSurgeryExecution = () => {
       handleSignOutChange,
       handleSpecimenRowChange,
       isSelectedPatientAnesthesiaRequired,
+      isSelectedPatientExecutionCompleted,
       isSelectedPatientPacPending,
       openExecution,
       savingTab,
@@ -812,6 +813,15 @@ const OTSurgeryExecution = () => {
               <i className="fa fa-exclamation-triangle me-2 fs-5"></i>
               <div>
                 <strong>PAC Clearance Pending:</strong> This patient has PAC Required set to Yes and PAC Done set to No. Surgery execution details cannot be saved until PAC clearance is completed.
+              </div>
+            </div>
+          )}
+
+          {isSelectedPatientExecutionCompleted && (
+            <div className="alert alert-info d-flex align-items-center mb-3 py-2 px-3" role="alert">
+              <i className="fa fa-check-circle me-2 fs-5"></i>
+              <div>
+                <strong>Surgery Execution {selectedPatient?.executionStatus || "Completed"}:</strong> This surgery execution is already submitted/completed. Save and submit actions are disabled.
               </div>
             </div>
           )}

@@ -14,6 +14,7 @@ const DrugsTab = ({
   handleRemoveDrugRow,
   handleSaveTab,
   handleSavedDrugsPageChange,
+  isSelectedPatientExecutionCompleted,
   isSelectedPatientPacPending,
   loadingSavedDrugs,
   openDrugTemplateModal,
@@ -212,8 +213,14 @@ const DrugsTab = ({
         type="button"
         className="btn btn-primary"
         onClick={() => handleSaveTab("Drugs used")}
-        disabled={Boolean(savingTab) || isSelectedPatientPacPending}
-        title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
+        disabled={Boolean(savingTab) || isSelectedPatientPacPending || isSelectedPatientExecutionCompleted}
+        title={
+          isSelectedPatientPacPending
+            ? "PAC Clearance is pending. Cannot save data."
+            : isSelectedPatientExecutionCompleted
+              ? "Surgery execution is already submitted/completed."
+              : ""
+        }
       >
         {savingTab === "drugs" ? (
           <>

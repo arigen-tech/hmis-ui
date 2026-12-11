@@ -5,6 +5,7 @@ const OperativeTab = ({
   handleOperativeBlur,
   handleOperativeChange,
   handleSaveTab,
+  isSelectedPatientExecutionCompleted,
   isSelectedPatientPacPending,
   operativeDetails,
   operativeErrors,
@@ -206,8 +207,14 @@ const OperativeTab = ({
         type="button"
         className="btn btn-secondary"
         onClick={() => handleSaveTab("Operative draft")}
-        disabled={Boolean(savingTab) || isSelectedPatientPacPending}
-        title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
+        disabled={Boolean(savingTab) || isSelectedPatientPacPending || isSelectedPatientExecutionCompleted}
+        title={
+          isSelectedPatientPacPending
+            ? "PAC Clearance is pending. Cannot save data."
+            : isSelectedPatientExecutionCompleted
+              ? "Surgery execution is already submitted/completed."
+              : ""
+        }
       >
         {savingTab === "operativeDraft" ? (
           <>
@@ -228,8 +235,14 @@ const OperativeTab = ({
         type="button"
         className="btn btn-primary"
         onClick={() => handleSaveTab("Operative details")}
-        disabled={Boolean(savingTab) || isSelectedPatientPacPending}
-        title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
+        disabled={Boolean(savingTab) || isSelectedPatientPacPending || isSelectedPatientExecutionCompleted}
+        title={
+          isSelectedPatientPacPending
+            ? "PAC Clearance is pending. Cannot save data."
+            : isSelectedPatientExecutionCompleted
+              ? "Surgery execution is already submitted/completed."
+              : ""
+        }
       >
         {savingTab === "operative" ? (
           <>
