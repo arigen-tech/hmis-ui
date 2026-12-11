@@ -99,7 +99,7 @@ const OpeningBalanceRegister = () => {
 
     setIsGeneratingPDF(true);
     setPdfUrl(null);
-    
+
     try {
       // Convert balance type to parameter (D for Drug, N for Non Drug)
       const balanceTypeParam = balanceType === "Drug" ? "D" : "N";
@@ -122,7 +122,7 @@ const OpeningBalanceRegister = () => {
       const blob = await response.blob();
       const fileURL = window.URL.createObjectURL(blob);
       setPdfUrl(fileURL);
-      
+
     } catch (error) {
       console.error("Error generating PDF", error);
       showPopup(REPORT_GEN_FAILED_ERR_MSG, "error");
@@ -158,7 +158,7 @@ const OpeningBalanceRegister = () => {
     }
 
     setIsPrinting(true);
-    
+
     try {
       // Convert balance type to parameter (D for Drug, N for Non Drug)
       const balanceTypeParam = balanceType === "Drug" ? "D" : "N";
@@ -177,7 +177,7 @@ const OpeningBalanceRegister = () => {
       if (!response.ok) {
         throw new Error("Failed to send to printer");
       }
-      
+
     } catch (error) {
       console.error("Error printing report", error);
       showPopup(PRINT_FAILED_ERR_MSG, "error");
@@ -232,14 +232,12 @@ const OpeningBalanceRegister = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">
-                Opening Balance Register
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Opening Balance Register</h4>
             </div>
             <div className="card-body">
-              <div className="row mb-4">
+              <div className="row mb-4 align-items-end">
                 {/* Balance Type Dropdown */}
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">
                     Balance Type <span className="text-danger">*</span>
                   </label>
@@ -258,7 +256,7 @@ const OpeningBalanceRegister = () => {
                   </select>
                 </div>
 
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">
                     From Date <span className="text-danger">*</span>
                   </label>
@@ -270,7 +268,7 @@ const OpeningBalanceRegister = () => {
                     onChange={handleFromDateChange}
                   />
                 </div>
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">
                     To Date <span className="text-danger">*</span>
                   </label>
@@ -283,18 +281,21 @@ const OpeningBalanceRegister = () => {
                     disabled={!fromDate}
                     onFocus={handleToDateFocus}
                   />
-                </div>                
-              </div>
-              <div className="d-flex justify-content-between align-items-center mt-4">
-              <div className="">
-                <button
+                </div>
+                <div className="col-md-3">
+                  <button
                     type="button"
                     className="btn btn-secondary"
                     onClick={handleReset}
                   >Reset</button>
+                </div>
               </div>
-              <div className="d-flex gap-2">
-                <button
+
+
+              <div className="d-flex justify-content-end align-items-center">
+    
+                <div className="d-flex gap-2">
+                  <button
                     type="button"
                     className="btn btn-primary"
                     onClick={handleViewDownload}
@@ -326,7 +327,7 @@ const OpeningBalanceRegister = () => {
                       </>
                     )}
                   </button>
-              </div>
+                </div>
               </div>
             </div>
           </div>

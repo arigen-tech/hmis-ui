@@ -575,7 +575,7 @@ const ReturnRegister = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header">
-                            <h4 className="card-title p-2 mb-0">Return Register Against Indent</h4>
+                            <h4 className="card-title p-1 mb-0 ps-0">Return Register Against Indent</h4>
                         </div>
                         <div className="card-body">
                         {/* Report Type Selection */}
@@ -629,7 +629,7 @@ const ReturnRegister = () => {
 
                                 {/* Item Name (Autocomplete) - Only for item-wise */}
                                 {reportType === "itemwise" && (
-                                    <div className="col-md-5 position-relative" ref={dropdownItemRef}>
+                                    <div className="col-md-3 position-relative" ref={dropdownItemRef}>
                                         <label className="form-label fw-bold">
                                             Item Name <span className="text-danger">*</span>
                                         </label>
