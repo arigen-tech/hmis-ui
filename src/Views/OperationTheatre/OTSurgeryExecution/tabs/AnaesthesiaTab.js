@@ -9,6 +9,7 @@ const AnaesthesiaTab = ({
   handleAnaesthesiaBlur,
   handleAnaesthesiaChange,
   handleSaveAnaesthesia,
+  isSelectedPatientExecutionCompleted,
   isSelectedPatientPacPending,
   loadingAnaesthesiaTypes,
   loadingAsaGrades,
@@ -253,11 +254,13 @@ const AnaesthesiaTab = ({
         type="button"
         className="btn btn-primary"
         onClick={handleSaveAnaesthesia}
-        disabled={savingAnaesthesia || isSelectedPatientPacPending}
+        disabled={savingAnaesthesia || isSelectedPatientPacPending || isSelectedPatientExecutionCompleted}
         title={
           isSelectedPatientPacPending
             ? "PAC Clearance is pending. Cannot save data."
-            : ""
+            : isSelectedPatientExecutionCompleted
+              ? "Surgery execution is already submitted/completed."
+              : ""
         }
       >
         {savingAnaesthesia ? (

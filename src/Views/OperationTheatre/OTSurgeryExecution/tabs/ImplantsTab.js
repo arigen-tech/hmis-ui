@@ -6,6 +6,7 @@ const ImplantsTab = ({
   handleRemoveImplantRow,
   handleSaveTab,
   implantRows,
+  isSelectedPatientExecutionCompleted,
   isSelectedPatientPacPending,
   savingTab,
 }) => (
@@ -88,8 +89,14 @@ const ImplantsTab = ({
         type="button"
         className="btn btn-primary"
         onClick={() => handleSaveTab("Implants used")}
-        disabled={Boolean(savingTab) || isSelectedPatientPacPending}
-        title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
+        disabled={Boolean(savingTab) || isSelectedPatientPacPending || isSelectedPatientExecutionCompleted}
+        title={
+          isSelectedPatientPacPending
+            ? "PAC Clearance is pending. Cannot save data."
+            : isSelectedPatientExecutionCompleted
+              ? "Surgery execution is already submitted/completed."
+              : ""
+        }
       >
         {savingTab === "implants" ? (
           <>

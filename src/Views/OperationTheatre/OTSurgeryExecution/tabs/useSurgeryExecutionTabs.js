@@ -1816,7 +1816,11 @@ const useSurgeryExecutionTabs = ({
 
       if ((savedExecution && typeof savedExecution === "object") || (savedDetail && typeof savedDetail === "object")) {
         const execId = savedExecution?.otSurgeryExecutionId ?? savedDetail?.otSurgeryExecutionId;
-        const execStatus = savedExecution?.executionStatus || savedDetail?.executionStatus;
+        const execStatus = isExecutionCompletedOrSubmitted(savedDetail?.executionStatus)
+          ? savedDetail.executionStatus
+          : isExecutionCompletedOrSubmitted(savedExecution?.executionStatus)
+            ? savedExecution.executionStatus
+            : savedDetail?.executionStatus || savedExecution?.executionStatus;
         if (execId !== undefined || execStatus) {
           setSelectedPatient((prev) =>
             prev
@@ -2070,12 +2074,43 @@ const useSurgeryExecutionTabs = ({
       fetchSurgeryConsumables(bookingId, page - 1);
     };
 
+    const isExecutionCompletedOrSubmitted = (statusValue) => {
+      const normalized = String(statusValue || "")
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, "_");
+      return (
+        normalized === "COMPLETED" ||
+        normalized === "SUBMITTED" ||
+        normalized === "DONE" ||
+        normalized.includes("COMPLETED") ||
+        normalized.includes("SUBMITTED")
+      );
+    };
+
     const isSelectedPatientPacPending = Boolean(
       selectedPatient &&
       (selectedPatient?.isPacPending ??
         (String(selectedPatient?.pacRequired || "").trim().toUpperCase() === "Y" &&
           String(selectedPatient?.pacDone || "").trim().toUpperCase() !== "Y"))
     );
+
+    const isSelectedPatientExecutionCompleted = Boolean(
+      selectedPatient &&
+      isExecutionCompletedOrSubmitted(
+        selectedPatient?.executionStatus || selectedPatient?.status
+      )
+    );
+
+    const getExecutionLockWarning = () => {
+      if (isSelectedPatientPacPending) {
+        return "PAC Clearance is pending for this patient. Data cannot be saved.";
+      }
+      if (isSelectedPatientExecutionCompleted) {
+        return "Surgery execution is already submitted/completed. Data cannot be modified.";
+      }
+      return "";
+    };
 
     const isSelectedPatientAnesthesiaRequired = Boolean(
       selectedPatient?.isAnesthesiaRequired ?? checkAnesthesiaRequired(selectedPatient)
@@ -2192,11 +2227,9 @@ const useSurgeryExecutionTabs = ({
     };
 
     const handleSaveAnaesthesia = async () => {
-      if (isSelectedPatientPacPending) {
-        showPopup(
-          "PAC Clearance is pending for this patient. Data cannot be saved.",
-          "warning"
-        );
+      const lockWarning = getExecutionLockWarning();
+      if (lockWarning) {
+        showPopup(lockWarning, "warning");
         return;
       }
 
@@ -2311,11 +2344,9 @@ const useSurgeryExecutionTabs = ({
     };
 
     const handleSaveDrugs = async () => {
-      if (isSelectedPatientPacPending) {
-        showPopup(
-          "PAC Clearance is pending for this patient. Data cannot be saved.",
-          "warning"
-        );
+      const lockWarning = getExecutionLockWarning();
+      if (lockWarning) {
+        showPopup(lockWarning, "warning");
         return;
       }
 
@@ -2391,11 +2422,9 @@ const useSurgeryExecutionTabs = ({
     };
 
     const handleSaveConsumables = async () => {
-      if (isSelectedPatientPacPending) {
-        showPopup(
-          "PAC Clearance is pending for this patient. Data cannot be saved.",
-          "warning"
-        );
+      const lockWarning = getExecutionLockWarning();
+      if (lockWarning) {
+        showPopup(lockWarning, "warning");
         return;
       }
 
@@ -2472,11 +2501,9 @@ const useSurgeryExecutionTabs = ({
     };
 
   const handleSaveOperative = async (isDraft = false) => {
-    if (isSelectedPatientPacPending) {
-      showPopup(
-        "PAC Clearance is pending for this patient. Data cannot be saved.",
-        "warning"
-      );
+    const lockWarning = getExecutionLockWarning();
+    if (lockWarning) {
+      showPopup(lockWarning, "warning");
       return;
     }
 
@@ -2563,7 +2590,9 @@ const useSurgeryExecutionTabs = ({
       }
 
       const updatedExecStatus =
-        savedDetail?.execution?.executionStatus || savedDetail?.executionStatus;
+        savedDetail?.execution?.executionStatus ||
+        savedDetail?.executionStatus ||
+        (!isDraft ? "COMPLETED" : undefined);
       const updatedExecId =
         savedDetail?.execution?.otSurgeryExecutionId ?? savedDetail?.otSurgeryExecutionId;
       if (updatedExecStatus || updatedExecId !== undefined) {
@@ -2593,11 +2622,9 @@ const useSurgeryExecutionTabs = ({
   };
 
     const handleSaveTab = async (tabLabel) => {
-      if (isSelectedPatientPacPending) {
-        showPopup(
-          "PAC Clearance is pending for this patient. Data cannot be saved.",
-          "warning"
-        );
+      const lockWarning = getExecutionLockWarning();
+      if (lockWarning) {
+        showPopup(lockWarning, "warning");
         return;
       }
 
@@ -2738,6 +2765,7 @@ const useSurgeryExecutionTabs = ({
       handleTemplateDrugRowChange,
       implantRows,
       isSelectedPatientAnesthesiaRequired,
+      isSelectedPatientExecutionCompleted,
       isSelectedPatientPacPending,
       loadingAnaesthesiaTypes,
       loadingAsaGrades,
