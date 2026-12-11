@@ -420,12 +420,12 @@ const UpdatePatientRegistration = () => {
 
     const selectedGender =
       patientDetailForm.patientGender &&
-      typeof patientDetailForm.patientGender === "object"
+        typeof patientDetailForm.patientGender === "object"
         ? patientDetailForm.patientGender
         : genderData.find(
-            (gender) =>
-              String(gender.id) === String(patientDetailForm.patientGender),
-          );
+          (gender) =>
+            String(gender.id) === String(patientDetailForm.patientGender),
+        );
     const genderName =
       selectedGender?.genderName || selectedGender?.name || "";
     const isMale = genderName.trim().toLowerCase() === "male";
@@ -443,17 +443,17 @@ const UpdatePatientRegistration = () => {
         prev.map((appointment) =>
           appointment.id === rowId
             ? {
-                ...appointment,
-                speciality: "",
-                selDoctorId: "",
-                selSession: "",
-                departmentName: "",
-                selDate: null,
-                tokenNo: null,
-                tokenStartTime: "",
-                tokenEndTime: "",
-                selectedTimeSlot: "",
-              }
+              ...appointment,
+              speciality: "",
+              selDoctorId: "",
+              selSession: "",
+              departmentName: "",
+              selDate: null,
+              tokenNo: null,
+              tokenStartTime: "",
+              tokenEndTime: "",
+              selectedTimeSlot: "",
+            }
             : appointment,
         ),
       );
@@ -469,19 +469,19 @@ const UpdatePatientRegistration = () => {
       prev.map((a) =>
         a.id === rowId
           ? {
-              ...a,
-              speciality: value,
-              selDoctorId: "",
-              selSession: "",
-              departmentName: selectedDepartment
-                ? selectedDepartment.departmentName
-                : "",
-              selDate: null,
-              tokenNo: null,
-              tokenStartTime: "",
-              tokenEndTime: "",
-              selectedTimeSlot: "",
-            }
+            ...a,
+            speciality: value,
+            selDoctorId: "",
+            selSession: "",
+            departmentName: selectedDepartment
+              ? selectedDepartment.departmentName
+              : "",
+            selDate: null,
+            tokenNo: null,
+            tokenStartTime: "",
+            tokenEndTime: "",
+            selectedTimeSlot: "",
+          }
           : a,
       ),
     );
@@ -500,8 +500,7 @@ const UpdatePatientRegistration = () => {
       (doctor) => doctor.userId == value,
     );
     const doctorName = selectedDoctor
-      ? `${selectedDoctor.firstName} ${selectedDoctor.middleName || ""} ${
-          selectedDoctor.lastName || ""
+      ? `${selectedDoctor.firstName} ${selectedDoctor.middleName || ""} ${selectedDoctor.lastName || ""
         }`.trim()
       : "";
 
@@ -509,16 +508,16 @@ const UpdatePatientRegistration = () => {
       prev.map((a) =>
         a.id === id
           ? {
-              ...a,
-              selDoctorId: value,
-              selSession: "",
-              doctorName,
-              selDate: null,
-              tokenNo: null,
-              tokenStartTime: "",
-              tokenEndTime: "",
-              selectedTimeSlot: "",
-            }
+            ...a,
+            selDoctorId: value,
+            selSession: "",
+            doctorName,
+            selDate: null,
+            tokenNo: null,
+            tokenStartTime: "",
+            tokenEndTime: "",
+            selectedTimeSlot: "",
+          }
           : a,
       ),
     );
@@ -533,15 +532,15 @@ const UpdatePatientRegistration = () => {
       prev.map((a) =>
         a.id === id
           ? {
-              ...a,
-              selSession: value,
-              sessionName: sessionName,
-              selDate: null,
-              tokenNo: null,
-              tokenStartTime: "",
-              tokenEndTime: "",
-              selectedTimeSlot: "",
-            }
+            ...a,
+            selSession: value,
+            sessionName: sessionName,
+            selDate: null,
+            tokenNo: null,
+            tokenStartTime: "",
+            tokenEndTime: "",
+            selectedTimeSlot: "",
+          }
           : a,
       ),
     );
@@ -755,8 +754,8 @@ const UpdatePatientRegistration = () => {
           setTotalPages(Number(response.response.totalPages) || 1);
           setTotalElements(
             response.response?.totalElements ||
-              response.response?.total_elements ||
-              0,
+            response.response?.total_elements ||
+            0,
           );
           setSearchPerformed(true);
         } else {
@@ -912,16 +911,16 @@ const UpdatePatientRegistration = () => {
 
     setAbhaXToken(
       sourceAbha.xToken ||
-        sourceAbha.xtoken ||
-        integrationService.getLastAbhaXToken() ||
-        "",
+      sourceAbha.xtoken ||
+      integrationService.getLastAbhaXToken() ||
+      "",
     );
 
     setAbhaProfileAddress(
       sourceAbha.abhaAddress ||
-        sourceAbha.preferredAbhaAddress ||
-        rawProfile.preferredAbhaAddress ||
-        "",
+      sourceAbha.preferredAbhaAddress ||
+      rawProfile.preferredAbhaAddress ||
+      "",
     );
 
     const photo =
@@ -970,9 +969,9 @@ const UpdatePatientRegistration = () => {
 
     const cityName = String(
       sourceAbha.subdistrictName ||
-        nestedProfile.subdistrictName ||
-        storedProfile.subdistrictName ||
-        "",
+      nestedProfile.subdistrictName ||
+      storedProfile.subdistrictName ||
+      "",
     ).trim();
 
     console.log("ABHA city autofill - subdistrictName:", cityName);
@@ -1141,10 +1140,9 @@ const UpdatePatientRegistration = () => {
       <div>
         <p><strong>ABHA Number:</strong> ${formatAbhaNumber(abhaData.abhaNumber)}</p>
         <p><strong>ABHA Address:</strong> ${abhaData.abhaAddress || "Not set"}</p>
-        ${
-          abhaData.isExistingAbha
-            ? '<p class="text-info"><i class="fa fa-info-circle"></i> This is an existing ABHA profile.</p>'
-            : '<p class="text-success"><i class="fa fa-check-circle"></i> New ABHA created successfully.</p>'
+        ${abhaData.isExistingAbha
+          ? '<p class="text-info"><i class="fa fa-info-circle"></i> This is an existing ABHA profile.</p>'
+          : '<p class="text-success"><i class="fa fa-check-circle"></i> New ABHA created successfully.</p>'
         }
         <hr>
         <p class="text-muted">The following fields have been auto-filled:</p>
@@ -1435,15 +1433,15 @@ const UpdatePatientRegistration = () => {
   }, [location.key, location.pathname]);
 
   const getCurrentLocalDateTime = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  const hours = String(now.getHours()).padStart(2, "0");
-  const minutes = String(now.getMinutes()).padStart(2, "0");
-  const seconds = String(now.getSeconds()).padStart(2, "0");
-  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
-};
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    const hours = String(now.getHours()).padStart(2, "0");
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+    const seconds = String(now.getSeconds()).padStart(2, "0");
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+  };
 
   const handleEdit = async (patient) => {
     try {
@@ -1890,7 +1888,7 @@ const UpdatePatientRegistration = () => {
       }
 
       const isMale =
-        patientDetailForm.patientGender?.genderName?.trim().toLowerCase() === "male"|| patientDetailForm.patientGender?.name?.trim().toLowerCase() === "Male";
+        patientDetailForm.patientGender?.genderName?.trim().toLowerCase() === "male" || patientDetailForm.patientGender?.name?.trim().toLowerCase() === "Male";
       const isMaleGynaeAppointment =
         isMale &&
         validAppointments.some((appointment) => {
@@ -2074,19 +2072,19 @@ const UpdatePatientRegistration = () => {
     };
 
     const toLocalDateTime = (dateStr, timeStr) => {
-  if (!dateStr || !timeStr) return null;
-  
-  // Extract date part (handle both "YYYY-MM-DD" and "YYYY-MM-DDTHH:mm:ss")
-  const dateOnly = dateStr.includes("T") ? dateStr.split("T")[0] : dateStr;
-  
-  // Ensure time has seconds (HH:mm -> HH:mm:ss)
-  let timeWithSeconds = timeStr;
-  if (timeStr && timeStr.split(":").length === 2) {
-    timeWithSeconds = `${timeStr}:00`;
-  }
-  
-  return `${dateOnly}T${timeWithSeconds}`;
-};
+      if (!dateStr || !timeStr) return null;
+
+      // Extract date part (handle both "YYYY-MM-DD" and "YYYY-MM-DDTHH:mm:ss")
+      const dateOnly = dateStr.includes("T") ? dateStr.split("T")[0] : dateStr;
+
+      // Ensure time has seconds (HH:mm -> HH:mm:ss)
+      let timeWithSeconds = timeStr;
+      if (timeStr && timeStr.split(":").length === 2) {
+        timeWithSeconds = `${timeStr}:00`;
+      }
+
+      return `${dateOnly}T${timeWithSeconds}`;
+    };
 
 
 
@@ -2117,9 +2115,8 @@ const UpdatePatientRegistration = () => {
             : strValue.includes("image/gif")
               ? "gif"
               : "img";
-        return `patient_${
-          patientDetailForm.id || "new"
-        }_${timestamp}.${extension}`;
+        return `patient_${patientDetailForm.id || "new"
+          }_${timestamp}.${extension}`;
       }
 
       if (strValue.includes("http") && strValue.length > 200) {
@@ -2129,7 +2126,7 @@ const UpdatePatientRegistration = () => {
           const filename =
             pathname.split("/").pop() || `image_${new Date().getTime()}.jpg`;
           return filename.substring(0, defaultMaxLength);
-        } catch (e) {}
+        } catch (e) { }
       }
 
       return strValue.length > defaultMaxLength
@@ -2142,8 +2139,7 @@ const UpdatePatientRegistration = () => {
 
       if (value && String(value).length > 255 && strValue.length === 255) {
         console.warn(
-          `Field ${context}.${fieldName} was truncated from ${
-            String(value).length
+          `Field ${context}.${fieldName} was truncated from ${String(value).length
           } to 255 characters`,
         );
         console.warn(`Original value start:`, String(value).substring(0, 100));
@@ -2276,32 +2272,32 @@ const UpdatePatientRegistration = () => {
 
     const visitsArray = appointmentFlag
       ? appointments
-          .filter(
-            (appt) => appt.speciality && appt.selDoctorId && appt.selSession,
-          )
-          .map((appt) => {
-            const startTime = toLocalDateTime(appt.selDate, appt.tokenStartTime);
-            const endTime = toLocalDateTime(appt.selDate, appt.tokenEndTime);
+        .filter(
+          (appt) => appt.speciality && appt.selDoctorId && appt.selSession,
+        )
+        .map((appt) => {
+          const startTime = toLocalDateTime(appt.selDate, appt.tokenStartTime);
+          const endTime = toLocalDateTime(appt.selDate, appt.tokenEndTime);
 
-            return {
-              id: appt.visitId || null,
-              tokenNo: appt.tokenNo || null,
-              tokenStartTime: startTime,
-              tokenEndTime: endTime,
-              visitDate: startTime,
-              departmentId: toNumber(appt.speciality),
-              doctorId: toNumber(appt.selDoctorId),
-              doctorName: appt.doctorName || "",
-              sessionId: toNumber(appt.selSession),
-              hospitalId: hospitalId,
-              priority: null,
-              billingStatus: "Pending",
-              patientId: toNumber(patientDetailForm.id),
-              iniDoctorId: toNumber(appt.selDoctorId),
-              visitType: appt.visitType || "F",
-              lastChgBy: username,
-            };
-          })
+          return {
+            id: appt.visitId || null,
+            tokenNo: appt.tokenNo || null,
+            tokenStartTime: startTime,
+            tokenEndTime: endTime,
+            visitDate: startTime,
+            departmentId: toNumber(appt.speciality),
+            doctorId: toNumber(appt.selDoctorId),
+            doctorName: appt.doctorName || "",
+            sessionId: toNumber(appt.selSession),
+            hospitalId: hospitalId,
+            priority: null,
+            billingStatus: "Pending",
+            patientId: toNumber(patientDetailForm.id),
+            iniDoctorId: toNumber(appt.selDoctorId),
+            visitType: appt.visitType || "F",
+            lastChgBy: username,
+          };
+        })
       : [];
 
     const finalRequest = prepareData({
@@ -2341,107 +2337,107 @@ const UpdatePatientRegistration = () => {
       Swal.close();
 
       if (response.status === 200) {
-  const message = appointmentFlag
-    ? PATIENT_UPDATE_WITH_APPOINTMENT_SUCCESS
-    : PATIENT_UPDATE_SUCCESS;
+        const message = appointmentFlag
+          ? PATIENT_UPDATE_WITH_APPOINTMENT_SUCCESS
+          : PATIENT_UPDATE_SUCCESS;
 
-  const resp = response.response?.opdBillingPatientResponse;
-  const patientResp = response.response?.patient || response.response;
-  const visits = response.response?.visits || [];
+        const resp = response.response?.opdBillingPatientResponse;
+        const patientResp = response.response?.patient || response.response;
+        const visits = response.response?.visits || [];
 
-  // ✅ NORMALIZED billingStatus check (handles "Y", "y", true, etc.)
-  const billingStatusNorm = String(visits[0]?.billingStatus ?? "").toLowerCase();
-  const hasBillingStatusY = visits.length > 0 && billingStatusNorm === "y";
+        // ✅ NORMALIZED billingStatus check (handles "Y", "y", true, etc.)
+        const billingStatusNorm = String(visits[0]?.billingStatus ?? "").toLowerCase();
+        const hasBillingStatusY = visits.length > 0 && billingStatusNorm === "y";
 
-  const details = resp?.details;
-  const hasVisits = Array.isArray(visits) && visits.length > 0;
+        const details = resp?.details;
+        const hasVisits = Array.isArray(visits) && visits.length > 0;
 
-  // ✅ Cleaner blank check
-  const isDetailsBlank =
-    details == null ||
-    (Array.isArray(details) && details.length === 0) ||
-    (typeof details === "object" && Object.keys(details).length === 0);
+        // ✅ Cleaner blank check
+        const isDetailsBlank =
+          details == null ||
+          (Array.isArray(details) && details.length === 0) ||
+          (typeof details === "object" && Object.keys(details).length === 0);
 
-  // 🐞 DEBUG BLOCK — remove once verified
-  console.log("=== RESPONSE DEBUG ===");
-  console.log("raw response.response:", response.response);
-  console.log("resp (opdBillingPatientResponse):", resp);
-  console.log("visits:", visits);
-  console.log("visits[0]:", visits[0]);
-  console.log(
-    "visits[0].billingStatus:",
-    visits[0]?.billingStatus,
-    "| typeof:",
-    typeof visits[0]?.billingStatus,
-  );
-  console.log("details:", details);
-  console.log("--- FLAGS ---");
-  console.log("hasVisits:", hasVisits);
-  console.log("hasBillingStatusY:", hasBillingStatusY);
-  console.log("isDetailsBlank:", isDetailsBlank);
-  console.log(
-    "BRANCH 2 CONDITION (hasBillingStatusY && !isDetailsBlank):",
-    hasBillingStatusY && !isDetailsBlank,
-  );
-  console.log("=== END DEBUG ===");
-  debugger;
+        // 🐞 DEBUG BLOCK — remove once verified
+        console.log("=== RESPONSE DEBUG ===");
+        console.log("raw response.response:", response.response);
+        console.log("resp (opdBillingPatientResponse):", resp);
+        console.log("visits:", visits);
+        console.log("visits[0]:", visits[0]);
+        console.log(
+          "visits[0].billingStatus:",
+          visits[0]?.billingStatus,
+          "| typeof:",
+          typeof visits[0]?.billingStatus,
+        );
+        console.log("details:", details);
+        console.log("--- FLAGS ---");
+        console.log("hasVisits:", hasVisits);
+        console.log("hasBillingStatusY:", hasBillingStatusY);
+        console.log("isDetailsBlank:", isDetailsBlank);
+        console.log(
+          "BRANCH 2 CONDITION (hasBillingStatusY && !isDetailsBlank):",
+          hasBillingStatusY && !isDetailsBlank,
+        );
+        console.log("=== END DEBUG ===");
+        debugger;
 
-  if (hasVisits && isDetailsBlank) {
-    const visit = visits;
+        if (hasVisits && isDetailsBlank) {
+          const visit = visits;
 
-    Swal.fire({
-      title: "Success",
-      html: `
+          Swal.fire({
+            title: "Success",
+            html: `
         <p>Patient updated and appointment booked successfully.</p>
         <p>Proceed to the token slip page?</p>
       `,
-      icon: "success",
-      showCancelButton: true,
-      confirmButtonText: "Proceed",
-      cancelButtonText: "Close",
-      allowOutsideClick: false,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        navigate("/opd_payment_success", {
-          replace: true,
-          state: {
-            source: "followup-update",
-            billingType: "Consultation Services",
-            hasBillingData: false,
-            amount: 0,
-            patientId: patientResp?.id || patientDetailForm.id,
-            patientName:
-              patientResp?.patientName ||
-              `${patientDetailForm.patientFn || ""} ${patientDetailForm.patientLn || ""}`.trim(),
-            visits: visits.map((visit) => ({
-              visitId: visit.id,
-              tokenNo: visit.tokenNo,
-              doctorName: visit.doctorName,
-              patientName:
-                visit.patientName ||
-                patientResp?.patientName ||
-                `${patientDetailForm.patientFn || ""} ${patientDetailForm.patientLn || ""}`.trim(),
-              patientId: visit.patientId,
-            })),
-          },
-        });
-      } else if (result.dismiss === Swal.DismissReason.cancel) {
-        handleReset();
-      }
-    });
-  } else if (hasBillingStatusY && !isDetailsBlank) {
-    Swal.fire({
-      title: PATIENT_UPDATED_SUCCESS_TITLE,
-      html: `<p>Patient has been updated successfully.</p>
+            icon: "success",
+            showCancelButton: true,
+            confirmButtonText: "Proceed",
+            cancelButtonText: "Close",
+            allowOutsideClick: false,
+          }).then((result) => {
+            if (result.isConfirmed) {
+              navigate("/opd_payment_success", {
+                replace: true,
+                state: {
+                  source: "followup-update",
+                  billingType: "Consultation Services",
+                  hasBillingData: false,
+                  amount: 0,
+                  patientId: patientResp?.id || patientDetailForm.id,
+                  patientName:
+                    patientResp?.patientName ||
+                    `${patientDetailForm.patientFn || ""} ${patientDetailForm.patientLn || ""}`.trim(),
+                  visits: visits.map((visit) => ({
+                    visitId: visit.id,
+                    tokenNo: visit.tokenNo,
+                    doctorName: visit.doctorName,
+                    patientName:
+                      visit.patientName ||
+                      patientResp?.patientName ||
+                      `${patientDetailForm.patientFn || ""} ${patientDetailForm.patientLn || ""}`.trim(),
+                    patientId: visit.patientId,
+                  })),
+                },
+              });
+            } else if (result.dismiss === Swal.DismissReason.cancel) {
+              handleReset();
+            }
+          });
+        } else if (hasBillingStatusY && !isDetailsBlank) {
+          Swal.fire({
+            title: PATIENT_UPDATED_SUCCESS_TITLE,
+            html: `<p>Patient has been updated successfully.</p>
              <p>Redirecting to pending billing...</p>`,
-      icon: "success",
-      showConfirmButton: false,
-      timer: 1000,
-      allowOutsideClick: false,
-    }).then(() => {
-      navigate("/OPDBillingDetails", { replace: true });
-    });
-  } else if (resp) {
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1000,
+            allowOutsideClick: false,
+          }).then(() => {
+            navigate("/OPDBillingDetails", { replace: true });
+          });
+        } else if (resp) {
           Swal.fire({
             title: PATIENT_UPDATED_SUCCESS_TITLE,
             html: `<p>Patient has been updated successfully.</p>
@@ -2643,12 +2639,12 @@ const UpdatePatientRegistration = () => {
         prev.map((app, index) =>
           index === appointmentIndex
             ? {
-                ...app,
-                tokenNo,
-                tokenStartTime: formattedStartTime,
-                tokenEndTime: formattedEndTime,
-                selectedTimeSlot: `${formattedStartTime} - ${formattedEndTime}`,
-              }
+              ...app,
+              tokenNo,
+              tokenStartTime: formattedStartTime,
+              tokenEndTime: formattedEndTime,
+              selectedTimeSlot: `${formattedStartTime} - ${formattedEndTime}`,
+            }
             : app,
         ),
       );
@@ -2764,7 +2760,7 @@ const UpdatePatientRegistration = () => {
         });
         return;
       }
-        const params = new URLSearchParams({
+      const params = new URLSearchParams({
         deptId: targetAppointment.speciality,
         doctorId: targetAppointment.selDoctorId,
         appointmentDate: selectedDate,
@@ -2833,30 +2829,29 @@ const UpdatePatientRegistration = () => {
           <h6 class="fw-bold mb-2 text-primary">${sessionName} Session</h6>
           <div class="row row-cols-4 g-1" id="token-slots">
             ${tokens
-              .map((token) => {
-                // Format display times to remove seconds
-                const formatDisplayTime = (timeStr) => {
-                  if (!timeStr) return "";
-                  if (timeStr.includes(":")) {
-                    const parts = timeStr.split(":");
-                    if (parts.length >= 2) {
-                      return `${parts[0]}:${parts[1]}`; // HH:mm
-                    }
-                  }
-                  return timeStr;
-                };
+          .map((token) => {
+            // Format display times to remove seconds
+            const formatDisplayTime = (timeStr) => {
+              if (!timeStr) return "";
+              if (timeStr.includes(":")) {
+                const parts = timeStr.split(":");
+                if (parts.length >= 2) {
+                  return `${parts[0]}:${parts[1]}`; // HH:mm
+                }
+              }
+              return timeStr;
+            };
 
-                const displayStart = formatDisplayTime(token.startTime);
-                const displayEnd = formatDisplayTime(token.endTime);
+            const displayStart = formatDisplayTime(token.startTime);
+            const displayEnd = formatDisplayTime(token.endTime);
 
-                return `
+            return `
                 <div class="col">
                   <button type="button" 
-                          class="btn ${
-                            token.available
-                              ? "btn-outline-success"
-                              : "btn-outline-secondary disabled"
-                          } w-100 d-flex flex-column align-items-center justify-content-center p-1" 
+                          class="btn ${token.available
+                ? "btn-outline-success"
+                : "btn-outline-secondary disabled"
+              } w-100 d-flex flex-column align-items-center justify-content-center p-1" 
                           style="height: 65px; font-size: 0.75rem;"
                           data-token-id="${token.tokenNo || ""}"
                           data-token-starttime="${token.startTime || ""}"
@@ -2864,16 +2859,15 @@ const UpdatePatientRegistration = () => {
                           ${!token.available ? "disabled" : ""}>
                     <span class="fw-bold">${displayStart}</span>
                     <span>${displayEnd}</span>
-                    ${
-                      !token.available
-                        ? '<span class="badge bg-danger mt-0" style="font-size: 0.6rem;">Booked</span>'
-                        : ""
-                    }
+                    ${!token.available
+                ? '<span class="badge bg-danger mt-0" style="font-size: 0.6rem;">Booked</span>'
+                : ""
+              }
                   </button>
                 </div>
               `;
-              })
-              .join("")}
+          })
+          .join("")}
           </div>
         </div>
       </div>
@@ -3058,1196 +3052,1130 @@ const UpdatePatientRegistration = () => {
     }
 
     return (
-      <div className="body d-flex py-3">
-        <div className="container-fluid">
-          <div className="row align-items-center">
-            <div className="border-0 mb-4">
-              <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-                <div className="d-flex align-items-center w-100">
-                  <h3 className="fw-bold mb-0">
-                    Update Patient Registration and Followup Appointment
-                  </h3>
+      <div className="content-wrapper">
+        <div className="card">
 
-                  <button
-                    className="btn btn-secondary ms-auto me-3"
-                    type="button"
-                    onClick={handleBackToSearch}
-                  >
-                    <i className="icofont-arrow-left me-1"></i> Back to Search
-                  </button>
-                </div>
-              </div>
+          <div className="card-header">
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-back" title="Back to Search" onClick={handleBackToSearch}><i class="icofont-arrow-left"></i></button>
+              <h4 class="card-title p-1 mb-0 ps-0">Update Patient Registration and Followup Appointment</h4>
             </div>
           </div>
 
-          {/* ABHA Integration Section - Add this after Personal Details and before Patient Address */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow">
-                <div className="card-header py-3 border-bottom-1">
-                  <h6 className="mb-0 fw-bold">ABHA Health ID Integration</h6>
-                </div>
+          <div className="card-body">
 
-                <div className="card-body">
-                  <div className="row">
-                    {/* Existing ABHA - Verify Section */}
-                    <div className="col-md-6 border-end">
-                      <div className="form-check mb-3">
-                        <input
-                          type="radio"
-                          name="abhaMode"
-                          checked={abhaMode === "existing"}
-                          onChange={() => setAbhaMode("existing")}
-                        />
-                        <label className="form-check-label fw-bold">
-                          I have ABHA
-                        </label>
-                      </div>
+            {/* ABHA Integration Section - Add this after Personal Details and before Patient Address */}
 
-                      <p className="text-muted small mb-3">
-                        Verify an existing ABHA Health ID. You can verify using
-                        Mobile Number, Aadhaar Number, ABHA Number, or ABHA
-                        Address.
-                      </p>
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <h4>ABHA Health ID Integration</h4>
+              </div>
 
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => setShowAbhaVerificationModal(true)}
-                        disabled={abhaMode !== "existing"}
-                      >
-                        <i className="bi bi-check-circle me-2"></i>
-                        Verify ABHA
-                      </button>
-
-                      {abhaData.verified && (
-                        <div className="alert alert-success mt-3">
-                          <h6>✓ Verified Successfully</h6>
-                          {abhaData.consentName && (
-                            <div>
-                              <strong>Name:</strong> {abhaData.consentName}
-                            </div>
-                          )}
-                          <div>
-                            <strong>ABHA Number:</strong> {abhaData.abhaNumber}
-                          </div>
-                          {abhaData.abhaAddress && (
-                            <div>
-                              <strong>ABHA Address:</strong>{" "}
-                              {abhaData.abhaAddress}
-                            </div>
-                          )}
-                          <button
-                            className="btn btn-outline-primary btn-sm mt-2"
-                            type="button"
-                            onClick={useAbhaData}
-                          >
-                            <i className="bi bi-arrow-right me-1"></i>
-                            Use Details
-                          </button>
-                        </div>
-                      )}
+              <div className="card-body">
+                <div className="d-flex gap-5">
+                  {/* Existing ABHA - Verify Section */}
+                  <div className="">
+                    <div className="form-check ps-0 mb-1">
+                      <input
+                        type="radio"
+                        name="abhaMode"
+                        checked={abhaMode === "existing"}
+                        onChange={() => setAbhaMode("existing")}
+                        id="haveABHA"
+                      />
+                      <label htmlFor="haveABHA" className="form-check-label fw-semibold">I have ABHA</label>
                     </div>
 
-                    {/* Create New ABHA */}
-                    <div className="col-md-6">
-                      <div className="form-check mb-3">
-                        <input
-                          type="radio"
-                          name="abhaMode"
-                          checked={abhaMode === "new"}
-                          onChange={() => setAbhaMode("new")}
-                        />
-                        <label className="form-check-label fw-bold">
-                          Create New ABHA
-                        </label>
-                      </div>
+                    <p className="text-muted mb-3" style={{ fontSize: "12px" }}>
+                      Verify an existing ABHA Health ID. You can verify using
+                      Mobile Number, Aadhaar Number, ABHA Number, or ABHA
+                      Address.
+                    </p>
 
-                      <p className="text-muted small mb-3">
-                        Create a new ABHA Health ID for the patient. This will
-                        link their Aadhaar to create a unique health identifier.
-                      </p>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => setShowAbhaVerificationModal(true)}
+                      disabled={abhaMode !== "existing"}
+                    >
+                      <i className="bi bi-check-circle me-2"></i>
+                      Verify ABHA
+                    </button>
 
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => setShowAbhaCreationModal(true)}
-                        disabled={abhaMode !== "new"}
-                      >
-                        <i className="bi bi-plus-circle me-2"></i>
-                        Create New ABHA
-                      </button>
-
-                      {abhaData.verified && abhaMode === "new" && (
-                        <div className="alert alert-success mt-3">
-                          <h6>✓ ABHA Created Successfully</h6>
+                    {abhaData.verified && (
+                      <div className="alert alert-success mt-3">
+                        <h6>✓ Verified Successfully</h6>
+                        {abhaData.consentName && (
                           <div>
-                            <strong>ABHA Number:</strong> {abhaData.abhaNumber}
+                            <strong>Name:</strong> {abhaData.consentName}
                           </div>
+                        )}
+                        <div>
+                          <strong>ABHA Number:</strong> {abhaData.abhaNumber}
+                        </div>
+                        {abhaData.abhaAddress && (
                           <div>
                             <strong>ABHA Address:</strong>{" "}
                             {abhaData.abhaAddress}
                           </div>
-                        </div>
-                      )}
+                        )}
+                        <button
+                          className="btn btn-outline-primary btn-sm mt-2"
+                          type="button"
+                          onClick={useAbhaData}
+                        >
+                          <i className="bi bi-arrow-right me-1"></i>
+                          Use Details
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="border-end"></div>
+
+                  {/* Create New ABHA */}
+                  <div className="">
+                    <div className="form-check ps-0 mb-1">
+                      <input
+                        type="radio"
+                        name="abhaMode"
+                        checked={abhaMode === "new"}
+                        onChange={() => setAbhaMode("new")}
+                        id="newABHA"
+                      />
+                      <label htmlFor="newABHA" className="form-check-label fw-semibold">Create New ABHA</label>
                     </div>
+                    <p className="text-muted mb-3" style={{ fontSize: "12px" }}>
+                      Create a new ABHA Health ID for the patient. This will
+                      link their Aadhaar to create a unique health identifier.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => setShowAbhaCreationModal(true)}
+                      disabled={abhaMode !== "new"}
+                    >
+                      <i className="bi bi-plus-circle me-2"></i>
+                      Create New ABHA
+                    </button>
+
+                    {abhaData.verified && abhaMode === "new" && (
+                      <div className="alert alert-success mt-3">
+                        <h6>✓ ABHA Created Successfully</h6>
+                        <div>
+                          <strong>ABHA Number:</strong> {abhaData.abhaNumber}
+                        </div>
+                        <div>
+                          <strong>ABHA Address:</strong>{" "}
+                          {abhaData.abhaAddress}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* ABHA Verification Modal */}
-          <ABHAVerificationModal
-            show={showAbhaVerificationModal}
-            onClose={() => setShowAbhaVerificationModal(false)}
-            onSuccess={handleAbhaVerificationSuccess}
-            patientData={{
-              firstName: patientDetailForm.patientFn,
-              lastName: patientDetailForm.patientLn,
-              mobileNo: patientDetailForm.patientMobileNumber,
-              aadhaarNo: abhaData.aadhaarNo,
-              email: patientDetailForm.patientEmailId,
-              patientAbhaId:
-                patientDetailForm.abhaNumber ||
-                patientDetailForm.patientAbhaId ||
-                "",
-            }}
-            genderData={genderData}
-            stateData={stateData}
-            districtData={districtData}
-          />
 
-          {/* ABHA Creation Modal */}
-          <ABHACreationModal
-            show={showAbhaCreationModal}
-            onClose={() => setShowAbhaCreationModal(false)}
-            onSuccess={handleAbhaCreationSuccess}
-            patientData={{
-              firstName: patientDetailForm.patientFn,
-              lastName: patientDetailForm.patientLn,
-              mobileNo: patientDetailForm.patientMobileNumber,
-              email: patientDetailForm.patientEmailId,
-            }}
-            genderData={genderData}
-            stateData={stateData}
-            districtData={districtData}
-          />
+            {/* ABHA Verification Modal */}
+            <ABHAVerificationModal
+              show={showAbhaVerificationModal}
+              onClose={() => setShowAbhaVerificationModal(false)}
+              onSuccess={handleAbhaVerificationSuccess}
+              patientData={{
+                firstName: patientDetailForm.patientFn,
+                lastName: patientDetailForm.patientLn,
+                mobileNo: patientDetailForm.patientMobileNumber,
+                aadhaarNo: abhaData.aadhaarNo,
+                email: patientDetailForm.patientEmailId,
+                patientAbhaId:
+                  patientDetailForm.abhaNumber ||
+                  patientDetailForm.patientAbhaId ||
+                  "",
+              }}
+              genderData={genderData}
+              stateData={stateData}
+              districtData={districtData}
+            />
 
-          {/* Patient Personal Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Personal Details</h6>
-                </div>
-                <div className="card-body">
-                  <form>
-                    <div className="row g-3">
-                      <div className="col-md-9">
-                        <div className="row g-3">
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              First Name <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              name="patientFn"
-                              onChange={handleChange}
-                              className="form-control"
-                              placeholder="Enter First Name"
-                              required
-                              value={patientDetailForm.patientFn || ""}
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Middle Name</label>
-                            <input
-                              type="text"
-                              name="patientMn"
-                              onChange={handleChange}
-                              className="form-control"
-                              placeholder="Enter Middle Name"
-                              value={patientDetailForm.patientMn || ""}
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Last Name</label>
-                            <input
-                              type="text"
-                              name="patientLn"
-                              onChange={handleChange}
-                              className="form-control"
-                              placeholder="Enter Last Name"
-                              value={patientDetailForm.patientLn || ""}
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Mobile No.</label>
-                            <input
-                              type="text"
-                              name="patientMobileNumber"
-                              className="form-control"
-                              placeholder="Enter Mobile Number"
-                              value={
-                                patientDetailForm.patientMobileNumber || ""
-                              }
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label" htmlFor="gender">
-                              Gender <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className="form-select"
-                              name="patientGender"
-                              value={patientDetailForm.patientGender?.id || ""}
-                              onChange={(e) => {
-                                const selectedGender = genderData.find(
-                                  (g) => g.id === Number(e.target.value),
-                                );
-                                handleChange({
-                                  target: {
-                                    name: "patientGender",
-                                    value: selectedGender,
-                                  },
-                                });
-                              }}
-                            >
-                              <option value="">Select</option>
-                              {genderData.map((gender) => (
-                                <option key={gender.id} value={gender.id}>
-                                  {gender.genderName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.patientGender && (
-                              <div className="invalid-feedback">
-                                {errors.patientGender}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label" htmlFor="relation">
-                              Relation <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className="form-select"
-                              name="patientRelation"
-                              value={
-                                patientDetailForm.patientRelation?.id || ""
-                              }
-                              onChange={(e) => {
-                                const selectedRelation = relationData.find(
-                                  (r) => r.id === Number(e.target.value),
-                                );
-                                handleChange({
-                                  target: {
-                                    name: "patientRelation",
-                                    value: selectedRelation,
-                                  },
-                                });
-                              }}
-                            >
-                              <option value="">Select</option>
-                              {relationData.map((relation) => (
-                                <option key={relation.id} value={relation.id}>
-                                  {relation.relationName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.patientRelation && (
-                              <div className="invalid-feedback">
-                                {errors.patientRelation}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label" htmlFor="dob">
-                              DOB <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="date"
-                              id="dob"
-                              name="dob"
-                              className={`form-control ${
-                                errors.patientDob ? "is-invalid" : ""
-                              }`}
-                              value={patientDetailForm.patientDob}
-                              max={new Date().toISOString().split("T")[0]}
-                              onChange={handleChange}
-                              placeholder="Select Date of Birth"
-                            />
-                            {errors.patientDob && (
-                              <div className="invalid-feedback">
-                                {errors.patientDob}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Age</label>
-                            <input
-                              type="text"
-                              id="age"
-                              name="age"
-                              className={`form-control ${
-                                errors.age ? "is-invalid" : ""
-                              }`}
-                              value={patientDetailForm.patientAge || ""}
-                              onChange={handleChange}
-                              placeholder="Enter Age"
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Email </label>
-                            <input
-                              type="email"
-                              className={`form-control ${
-                                errors.patientEmailId ? "is-invalid" : ""
-                              }`}
-                              placeholder="Enter Email Address"
-                              name="patientEmailId"
-                              value={patientDetailForm.patientEmailId || ""}
-                              onChange={handleChange}
-                              required
-                            />
-                            {errors.patientEmailId && (
-                              <div className="invalid-feedback">
-                                {errors.patientEmailId}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label" htmlFor="abhaNumber">
-                              ABHA Number
-                            </label>
-                            <input
-                              type="text"
-                              id="abhaNumber"
-                              name="abhaNumber"
-                              className="form-control"
-                              value={
-                                patientDetailForm.abhaNumber ||
-                                patientDetailForm.patientAbhaId ||
-                                ""
-                              }
-                              readOnly
-                              placeholder="Not linked"
-                              style={{ backgroundColor: "#f8f9fa" }}
-                            />
-                            <small className="text-muted">
-                              ABHA number will be auto-filled after verification
-                              or creation
-                            </small>
-                          </div>
-                        </div>
-                      </div>
+            {/* ABHA Creation Modal */}
+            <ABHACreationModal
+              show={showAbhaCreationModal}
+              onClose={() => setShowAbhaCreationModal(false)}
+              onSuccess={handleAbhaCreationSuccess}
+              patientData={{
+                firstName: patientDetailForm.patientFn,
+                lastName: patientDetailForm.patientLn,
+                mobileNo: patientDetailForm.patientMobileNumber,
+                email: patientDetailForm.patientEmailId,
+              }}
+              genderData={genderData}
+              stateData={stateData}
+              districtData={districtData}
+            />
 
-                      <div className="col-md-3">
-                        <div className="text-center">
-                          <div className="card p-3 shadow">
-                            {isCameraOn ? (
-                              <video
-                                ref={videoRef}
-                                autoPlay
-                                className="d-block mx-auto"
-                                style={{ width: "100%", height: "150px" }}
-                              ></video>
-                            ) : (
-                              <img
-                                src={image || placeholderImage}
-                                alt="Profile"
-                                className="img-fluid border"
-                                style={{ width: "100%", height: "150px" }}
-                              />
-                            )}
-                            <canvas
-                              ref={canvasRef}
-                              width="300"
-                              height="150"
-                              style={{ display: "none" }}
-                            ></canvas>
-                            <div className="mt-2">
-                              <button
-                                type="button"
-                                className="btn btn-outline-primary me-2 mb-2"
-                                onClick={() =>
-                                  profilePhotoInputRef.current?.click()
-                                }
-                              >
-                                Upload Photo
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-primary me-2 mb-2"
-                                onClick={startCamera}
-                                disabled={isCameraOn}
-                              >
-                                Start Camera
-                              </button>
-                              {isCameraOn && (
-                                <button
-                                  type="button"
-                                  className="btn btn-success me-2 mb-2"
-                                  onClick={capturePhoto}
-                                >
-                                  Take Photo
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                className="btn btn-danger mb-2"
-                                onClick={clearPhoto}
-                              >
-                                Clear Photo
-                              </button>
-                            </div>
-                            <input
-                              ref={profilePhotoInputRef}
-                              type="file"
-                              accept="image/*"
-                              className="d-none"
-                              onChange={handlePhotoFileChange}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                </div>
+            {/* Patient Personal Details */}
+
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <h4>Personal Details</h4>
               </div>
-            </div>
-          </div>
-
-          {/* Patient address */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Patient Address</h6>
-                </div>
-                <div className="card-body">
-                  <form>
-                    <div className="row g-3">
-                      <div className="col-md-4">
-                        <label className="form-label">Address 1</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={patientDetailForm.patientAddress1 || ""}
-                          name="patientAddress1"
-                          placeholder="Enter Address 1"
-                          onChange={handleChange}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Address 2</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter Address 2"
-                          name="patientAddress2"
-                          value={patientDetailForm.patientAddress2 || ""}
-                          onChange={handleChange}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Country</label>
-                        <select
-                          className="form-select"
-                          name="patientCountry"
-                          value={patientDetailForm.patientCountry?.id || ""}
-                          onChange={(e) => {
-                            const selected = countryData.find(
-                              (c) => c.id === Number(e.target.value),
-                            );
-                            handleAddChange({
-                              target: {
-                                name: "patientCountry",
-                                value: selected,
-                              },
-                            });
-                            fetchStates(selected.id);
-                          }}
-                        >
-                          <option value="">Select Country</option>
-                          {countryData.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.countryName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">State</label>
-                        <select
-                          className="form-select"
-                          name="patientState"
-                          value={
-                            patientDetailForm.patientState
-                              ? patientDetailForm.patientState.id
-                              : ""
-                          }
-                          onChange={(e) => {
-                            const selectedState = stateData.find(
-                              (state) =>
-                                state.id === parseInt(e.target.value, 10),
-                            );
-                            handleAddChange({
-                              target: {
-                                name: "patientState",
-                                value: selectedState,
-                              },
-                            });
-                            fetchDistrict(selectedState.id);
-                          }}
-                        >
-                          <option value="">Select State</option>
-                          {stateData.map((state) => (
-                            <option key={state.id} value={state.id}>
-                              {state.stateName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">District</label>
-                        <select
-                          className="form-select"
-                          name="patientDistrict"
-                          value={
-                            patientDetailForm.patientDistrict
-                              ? patientDetailForm.patientDistrict.id
-                              : ""
-                          }
-                          onChange={(e) => {
-                            const selectedDistrictId = parseInt(
-                              e.target.value,
-                              10,
-                            );
-                            const selectedDistrict = districtData.find(
-                              (district) => district.id === selectedDistrictId,
-                            );
-                            handleAddChange({
-                              target: {
-                                name: "patientDistrict",
-                                value: selectedDistrict,
-                              },
-                            });
-                          }}
-                        >
-                          <option value="">Select District</option>
-                          {districtData.map((district) => (
-                            <option key={district.id} value={district.id}>
-                              {district.districtName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">City</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          name="patientCity"
-                          value={patientDetailForm.patientCity}
-                          onChange={handleChange}
-                          placeholder="Enter City"
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Pin Code</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter Pin Code"
-                          name="patientPincode"
-                          onChange={handleChange}
-                          value={patientDetailForm.patientPincode || ""}
-                        />
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* NOK Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
-                  <h6 className="mb-0 fw-bold">NOK Details</h6>
-                </div>
-                <div className="card-body">
-                  <form>
-                    <div className="row g-3">
-                      <div className="col-md-4">
-                        <label className="form-label">First Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="nokFn"
-                          value={patientDetailForm.nokFn || ""}
-                          placeholder="Enter First Name"
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Middle Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="nokMn"
-                          placeholder="Enter Middle Name"
-                          value={patientDetailForm.nokMn || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Last Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="nokLn"
-                          placeholder="Enter Last Name"
-                          value={patientDetailForm.nokLn || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Email</label>
-                        <input
-                          type="email"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="nokEmail"
-                          placeholder="Enter Email"
-                          value={patientDetailForm.nokEmail || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Mobile No.</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="nokMobileNumber"
-                          placeholder="Enter Mobile Number"
-                          value={patientDetailForm.nokMobileNumber || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Address 1</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="nokAddress1"
-                          placeholder="Enter Address 1"
-                          value={patientDetailForm.nokAddress1 || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Address 2</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          onChange={handleChange}
-                          name="nokAddress2"
-                          placeholder="Enter Address 2"
-                          value={patientDetailForm.nokAddress2 || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Country</label>
-                        <select
-                          className="form-select"
-                          name="patientCountry"
-                          value={patientDetailForm.patientCountry?.id || ""}
-                          onChange={(e) => {
-                            const selected = countryData.find(
-                              (c) => c.id === Number(e.target.value),
-                            );
-                            handleAddChange({
-                              target: {
-                                name: "patientCountry",
-                                value: selected,
-                              },
-                            });
-                            fetchStates(selected.id);
-                          }}
-                        >
-                          <option value="">Select Country</option>
-                          {countryData.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.countryName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">State</label>
-                        <select
-                          className="form-select"
-                          name="nokState"
-                          value={
-                            patientDetailForm.nokState
-                              ? patientDetailForm.nokState.id
-                              : ""
-                          }
-                          onChange={(e) => {
-                            const selectedStateId = parseInt(
-                              e.target.value,
-                              10,
-                            );
-                            const selectedState = nokStateData.find(
-                              (state) => state.id === selectedStateId,
-                            );
-                            handleAddChange({
-                              target: {
-                                name: "nokState",
-                                value: selectedState,
-                              },
-                            });
-                            fetchNokDistrict(selectedStateId); // fetch districts using selected state ID
-                          }}
-                        >
-                          <option value="">Select State</option>
-                          {nokStateData.map((state) => (
-                            <option key={state.id} value={state.id}>
-                              {state.stateName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="col-md-4">
-                        <label className="form-label">District</label>
-                        <select
-                          className="form-select"
-                          name="nokDistrict"
-                          value={
-                            patientDetailForm.nokDistrict
-                              ? patientDetailForm.nokDistrict.id
-                              : ""
-                          }
-                          onChange={(e) => {
-                            const selectedDistrictId = parseInt(
-                              e.target.value,
-                              10,
-                            );
-                            const selectedDistrict = nokDistrictData.find(
-                              (district) => district.id === selectedDistrictId,
-                            );
-                            handleAddChange({
-                              target: {
-                                name: "nokDistrict",
-                                value: selectedDistrict,
-                              },
-                            });
-                          }}
-                        >
-                          <option value="">Select District</option>
-                          {nokDistrictData.map((district) => (
-                            <option key={district.id} value={district.id}>
-                              {district.districtName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="col-md-4">
-                        <label className="form-label">City</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter City"
-                          onChange={handleChange}
-                          name="nokCity"
-                          value={patientDetailForm.nokCity || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Pin Code</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter Pin Code"
-                          onChange={handleChange}
-                          name="nokPincode"
-                          value={patientDetailForm.nokPincode || ""}
-                        />
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Emergency Contact Details Section */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Emergency Contact Details</h6>
-                </div>
-                <div className="card-body">
-                  <form>
-                    <div className="row g-3">
-                      <div className="col-md-4">
-                        <label className="form-label">First Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter First Name"
-                          onChange={handleChange}
-                          name="emerFn"
-                          value={patientDetailForm.emerFn || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Last Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter Last Name"
-                          onChange={handleChange}
-                          name="emerLn"
-                          value={patientDetailForm.emerLn || ""}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label">Mobile No.</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter Mobile Number"
-                          onChange={handleChange}
-                          name="emerMobile"
-                          value={patientDetailForm.emerMobile || ""}
-                        />
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Vital Details Section */}
-          {!preConsultationFlag && (
-            <div className="row mb-3">
-              <div className="col-sm-12">
-                <div className="card shadow mb-3">
-                  <div className="card-header py-3   border-bottom-1">
-                    <h6 className="mb-0 fw-bold">Vital Details</h6>
-                  </div>
-                  <div className="card-body">
-                    <form className="vital">
-                      <div className="row g-3 align-items-center">
-                        {/* Patient Height */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Patient Height<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className={`form-control ${
-                              errors.height ? "is-invalid" : ""
-                            }`}
-                            placeholder="Height"
-                            name="height"
-                            value={patientDetailForm.height}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">cm</span>
-                          {errors.height && (
-                            <div className="invalid-feedback d-block">
-                              {errors.height}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Weight */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Weight<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.weight ? "is-invalid" : ""
-                            }`}
-                            placeholder="Weight"
-                            name="weight"
-                            value={patientDetailForm.weight}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">kg</span>
-                          {errors.weight && (
-                            <div className="invalid-feedback d-block">
-                              {errors.weight}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Temperature */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Temperature<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.temperature ? "is-invalid" : ""
-                            }`}
-                            placeholder="Temperature"
-                            name="temperature"
-                            value={patientDetailForm.temperature}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">°F</span>
-                          {errors.temperature && (
-                            <div className="invalid-feedback d-block">
-                              {errors.temperature}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* BP (Systolic / Diastolic) */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            BP<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.systolicBP ? "is-invalid" : ""
-                            }`}
-                            placeholder="Systolic"
-                            name="systolicBP"
-                            value={patientDetailForm.systolicBP}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">/</span>
-                          {errors.systolicBP && (
-                            <div className="invalid-feedback d-block">
-                              {errors.systolicBP}
-                            </div>
-                          )}
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.diastolicBP ? "is-invalid" : ""
-                            }`}
-                            placeholder="Diastolic"
-                            name="diastolicBP"
-                            value={patientDetailForm.diastolicBP}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">mmHg</span>
-                          {errors.diastolicBP && (
-                            <div className="invalid-feedback d-block">
-                              {errors.diastolicBP}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Pulse */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Pulse<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.pulse ? "is-invalid" : ""
-                            }`}
-                            placeholder="Pulse"
-                            name="pulse"
-                            value={patientDetailForm.pulse}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">/min</span>
-                          {errors.pulse && (
-                            <div className="invalid-feedback d-block">
-                              {errors.pulse}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* BMI */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">BMI</label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.bmi ? "is-invalid" : ""
-                            }`}
-                            placeholder="BMI"
-                            name="bmi"
-                            value={patientDetailForm.bmi}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">kg/m²</span>
-                          {errors.bmi && (
-                            <div className="invalid-feedback d-block">
-                              {errors.bmi}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* RR */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">RR</label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.rr ? "is-invalid" : ""
-                            }`}
-                            placeholder="RR"
-                            name="rr"
-                            value={patientDetailForm.rr}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">/min</span>
-                          {errors.rr && (
-                            <div className="invalid-feedback d-block">
-                              {errors.rr}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* SpO2 */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">SpO2</label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.spo2 ? "is-invalid" : ""
-                            }`}
-                            placeholder="SpO2"
-                            name="spo2"
-                            value={patientDetailForm.spo2}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">%</span>
-                          {errors.height && (
-                            <div className="invalid-feedback d-block">
-                              {errors.spo2}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Update Options Section - Moved under Vital Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
-                  <h6 className="mb-0 fw-bold">Update Options</h6>
-                </div>
-                <div className="card-body">
+              <div className="card-body">
+                <form>
                   <div className="row g-3">
-                    <div className="col-md-12">
-                      <div className="form-check form-check-inline">
-                        <input
-                          className="form-check-input"
-                          type="radio"
-                          name="appointmentType"
-                          id="updateInfo"
-                          value="updateInfo"
-                          onChange={handleRadioChange}
-                          checked={!appointmentFlag}
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="updateInfo"
-                        >
-                          Update Information Only
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline">
-                        <input
-                          className="form-check-input"
-                          type="radio"
-                          name="appointmentType"
-                          id="appointment"
-                          value="appointment"
-                          onChange={handleRadioChange}
-                          checked={appointmentFlag}
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="appointment"
-                        >
-                          Proceed For Appointment
-                        </label>
+                    <div className="col-md-9">
+                      <div className="row g-3">
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            First Name <span className="text-danger">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            name="patientFn"
+                            onChange={handleChange}
+                            className="form-control"
+                            placeholder="Enter First Name"
+                            required
+                            value={patientDetailForm.patientFn || ""}
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Middle Name</label>
+                          <input
+                            type="text"
+                            name="patientMn"
+                            onChange={handleChange}
+                            className="form-control"
+                            placeholder="Enter Middle Name"
+                            value={patientDetailForm.patientMn || ""}
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Last Name</label>
+                          <input
+                            type="text"
+                            name="patientLn"
+                            onChange={handleChange}
+                            className="form-control"
+                            placeholder="Enter Last Name"
+                            value={patientDetailForm.patientLn || ""}
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Mobile No.</label>
+                          <input
+                            type="text"
+                            name="patientMobileNumber"
+                            className="form-control"
+                            placeholder="Enter Mobile Number"
+                            value={
+                              patientDetailForm.patientMobileNumber || ""
+                            }
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label" htmlFor="gender">
+                            Gender <span className="text-danger">*</span>
+                          </label>
+                          <select
+                            className="form-select"
+                            name="patientGender"
+                            value={patientDetailForm.patientGender?.id || ""}
+                            onChange={(e) => {
+                              const selectedGender = genderData.find(
+                                (g) => g.id === Number(e.target.value),
+                              );
+                              handleChange({
+                                target: {
+                                  name: "patientGender",
+                                  value: selectedGender,
+                                },
+                              });
+                            }}
+                          >
+                            <option value="">Select</option>
+                            {genderData.map((gender) => (
+                              <option key={gender.id} value={gender.id}>
+                                {gender.genderName}
+                              </option>
+                            ))}
+                          </select>
+                          {errors.patientGender && (
+                            <div className="invalid-feedback">
+                              {errors.patientGender}
+                            </div>
+                          )}
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label" htmlFor="relation">
+                            Relation <span className="text-danger">*</span>
+                          </label>
+                          <select
+                            className="form-select"
+                            name="patientRelation"
+                            value={
+                              patientDetailForm.patientRelation?.id || ""
+                            }
+                            onChange={(e) => {
+                              const selectedRelation = relationData.find(
+                                (r) => r.id === Number(e.target.value),
+                              );
+                              handleChange({
+                                target: {
+                                  name: "patientRelation",
+                                  value: selectedRelation,
+                                },
+                              });
+                            }}
+                          >
+                            <option value="">Select</option>
+                            {relationData.map((relation) => (
+                              <option key={relation.id} value={relation.id}>
+                                {relation.relationName}
+                              </option>
+                            ))}
+                          </select>
+                          {errors.patientRelation && (
+                            <div className="invalid-feedback">
+                              {errors.patientRelation}
+                            </div>
+                          )}
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label" htmlFor="dob">
+                            DOB <span className="text-danger">*</span>
+                          </label>
+                          <input
+                            type="date"
+                            id="dob"
+                            name="dob"
+                            className={`form-control ${errors.patientDob ? "is-invalid" : ""
+                              }`}
+                            value={patientDetailForm.patientDob}
+                            max={new Date().toISOString().split("T")[0]}
+                            onChange={handleChange}
+                            placeholder="Select Date of Birth"
+                          />
+                          {errors.patientDob && (
+                            <div className="invalid-feedback">
+                              {errors.patientDob}
+                            </div>
+                          )}
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Age</label>
+                          <input
+                            type="text"
+                            id="age"
+                            name="age"
+                            className={`form-control ${errors.age ? "is-invalid" : ""
+                              }`}
+                            value={patientDetailForm.patientAge || ""}
+                            onChange={handleChange}
+                            placeholder="Enter Age"
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Email </label>
+                          <input
+                            type="email"
+                            className={`form-control ${errors.patientEmailId ? "is-invalid" : ""
+                              }`}
+                            placeholder="Enter Email Address"
+                            name="patientEmailId"
+                            value={patientDetailForm.patientEmailId || ""}
+                            onChange={handleChange}
+                            required
+                          />
+                          {errors.patientEmailId && (
+                            <div className="invalid-feedback">
+                              {errors.patientEmailId}
+                            </div>
+                          )}
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label" htmlFor="abhaNumber">
+                            ABHA Number
+                          </label>
+                          <input
+                            type="text"
+                            id="abhaNumber"
+                            name="abhaNumber"
+                            className="form-control"
+                            value={
+                              patientDetailForm.abhaNumber ||
+                              patientDetailForm.patientAbhaId ||
+                              ""
+                            }
+                            readOnly
+                            placeholder="Not linked"
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                          <small className="text-muted">
+                            ABHA number will be auto-filled after verification
+                            or creation
+                          </small>
+                        </div>
                       </div>
                     </div>
+
+                    <div className="col-md-3">
+                      <div className="text-center">
+                        <div className="card p-3">
+                          {isCameraOn ? (
+                            <video
+                              ref={videoRef}
+                              autoPlay
+                              className="d-block mx-auto"
+                              style={{ width: "100%", height: "150px" }}
+                            ></video>
+                          ) : (
+                            <img
+                              src={image || placeholderImage}
+                              alt="Profile"
+                              className="img-fluid border"
+                              style={{ width: "100%", height: "150px" }}
+                            />
+                          )}
+                          <canvas
+                            ref={canvasRef}
+                            width="300"
+                            height="150"
+                            style={{ display: "none" }}
+                          ></canvas>
+                          <div className="mt-2">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary me-2 mb-2"
+                              onClick={() =>
+                                profilePhotoInputRef.current?.click()
+                              }
+                            >
+                              Upload Photo
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-primary me-2 mb-2"
+                              onClick={startCamera}
+                              disabled={isCameraOn}
+                            >
+                              Start Camera
+                            </button>
+                            {isCameraOn && (
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-success me-2 mb-2"
+                                onClick={capturePhoto}
+                              >
+                                Take Photo
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-danger"
+                              onClick={clearPhoto}
+                            >
+                              Clear Photo
+                            </button>
+                          </div>
+                          <input
+                            ref={profilePhotoInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="d-none"
+                            onChange={handlePhotoFileChange}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+
+            {/* Patient address */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <h4>Patient Address</h4>
+              </div>
+              <div className="card-body">
+                <form>
+                  <div className="row g-3 mb-2">
+                    <div className="col-md-3">
+                      <label className="form-label">Address 1</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={patientDetailForm.patientAddress1 || ""}
+                        name="patientAddress1"
+                        placeholder="Enter Address 1"
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Address 2</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Address 2"
+                        name="patientAddress2"
+                        value={patientDetailForm.patientAddress2 || ""}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Country</label>
+                      <select
+                        className="form-select"
+                        name="patientCountry"
+                        value={patientDetailForm.patientCountry?.id || ""}
+                        onChange={(e) => {
+                          const selected = countryData.find(
+                            (c) => c.id === Number(e.target.value),
+                          );
+                          handleAddChange({
+                            target: {
+                              name: "patientCountry",
+                              value: selected,
+                            },
+                          });
+                          fetchStates(selected.id);
+                        }}
+                      >
+                        <option value="">Select Country</option>
+                        {countryData.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.countryName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">State</label>
+                      <select
+                        className="form-select"
+                        name="patientState"
+                        value={
+                          patientDetailForm.patientState
+                            ? patientDetailForm.patientState.id
+                            : ""
+                        }
+                        onChange={(e) => {
+                          const selectedState = stateData.find(
+                            (state) =>
+                              state.id === parseInt(e.target.value, 10),
+                          );
+                          handleAddChange({
+                            target: {
+                              name: "patientState",
+                              value: selectedState,
+                            },
+                          });
+                          fetchDistrict(selectedState.id);
+                        }}
+                      >
+                        <option value="">Select State</option>
+                        {stateData.map((state) => (
+                          <option key={state.id} value={state.id}>
+                            {state.stateName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">District</label>
+                      <select
+                        className="form-select"
+                        name="patientDistrict"
+                        value={
+                          patientDetailForm.patientDistrict
+                            ? patientDetailForm.patientDistrict.id
+                            : ""
+                        }
+                        onChange={(e) => {
+                          const selectedDistrictId = parseInt(
+                            e.target.value,
+                            10,
+                          );
+                          const selectedDistrict = districtData.find(
+                            (district) => district.id === selectedDistrictId,
+                          );
+                          handleAddChange({
+                            target: {
+                              name: "patientDistrict",
+                              value: selectedDistrict,
+                            },
+                          });
+                        }}
+                      >
+                        <option value="">Select District</option>
+                        {districtData.map((district) => (
+                          <option key={district.id} value={district.id}>
+                            {district.districtName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">City</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        name="patientCity"
+                        value={patientDetailForm.patientCity}
+                        onChange={handleChange}
+                        placeholder="Enter City"
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Pin Code</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Pin Code"
+                        name="patientPincode"
+                        onChange={handleChange}
+                        value={patientDetailForm.patientPincode || ""}
+                      />
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            {/* NOK Details */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <h4>NOK Details</h4>
+              </div>
+              <div className="card-body">
+                <form>
+                  <div className="row g-3 mb-2">
+                    <div className="col-md-3">
+                      <label className="form-label">First Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="nokFn"
+                        value={patientDetailForm.nokFn || ""}
+                        placeholder="Enter First Name"
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Middle Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="nokMn"
+                        placeholder="Enter Middle Name"
+                        value={patientDetailForm.nokMn || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Last Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="nokLn"
+                        placeholder="Enter Last Name"
+                        value={patientDetailForm.nokLn || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Email</label>
+                      <input
+                        type="email"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="nokEmail"
+                        placeholder="Enter Email"
+                        value={patientDetailForm.nokEmail || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Mobile No.</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="nokMobileNumber"
+                        placeholder="Enter Mobile Number"
+                        value={patientDetailForm.nokMobileNumber || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Address 1</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="nokAddress1"
+                        placeholder="Enter Address 1"
+                        value={patientDetailForm.nokAddress1 || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Address 2</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        onChange={handleChange}
+                        name="nokAddress2"
+                        placeholder="Enter Address 2"
+                        value={patientDetailForm.nokAddress2 || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Country</label>
+                      <select
+                        className="form-select"
+                        name="patientCountry"
+                        value={patientDetailForm.patientCountry?.id || ""}
+                        onChange={(e) => {
+                          const selected = countryData.find(
+                            (c) => c.id === Number(e.target.value),
+                          );
+                          handleAddChange({
+                            target: {
+                              name: "patientCountry",
+                              value: selected,
+                            },
+                          });
+                          fetchStates(selected.id);
+                        }}
+                      >
+                        <option value="">Select Country</option>
+                        {countryData.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.countryName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">State</label>
+                      <select
+                        className="form-select"
+                        name="nokState"
+                        value={
+                          patientDetailForm.nokState
+                            ? patientDetailForm.nokState.id
+                            : ""
+                        }
+                        onChange={(e) => {
+                          const selectedStateId = parseInt(
+                            e.target.value,
+                            10,
+                          );
+                          const selectedState = nokStateData.find(
+                            (state) => state.id === selectedStateId,
+                          );
+                          handleAddChange({
+                            target: {
+                              name: "nokState",
+                              value: selectedState,
+                            },
+                          });
+                          fetchNokDistrict(selectedStateId); // fetch districts using selected state ID
+                        }}
+                      >
+                        <option value="">Select State</option>
+                        {nokStateData.map((state) => (
+                          <option key={state.id} value={state.id}>
+                            {state.stateName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-md-3">
+                      <label className="form-label">District</label>
+                      <select
+                        className="form-select"
+                        name="nokDistrict"
+                        value={
+                          patientDetailForm.nokDistrict
+                            ? patientDetailForm.nokDistrict.id
+                            : ""
+                        }
+                        onChange={(e) => {
+                          const selectedDistrictId = parseInt(
+                            e.target.value,
+                            10,
+                          );
+                          const selectedDistrict = nokDistrictData.find(
+                            (district) => district.id === selectedDistrictId,
+                          );
+                          handleAddChange({
+                            target: {
+                              name: "nokDistrict",
+                              value: selectedDistrict,
+                            },
+                          });
+                        }}
+                      >
+                        <option value="">Select District</option>
+                        {nokDistrictData.map((district) => (
+                          <option key={district.id} value={district.id}>
+                            {district.districtName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-md-3">
+                      <label className="form-label">City</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter City"
+                        onChange={handleChange}
+                        name="nokCity"
+                        value={patientDetailForm.nokCity || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Pin Code</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Pin Code"
+                        onChange={handleChange}
+                        name="nokPincode"
+                        value={patientDetailForm.nokPincode || ""}
+                      />
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            {/* Emergency Contact Details Section */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <h4>Emergency Contact Details</h4>
+              </div>
+              <div className="card-body">
+                <form>
+                  <div className="row g-3 mb-2">
+                    <div className="col-md-3">
+                      <label className="form-label">First Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter First Name"
+                        onChange={handleChange}
+                        name="emerFn"
+                        value={patientDetailForm.emerFn || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Last Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Last Name"
+                        onChange={handleChange}
+                        name="emerLn"
+                        value={patientDetailForm.emerLn || ""}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Mobile No.</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Mobile Number"
+                        onChange={handleChange}
+                        name="emerMobile"
+                        value={patientDetailForm.emerMobile || ""}
+                      />
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+
+            {/* Vital Details Section */}
+            {!preConsultationFlag && (
+              <div className="card mb-3">
+                <div className="subTitle mb-0">
+                  <h4>Vital Details</h4>
+                </div>
+                <div className="card-body">
+                  <form className="vital">
+                    <div className="row g-3 align-items-center vitalDetails">
+                      {/* Patient Height */}
+                      <div className="col-md-2 d-flex position-relative">
+                        <label className="form-label">
+                          Height<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          className={`form-control ${errors.height ? "is-invalid" : ""
+                            }`}
+                          placeholder="Height"
+                          name="height"
+                          value={patientDetailForm.height}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">cm</span>
+                        {errors.height && (
+                          <div className="invalid-feedback d-block">
+                            {errors.height}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Weight */}
+                      <div className="col-md-2 d-flex position-relative">
+                        <label className="form-label">
+                          Weight<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.weight ? "is-invalid" : ""
+                            }`}
+                          placeholder="Weight"
+                          name="weight"
+                          value={patientDetailForm.weight}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">kg</span>
+                        {errors.weight && (
+                          <div className="invalid-feedback d-block">
+                            {errors.weight}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Temperature */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">
+                          Temperature<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.temperature ? "is-invalid" : ""
+                            }`}
+                          placeholder="Temperature"
+                          name="temperature"
+                          value={patientDetailForm.temperature}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">°F</span>
+                        {errors.temperature && (
+                          <div className="invalid-feedback d-block">
+                            {errors.temperature}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* BP (Systolic / Diastolic) */}
+                      <div className="col-md-5 d-flex align-items-center gap-2 position-relative">
+                        <label className="form-label">
+                          BP<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.systolicBP ? "is-invalid" : ""
+                            }`}
+                          placeholder="Systolic"
+                          name="systolicBP"
+                          value={patientDetailForm.systolicBP}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text-">/</span>
+                        {errors.systolicBP && (
+                          <div className="invalid-feedback d-block">
+                            {errors.systolicBP}
+                          </div>
+                        )}
+                        <input
+                          type="text"
+                          className={`form-control ${errors.diastolicBP ? "is-invalid" : ""
+                            }`}
+                          placeholder="Diastolic"
+                          name="diastolicBP"
+                          value={patientDetailForm.diastolicBP}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">mmHg</span>
+                        {errors.diastolicBP && (
+                          <div className="invalid-feedback d-block">
+                            {errors.diastolicBP}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Pulse */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">
+                          Pulse<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.pulse ? "is-invalid" : ""
+                            }`}
+                          placeholder="Pulse"
+                          name="pulse"
+                          value={patientDetailForm.pulse}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">/min</span>
+                        {errors.pulse && (
+                          <div className="invalid-feedback d-block">
+                            {errors.pulse}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* BMI */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">BMI</label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.bmi ? "is-invalid" : ""
+                            }`}
+                          placeholder="BMI"
+                          name="bmi"
+                          value={patientDetailForm.bmi}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">kg/m²</span>
+                        {errors.bmi && (
+                          <div className="invalid-feedback d-block">
+                            {errors.bmi}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* RR */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">RR</label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.rr ? "is-invalid" : ""
+                            }`}
+                          placeholder="RR"
+                          name="rr"
+                          value={patientDetailForm.rr}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">/min</span>
+                        {errors.rr && (
+                          <div className="invalid-feedback d-block">
+                            {errors.rr}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* SpO2 */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">SpO2</label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.spo2 ? "is-invalid" : ""
+                            }`}
+                          placeholder="SpO2"
+                          name="spo2"
+                          value={patientDetailForm.spo2}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">%</span>
+                        {errors.height && (
+                          <div className="invalid-feedback d-block">
+                            {errors.spo2}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Update Options Section - Moved under Vital Details */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <h4>Update Options</h4>
+              </div>
+              <div className="card-body">
+                <div className="d-flex gap-2">
+                  <div className="form-check form-check-inline">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="appointmentType"
+                      id="updateInfo"
+                      value="updateInfo"
+                      onChange={handleRadioChange}
+                      checked={!appointmentFlag}
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor="updateInfo"
+                    >
+                      Update Information Only
+                    </label>
+                  </div>
+                  <div className="form-check form-check-inline">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="appointmentType"
+                      id="appointment"
+                      value="appointment"
+                      onChange={handleRadioChange}
+                      checked={appointmentFlag}
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor="appointment"
+                    >
+                      Proceed For Appointment
+                    </label>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Appointment Details Section - only show when appointmentFlag is true */}
-          {appointmentFlag && (
-            <div className="row mb-3">
-              <div className="col-sm-12">
-                <div className="card shadow mb-3">
-                  <div className="card-header py-3 border-bottom-1 d-flex align-items-center justify-content-between">
-                    <h6 className="mb-0 fw-bold">Appointment Details</h6>
-                    <div className="d-flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-secondary text-white"
-                        onClick={addAppointmentRow}
-                      >
-                        + Add Appointment
-                      </button>
-                    </div>
+
+            {/* Appointment Details Section - only show when appointmentFlag is true */}
+            {appointmentFlag && (
+              <div className="card mb-3">
+                <div className="subTitle mb-0">
+                  <h4>Appointment Details</h4>
+                  <div className="d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-success"
+                      onClick={addAppointmentRow}
+                    >+ Add Appointment</button>
                   </div>
-                  <div className="card-body">
-                    <form>
-                      {appointments.map((appointment, index) => {
-                        const doctorOptions =
-                          doctorDataMap[appointment.id] || [];
-                        return (
-                          <div
-                            className="row g-3 mb-3 border-bottom pb-3"
-                            key={`appointment-${appointment.id}`}
-                          >
-                            <div className="col-12 d-flex align-items-center justify-content-between">
-                              <h6 className="fw-bold text-muted mb-0">
-                                Appointment {index + 1}
-                                {appointment.visitId && (
-                                  <span className="text-success ms-2">
-                                    (Existing)
-                                  </span>
-                                )}
-                              </h6>
-                              {appointments.length > 1 && (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-outline-danger"
-                                  onClick={() =>
-                                    removeAppointmentRow(appointment.id)
-                                  }
-                                >
-                                  Remove
-                                </button>
-                              )}
-                            </div>
+                </div>
+                <div className="card-body">
+                  <form>
+                    {appointments.map((appointment, index) => {
+                      const doctorOptions =
+                        doctorDataMap[appointment.id] || [];
+                      return (
+                        <div className="g-3 mb-3" key={`appointment-${appointment.id}`}>
+                          <h4 className="fw-semibold text-muted">
+                            Appointment {index + 1}
+                            {appointment.visitId && (
+                              <span className="text-success ms-2">
+                                (Existing)
+                              </span>
+                            )}
+                          </h4>
+
+
+                          <div className={`appointmentCard ${appointments.length > 1 ? "cardSep" : ""}`} >
                             <div className="col-md-4">
                               <label className="form-label">Speciality *</label>
                               <select
@@ -4295,11 +4223,9 @@ const UpdatePatientRegistration = () => {
                                     key={doctor.userId}
                                     value={doctor.userId}
                                   >
-                                    {`${doctor.firstName} ${
-                                      doctor.middleName ? doctor.middleName : ""
-                                    } ${
-                                      doctor.lastName ? doctor.lastName : ""
-                                    }`}
+                                    {`${doctor.firstName} ${doctor.middleName ? doctor.middleName : ""
+                                      } ${doctor.lastName ? doctor.lastName : ""
+                                      }`}
                                   </option>
                                 ))}
                               </select>
@@ -4359,45 +4285,44 @@ const UpdatePatientRegistration = () => {
                                 }}
                               />
                             </div>
-                          </div>
-                        );
-                      })}
-                    </form>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+                            {appointments.length > 1 && (
+                              <div className="btnDiv">
 
-          {/* Submit and Reset Buttons */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-body">
-                  <div className="row g-3">
-                    <div className="mt-4">
-                      <button
-                        type="button"
-                        onClick={handleSubmit}
-                        className="btn btn-primary me-2"
-                        disabled={!isFormValid()}
-                      >
-                        {appointmentFlag
-                          ? "Book Appointment"
-                          : "Update Registration"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleReset}
-                        className="btn btn-secondary"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </div>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove" onClick={() =>
+                                    removeAppointmentRow(appointment.id)
+                                  }><i class="icofont-trash"></i></button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </form>
                 </div>
               </div>
+            )}
+
+            {/* Submit and Reset Buttons */}
+            <div className="d-flex justify-content-end">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="btn btn-secondary me-2"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                className="btn btn-primary"
+                disabled={!isFormValid()}
+              >
+                {appointmentFlag
+                  ? "Book Appointment"
+                  : "Update Registration"}
+              </button>
             </div>
+
           </div>
         </div>
       </div>
@@ -4409,51 +4334,42 @@ const UpdatePatientRegistration = () => {
   }
 
   return (
-    <div className="body d-flex py-3">
-      <div className="container-fluid">
-        <div className="row align-items-center">
-          <div className="border-0 mb-4">
-            <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-              <h3 className="fw-bold mb-0">
-                Update Patient Registration and Followup Appointment
-              </h3>
-            </div>
-          </div>
+    <div className="content-wrapper">
+      <div className="card">
+        <div className="card-header">
+          <h4 class="card-title p-1 mb-0 ps-0">Update Patient Registration and Followup Appointment</h4>
         </div>
+        <div className="card-body">
+          {/* Patient Search */}
+          <div className="subTitle">
+            <h4>Search Patient</h4>
+          </div>
 
-        {/* Patient Search */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3   border-bottom-1">
-                <h6 className="mb-0 fw-bold">Search Patient</h6>
+          <form onSubmit={handleFormSubmit}>
+            <div className="row align-items-end g-3 mb-2">
+              <div className="col-md-3">
+                <label className="form-label">Mobile No.</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter Mobile No."
+                  name="mobileNo"
+                  value={formData.mobileNo}
+                  onChange={handleChangeSearch}
+                />
               </div>
-              <div className="card-body">
-                <form onSubmit={handleFormSubmit}>
-                  <div className="row g-3">
-                    <div className="col-md-3">
-                      <label className="form-label">Mobile No.</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Mobile No."
-                        name="mobileNo"
-                        value={formData.mobileNo}
-                        onChange={handleChangeSearch}
-                      />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label">Patient Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Patient Name"
-                        name="patientName"
-                        value={formData.patientName}
-                        onChange={handleChangeSearch}
-                      />
-                    </div>
-                    {/* <div className="col-md-3">
+              <div className="col-md-3">
+                <label className="form-label">Patient Name</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Enter Patient Name"
+                  name="patientName"
+                  value={formData.patientName}
+                  onChange={handleChangeSearch}
+                />
+              </div>
+              {/* <div className="col-md-3">
                       <label className="form-label">UHID No.</label>
                       <input
                         type="text"
@@ -4464,7 +4380,7 @@ const UpdatePatientRegistration = () => {
                         onChange={handleChangeSearch}
                       />
                     </div> */}
-                    {/* <div className="col-md-3">
+              {/* <div className="col-md-3">
                       <label className="form-label">Appointment Date</label>
                       <input
                         type="date"
@@ -4474,86 +4390,86 @@ const UpdatePatientRegistration = () => {
                         onChange={handleChangeSearch}
                       />
                     </div> */}
-                  </div>
-                  <div className="mt-3 mb-3">
-                    <button
-                      type="button"
-                      className="btn btn-primary me-2"
-                      onClick={() => {
-                        setCurrentPage(1);
-                        handleSearch(0, null, true);
-                      }}
-                      disabled={searchLoading} // Use searchLoading instead of loading
-                    >
-                      {searchLoading ? (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
-                          />
-                          Searching...
-                        </>
-                      ) : (
-                        "Search"
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={handleReset}
-                    >
-                      Reset
-                    </button>
-                  </div>
 
-                  {searchPerformed && patients.length > 0 && (
-                    <div className="col-md-12">
-                      <div className="table-responsive packagelist position-relative">
-                        {tableLoading && (
-                          <div
-                            className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
-                            style={{
-                              backgroundColor: "rgba(255,255,255,0.72)",
-                              zIndex: 2,
-                            }}
-                          >
-                            <div className="text-center">
-                              <div
-                                className="spinner-border text-primary"
-                                role="status"
-                              />
-                              <div className="mt-2 text-muted">
-                                Searching...
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                        <table className="table table-bordered table-hover align-middle">
-                          <thead className="table-light">
-                            <tr>
-                              <th>Patient Name</th>
-                              <th>Mobile No.</th>
-                              <th>UHID No.</th>
-                              <th>Age</th>
-                              <th>Gender</th>
-                              <th>Email</th>
-                              <th>ABHA ID</th>
-                              <th>Action</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {currentItems.map((patient, index) => (
-                              <tr key={index} className="table-row-hover">
-                                <td>{`${patient.fullName || ""}`.trim()}</td>
-                                <td>{patient.patientMobileNumber || ""}</td>
-                                <td>{patient.uhidNo || ""}</td>
-                                <td>{patient.patientAge || ""}</td>
-                                <td>{patient.gender || ""}</td>
-                                <td>{patient.patientEmailId || ""}</td>
-                                <td>{patient.patientAbhaId || "N/A"}</td>
-                                <td>
-                                  {/* <button
+              <div className="col-md-3">
+                <button
+                  type="button"
+                  className="btn btn-primary me-2"
+                  onClick={() => {
+                    setCurrentPage(1);
+                    handleSearch(0, null, true);
+                  }}
+                  disabled={searchLoading} // Use searchLoading instead of loading
+                >
+                  {searchLoading ? (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm me-2"
+                        role="status"
+                        aria-hidden="true"
+                      />
+                      Searching...
+                    </>
+                  ) : (
+                    "Search"
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleReset}
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            {searchPerformed && patients.length > 0 && (
+              <div className="table-responsive packagelist position-relative mt-4">
+                {tableLoading && (
+                  <div
+                    className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+                    style={{
+                      backgroundColor: "rgba(255,255,255,0.72)",
+                      zIndex: 2,
+                    }}
+                  >
+                    <div className="text-center">
+                      <div
+                        className="spinner-border text-primary"
+                        role="status"
+                      />
+                      <div className="mt-2 text-muted">
+                        Searching...
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <table className="table table-bordered table-hover align-middle">
+                  <thead className="table-light">
+                    <tr>
+                      <th>Patient Name</th>
+                      <th>Mobile No.</th>
+                      <th>UHID No.</th>
+                      <th>Age</th>
+                      <th>Gender</th>
+                      <th>Email</th>
+                      <th>ABHA ID</th>
+                      <th className="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentItems.map((patient, index) => (
+                      <tr key={index} className="table-row-hover">
+                        <td>{`${patient.fullName || ""}`.trim()}</td>
+                        <td>{patient.patientMobileNumber || ""}</td>
+                        <td>{patient.uhidNo || ""}</td>
+                        <td>{patient.patientAge || ""}</td>
+                        <td>{patient.gender || ""}</td>
+                        <td>{patient.patientEmailId || ""}</td>
+                        <td>{patient.patientAbhaId || "N/A"}</td>
+                        <td className="text-center">
+                          {/* <button
                                     type="button"
                                     className="btn btn-primary btn-sm"
                                     onClick={() => handleEdit(patient)}
@@ -4564,114 +4480,109 @@ const UpdatePatientRegistration = () => {
                                       <i className="icofont-edit"></i>
                                     </span>
                                   </button> */}
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm"
-                                    onClick={async () => {
-                                      setEditLoadingId(patient.id);
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-success"
+                            onClick={async () => {
+                              setEditLoadingId(patient.id);
 
-                                      try {
-                                        await handleEdit(patient);
-                                      } finally {
-                                        setEditLoadingId(null);
-                                      }
-                                    }}
-                                    disabled={editLoadingId === patient.id}
-                                  >
-                                    {editLoadingId === patient.id ? (
-                                      <>
-                                        <span
-                                          className="spinner-border spinner-border-sm me-2"
-                                          role="status"
-                                          aria-hidden="true"
-                                        ></span>
-                                        Editing...
-                                      </>
-                                    ) : (
-                                      <>
-                                        Edit
-                                        <span className="ms-2">
-                                          <i className="icofont-edit"></i>
-                                        </span>
-                                      </>
-                                    )}
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </form>
-                {/* PAGINATION SECTION - ALL BUTTONS TYPE="button" */}
-                {searchPerformed && totalPages >= 1 && (
-                  <nav className="d-flex justify-content-between align-items-center mt-3">
-                    <div>
-                      <span>
-                        Page {currentPage} of {totalPages} | Total:{" "}
-                        {totalElements}
-                      </span>
-                    </div>
-                    <ul className="pagination mb-0">
-                      <li
-                        className={`page-item ${
-                          currentPage === 1 ? "disabled" : ""
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          className="page-link"
-                          onClick={() => handlePageChange(currentPage - 1)}
-                          disabled={currentPage === 1 || loading}
-                        >
-                          &laquo; Previous
-                        </button>
-                      </li>
-                      {renderPagination()}
-                      <li
-                        className={`page-item ${
-                          currentPage === totalPages ? "disabled" : ""
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          className="page-link"
-                          onClick={() => handlePageChange(currentPage + 1)}
-                          disabled={currentPage === totalPages || loading}
-                        >
-                          Next &raquo;
-                        </button>
-                      </li>
-                    </ul>
-                    <div className="d-flex align-items-center">
-                      <input
-                        type="number"
-                        min="1"
-                        max={totalPages}
-                        value={pageInput}
-                        onChange={(e) => setPageInput(e.target.value)}
-                        placeholder="Go to page"
-                        className="form-control me-2"
-                        style={{ width: "120px" }}
-                        disabled={loading}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={handlePageNavigation}
-                        disabled={loading}
-                      >
-                        GO
-                      </button>
-                    </div>
-                  </nav>
-                )}
+                              try {
+                                await handleEdit(patient);
+                              } finally {
+                                setEditLoadingId(null);
+                              }
+                            }}
+                            disabled={editLoadingId === patient.id}
+                          >
+                            {editLoadingId === patient.id ? (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm me-2"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                Editing...
+                              </>
+                            ) : (
+                              <>
+                                Edit
+                                <span className="ms-2">
+                                  <i className="icofont-edit"></i>
+                                </span>
+                              </>
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          </div>
+            )}
+          </form>
+          {/* PAGINATION SECTION - ALL BUTTONS TYPE="button" */}
+          {searchPerformed && totalPages >= 1 && (
+            <nav className="d-flex justify-content-between align-items-center">
+              <div>
+                <span>
+                  Page {currentPage} of {totalPages} | Total:{" "}
+                  {totalElements}
+                </span>
+              </div>
+              <ul className="pagination mb-0">
+                <li
+                  className={`page-item ${currentPage === 1 ? "disabled" : ""
+                    }`}
+                >
+                  <button
+                    type="button"
+                    className="page-link"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1 || loading}
+                  >
+                    &laquo; Previous
+                  </button>
+                </li>
+                {renderPagination()}
+                <li
+                  className={`page-item ${currentPage === totalPages ? "disabled" : ""
+                    }`}
+                >
+                  <button
+                    type="button"
+                    className="page-link"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages || loading}
+                  >
+                    Next &raquo;
+                  </button>
+                </li>
+              </ul>
+              <div className="d-flex align-items-center">
+                <input
+                  type="number"
+                  min="1"
+                  max={totalPages}
+                  value={pageInput}
+                  onChange={(e) => setPageInput(e.target.value)}
+                  placeholder="Go to page"
+                  className="form-control- form-control-sm me-2"
+                  style={{ width: "120px", border: "solid 1px #dee2e6" }}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={handlePageNavigation}
+                  disabled={loading}
+                >
+                  GO
+                </button>
+              </div>
+            </nav>
+          )}
         </div>
+
       </div>
     </div>
   );

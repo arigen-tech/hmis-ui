@@ -665,7 +665,7 @@ const PatientRegistration = () => {
       ).trim();
       const abhaStateName = String(
         sourceAbha.stateName ||
-          (typeof sourceAbha.state === "string" ? sourceAbha.state : ""),
+        (typeof sourceAbha.state === "string" ? sourceAbha.state : ""),
       )
         .trim()
         .toUpperCase();
@@ -681,8 +681,8 @@ const PatientRegistration = () => {
       // 1st: match by lgdStateCode, 2nd (fallback): match by state name
       let matchedState = abhaStateCode
         ? stateRes.response.find(
-            (s) => String(s.lgdStateCode ?? "").trim() === abhaStateCode,
-          )
+          (s) => String(s.lgdStateCode ?? "").trim() === abhaStateCode,
+        )
         : undefined;
       if (!matchedState && abhaStateName) {
         matchedState = stateRes.response.find(
@@ -708,7 +708,7 @@ const PatientRegistration = () => {
       ).trim();
       const abhaDistrictName = String(
         sourceAbha.districtName ||
-          (typeof sourceAbha.district === "string" ? sourceAbha.district : ""),
+        (typeof sourceAbha.district === "string" ? sourceAbha.district : ""),
       )
         .trim()
         .toUpperCase();
@@ -725,10 +725,10 @@ const PatientRegistration = () => {
       // 2nd (fallback): match by district name
       let matchedDistrict = abhaDistrictCode
         ? districtRes.response.find(
-            (d) =>
-              d.lgdDistrictCode != null &&
-              String(d.lgdDistrictCode).trim() === abhaDistrictCode,
-          )
+          (d) =>
+            d.lgdDistrictCode != null &&
+            String(d.lgdDistrictCode).trim() === abhaDistrictCode,
+        )
         : undefined;
       if (!matchedDistrict && abhaDistrictName) {
         matchedDistrict = districtRes.response.find(
@@ -760,17 +760,17 @@ const PatientRegistration = () => {
     const rawProfile = integrationService.getLastAbhaProfile() || {};
 
     setAbhaXToken(
-  sourceAbha.xToken ||
-    sourceAbha.xtoken ||
-    integrationService.getLastAbhaXToken() ||
-    "",
-);
+      sourceAbha.xToken ||
+      sourceAbha.xtoken ||
+      integrationService.getLastAbhaXToken() ||
+      "",
+    );
 
     setAbhaProfileAddress(
       sourceAbha.abhaAddress ||
-        sourceAbha.preferredAbhaAddress ||
-        rawProfile.preferredAbhaAddress ||
-        "",
+      sourceAbha.preferredAbhaAddress ||
+      rawProfile.preferredAbhaAddress ||
+      "",
     );
 
     const photo =
@@ -847,10 +847,9 @@ const PatientRegistration = () => {
       <div>
         <p><strong>ABHA Number:</strong> ${formatAbhaNumber(abhaData.abhaNumber)}</p>
         <p><strong>ABHA Address:</strong> ${abhaData.abhaAddress || "Not set"}</p>
-        ${
-          abhaData.isExistingAbha
-            ? '<p class="text-info"><i class="fa fa-info-circle"></i> This is an existing ABHA profile.</p>'
-            : '<p class="text-success"><i class="fa fa-check-circle"></i> New ABHA created successfully.</p>'
+        ${abhaData.isExistingAbha
+          ? '<p class="text-info"><i class="fa fa-info-circle"></i> This is an existing ABHA profile.</p>'
+          : '<p class="text-success"><i class="fa fa-check-circle"></i> New ABHA created successfully.</p>'
         }
         <hr>
         <p class="text-muted">The following fields have been auto-filled:</p>
@@ -1440,9 +1439,8 @@ const PatientRegistration = () => {
         value !== "" &&
         (isNaN(value) || Number(value) < 0)
       ) {
-        error = `${
-          name.charAt(0).toUpperCase() + name.slice(1)
-        } must be a non-negative number.`;
+        error = `${name.charAt(0).toUpperCase() + name.slice(1)
+          } must be a non-negative number.`;
       }
     }
 
@@ -1563,14 +1561,14 @@ const PatientRegistration = () => {
         prev.map((appointment) =>
           appointment.id === id
             ? {
-                ...appointment,
-                speciality: "",
-                selDoctorId: "",
-                selSession: "",
-                departmentName: "",
-                selDate: null,
-                tokenNo: null,
-              }
+              ...appointment,
+              speciality: "",
+              selDoctorId: "",
+              selSession: "",
+              departmentName: "",
+              selDate: null,
+              tokenNo: null,
+            }
             : appointment,
         ),
       );
@@ -1586,14 +1584,14 @@ const PatientRegistration = () => {
       prev.map((appointment) =>
         appointment.id === id
           ? {
-              ...appointment,
-              speciality: value,
-              selDoctorId: "",
-              selSession: "",
-              departmentName,
-              selDate: null,
-              tokenNo: null,
-            }
+            ...appointment,
+            speciality: value,
+            selDoctorId: "",
+            selSession: "",
+            departmentName,
+            selDate: null,
+            tokenNo: null,
+          }
           : appointment,
       ),
     );
@@ -1657,8 +1655,7 @@ const PatientRegistration = () => {
       (doctor) => doctor.userId == value,
     );
     const doctorName = selectedDoctor
-      ? `${selectedDoctor.firstName} ${selectedDoctor.middleName || ""} ${
-          selectedDoctor.lastName || ""
+      ? `${selectedDoctor.firstName} ${selectedDoctor.middleName || ""} ${selectedDoctor.lastName || ""
         }`.trim()
       : "";
 
@@ -1666,13 +1663,13 @@ const PatientRegistration = () => {
       prev.map((a) =>
         a.id === id
           ? {
-              ...a,
-              selDoctorId: value,
-              selSession: "",
-              doctorName,
-              selDate: null,
-              tokenNo: null,
-            }
+            ...a,
+            selDoctorId: value,
+            selSession: "",
+            doctorName,
+            selDate: null,
+            tokenNo: null,
+          }
           : a,
       ),
     );
@@ -1688,12 +1685,12 @@ const PatientRegistration = () => {
       prev.map((a) =>
         a.id === id
           ? {
-              ...a,
-              selSession: value,
-              sessionName: sessionName,
-              selDate: null,
-              tokenNo: null,
-            }
+            ...a,
+            selSession: value,
+            sessionName: sessionName,
+            selDate: null,
+            tokenNo: null,
+          }
           : a,
       ),
     );
@@ -2084,17 +2081,15 @@ const PatientRegistration = () => {
         } else {
           // Validate numeric fields
           if (isNaN(value) || Number(value) < 0) {
-            newErrors[field] = `${
-              field.charAt(0).toUpperCase() + field.slice(1)
-            } must be a non-negative number.`;
+            newErrors[field] = `${field.charAt(0).toUpperCase() + field.slice(1)
+              } must be a non-negative number.`;
             valid = false;
           }
         }
       }
       if (field === "age" && Number(value) <= 0) {
-        newErrors[field] = `${
-          field.charAt(0).toUpperCase() + field.slice(1)
-        } must be greater than 0.`;
+        newErrors[field] = `${field.charAt(0).toUpperCase() + field.slice(1)
+          } must be greater than 0.`;
         valid = false;
       }
     });
@@ -2115,42 +2110,42 @@ const PatientRegistration = () => {
   const visitList =
     registrationMode === "withAppointment"
       ? appointments
-          .filter(
-            (appt) =>
-              appt.speciality &&
-              appt.selDoctorId &&
-              appt.selSession &&
-              appt.tokenStartTime,
-          )
-          .map((appt) => {
-            const dateStr = appt.selDate;
-            const dateOnly = dateStr.includes("T")
-              ? dateStr.split("T")[0]
-              : dateStr;
+        .filter(
+          (appt) =>
+            appt.speciality &&
+            appt.selDoctorId &&
+            appt.selSession &&
+            appt.tokenStartTime,
+        )
+        .map((appt) => {
+          const dateStr = appt.selDate;
+          const dateOnly = dateStr.includes("T")
+            ? dateStr.split("T")[0]
+            : dateStr;
 
-            const visitDateTime = createInstant(dateOnly, appt.tokenStartTime);
-            const startTime = createInstant(dateOnly, appt.tokenStartTime);
-            const endTime = createInstant(dateOnly, appt.tokenEndTime);
+          const visitDateTime = createInstant(dateOnly, appt.tokenStartTime);
+          const startTime = createInstant(dateOnly, appt.tokenStartTime);
+          const endTime = createInstant(dateOnly, appt.tokenEndTime);
 
-            return {
-              id: 0,
-              tokenNo: appt.tokenNo || 0,
-              tokenStartTime: startTime,
-              tokenEndTime: endTime,
-              visitStatus: "NEW",
-              visitDate: visitDateTime,
-              departmentId: Number(appt.speciality),
-              doctorId: Number(appt.selDoctorId),
-              doctorName: appt.doctorName || "",
-              sessionId: Number(appt.selSession),
-              hospitalId: Number(sessionStorage.getItem("hospitalId")),
-              priority: 0,
-              billingStatus: "Pending",
-              patientId: 0,
-              iniDoctorId: 0,
-              billingPolicyId: "",
-            };
-          })
+          return {
+            id: 0,
+            tokenNo: appt.tokenNo || 0,
+            tokenStartTime: startTime,
+            tokenEndTime: endTime,
+            visitStatus: "NEW",
+            visitDate: visitDateTime,
+            departmentId: Number(appt.speciality),
+            doctorId: Number(appt.selDoctorId),
+            doctorName: appt.doctorName || "",
+            sessionId: Number(appt.selSession),
+            hospitalId: Number(sessionStorage.getItem("hospitalId")),
+            priority: 0,
+            billingStatus: "Pending",
+            patientId: 0,
+            iniDoctorId: 0,
+            billingPolicyId: "",
+          };
+        })
       : [];
 
   useEffect(() => {
@@ -2197,12 +2192,12 @@ const PatientRegistration = () => {
       prev.map((app, index) =>
         index === appointmentIndex
           ? {
-              ...app,
-              tokenNo: null,
-              tokenStartTime: "",
-              tokenEndTime: "",
-              selectedTimeSlot: "",
-            }
+            ...app,
+            tokenNo: null,
+            tokenStartTime: "",
+            tokenEndTime: "",
+            selectedTimeSlot: "",
+          }
           : app,
       ),
     );
@@ -2693,9 +2688,8 @@ const PatientRegistration = () => {
 
             Swal.fire({
               title: PATIENT_REGISTERED_SUCCESS_TITLE,
-              html: `<p><strong>${
-                displayName || "Patient"
-              }</strong> has been registered successfully.</p>`,
+              html: `<p><strong>${displayName || "Patient"
+                }</strong> has been registered successfully.</p>`,
               icon: "success",
               confirmButtonText: "OK",
               allowOutsideClick: false,
@@ -2862,12 +2856,12 @@ const PatientRegistration = () => {
         prev.map((app, index) =>
           index === appointmentIndex
             ? {
-                ...app,
-                tokenNo,
-                tokenStartTime: formattedStartTime,
-                tokenEndTime: formattedEndTime,
-                selectedTimeSlot: `${formattedStartTime} - ${formattedEndTime}`,
-              }
+              ...app,
+              tokenNo,
+              tokenStartTime: formattedStartTime,
+              tokenEndTime: formattedEndTime,
+              selectedTimeSlot: `${formattedStartTime} - ${formattedEndTime}`,
+            }
             : app,
         ),
       );
@@ -2951,17 +2945,16 @@ const PatientRegistration = () => {
           <h6 class="fw-bold mb-2 text-primary">${sessionName} Session</h6>
           <div class="row row-cols-4 g-1" id="token-slots">
             ${tokens
-              .map((token) => {
-                const displayStart = formatTimeForDisplay(token.startTime);
-                const displayEnd = formatTimeForDisplay(token.endTime);
-                return `
+          .map((token) => {
+            const displayStart = formatTimeForDisplay(token.startTime);
+            const displayEnd = formatTimeForDisplay(token.endTime);
+            return `
                 <div class="col">
                   <button type="button" 
-                          class="btn ${
-                            token.available
-                              ? "btn-outline-success"
-                              : "btn-outline-secondary disabled"
-                          } w-100 d-flex flex-column align-items-center justify-content-center p-1" 
+                          class="btn ${token.available
+                ? "btn-outline-success"
+                : "btn-outline-secondary disabled"
+              } w-100 d-flex flex-column align-items-center justify-content-center p-1" 
                           style="height: 65px; font-size: 0.75rem;"
                           data-token-id="${token.tokenNo || ""}"
                           data-token-starttime="${token.startTime || ""}"
@@ -2969,16 +2962,15 @@ const PatientRegistration = () => {
                           ${!token.available ? "disabled" : ""}>
                     <span class="fw-bold">${displayStart}</span>
                     <span>${displayEnd}</span>
-                    ${
-                      !token.available
-                        ? '<span class="badge bg-danger mt-0" style="font-size: 0.6rem;">Booked</span>'
-                        : ""
-                    }
+                    ${!token.available
+                ? '<span class="badge bg-danger mt-0" style="font-size: 0.6rem;">Booked</span>'
+                : ""
+              }
                   </button>
                 </div>
               `;
-              })
-              .join("")}
+          })
+          .join("")}
           </div>
         </div>
       </div>
@@ -3019,1171 +3011,1100 @@ const PatientRegistration = () => {
   };
 
   return (
-    <div className="body d-flex py-3">
-      <div className="container-fluid">
-        <div className="row align-items-center">
-          <div className="border-0 mb-4">
-            <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-              <h3 className="fw-bold mb-0">Registration of New Patient</h3>
-            </div>
-          </div>
+    <div className="content-wrapper">
+      <div className="card">
+        <div className="card-header">
+          <h4 class="card-title p-1 mb-0 ps-0">Registration of New Patient</h4>
         </div>
+        <div className="card-body">
 
-        {/* Registration Mode Selection */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3 border-bottom-1">
-                <h6 className="mb-0 fw-bold">Registration Mode</h6>
-              </div>
-              <div className="card-body">
-                <form>
-                  <div className="row g-3">
-                    <div className="col-12">
-                      <div className="d-flex gap-4">
-                        <div className="form-check">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="registrationMode"
-                            id="registerOnly"
-                            value="registerOnly"
-                            checked={registrationMode === "registerOnly"}
-                            onChange={() =>
-                              handleRegistrationModeChange("registerOnly")
-                            }
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor="registerOnly"
-                          >
-                            Register Only
-                          </label>
-                        </div>
-                        <div className="form-check">
-                          <input
-                            className="form-check-input"
-                            type="radio"
-                            name="registrationMode"
-                            id="withAppointment"
-                            value="withAppointment"
-                            checked={registrationMode === "withAppointment"}
-                            onChange={() =>
-                              handleRegistrationModeChange("withAppointment")
-                            }
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor="withAppointment"
-                          >
-                            Register with Appointment
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </form>
-              </div>
+          {/* Registration Mode Selection */}
+          <div className="card mb-4">
+            <div className="subTitle mb-0">
+              <h4>Registration Mode</h4>
             </div>
-          </div>
-        </div>
-
-        {/* ABHA Integration Section - Updated with Verify ABHA Button */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow">
-              <div className="card-header py-3 border-bottom-1">
-                <h6 className="mb-0 fw-bold">ABHA Health ID Integration</h6>
-              </div>
-
-              <div className="card-body">
-                <div className="row">
-                  {/* Existing ABHA - Verify Section */}
-                  <div className="col-md-6 border-end">
-                    <div className="form-check mb-3">
-                      <input
-                        type="radio"
-                        name="abhaMode"
-                        checked={abhaMode === "existing"}
-                        onChange={() => setAbhaMode("existing")}
-                      />
-                      <label className="form-check-label fw-bold">
-                        I have ABHA
-                      </label>
-                    </div>
-
-                    <p className="text-muted small mb-3">
-                      Verify an existing ABHA Health ID. You can verify using
-                      Mobile Number, Aadhaar Number, ABHA Number, or ABHA
-                      Address.
-                    </p>
-
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => setShowAbhaVerificationModal(true)}
-                      disabled={abhaMode !== "existing"}
+            <div className="card-body">
+              <form>
+                <div className="d-flex gap-4">
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="registrationMode"
+                      id="registerOnly"
+                      value="registerOnly"
+                      checked={registrationMode === "registerOnly"}
+                      onChange={() =>
+                        handleRegistrationModeChange("registerOnly")
+                      }
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor="registerOnly"
                     >
-                      <i className="bi bi-check-circle me-2"></i>
-                      Verify ABHA
-                    </button>
-
-                    {abhaData.verified && (
-                      <div className="alert alert-success mt-3">
-                        <h6>✓ Verified Successfully</h6>
-                        {abhaData.consentName && (
-                          <div>
-                            <strong>Name:</strong> {abhaData.consentName}
-                          </div>
-                        )}
-                        <div>
-                          <strong>ABHA Number:</strong> {abhaData.abhaNumber}
-                        </div>
-                        {abhaData.abhaAddress && (
-                          <div>
-                            <strong>ABHA Address:</strong>{" "}
-                            {abhaData.abhaAddress}
-                          </div>
-                        )}
-                        <button
-                          className="btn btn-outline-primary btn-sm mt-2"
-                          onClick={useAbhaData}
-                        >
-                          <i className="bi bi-arrow-right me-1"></i>
-                          Use Details
-                        </button>
-                      </div>
-                    )}
+                      Register Only
+                    </label>
                   </div>
-
-                  {/* Create New ABHA */}
-                  <div className="col-md-6">
-                    <div className="form-check mb-3">
-                      <input
-                        type="radio"
-                        name="abhaMode"
-                        checked={abhaMode === "new"}
-                        onChange={() => setAbhaMode("new")}
-                      />
-                      <label className="form-check-label fw-bold">
-                        Create New ABHA
-                      </label>
-                    </div>
-
-                    <p className="text-muted small mb-3">
-                      Create a new ABHA Health ID for the patient. This will
-                      link their Aadhaar to create a unique health identifier.
-                    </p>
-
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => setShowAbhaCreationModal(true)}
-                      disabled={abhaMode !== "new"}
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="radio"
+                      name="registrationMode"
+                      id="withAppointment"
+                      value="withAppointment"
+                      checked={registrationMode === "withAppointment"}
+                      onChange={() =>
+                        handleRegistrationModeChange("withAppointment")
+                      }
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor="withAppointment"
                     >
-                      <i className="bi bi-plus-circle me-2"></i>
-                      Create New ABHA
-                    </button>
-
-                    {abhaData.verified && abhaMode === "new" && (
-                      <div className="alert alert-success mt-3">
-                        <h6>✓ ABHA Created Successfully</h6>
-                        <div>
-                          <strong>ABHA Number:</strong> {abhaData.abhaNumber}
-                        </div>
-                        <div>
-                          <strong>ABHA Address:</strong> {abhaData.abhaAddress}
-                        </div>
-                      </div>
-                    )}
+                      Register with Appointment
+                    </label>
                   </div>
                 </div>
-              </div>
+              </form>
             </div>
           </div>
-        </div>
 
-        {/* ABHA Verification Modal */}
-        <ABHAVerificationModal
-          show={showAbhaVerificationModal}
-          onClose={() => setShowAbhaVerificationModal(false)}
-          onSuccess={handleAbhaVerificationSuccess}
-          patientData={{
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            mobileNo: formData.mobileNo,
-            aadhaarNo: abhaData.aadhaarNo,
-            email: formData.email,
-          }}
-          genderData={genderData}
-          stateData={stateData}
-          districtData={districtData}
-        />
 
-        {/* ABHA Creation Modal */}
-        <ABHACreationModal
-          show={showAbhaCreationModal}
-          onClose={() => setShowAbhaCreationModal(false)}
-          onSuccess={handleAbhaCreationSuccess}
-          patientData={{
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            mobileNo: formData.mobileNo,
-            email: formData.email,
-          }}
-          genderData={genderData}
-          stateData={stateData}
-          districtData={districtData}
-        />
-        {/* Patient Personal Details */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3   border-bottom-1">
-                <h6 className="mb-0 fw-bold">Personal Details</h6>
-              </div>
-              <div className="card-body">
-                <form>
-                  <div className="row g-3">
-                    <div className="col-md-9">
-                      <div className="row g-3">
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="firstName">
-                            First Name <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${
-                              errors.firstName ? "is-invalid" : ""
-                            }`}
-                            id="firstName"
-                            name="firstName"
-                            value={formData.firstName}
-                            onChange={handleChange}
-                            placeholder="Enter First Name"
-                            required
-                          />
-                          {errors.firstName && (
-                            <div className="invalid-feedback">
-                              {errors.firstName}
-                            </div>
-                          )}
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="middleName">
-                            Middle Name
-                          </label>
-                          <input
-                            type="text"
-                            id="middleName"
-                            value={formData.middleName}
-                            name="middleName"
-                            onChange={handleChange}
-                            className="form-control"
-                            placeholder="Enter Middle Name"
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="lastName">
-                            Last Name
-                          </label>
-                          <input
-                            type="text"
-                            id="lastName"
-                            value={formData.lastName}
-                            name="lastName"
-                            onChange={handleChange}
-                            className="form-control"
-                            placeholder="Enter Last Name"
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="mobileNo">
-                            Mobile No.<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="mobileNo"
-                            className={`form-control ${
-                              errors.mobileNo ? "is-invalid" : ""
-                            }`}
-                            name="mobileNo"
-                            value={formData.mobileNo}
-                            onChange={handleChange}
-                            placeholder="Enter Mobile Number"
-                            required
-                          />
-                          {errors.mobileNo && (
-                            <div className="invalid-feedback">
-                              {errors.mobileNo}
-                            </div>
-                          )}
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="gender">
-                            Gender <span className="text-danger">*</span>
-                          </label>
-                          <select
-                            className={`form-select ${
-                              errors.gender ? "is-invalid" : ""
-                            }`}
-                            id="gender"
-                            name="gender"
-                            value={formData.gender}
-                            onChange={handleChange}
-                          >
-                            <option value="">Select</option>
-                            {genderData.map((gender) => (
-                              <option key={gender.id} value={gender.id}>
-                                {gender.genderName}
-                              </option>
-                            ))}
-                          </select>
-                          {errors.gender && (
-                            <div className="invalid-feedback">
-                              {errors.gender}
-                            </div>
-                          )}
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="relation">
-                            Relation <span className="text-danger">*</span>
-                          </label>
-                          <select
-                            className={`form-select ${
-                              errors.relation ? "is-invalid" : ""
-                            }`}
-                            id="relation"
-                            name="relation"
-                            value={formData.relation}
-                            onChange={handleChange}
-                          >
-                            <option value="">Select</option>
-                            {relationData.map((relation) => (
-                              <option key={relation.id} value={relation.id}>
-                                {relation.relationName}
-                              </option>
-                            ))}
-                          </select>
-                          {errors.relation && (
-                            <div className="invalid-feedback">
-                              {errors.relation}
-                            </div>
-                          )}
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="dob">
-                            DOB <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="date"
-                            id="dob"
-                            name="dob"
-                            className={`form-control ${
-                              errors.dob ? "is-invalid" : ""
-                            }`}
-                            value={formData.dob}
-                            max={new Date().toISOString().split("T")[0]}
-                            onChange={handleChange}
-                            placeholder="Select Date of Birth"
-                          />
-                          {errors.dob && (
-                            <div className="invalid-feedback">{errors.dob}</div>
-                          )}
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="age">
-                            Age
-                          </label>
-                          <input
-                            type="text" // <<== NOT number!
-                            id="age"
-                            name="age"
-                            className={`form-control ${
-                              errors.age ? "is-invalid" : ""
-                            }`}
-                            value={formData.age || ""}
-                            onChange={handleChange}
-                            placeholder="Enter Age"
-                          />
+          {/* ABHA Integration Section - Updated with Verify ABHA Button */}
+          <div className="card mb-4">
+            <div className="subTitle mb-0">
+              <h4>ABHA Health ID Integration</h4>
+            </div>
 
-                          {errors.age && (
-                            <div className="invalid-feedback">{errors.age}</div>
-                          )}
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="email">
-                            Email{" "}
-                          </label>
-                          <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            className={`form-control ${
-                              errors.email ? "is-invalid" : ""
-                            }`}
-                            value={formData.email}
-                            onChange={handleChange}
-                            placeholder="Enter Email Address"
-                          />
-                          {errors.email && (
-                            <div className="invalid-feedback">
-                              {errors.email}
-                            </div>
-                          )}
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label" htmlFor="abhaNumber">
-                            ABHA Number
-                          </label>
-                          <input
-                            type="text"
-                            id="abhaNumber"
-                            name="abhaNumber"
-                            className="form-control"
-                            value={abhaNumber || formData.abhaNumber || ""} // Show from either source
-                            readOnly
-                            placeholder="Not linked"
-                            style={{ backgroundColor: "#f8f9fa" }}
-                          />
-                          <small className="text-muted">
-                            ABHA number will be auto-filled after verification
-                            or creation
-                          </small>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="col-md-3">
-                      <div className="text-center">
-                        <div className="card p-2 shadow">
-                          <div className="position-relative">
-                            {isCameraOn ? (
-                              <video
-                                ref={videoRef}
-                                autoPlay
-                                className="d-block mx-auto rounded"
-                                style={{
-                                  width: "100%",
-                                  height: "160px",
-                                  objectFit: "cover",
-                                  backgroundColor: "#000",
-                                }}
-                              ></video>
-                            ) : (
-                              <img
-                                src={image || placeholderImage}
-                                alt="Profile"
-                                className="img-fluid rounded border"
-                                style={{
-                                  width: "100%",
-                                  height: "160px",
-                                  objectFit: "cover",
-                                }}
-                              />
-                            )}
-                            <canvas
-                              ref={canvasRef}
-                              width="300"
-                              height="150"
-                              style={{ display: "none" }}
-                            ></canvas>
-                          </div>
-
-                          {cameraError && (
-                            <div className="text-danger small mt-1">
-                              Error: {cameraError}
-                            </div>
-                          )}
-
-                          <div className="mt-2 d-flex flex-wrap justify-content-center gap-1">
-                            <button
-                              type="button"
-                              className="btn btn-outline-primary btn-sm"
-                              onClick={() =>
-                                profilePhotoInputRef.current?.click()
-                              }
-                              title="Upload photo from file"
-                            >
-                              <i className="bi bi-upload me-1"></i> Upload
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={startCamera}
-                              disabled={isCameraOn}
-                              title="Start camera"
-                            >
-                              <i className="bi bi-camera me-1"></i> Camera
-                            </button>
-                            {isCameraOn && (
-                              <>
-                                <button
-                                  type="button"
-                                  className="btn btn-success btn-sm"
-                                  onClick={capturePhoto}
-                                  title="Take photo"
-                                >
-                                  <i className="bi bi-camera-fill me-1"></i>{" "}
-                                  Capture
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  onClick={stopCamera}
-                                  title="Close camera"
-                                >
-                                  <i className="bi bi-x-lg me-1"></i> Close
-                                </button>
-                              </>
-                            )}
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={clearPhoto}
-                              title="Clear photo"
-                            >
-                              <i className="bi bi-trash me-1"></i> Clear
-                            </button>
-                          </div>
-                          <input
-                            ref={profilePhotoInputRef}
-                            type="file"
-                            accept="image/*"
-                            className="d-none"
-                            onChange={handlePhotoFileChange}
-                          />
-                          {imageURL && (
-                            <div className="mt-1">
-                              <span className="badge bg-success">
-                                ✓ Photo uploaded
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+            <div className="card-body">
+              <div className="d-flex gap-5">
+                {/* Existing ABHA - Verify Section */}
+                <div className="">
+                  <div className="form-check ps-0 mb-1">
+                    <input
+                      type="radio"
+                      name="abhaMode"
+                      checked={abhaMode === "existing"}
+                      onChange={() => setAbhaMode("existing")}
+                      id="haveABHA"
+                    />
+                    <label htmlFor="haveABHA" className="form-check-label fw-semibold">I have ABHA</label>
                   </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Patient address */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3   border-bottom-1">
-                <h6 className="mb-0 fw-bold">Patient Address</h6>
-              </div>
-              <div className="card-body">
-                <form>
-                  <div className="row g-3">
-                    <div className="col-md-4">
-                      <label className="form-label">Address 1</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        name="address1"
-                        value={formData.address1}
-                        onChange={handleChange}
-                        placeholder="Enter Address 1"
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Address 2</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        name="address2"
-                        value={formData.address2}
-                        onChange={handleChange}
-                        placeholder="Enter Address 2"
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Country</label>
-                      <select
-                        className="form-select"
-                        name="country"
-                        value={formData.country}
-                        onChange={(e) => {
-                          handleAddChange(e);
-                          fetchStates(e.target.value);
-                        }}
-                      >
-                        <option value="">Select Country</option>
-                        {countryData.map((country) => (
-                          <option key={country.id} value={country.id}>
-                            {country.countryName}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">State</label>
-                      <select
-                        className="form-select"
-                        name="state"
-                        value={formData.state}
-                        onChange={(e) => {
-                          handleAddChange(e);
-                          fetchDistrict(e.target.value);
-                        }}
-                      >
-                        <option value="">Select State</option>
-                        {stateData.map((state) => (
-                          <option key={state.id} value={state.id}>
-                            {state.stateName}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">District</label>
-                      <select
-                        className="form-select"
-                        name="district"
-                        value={formData.district}
-                        onChange={(e) => {
-                          handleAddChange(e);
-                        }}
-                      >
-                        <option value="">Select District</option>
-                        {districtData.map((district) => (
-                          <option key={district.id} value={district.id}>
-                            {district.districtName}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">City</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        name="city"
-                        value={formData.city}
-                        onChange={handleChange}
-                        placeholder="Enter City"
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Pin Code</label>
-                      <input
-                        type="text"
-                        className={`form-control ${
-                          errors.pinCode ? "is-invalid" : ""
-                        }`}
-                        name="pinCode"
-                        value={formData.pinCode}
-                        onChange={handleChange}
-                        placeholder="Enter Pin Code"
-                      />
-                      {errors.pinCode && (
-                        <div className="invalid-feedback">{errors.pinCode}</div>
+                  <p className="text-muted mb-3" style={{ fontSize: "12px" }}>
+                    Verify an existing ABHA Health ID. You can verify using
+                    Mobile Number, Aadhaar Number, ABHA Number, or ABHA
+                    Address.
+                  </p>
+
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setShowAbhaVerificationModal(true)}
+                    disabled={abhaMode !== "existing"}
+                  >
+                    <i className="bi bi-check-circle me-2"></i>
+                    Verify ABHA
+                  </button>
+
+                  {abhaData.verified && (
+                    <div className="alert alert-success mt-3">
+                      <h6>✓ Verified Successfully</h6>
+                      {abhaData.consentName && (
+                        <div>
+                          <strong>Name:</strong> {abhaData.consentName}
+                        </div>
                       )}
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* NOK Details */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3   border-bottom-1">
-                <h6 className="mb-0 fw-bold">NOK Details</h6>
-              </div>
-              <div className="card-body">
-                <form>
-                  <div className="row g-3">
-                    <div className="col-md-4">
-                      <label className="form-label">First Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter First Name"
-                        name="nokFirstName"
-                        value={formData.nokFirstName}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Middle Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Middle Name"
-                        name="nokMiddleName"
-                        value={formData.nokMiddleName}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Last Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Last Name"
-                        name="nokLastName"
-                        value={formData.nokLastName}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Email</label>
-                      <input
-                        type="email"
-                        className="form-control"
-                        placeholder="Enter Email"
-                        name="nokEmail"
-                        value={formData.nokEmail}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Mobile No.</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Mobile Number"
-                        name="nokMobile"
-                        value={formData.nokMobile}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Address 1</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Address 1"
-                        name="nokAddress1"
-                        value={formData.nokAddress1}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Address 2</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Address 2"
-                        name="nokAddress2"
-                        value={formData.nokAddress2}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Country</label>
-                      <select
-                        className="form-select"
-                        name="nokCountry"
-                        value={formData.nokCountry}
-                        onChange={(e) => {
-                          handleAddChange(e);
-                          fetchNokStates(e.target.value);
-                        }}
-                      >
-                        <option value="">Select Country</option>
-                        {countryData.map((country) => (
-                          <option key={country.id} value={country.id}>
-                            {country.countryName}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">State</label>
-                      <select
-                        className="form-select"
-                        name="nokState"
-                        value={formData.nokState}
-                        onChange={(e) => {
-                          handleAddChange(e);
-                          fetchNokDistrict(e.target.value);
-                        }}
-                      >
-                        <option value="">Select State</option>
-                        {nokStateData.map((state) => (
-                          <option key={state.id} value={state.id}>
-                            {state.stateName}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">District</label>
-                      <select
-                        className="form-select"
-                        name="nokDistrict"
-                        value={formData.nokDistrict}
-                        onChange={(e) => {
-                          handleAddChange(e);
-                        }}
-                      >
-                        <option value="">Select District</option>
-                        {nokDistrictData.map((district) => (
-                          <option key={district.id} value={district.id}>
-                            {district.districtName}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">City</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter City"
-                        name="nokCity"
-                        value={formData.nokCity}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Pin Code</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Pin Code"
-                        name="nokPinCode"
-                        value={formData.nokPinCode}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Emergency Contact Details Section */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3   border-bottom-1">
-                <h6 className="mb-0 fw-bold">Emergency Contact Details</h6>
-              </div>
-              <div className="card-body">
-                <form>
-                  <div className="row g-3">
-                    <div className="col-md-4">
-                      <label className="form-label">First Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter First Name"
-                        name="emergencyFirstName"
-                        value={formData.emergencyFirstName}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Last Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Last Name"
-                        name="emergencyLastName"
-                        value={formData.emergencyLastName}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">Mobile No.</label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        className="form-control"
-                        name="emergencyMobile"
-                        value={formData.emergencyMobile}
-                        onChange={handleChange}
-                        maxLength={10}
-                      />
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Vital Details Section */}
-        {!preConsultationFlag && (
-          <>
-            <div className="row mb-3">
-              <div className="col-sm-12">
-                <div className="card shadow mb-3">
-                  <div className="card-header py-3   border-bottom-1">
-                    <h6 className="mb-0 fw-bold">Vital Details</h6>
-                  </div>
-                  <div className="card-body">
-                    <form className="vital">
-                      <div className="row g-3 align-items-center">
-                        {/* Patient Height */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Height<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className={`form-control ${
-                              errors.height ? "is-invalid" : ""
-                            }`}
-                            min={0}
-                            placeholder="Height"
-                            name="height"
-                            value={formData.height}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">cm</span>
-                          {errors.height && (
-                            <div className="invalid-feedback d-block">
-                              {errors.height}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Weight */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Weight<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.weight ? "is-invalid" : ""
-                            }`}
-                            placeholder="Weight"
-                            name="weight"
-                            value={formData.weight}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">kg</span>
-                          {errors.weight && (
-                            <div className="invalid-feedback d-block">
-                              {errors.weight}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Temperature */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Temperature<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.temperature ? "is-invalid" : ""
-                            }`}
-                            placeholder="Temperature"
-                            name="temperature"
-                            value={formData.temperature}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">°F</span>
-                          {errors.temperature && (
-                            <div className="invalid-feedback d-block">
-                              {errors.temperature}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* BP (Systolic / Diastolic) */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            BP<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.systolicBP ? "is-invalid" : ""
-                            }`}
-                            placeholder="Systolic"
-                            name="systolicBP"
-                            value={formData.systolicBP}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">/</span>
-                          {errors.systolicBP && (
-                            <div className="invalid-feedback d-block">
-                              {errors.systolicBP}
-                            </div>
-                          )}
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.diastolicBP ? "is-invalid" : ""
-                            }`}
-                            placeholder="Diastolic"
-                            name="diastolicBP"
-                            value={formData.diastolicBP}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">mmHg</span>
-                          {errors.diastolicBP && (
-                            <div className="invalid-feedback d-block">
-                              {errors.diastolicBP}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Pulse */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            Pulse<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.pulse ? "is-invalid" : ""
-                            }`}
-                            placeholder="Pulse"
-                            name="pulse"
-                            value={formData.pulse}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">/min</span>
-                          {errors.pulse && (
-                            <div className="invalid-feedback d-block">
-                              {errors.pulse}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* BMI */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">BMI</label>
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.bmi ? "is-invalid" : ""
-                            }`}
-                            placeholder="BMI"
-                            name="bmi"
-                            value={formData.bmi}
-                            onChange={handleChange}
-                            disabled
-                          />
-                          <span className="input-group-text">kg/m²</span>
-                          {errors.bmi && (
-                            <div className="invalid-feedback d-block">
-                              {errors.bmi}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* RR */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            RR<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.rr ? "is-invalid" : ""
-                            }`}
-                            placeholder="RR"
-                            name="rr"
-                            value={formData.rr}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">/min</span>
-                          {errors.rr && (
-                            <div className="invalid-feedback d-block">
-                              {errors.rr}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* SpO2 */}
-                        <div className="col-md-4 d-flex">
-                          <label className="form-label me-2">
-                            SpO2<span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            className={`form-control ${
-                              errors.spo2 ? "is-invalid" : ""
-                            }`}
-                            placeholder="SpO2"
-                            name="spo2"
-                            value={formData.spo2}
-                            onChange={handleChange}
-                          />
-                          <span className="input-group-text">%</span>
-                          {errors.height && (
-                            <div className="invalid-feedback d-block">
-                              {errors.spo2}
-                            </div>
-                          )}
-                        </div>
+                      <div>
+                        <strong>ABHA Number:</strong> {abhaData.abhaNumber}
                       </div>
-                    </form>
+                      {abhaData.abhaAddress && (
+                        <div>
+                          <strong>ABHA Address:</strong>{" "}
+                          {abhaData.abhaAddress}
+                        </div>
+                      )}
+                      <button
+                        className="btn btn-outline-primary btn-sm mt-2"
+                        onClick={useAbhaData}
+                      >
+                        <i className="bi bi-arrow-right me-1"></i>
+                        Use Details
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="border-end"></div>
+                {/* Create New ABHA */}
+                <div className="">
+                  <div className="form-check ps-0 mb-1" >
+                    <input
+                      type="radio"
+                      name="abhaMode"
+                      checked={abhaMode === "new"}
+                      onChange={() => setAbhaMode("new")}
+                      id="newABHA"
+                    />
+                    <label htmlFor="newABHA" className="form-check-label semibold">Create New ABHA</label>
                   </div>
+                  <p className="text-muted mb-3" style={{ fontSize: "12px" }}>Create a new ABHA Health ID for the patient. This will link their Aadhaar to create a unique health identifier.</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setShowAbhaCreationModal(true)}
+                    disabled={abhaMode !== "new"}
+                  >
+                    <i className="bi bi-plus-circle me-2"></i>
+                    Create New ABHA
+                  </button>
+
+                  {abhaData.verified && abhaMode === "new" && (
+                    <div className="alert alert-success mt-3">
+                      <h6>✓ ABHA Created Successfully</h6>
+                      <div>
+                        <strong>ABHA Number:</strong> {abhaData.abhaNumber}
+                      </div>
+                      <div>
+                        <strong>ABHA Address:</strong> {abhaData.abhaAddress}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
-          </>
-        )}
+          </div>
 
-        {/* Appointment Details Section - Hidden when register only */}
-        {registrationMode === "withAppointment" && (
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1 d-flex align-items-center justify-content-between">
-                  <h6 className="mb-0 fw-bold">Appointment Details</h6>
-                  <div className="d-flex gap-2">
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-secondary text-white  "
-                      onClick={addAppointmentRow}
-                    >
-                      + Add
-                    </button>
-                  </div>
-                </div>
-                <div className="card-body">
-                  <form>
-                    {appointments.map((appointment, index) => {
-                      const doctorOptions = doctorDataMap[appointment.id] || [];
-                      return (
-                        <div
-                          className="row g-3 mb-3"
-                          key={`appointment-${appointment.id}`}
+          {/* ABHA Verification Modal */}
+          <ABHAVerificationModal
+            show={showAbhaVerificationModal}
+            onClose={() => setShowAbhaVerificationModal(false)}
+            onSuccess={handleAbhaVerificationSuccess}
+            patientData={{
+              firstName: formData.firstName,
+              lastName: formData.lastName,
+              mobileNo: formData.mobileNo,
+              aadhaarNo: abhaData.aadhaarNo,
+              email: formData.email,
+            }}
+            genderData={genderData}
+            stateData={stateData}
+            districtData={districtData}
+          />
+
+          {/* ABHA Creation Modal */}
+          <ABHACreationModal
+            show={showAbhaCreationModal}
+            onClose={() => setShowAbhaCreationModal(false)}
+            onSuccess={handleAbhaCreationSuccess}
+            patientData={{
+              firstName: formData.firstName,
+              lastName: formData.lastName,
+              mobileNo: formData.mobileNo,
+              email: formData.email,
+            }}
+            genderData={genderData}
+            stateData={stateData}
+            districtData={districtData}
+          />
+          {/* Patient Personal Details */}
+          <div className="card mb-4">
+            <div className="subTitle mb-0">
+              <h4>Personal Details</h4>
+            </div>
+            <div className="card-body">
+              <form>
+                <div className="row g-3">
+                  <div className="col-md-9">
+                    <div className="row g-3">
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="firstName">
+                          First Name <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          className={`form-control ${errors.firstName ? "is-invalid" : ""
+                            }`}
+                          id="firstName"
+                          name="firstName"
+                          value={formData.firstName}
+                          onChange={handleChange}
+                          placeholder="Enter First Name"
+                          required
+                        />
+                        {errors.firstName && (
+                          <div className="invalid-feedback">
+                            {errors.firstName}
+                          </div>
+                        )}
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="middleName">
+                          Middle Name
+                        </label>
+                        <input
+                          type="text"
+                          id="middleName"
+                          value={formData.middleName}
+                          name="middleName"
+                          onChange={handleChange}
+                          className="form-control"
+                          placeholder="Enter Middle Name"
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="lastName">
+                          Last Name
+                        </label>
+                        <input
+                          type="text"
+                          id="lastName"
+                          value={formData.lastName}
+                          name="lastName"
+                          onChange={handleChange}
+                          className="form-control"
+                          placeholder="Enter Last Name"
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="mobileNo">
+                          Mobile No.<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="mobileNo"
+                          className={`form-control ${errors.mobileNo ? "is-invalid" : ""
+                            }`}
+                          name="mobileNo"
+                          value={formData.mobileNo}
+                          onChange={handleChange}
+                          placeholder="Enter Mobile Number"
+                          required
+                        />
+                        {errors.mobileNo && (
+                          <div className="invalid-feedback">
+                            {errors.mobileNo}
+                          </div>
+                        )}
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="gender">
+                          Gender <span className="text-danger">*</span>
+                        </label>
+                        <select
+                          className={`form-select ${errors.gender ? "is-invalid" : ""
+                            }`}
+                          id="gender"
+                          name="gender"
+                          value={formData.gender}
+                          onChange={handleChange}
                         >
-                          <div className="col-12 d-flex align-items-center justify-content-between">
-                            <h6 className="fw-bold text-muted mb-0">
-                              Appointment {index + 1}
-                            </h6>
-                            {appointments.length > 1 && (
+                          <option value="">Select</option>
+                          {genderData.map((gender) => (
+                            <option key={gender.id} value={gender.id}>
+                              {gender.genderName}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.gender && (
+                          <div className="invalid-feedback">
+                            {errors.gender}
+                          </div>
+                        )}
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="relation">
+                          Relation <span className="text-danger">*</span>
+                        </label>
+                        <select
+                          className={`form-select ${errors.relation ? "is-invalid" : ""
+                            }`}
+                          id="relation"
+                          name="relation"
+                          value={formData.relation}
+                          onChange={handleChange}
+                        >
+                          <option value="">Select</option>
+                          {relationData.map((relation) => (
+                            <option key={relation.id} value={relation.id}>
+                              {relation.relationName}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.relation && (
+                          <div className="invalid-feedback">
+                            {errors.relation}
+                          </div>
+                        )}
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="dob">
+                          DOB <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="date"
+                          id="dob"
+                          name="dob"
+                          className={`form-control ${errors.dob ? "is-invalid" : ""
+                            }`}
+                          value={formData.dob}
+                          max={new Date().toISOString().split("T")[0]}
+                          onChange={handleChange}
+                          placeholder="Select Date of Birth"
+                        />
+                        {errors.dob && (
+                          <div className="invalid-feedback">{errors.dob}</div>
+                        )}
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="age">
+                          Age
+                        </label>
+                        <input
+                          type="text" // <<== NOT number!
+                          id="age"
+                          name="age"
+                          className={`form-control ${errors.age ? "is-invalid" : ""
+                            }`}
+                          value={formData.age || ""}
+                          onChange={handleChange}
+                          placeholder="Enter Age"
+                        />
+
+                        {errors.age && (
+                          <div className="invalid-feedback">{errors.age}</div>
+                        )}
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="email">
+                          Email{" "}
+                        </label>
+                        <input
+                          type="email"
+                          id="email"
+                          name="email"
+                          className={`form-control ${errors.email ? "is-invalid" : ""
+                            }`}
+                          value={formData.email}
+                          onChange={handleChange}
+                          placeholder="Enter Email Address"
+                        />
+                        {errors.email && (
+                          <div className="invalid-feedback">
+                            {errors.email}
+                          </div>
+                        )}
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label" htmlFor="abhaNumber">
+                          ABHA Number
+                        </label>
+                        <input
+                          type="text"
+                          id="abhaNumber"
+                          name="abhaNumber"
+                          className="form-control"
+                          value={abhaNumber || formData.abhaNumber || ""} // Show from either source
+                          readOnly
+                          placeholder="Not linked"
+                          style={{ backgroundColor: "#f8f9fa" }}
+                        />
+                        <small className="text-muted">
+                          ABHA number will be auto-filled after verification
+                          or creation
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-3">
+                    <div className="text-center">
+                      <div className="card p-2">
+                        <div className="position-relative">
+                          {isCameraOn ? (
+                            <video
+                              ref={videoRef}
+                              autoPlay
+                              className="d-block mx-auto rounded"
+                              style={{
+                                width: "100%",
+                                height: "160px",
+                                objectFit: "cover",
+                                backgroundColor: "#000",
+                              }}
+                            ></video>
+                          ) : (
+                            <img
+                              src={image || placeholderImage}
+                              alt="Profile"
+                              className="img-fluid rounded border"
+                              style={{
+                                width: "100%",
+                                height: "160px",
+                                objectFit: "cover",
+                              }}
+                            />
+                          )}
+                          <canvas
+                            ref={canvasRef}
+                            width="300"
+                            height="150"
+                            style={{ display: "none" }}
+                          ></canvas>
+                        </div>
+
+                        {cameraError && (
+                          <div className="text-danger small mt-1">
+                            Error: {cameraError}
+                          </div>
+                        )}
+
+                        <div className="mt-2 d-flex flex-wrap justify-content-center gap-1">
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={() =>
+                              profilePhotoInputRef.current?.click()
+                            }
+                            title="Upload photo from file"
+                          >
+                            <i className="bi bi-upload me-1"></i> Upload
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={startCamera}
+                            disabled={isCameraOn}
+                            title="Start camera"
+                          >
+                            <i className="bi bi-camera me-1"></i> Camera
+                          </button>
+                          {isCameraOn && (
+                            <>
                               <button
                                 type="button"
-                                className="btn btn-sm btn-outline-danger"
-                                onClick={() =>
-                                  removeAppointmentRow(appointment.id)
-                                }
+                                className="btn btn-success btn-sm"
+                                onClick={capturePhoto}
+                                title="Take photo"
                               >
-                                - Remove
+                                <i className="bi bi-camera-fill me-1"></i>{" "}
+                                Capture
                               </button>
-                            )}
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={stopCamera}
+                                title="Close camera"
+                              >
+                                <i className="bi bi-x-lg me-1"></i> Close
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={clearPhoto}
+                            title="Clear photo"
+                          >
+                            <i className="bi bi-trash me-1"></i> Clear
+                          </button>
+                        </div>
+                        <input
+                          ref={profilePhotoInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="d-none"
+                          onChange={handlePhotoFileChange}
+                        />
+                        {imageURL && (
+                          <div className="mt-1">
+                            <span className="badge bg-success">
+                              ✓ Photo uploaded
+                            </span>
                           </div>
-                          <div className="col-md-4">
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+
+          {/* Patient address */}
+          <div className="card mb-4">
+            <div className="subTitle mb-0">
+              <h4>Patient Address</h4>
+            </div>
+            <div className="card-body">
+              <form>
+                <div className="row g-3 mb-2">
+                  <div className="col-md-3">
+                    <label className="form-label">Address 1</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="address1"
+                      value={formData.address1}
+                      onChange={handleChange}
+                      placeholder="Enter Address 1"
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Address 2</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="address2"
+                      value={formData.address2}
+                      onChange={handleChange}
+                      placeholder="Enter Address 2"
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Country</label>
+                    <select
+                      className="form-select"
+                      name="country"
+                      value={formData.country}
+                      onChange={(e) => {
+                        handleAddChange(e);
+                        fetchStates(e.target.value);
+                      }}
+                    >
+                      <option value="">Select Country</option>
+                      {countryData.map((country) => (
+                        <option key={country.id} value={country.id}>
+                          {country.countryName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">State</label>
+                    <select
+                      className="form-select"
+                      name="state"
+                      value={formData.state}
+                      onChange={(e) => {
+                        handleAddChange(e);
+                        fetchDistrict(e.target.value);
+                      }}
+                    >
+                      <option value="">Select State</option>
+                      {stateData.map((state) => (
+                        <option key={state.id} value={state.id}>
+                          {state.stateName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">District</label>
+                    <select
+                      className="form-select"
+                      name="district"
+                      value={formData.district}
+                      onChange={(e) => {
+                        handleAddChange(e);
+                      }}
+                    >
+                      <option value="">Select District</option>
+                      {districtData.map((district) => (
+                        <option key={district.id} value={district.id}>
+                          {district.districtName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">City</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      name="city"
+                      value={formData.city}
+                      onChange={handleChange}
+                      placeholder="Enter City"
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Pin Code</label>
+                    <input
+                      type="text"
+                      className={`form-control ${errors.pinCode ? "is-invalid" : ""
+                        }`}
+                      name="pinCode"
+                      value={formData.pinCode}
+                      onChange={handleChange}
+                      placeholder="Enter Pin Code"
+                    />
+                    {errors.pinCode && (
+                      <div className="invalid-feedback">{errors.pinCode}</div>
+                    )}
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+
+          {/* NOK Details */}
+          <div className="card mb-4">
+            <div className="subTitle mb-0">
+              <h4>NOK Details</h4>
+            </div>
+            <div className="card-body">
+              <form>
+                <div className="row g-3 mb-2">
+                  <div className="col-md-3">
+                    <label className="form-label">First Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter First Name"
+                      name="nokFirstName"
+                      value={formData.nokFirstName}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Middle Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Middle Name"
+                      name="nokMiddleName"
+                      value={formData.nokMiddleName}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Last Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Last Name"
+                      name="nokLastName"
+                      value={formData.nokLastName}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Email</label>
+                    <input
+                      type="email"
+                      className="form-control"
+                      placeholder="Enter Email"
+                      name="nokEmail"
+                      value={formData.nokEmail}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Mobile No.</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Mobile Number"
+                      name="nokMobile"
+                      value={formData.nokMobile}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Address 1</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Address 1"
+                      name="nokAddress1"
+                      value={formData.nokAddress1}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Address 2</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Address 2"
+                      name="nokAddress2"
+                      value={formData.nokAddress2}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Country</label>
+                    <select
+                      className="form-select"
+                      name="nokCountry"
+                      value={formData.nokCountry}
+                      onChange={(e) => {
+                        handleAddChange(e);
+                        fetchNokStates(e.target.value);
+                      }}
+                    >
+                      <option value="">Select Country</option>
+                      {countryData.map((country) => (
+                        <option key={country.id} value={country.id}>
+                          {country.countryName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">State</label>
+                    <select
+                      className="form-select"
+                      name="nokState"
+                      value={formData.nokState}
+                      onChange={(e) => {
+                        handleAddChange(e);
+                        fetchNokDistrict(e.target.value);
+                      }}
+                    >
+                      <option value="">Select State</option>
+                      {nokStateData.map((state) => (
+                        <option key={state.id} value={state.id}>
+                          {state.stateName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">District</label>
+                    <select
+                      className="form-select"
+                      name="nokDistrict"
+                      value={formData.nokDistrict}
+                      onChange={(e) => {
+                        handleAddChange(e);
+                      }}
+                    >
+                      <option value="">Select District</option>
+                      {nokDistrictData.map((district) => (
+                        <option key={district.id} value={district.id}>
+                          {district.districtName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">City</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter City"
+                      name="nokCity"
+                      value={formData.nokCity}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Pin Code</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Pin Code"
+                      name="nokPinCode"
+                      value={formData.nokPinCode}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          {/* Emergency Contact Details Section */}
+          <div className="card mb-4">
+            <div className="subTitle mb-0">
+              <h4>Emergency Contact Details</h4>
+            </div>
+            <div className="card-body">
+              <form>
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label">First Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter First Name"
+                      name="emergencyFirstName"
+                      value={formData.emergencyFirstName}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Last Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Enter Last Name"
+                      name="emergencyLastName"
+                      value={formData.emergencyLastName}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label">Mobile No.</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className="form-control"
+                      name="emergencyMobile"
+                      value={formData.emergencyMobile}
+                      onChange={handleChange}
+                      maxLength={10}
+                    />
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          {/* Vital Details Section */}
+          {!preConsultationFlag && (
+            <>
+              <div className="card mb-4">
+                <div className="subTitle mb-0">
+                  <h4>Vital Details</h4>
+                </div>
+                <div className="card-body">
+                  <form className="vital">
+                    <div className="row g-3 align-items-center vitalDetails">
+                      {/* Patient Height */}
+                      <div className="col-md-2 d-flex position-relative">
+                        <label className="form-label">
+                          Height<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          className={`form-control ${errors.height ? "is-invalid" : ""
+                            }`}
+                          min={0}
+                          placeholder="Height"
+                          name="height"
+                          value={formData.height}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">cm</span>
+                        {errors.height && (
+                          <div className="invalid-feedback d-block">
+                            {errors.height}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Weight */}
+                      <div className="col-md-2 d-flex position-relative">
+                        <label className="form-label">
+                          Weight<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.weight ? "is-invalid" : ""
+                            }`}
+                          placeholder="Weight"
+                          name="weight"
+                          value={formData.weight}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">kg</span>
+                        {errors.weight && (
+                          <div className="invalid-feedback d-block">
+                            {errors.weight}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Temperature */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">
+                          Temperature<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.temperature ? "is-invalid" : ""
+                            }`}
+                          placeholder="Temperature"
+                          name="temperature"
+                          value={formData.temperature}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">°F</span>
+                        {errors.temperature && (
+                          <div className="invalid-feedback d-block">
+                            {errors.temperature}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* BP (Systolic / Diastolic) */}
+                      <div className="col-md-5 d-flex align-items-center gap-2 position-relative">
+                        <label className="form-label">
+                          BP<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.systolicBP ? "is-invalid" : ""
+                            }`}
+                          placeholder="Systolic"
+                          name="systolicBP"
+                          value={formData.systolicBP}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text-">/</span>
+                        {errors.systolicBP && (
+                          <div className="invalid-feedback d-block">
+                            {errors.systolicBP}
+                          </div>
+                        )}
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.diastolicBP ? "is-invalid" : ""
+                            }`}
+                          placeholder="Diastolic"
+                          name="diastolicBP"
+                          value={formData.diastolicBP}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">mmHg</span>
+                        {errors.diastolicBP && (
+                          <div className="invalid-feedback d-block">
+                            {errors.diastolicBP}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Pulse */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">
+                          Pulse<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.pulse ? "is-invalid" : ""
+                            }`}
+                          placeholder="Pulse"
+                          name="pulse"
+                          value={formData.pulse}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">/min</span>
+                        {errors.pulse && (
+                          <div className="invalid-feedback d-block">
+                            {errors.pulse}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* BMI */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">BMI</label>
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.bmi ? "is-invalid" : ""
+                            }`}
+                          placeholder="BMI"
+                          name="bmi"
+                          value={formData.bmi}
+                          onChange={handleChange}
+                          disabled
+                        />
+                        <span className="input-group-text">kg/m²</span>
+                        {errors.bmi && (
+                          <div className="invalid-feedback d-block">
+                            {errors.bmi}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* RR */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">
+                          RR<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.rr ? "is-invalid" : ""
+                            }`}
+                          placeholder="RR"
+                          name="rr"
+                          value={formData.rr}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">/min</span>
+                        {errors.rr && (
+                          <div className="invalid-feedback d-block">
+                            {errors.rr}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* SpO2 */}
+                      <div className="col-md-3 d-flex position-relative">
+                        <label className="form-label">
+                          SpO2<span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          className={`form-control ${errors.spo2 ? "is-invalid" : ""
+                            }`}
+                          placeholder="SpO2"
+                          name="spo2"
+                          value={formData.spo2}
+                          onChange={handleChange}
+                        />
+                        <span className="input-group-text">%</span>
+                        {errors.height && (
+                          <div className="invalid-feedback d-block">
+                            {errors.spo2}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </>
+          )}
+
+
+
+          {/* Appointment Details Section - Hidden when register only */}
+          {registrationMode === "withAppointment" && (
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Appointment Details</h4>
+                <div className="d-flex gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-success text-white  "
+                    onClick={addAppointmentRow}
+                  >
+                    + Add Appointment
+                  </button>
+                </div>
+              </div>
+              <div className="card-body">
+                <form>
+                  {appointments.map((appointment, index) => {
+                    const doctorOptions = doctorDataMap[appointment.id] || [];
+                    return (
+                      <div className="g-3 mb-3" key={`appointment-${appointment.id}`}>
+                        <h4 className="fw-semibold text-muted">Appointment {index + 1}</h4>
+                        <div className={`appointmentCard ${appointments.length > 1 ? "cardSep" : ""}`} >
+                          <div className="cardItem">
                             <label className="form-label">Speciality</label>
                             <select
                               className="form-select"
@@ -4206,7 +4127,7 @@ const PatientRegistration = () => {
                               ))}
                             </select>
                           </div>
-                          <div className="col-md-4">
+                          <div className="cardItem">
                             <label className="form-label">Doctor Name</label>
                             <select
                               className="form-select"
@@ -4222,14 +4143,13 @@ const PatientRegistration = () => {
                               <option value="">Select Doctor</option>
                               {doctorOptions.map((doctor) => (
                                 <option key={doctor.id} value={doctor.userId}>
-                                  {`${doctor.firstName} ${
-                                    doctor.middleName ? doctor.middleName : ""
-                                  } ${doctor.lastName ? doctor.lastName : ""}`}
+                                  {`${doctor.firstName} ${doctor.middleName ? doctor.middleName : ""
+                                    } ${doctor.lastName ? doctor.lastName : ""}`}
                                 </option>
                               ))}
                             </select>
                           </div>
-                          <div className="col-md-4">
+                          <div className="cardItem">
                             <label className="form-label">Session</label>
                             <select
                               className="form-select"
@@ -4252,7 +4172,7 @@ const PatientRegistration = () => {
                               ))}
                             </select>
                           </div>
-                          <div className="col-md-4">
+                          <div className="cardItem">
                             <DatePicker
                               key={dateResetKey + "-" + index}
                               value={appointment.selDate || null}
@@ -4261,7 +4181,7 @@ const PatientRegistration = () => {
                               className="form-control"
                             />
                           </div>
-                          <div className="col-md-4">
+                          <div className="cardItem">
                             <label className="form-label">Time Slot</label>
                             <div className="d-flex align-items-center">
                               <input
@@ -4278,39 +4198,38 @@ const PatientRegistration = () => {
                               />
                             </div>
                           </div>
+                          {appointments.length > 1 && (
+                            <div className="btnDiv">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove" onClick={() =>
+                                removeAppointmentRow(appointment.id)
+                              }><i class="icofont-trash"></i></button>
+                            </div>
+                          )}
                         </div>
-                      );
-                    })}
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* Submit and Reset Buttons */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-body">
-                <div className="row g-3">
-                  <div className="mt-4">
-                    <button
-                      type="button"
-                      className="btn btn-primary me-2"
-                      disabled={isDuplicatePatient}
-                      onClick={sendRegistrationRequest}
-                    >
-                      {submitButtonLabel}
-                    </button>
-                    <button type="reset" className="btn btn-secondary">
-                      Reset
-                    </button>
-                  </div>
-                </div>
+                      </div>
+                    );
+                  })}
+                </form>
               </div>
             </div>
+          )}
+
+          {/* Submit and Reset Buttons */}
+          <div className="d-flex justify-content-end gap-2">
+            <button type="reset" className="btn btn-secondary">
+              Reset
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={isDuplicatePatient}
+              onClick={sendRegistrationRequest}
+            >
+              {submitButtonLabel}
+            </button>
           </div>
+
         </div>
       </div>
     </div>
