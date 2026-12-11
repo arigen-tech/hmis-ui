@@ -360,13 +360,11 @@ const IssueReferenceReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">
-                Indent Issue Report
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Indent Issue Report</h4>
             </div>
             <div className="card-body">
               <div className="row mb-4">
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">Department</label>
                   <input
                     type="text"
@@ -378,7 +376,7 @@ const IssueReferenceReport = () => {
                   />
                 </div>
 
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">From Date</label>
                   <input
                     type="date"
@@ -388,7 +386,7 @@ const IssueReferenceReport = () => {
                     onChange={handleFromDateChange}
                   />
                 </div>
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">To Date</label>
                   <input
                     type="date"
@@ -403,7 +401,7 @@ const IssueReferenceReport = () => {
                 </div>
 
                 {/* Custom Dropdown for Issue Reference No */}
-                <div className="col-md-4 mt-3" ref={dropdownRef}>
+                <div className="col-md-3" ref={dropdownRef}>
                   <label className="form-label fw-bold">Issue Reference No</label>
                   <div className="dropdown-wrapper" style={{ position: "relative" }}>
                     <div
@@ -421,6 +419,7 @@ const IssueReferenceReport = () => {
                         textOverflow: "ellipsis",
                         opacity: !fromDate || !toDate || isLoading ? 0.65 : 1,
                         userSelect: "none",
+                        height:"38px",
                       }}
                       onClick={() => {
                         if (!fromDate || !toDate || isLoading || issuesList.length === 0) return;
