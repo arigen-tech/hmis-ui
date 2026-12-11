@@ -6,7 +6,7 @@ import { getRequest, postRequest } from "../../../service/apiService"
 import Popup from "../../../Components/popup"
 import ConfirmationPopup from "../../../Components/ConfirmationPopup";
 import DatePicker from "../../../Components/DatePicker"
-import Pagination, {DEFAULT_ITEMS_PER_PAGE} from "../../../Components/Pagination";
+import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { formatDateForDisplay, formatDateTimeForDisplay } from "../../../utils/dateUtils";
 import {
   ERROR_DEPARTMENT_ID_NOT_FOUND, ERROR_FETCH_INDENTS, CONFIRM_SAVE_INDENT_RECEIVING,
@@ -114,7 +114,7 @@ const ItemReceivingMainScreen = () => {
   const fetchIndentDetails = async (indentMId) => {
     try {
       setLoadingDetails(true); // Enable loading state for details
-      
+
       const url = `${GET_INDENT_DETAILS_FOR_RECEIVING}/${indentMId}`;
       console.log("Fetching indent details from URL:", url);
 
@@ -184,17 +184,17 @@ const ItemReceivingMainScreen = () => {
       setCurrentPage(1)
       return
     }
-    
+
     setIsSearching(true); // Set searching state to true
-    
+
     // Simulate a slight delay to show the searching state
     setTimeout(() => {
       const from = new Date(fromDate)
       from.setHours(0, 0, 0, 0) // FIX: Set to start of the day (00:00:00.000)
-      
+
       const to = new Date(toDate)
       to.setHours(23, 59, 59, 999) // FIX: Set to end of the day (23:59:59.999)
-      
+
       const filtered = indentHeaders.filter((item) => {
         const itemDate = new Date(item.indentDate)
         return itemDate >= from && itemDate <= to
@@ -216,7 +216,7 @@ const ItemReceivingMainScreen = () => {
     console.log("Selecting record for receiving:", record);
     setSelectedRecord(record);
     setCurrentView("detail");
-    
+
     // Fetch details using the new API
     await fetchIndentDetails(record.indentMId);
   }
@@ -243,7 +243,7 @@ const ItemReceivingMainScreen = () => {
       validQtyReceived = qtyIssued;
       showPopup(`${RECEIVED_QUANTITY_EXCEEDS_ISSUED} (${qtyIssued})`, "warning");
     }
-    
+
     // Calculate reject quantity as issued - received
     const qtyReject = qtyIssued - validQtyReceived;
 
@@ -271,7 +271,7 @@ const ItemReceivingMainScreen = () => {
       validQtyReject = qtyIssued;
       showPopup(`${REJECT_QUANTITY_EXCEEDS_ISSUED} (${qtyIssued})`, "warning");
     }
-    
+
     // Calculate received quantity as issued - reject
     const qtyReceived = qtyIssued - validQtyReject;
 
@@ -363,7 +363,7 @@ const ItemReceivingMainScreen = () => {
 
         console.log("Response after succesfully receive:", response);
         const receiveMId = response.response.receiveMId;
-        
+
         showConfirmationPopup(
           SUCCESS_RECEIVING_SAVED_PRINT,
           "success",
@@ -376,7 +376,7 @@ const ItemReceivingMainScreen = () => {
                 returnPath: window.location.pathname
               }
             });
-            
+
             handleBack();
             fetchIndentHeaders(); // Refresh the headers list
           },
@@ -391,7 +391,7 @@ const ItemReceivingMainScreen = () => {
         showConfirmationPopup(
           response?.message || ERROR_SAVE_RECEIVING_FAILED,
           "error",
-          () => {},
+          () => { },
           null,
           "OK",
           "Close"
@@ -401,16 +401,16 @@ const ItemReceivingMainScreen = () => {
 
     } catch (error) {
       console.error("Error saving receiving:", error);
-      
+
       showConfirmationPopup(
         ERROR_SAVING_RECEIVING,
         "error",
-        () => {},
+        () => { },
         null,
         "OK",
         "Close"
       );
-      
+
     } finally {
       setIsSaving(false);
     }
@@ -422,47 +422,48 @@ const ItemReceivingMainScreen = () => {
   const indexOfFirst = indexOfLast - DEFAULT_ITEMS_PER_PAGE;
   const currentItems = filteredIndentHeaders.slice(indexOfFirst, indexOfLast);
 
-  // Detail view
-  if (currentView === "detail") {
+  // Detail view  -   currentView === "detail"
+  if (true) {
     return (
       <div className="content-wrapper">
         {(loading) && <LoadingScreen />}
-        
+
         <ConfirmationPopup
           show={confirmationPopup !== null}
           message={confirmationPopup?.message || ''}
           type={confirmationPopup?.type || 'info'}
-          onConfirm={confirmationPopup?.onConfirm || (() => {})}
+          onConfirm={confirmationPopup?.onConfirm || (() => { })}
           onCancel={confirmationPopup?.onCancel}
           confirmText={confirmationPopup?.confirmText || 'OK'}
           cancelText={confirmationPopup?.cancelText}
         />
-        
+
         <div className="row">
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0 fw-bold">Item Receiving</h4>
-                <button type="button" className="btn btn-secondary" onClick={handleBack}>
-                  Back
-                </button>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back" onClick={handleBack}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Item Receiving</h4>
+                </div>
               </div>
               <div className="card-body">
                 {/* Header fields */}
                 <div className="row mb-4">
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Indent No.</label>
                     <input type="text" className="form-control" value={selectedRecord?.indentNo || ""} readOnly style={{ backgroundColor: "#e9ecef" }} />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Indent Date</label>
                     <input type="text" className="form-control" value={formatDateTimeForDisplay(selectedRecord?.indentDate)} readOnly style={{ backgroundColor: "#e9ecef" }} />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Issue Date</label>
                     <input type="text" className="form-control" value={formatDateTimeForDisplay(selectedRecord?.issueDate)} readOnly style={{ backgroundColor: "#e9ecef" }} />
                   </div>
-                  <div className="col-md-4 mt-2">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Issue No.</label>
                     <input type="text" className="form-control" value={selectedRecord?.issueNo || ""} readOnly style={{ backgroundColor: "#e9ecef" }} />
                   </div>
@@ -573,7 +574,8 @@ const ItemReceivingMainScreen = () => {
                   </table>
                 </div>
 
-                <div className="d-flex justify-content-end gap-2 mt-4">
+                <div className="d-flex justify-content-between">
+                  <button class="btn btnOutline" onClick={handleBack} disabled={isSaving}><i class="icofont-arrow-left"></i> <span>Back</span></button>
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -586,9 +588,6 @@ const ItemReceivingMainScreen = () => {
                         Saving...
                       </>
                     ) : "Receive"}
-                  </button>
-                  <button type="button" className="btn btn-secondary" onClick={handleBack} disabled={isSaving}>
-                    Back
                   </button>
                 </div>
               </div>
@@ -611,37 +610,37 @@ const ItemReceivingMainScreen = () => {
   // List view
   return (
     <div className="content-wrapper">
-      {(loading ) && <LoadingScreen />}
-      
+      {(loading) && <LoadingScreen />}
+
       <ConfirmationPopup
         show={confirmationPopup !== null}
         message={confirmationPopup?.message || ''}
         type={confirmationPopup?.type || 'info'}
-        onConfirm={confirmationPopup?.onConfirm || (() => {})}
+        onConfirm={confirmationPopup?.onConfirm || (() => { })}
         onCancel={confirmationPopup?.onCancel}
         confirmText={confirmationPopup?.confirmText || 'OK'}
         cancelText={confirmationPopup?.cancelText}
       />
-      
+
       <div className="row">
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0 fw-bold">Item Receiving Main Screen</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Item Receiving Main Screen</h4>
               <div>
-                <button type="button" className="btn btn-primary" onClick={handleShowAll}>
+                <button type="button" className="btn btn-info" onClick={handleShowAll}>
                   Show All
                 </button>
               </div>
             </div>
             <div className="card-body">
               {/* Search Row */}
-              <div className="row mb-3">
+              <div className="row mb-4">
                 <div className="col-md-3">
                   <DatePicker
                     label="From Date"
                     value={fromDate}
-                    onChange={setFromDate}  
+                    onChange={setFromDate}
                     compact={true}
                   />
                 </div>
@@ -649,14 +648,14 @@ const ItemReceivingMainScreen = () => {
                   <DatePicker
                     label="To Date"
                     value={toDate}
-                    onChange={setToDate}  
+                    onChange={setToDate}
                     compact={true}
                   />
                 </div>
                 <div className="col-md-2 d-flex align-items-end">
-                  <button 
-                    type="button" 
-                    className="btn btn-primary" 
+                  <button
+                    type="button"
+                    className="btn btn-primary"
                     onClick={handleSearch}
                     disabled={isSearching}
                   >
@@ -690,9 +689,9 @@ const ItemReceivingMainScreen = () => {
                       </tr>
                     ) : (
                       currentItems.map((item) => (
-                        <tr 
-                          key={item.indentMId} 
-                          onClick={() => handleRowClick(item)} 
+                        <tr
+                          key={item.indentMId}
+                          onClick={() => handleRowClick(item)}
                           style={{ cursor: "pointer" }}
                           className="hover-row"
                         >

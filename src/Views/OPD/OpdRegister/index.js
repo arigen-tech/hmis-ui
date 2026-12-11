@@ -443,13 +443,11 @@ const OPDRegister = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header">
-                            <h4 className="card-title p-2 mb-0">
-                                OPD Register
-                            </h4>
+                            <h4 className="card-title p-2 mb-0 ps-0">OPD Register</h4>
                         </div>
                         <div className="card-body">
-                            <div className="row mb-4">
-                                <div className="col-md-4">
+                            <div className="row">
+                                <div className="col-md-3 mb-3">
                                     <label className="form-label fw-bold">Department</label>
                                     <select
                                         className="form-select"
@@ -465,7 +463,7 @@ const OPDRegister = () => {
                                     </select>
                                 </div>
 
-                                <div className="col-md-4">
+                                <div className="col-md-3 mb-3">
                                     <label className="form-label fw-bold">Doctor Name</label>
                                     <select
                                         className="form-select"
@@ -485,7 +483,7 @@ const OPDRegister = () => {
                                     )}
                                 </div>
 
-                                <div className="col-md-4">
+                                <div className="col-md-3 mb-3">
                                     <label className="form-label fw-bold">Gender</label>
                                     <select
                                         className="form-select"
@@ -500,10 +498,8 @@ const OPDRegister = () => {
                                         ))}
                                     </select>
                                 </div>
-                            </div>
-
-                            <div className="row mb-4">
-                                <div className="col-md-4">
+             
+                                <div className="col-md-3 mb-3">
                                     <label className="form-label fw-bold">From Date <span className="text-danger">*</span></label>
                                     <input
                                         type="date"
@@ -514,7 +510,7 @@ const OPDRegister = () => {
                                     />
                                 </div>
 
-                                <div className="col-md-4">
+                                <div className="col-md-3 mb-3">
                                     <label className="form-label fw-bold">To Date <span className="text-danger">*</span></label>
                                     <input
                                         type="date"
@@ -526,7 +522,7 @@ const OPDRegister = () => {
                                     />
                                 </div>
 
-                                <div className="col-md-4 position-relative" ref={dropdownIcdRef}>
+                                <div className="col-md-3 mb-3 position-relative" ref={dropdownIcdRef}>
                                     <label className="form-label fw-bold">ICD Diagnosis</label>
                                     <input
                                         type="text"

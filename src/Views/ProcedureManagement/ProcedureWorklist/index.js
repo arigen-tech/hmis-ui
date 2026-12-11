@@ -103,89 +103,87 @@ const ProcedureWorklist = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">Procedure Worklist</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Procedure Worklist</h4>
             </div>
 
             <div className="card-body">
               {/* Search Section - Matches OPD Billing styling */}
               <div className="mb-4">
-                <div className="card-body">
-                  <div className="row g-4 align-items-end">
-                    <div className="col-md-4">
-                      <label className="form-label fw-semibold">
-                        Mobile No.
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="mobileNo"
-                        placeholder="Enter Mobile number"
-                        value={searchMobile}
-                        onChange={(e) => {
-                          setSearchMobile(e.target.value);
-                          setCurrentPage(0);
-                        }}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label fw-semibold">
-                        Patient Name
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="patientName"
-                        placeholder="Enter patient name"
-                        value={searchPatient}
-                        onChange={(e) => {
-                          setSearchPatient(e.target.value);
-                          setCurrentPage(0);
-                        }}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <div className="d-flex gap-2">
-                        <button
-                          type="button"
-                          className="btn btn-primary flex-fill"
-                          onClick={handleSearch}
-                          disabled={searchLoading || showAllLoading}
-                        >
-                          {searchLoading ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                                aria-hidden="true"
-                              />
-                              Searching...
-                            </>
-                          ) : (
-                            <>
-                              <i className="mdi mdi-magnify"></i> Search
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-secondary flex-fill"
-                          onClick={handleReset}
-                          disabled={searchLoading || showAllLoading}
-                        >
-                          {showAllLoading ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                                aria-hidden="true"
-                              />
-                              Loading...
-                            </>
-                          ) : (
-                            "Show All"
-                          )}
-                        </button>
-                      </div>
+                <div className="row g-4 align-items-end">
+                  <div className="col-md-3">
+                    <label className="form-label fw-semibold">
+                      Mobile No.
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="mobileNo"
+                      placeholder="Enter Mobile number"
+                      value={searchMobile}
+                      onChange={(e) => {
+                        setSearchMobile(e.target.value);
+                        setCurrentPage(0);
+                      }}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-semibold">
+                      Patient Name
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="patientName"
+                      placeholder="Enter patient name"
+                      value={searchPatient}
+                      onChange={(e) => {
+                        setSearchPatient(e.target.value);
+                        setCurrentPage(0);
+                      }}
+                    />
+                  </div>
+                  <div className="col-md-3">
+                    <div className="d-flex gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-primary flex-fill"
+                        onClick={handleSearch}
+                        disabled={searchLoading || showAllLoading}
+                      >
+                        {searchLoading ? (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm me-2"
+                              role="status"
+                              aria-hidden="true"
+                            />
+                            Searching...
+                          </>
+                        ) : (
+                          <>
+                            <i className="mdi mdi-magnify"></i> Search
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary flex-fill"
+                        onClick={handleReset}
+                        disabled={searchLoading || showAllLoading}
+                      >
+                        {showAllLoading ? (
+                          <>
+                            <span
+                              className="spinner-border spinner-border-sm me-2"
+                              role="status"
+                              aria-hidden="true"
+                            />
+                            Loading...
+                          </>
+                        ) : (
+                          "Show All"
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -206,38 +204,38 @@ const ProcedureWorklist = () => {
                   <table className="table table-bordered table-hover align-middle">
                     <thead className="table-light">
                       <tr>
-                        <th>S.N.</th>
+                        <th className="text-center">S.N.</th>
                         <th>Patient</th>
                         <th>Mobile</th>
-                        <th>Age</th>
+                        <th className="text-center">Age</th>
                         <th>Gender</th>
                         <th>Department</th>
                         <th>Procedure</th>
-                        <th>Sessions</th>
+                        <th className="text-center">Sessions</th>
                         <th>Scheduled At</th>
                         <th>Advised By</th>
-                        <th>Billing Status</th>
+                        <th className="text-center">Billing Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {rows.map((item, index) => (
                         <tr key={`${item.procedureHdId}-${item.procedureDtId}`}>
-                          <td>
+                          <td className="text-center">
                             {currentPage * DEFAULT_ITEMS_PER_PAGE + index + 1}
                           </td>
                           <td>{item.patientName || "-"}</td>
                           <td>{item.mobileNo || "-"}</td>
-                          <td>{item.age ?? "-"}</td>
+                          <td className="text-center">{item.age ?? "-"}</td>
                           <td>{item.gender || "-"}</td>
                           <td>{item.department || "-"}</td>
                           <td>{item.procedure || "-"}</td>
-                          <td>
+                          <td className="text-center">
                             {item.completedSessions ?? 0}/
                             {item.totalSessions ?? 0}
                           </td>
                           <td>{formatDateTime(item.scheduledDateTime)}</td>
                           <td>{item.advisedBy || "-"}</td>
-                          <td>
+                          <td className="text-center">
                             <span className="badge bg-warning text-dark">
                               {item.billingStatus || "-"}
                             </span>

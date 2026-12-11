@@ -61,12 +61,10 @@ const PatientBillSettlement = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">
-                Patient Bill Settlement
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Patient Bill Settlement</h4>
             </div>
 
-            <div className="card-body p-2 pb-0">
+            <div className="card-body">
               {loading && (
                 <div className="alert alert-info d-flex align-items-center gap-2 py-2 mb-3">
                   <span
@@ -84,102 +82,89 @@ const PatientBillSettlement = () => {
               >
                 <fieldset>
                   {/* ============ SEARCH PATIENT ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Search Patient
-                          </h6>
+
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Search Patient</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3 align-items-end">
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            UHID / Mobile / Admission No
+                          </label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Enter UHID, Mobile or Admission No"
+                            value={searchValue}
+                            onChange={(e) =>
+                              setSearchValue(e.target.value)
+                            }
+                          />
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3 align-items-end">
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                UHID / Mobile / Admission No
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter UHID, Mobile or Admission No"
-                                value={searchValue}
-                                onChange={(e) =>
-                                  setSearchValue(e.target.value)
-                                }
-                              />
-                            </div>
-                            <div className="col-md-2">
-                              <button
-                                type="button"
-                                className="btn btn-primary w-100"
-                                onClick={handleSearch}
-                              >
-                                Search
-                              </button>
-                            </div>
-                          </div>
+                        <div className="col-md-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary w-100"
+                            onClick={handleSearch}
+                          >
+                            Search
+                          </button>
                         </div>
                       </div>
                     </div>
                   </div>
 
-
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Bill Summary
-                           
-                          </h6>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Bill Summary</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Total Bill
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              className="form-control"
+                              value={billSummary.totalBill}
+                              readOnly
+                              disabled
+                            />
+                          </div>
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Total Bill
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  value={billSummary.totalBill}
-                                  readOnly
-                                  disabled
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Insurance Covered
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  value={billSummary.insuranceCovered}
-                                  readOnly
-                                  disabled
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Patient Payable
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  className="form-control"
-                                  value={billSummary.patientPayable}
-                                  readOnly
-                                  disabled
-                                />
-                              </div>
-                            </div>
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Insurance Covered
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              className="form-control"
+                              value={billSummary.insuranceCovered}
+                              readOnly
+                              disabled
+                            />
+                          </div>
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Patient Payable
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              className="form-control"
+                              value={billSummary.patientPayable}
+                              readOnly
+                              disabled
+                            />
                           </div>
                         </div>
                       </div>
@@ -187,62 +172,56 @@ const PatientBillSettlement = () => {
                   </div>
 
                   {/* ============ ADVANCE & BALANCE ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Advance & Balance
-                          
-                          </h6>
-                        </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Advance Paid *
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  required
-                                  inputMode="decimal"
-                                  className={`form-control ${hasError("advancePaid")}`}
-                                  id="advancePaid"
-                                  placeholder="0.00"
-                                  value={advancePaid}
-                                  onChange={handleAdvanceChange}
-                                />
-                              </div>
-                              {getErrorMessage("advancePaid") && (
-                                <div className="invalid-feedback d-block">
-                                  {getErrorMessage("advancePaid")}
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Balance Payable
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  className="form-control fw-bold"
-                                  value={balance.toFixed(2)}
-                                  style={{ backgroundColor: "#e9ecef" }}
-                                  readOnly
-                                />
-                              </div>
-                            
-                            </div>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Advance & Balance</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Advance Paid *
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              required
+                              inputMode="decimal"
+                              className={`form-control ${hasError("advancePaid")}`}
+                              id="advancePaid"
+                              placeholder="0.00"
+                              value={advancePaid}
+                              onChange={handleAdvanceChange}
+                            />
                           </div>
+                          {getErrorMessage("advancePaid") && (
+                            <div className="invalid-feedback d-block">
+                              {getErrorMessage("advancePaid")}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Balance Payable
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              className="form-control fw-bold"
+                              value={balance.toFixed(2)}
+                              style={{ backgroundColor: "#e9ecef" }}
+                              readOnly
+                            />
+                          </div>
+
                         </div>
                       </div>
                     </div>
                   </div>
+
 
                   {/* ============ ACTION BUTTONS ============ */}
                   <div className="form-group col-md-12 d-flex justify-content-end mt-2">
@@ -286,7 +265,7 @@ const PatientBillSettlement = () => {
                     </button>
                   </div>
 
-                 
+
                 </fieldset>
               </form>
             </div>

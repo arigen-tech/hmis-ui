@@ -13,7 +13,7 @@ const IPDAdvanceCollection = () => {
   const [searchPatientName, setSearchPatientName] = useState("");
   const [searchMobileNo, setSearchMobileNo] = useState("");
   const [searchAdmissionNo, setSearchAdmissionNo] = useState("");
-  
+
   // Pagination and data state
   const [admissionList, setAdmissionList] = useState([]);
   const [page, setPage] = useState(0);
@@ -116,7 +116,7 @@ const IPDAdvanceCollection = () => {
       }));
 
     if (requests.length === 0) {
-      showConfirmationPopup("Please select a payment mode and enter a valid amount.", "warning", () => {}, null, "OK", "");
+      showConfirmationPopup("Please select a payment mode and enter a valid amount.", "warning", () => { }, null, "OK", "");
       return;
     }
 
@@ -155,7 +155,7 @@ const IPDAdvanceCollection = () => {
       showConfirmationPopup(
         error?.message || "Failed to save advance collection.",
         "error",
-        () => {},
+        () => { },
         null,
         "OK",
         ""
@@ -306,12 +306,12 @@ const IPDAdvanceCollection = () => {
         setReportPdfUrl(fileURL);
       } catch (error) {
         console.error("Error generating report:", error);
-        showConfirmationPopup("Failed to generate report", "error", () => {}, null, "OK", "");
+        showConfirmationPopup("Failed to generate report", "error", () => { }, null, "OK", "");
       } finally {
         setIsGeneratingReport(false);
       }
     } else {
-      showConfirmationPopup("Receipt ID not found", "error", () => {}, null, "OK", "");
+      showConfirmationPopup("Receipt ID not found", "error", () => { }, null, "OK", "");
     }
   };
 
@@ -329,16 +329,13 @@ const IPDAdvanceCollection = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">IPD Advance Collection</h4>
-              {showDetails && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  Back to list
-                </button>
-              )}
+
+              <div class="d-flex align-items-center gap-2">
+                {showDetails && (
+                  <button class="btn-back" title="Back to list" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                )}
+                <h4 class="card-title p-2 mb-0 ps-0">IPD Advance Collection</h4>
+              </div>
             </div>
 
             <div className="card-body">
@@ -346,58 +343,56 @@ const IPDAdvanceCollection = () => {
               {!showDetails && (
                 <>
                   <div className="mb-4">
-                    <div className="card-body">
-                      <div className="row g-3 align-items-end">
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">Patient Name</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter patient name"
-                            value={searchPatientName}
-                            onChange={(e) => setSearchPatientName(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">Mobile No</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter mobile no"
-                            value={searchMobileNo}
-                            onChange={(e) => setSearchMobileNo(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">Admission No</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter admission no"
-                            value={searchAdmissionNo}
-                            onChange={(e) => setSearchAdmissionNo(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <div className="d-flex gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-primary"
-                              onClick={handleSearch}
-                            >
-                              <i className="mdi mdi-magnify"></i> Search
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary"
-                              onClick={handleClear}
-                            >
-                              Clear
-                            </button>
-                          </div>
+                    <div className="row g-3 align-items-end">
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">Patient Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter patient name"
+                          value={searchPatientName}
+                          onChange={(e) => setSearchPatientName(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">Mobile No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter mobile no"
+                          value={searchMobileNo}
+                          onChange={(e) => setSearchMobileNo(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">Admission No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter admission no"
+                          value={searchAdmissionNo}
+                          onChange={(e) => setSearchAdmissionNo(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <div className="d-flex gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={handleSearch}
+                          >
+                            <i className="mdi mdi-magnify"></i> Search
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={handleClear}
+                          >
+                            Clear
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -439,7 +434,7 @@ const IPDAdvanceCollection = () => {
                             <th>Mobile</th>
                             <th>Ward/Room/Bed</th>
                             <th>Admission Date</th>
-                            <th>Billing Type</th>
+                            <th className="text-center">Billing Type</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -465,7 +460,7 @@ const IPDAdvanceCollection = () => {
                                   {item.ward || "N/A"}/{item.room || "N/A"}/{item.bed || "N/A"}
                                 </td>
                                 <td>{formatDate(item.admissionDateTime)}</td>
-                                <td>
+                                <td className="text-center">
                                   <span className="badge bg-info">
                                     {item.billingType || "N/A"}
                                   </span>
@@ -500,295 +495,278 @@ const IPDAdvanceCollection = () => {
               {showDetails && selectedAdmission && (
                 <>
                   {/* Admission / Patient Details */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header py-3 border-bottom-1">
-                          <h6 className="mb-0 fw-bold">Admission Details</h6>
-                        </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="form-group col-md-4">
-                              <label>Admission No</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.admissionNo || ""}
-                                readOnly
-                              />
-                            </div>
+                  <div className="mb-4">
+                    <div className="subTitle">
+                      <h4 className="mb-0">Admission Details</h4>
+                    </div>
 
-                            <div className="form-group col-md-4">
-                              <label>Patient Name</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.patientName || ""}
-                                readOnly
-                              />
-                            </div>
+                    <div className="row g-3">
+                      <div className="form-group col-md-3">
+                        <label>Admission No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.admissionNo || ""}
+                          readOnly
+                        />
+                      </div>
 
-                            <div className="form-group col-md-4">
-                              <label>UHID</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.uhid || ""}
-                                readOnly
-                              />
-                            </div>
+                      <div className="form-group col-md-3">
+                        <label>Patient Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.patientName || ""}
+                          readOnly
+                        />
+                      </div>
 
-                            <div className="form-group col-md-4">
-                              <label>Age / Gender</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={`${selectedAdmission.age || ""} / ${selectedAdmission.gender || ""}`}
-                                readOnly
-                              />
-                            </div>
+                      <div className="form-group col-md-3">
+                        <label>UHID</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.uhid || ""}
+                          readOnly
+                        />
+                      </div>
 
-                            <div className="form-group col-md-4">
-                              <label>Mobile No</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.mobileNo || ""}
-                                readOnly
-                              />
-                            </div>
+                      <div className="form-group col-md-3">
+                        <label>Age / Gender</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={`${selectedAdmission.age || ""} / ${selectedAdmission.gender || ""}`}
+                          readOnly
+                        />
+                      </div>
 
-                            <div className="form-group col-md-4">
-                              <label>Admission Date</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={formatDate(selectedAdmission.admissionDateTime)}
-                                readOnly
-                              />
-                            </div>
+                      <div className="form-group col-md-3">
+                        <label>Mobile No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.mobileNo || ""}
+                          readOnly
+                        />
+                      </div>
 
-                            <div className="form-group col-md-4">
-                              <label>Ward / Room / Bed</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={`${selectedAdmission.ward || "N/A"} / ${selectedAdmission.room || "N/A"} / ${selectedAdmission.bed || "N/A"}`}
-                                readOnly
-                              />
-                            </div>
+                      <div className="form-group col-md-3">
+                        <label>Admission Date</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={formatDate(selectedAdmission.admissionDateTime)}
+                          readOnly
+                        />
+                      </div>
 
-                            <div className="form-group col-md-4">
-                              <label>Attending Doctor</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.attendingDoctor || "N/A"}
-                                readOnly
-                              />
-                            </div>
+                      <div className="form-group col-md-3">
+                        <label>Ward / Room / Bed</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={`${selectedAdmission.ward || "N/A"} / ${selectedAdmission.room || "N/A"} / ${selectedAdmission.bed || "N/A"}`}
+                          readOnly
+                        />
+                      </div>
 
-                            <div className="form-group col-md-4">
-                              <label>Billing Type</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.billingType || ""}
-                                readOnly
-                              />
-                            </div>
-                          </div>
-                        </div>
+                      <div className="form-group col-md-3">
+                        <label>Attending Doctor</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.attendingDoctor || "N/A"}
+                          readOnly
+                        />
+                      </div>
+
+                      <div className="form-group col-md-3 mb-2">
+                        <label>Billing Type</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.billingType || ""}
+                          readOnly
+                        />
                       </div>
                     </div>
                   </div>
 
                   {/* --- NEW: Payment History Section --- */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header py-3 border-bottom-1 d-flex justify-content-between align-items-center">
-                          <h6 className="mb-0 fw-bold">Payment History</h6>
-                         
-                        </div>
-                        <div className="card-body">
-                          {historyLoading ? (
-                            <div className="text-center py-3">
-                              <div className="spinner-border spinner-border-sm text-primary" role="status">
-                                <span className="visually-hidden">Loading...</span>
-                              </div>
-                              <span className="ms-2">Loading payment history...</span>
-                            </div>
-                          ) : paymentHistory.length === 0 ? (
-                            <div className="text-muted text-center py-3">No payment history found for this admission.</div>
-                          ) : (
-                            <div className="table-responsive">
-                              <table className="table table-bordered table-hover align-middle">
-                                <thead className="table-light">
-                                  <tr>
-                                    <th>Date</th>
-                                    <th>Payment Type</th>
-                                    <th>Payment Mode</th>
-                                    <th className="text-end">Amount</th>
-                                    <th style={{ width: "100px" }}>Action</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {paymentHistory.map((item) => (
-                                    <tr key={item.id}>
-                                      <td>{formatDate(item.date)}</td>
-                                      <td>
-                                          {item.paymentType}
-                                      </td>
-                                      <td>{item.paymentMode}</td>
-                                      <td className="text-end">₹{Number(item.amount).toFixed(2)}</td>
-                                      <td className="text-center">
-                                        <button
-                                          className="btn btn-sm btn-outline-info"
-                                          onClick={() => handleReport(item)}
-                                          title="View Report"
-                                          disabled={isGeneratingReport}
-                                        >
-                                          <i className="mdi mdi-file-document"></i> Report
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                  <div className="mb-3">
+                    <div className="subTitle">
+                      <h4 className="mb-0">Payment History</h4>
                     </div>
+                    {historyLoading ? (
+                      <div className="text-center py-3">
+                        <div className="spinner-border spinner-border-sm text-primary" role="status">
+                          <span className="visually-hidden">Loading...</span>
+                        </div>
+                        <span className="ms-2">Loading payment history...</span>
+                      </div>
+                    ) : paymentHistory.length === 0 ? (
+                      <div className="text-muted text-center py-3">No payment history found for this admission.</div>
+                    ) : (
+                      <div className="table-responsive">
+                        <table className="table table-bordered table-hover align-middle">
+                          <thead className="table-light">
+                            <tr>
+                              <th>Date</th>
+                              <th>Payment Type</th>
+                              <th>Payment Mode</th>
+                              <th className="text-end">Amount</th>
+                              <th className="text-center" style={{ width: "100px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {paymentHistory.map((item) => (
+                              <tr key={item.id}>
+                                <td>{formatDate(item.date)}</td>
+                                <td>
+                                  {item.paymentType}
+                                </td>
+                                <td>{item.paymentMode}</td>
+                                <td className="text-end">₹{Number(item.amount).toFixed(2)}</td>
+                                <td className="text-center">
+                                  <button
+                                    className="btn btn-sm btn-outline-info"
+                                    onClick={() => handleReport(item)}
+                                    title="View Report"
+                                    disabled={isGeneratingReport}
+                                  >
+                                    <i className="mdi mdi-file-document"></i> Report
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
                   {/* --- END Payment History Section --- */}
 
                   {/* Collection Details */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">Collection Details</h6>
-                        </div>
-                        <div className="card-body">
-                          <div className="row g-3 mb-3">
-                            <div className="form-group col-md-4">
-                              <label>Collection Date</label>
-                              <input
-                                type="date"
-                                className="form-control"
-                                value={collectionDate}
-                                onChange={(e) => setCollectionDate(e.target.value)}
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Collection Type</label>
+                  <div className="mb-3">
+
+                    <div className="subTitle">
+                      <h4 className="fw-bold mb-0">Collection Details</h4>
+                    </div>
+
+                    <div className="row g-3 mb-3">
+                      <div className="form-group col-md-3">
+                        <label>Collection Date</label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          value={collectionDate}
+                          onChange={(e) => setCollectionDate(e.target.value)}
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Collection Type</label>
+                        <select
+                          className="form-select"
+                          value={collectionType}
+                          onChange={(e) => setCollectionType(e.target.value)}
+                        >
+                          {COLLECTION_TYPES.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Add Row button - Positioned above the table */}
+                    <div className="d-flex justify-content-end mb-2">
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        onClick={addPaymentRow}
+                      >
+                        Add Row +
+                      </button>
+                    </div>
+
+                    <table className="table table-bordered">
+                      <thead>
+                        <tr>
+                          <th>Payment Mode</th>
+                          <th>Amount</th>
+                          <th className="text-center" style={{ width: "80px" }}>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paymentRows.map((row) => (
+                          <tr key={row.id}>
+                            <td>
                               <select
                                 className="form-select"
-                                value={collectionType}
-                                onChange={(e) => setCollectionType(e.target.value)}
+                                value={row.mode}
+                                onChange={(e) =>
+                                  handlePaymentRowChange(row.id, "mode", e.target.value)
+                                }
                               >
-                                {COLLECTION_TYPES.map((type) => (
-                                  <option key={type} value={type}>
-                                    {type}
+                                <option value="">Select Payment Mode</option>
+                                {paymentModeOptions.map((option) => (
+                                  <option key={option.paymentModeId} value={option.paymentModeId}>
+                                    {option.modeName}
                                   </option>
                                 ))}
                               </select>
-                            </div>
-                          </div>
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                className="form-control"
+                                placeholder="Enter amount"
+                                value={row.amount}
+                                min="0"
+                                step="0.01"
+                                onChange={(e) =>
+                                  handlePaymentRowChange(row.id, "amount", e.target.value)
+                                }
+                              />
+                            </td>
+                            <td className="text-center">
+                              <div className="btnCenter">
+                                <button type="button" className="btn btn-outline-danger btnDel" title="Remove payment row" onClick={() => removePaymentRow(row.id)}
+                                disabled={paymentRows.length === 1}><i class="icofont-trash"></i></button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
 
-                          {/* Add Row button - Positioned above the table */}
-                          <div className="d-flex justify-content-end mb-2">
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addPaymentRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-
-                          <table className="table table-bordered">
-                            <thead>
-                              <tr>
-                                <th>Payment Mode</th>
-                                <th>Amount</th>
-                                <th style={{ width: "80px" }}>Action</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {paymentRows.map((row) => (
-                                <tr key={row.id}>
-                                  <td>
-                                    <select
-                                      className="form-select"
-                                      value={row.mode}
-                                      onChange={(e) =>
-                                        handlePaymentRowChange(row.id, "mode", e.target.value)
-                                      }
-                                    >
-                                      <option value="">Select Payment Mode</option>
-                                      {paymentModeOptions.map((option) => (
-                                        <option key={option.paymentModeId} value={option.paymentModeId}>
-                                          {option.modeName}
-                                        </option>
-                                      ))}
-                                    </select>
-                                  </td>
-                                  <td>
-                                    <input
-                                      type="number"
-                                      className="form-control"
-                                      placeholder="Enter amount"
-                                      value={row.amount}
-                                      min="0"
-                                      step="0.01"
-                                      onChange={(e) =>
-                                        handlePaymentRowChange(row.id, "amount", e.target.value)
-                                      }
-                                    />
-                                  </td>
-                                  <td className="text-center">
-                                    <button
-                                      type="button"
-                                      className="btn btn-danger btn-sm"
-                                      onClick={() => removePaymentRow(row.id)}
-                                      disabled={paymentRows.length === 1}
-                                      title="Remove payment row"
-                                    >
-                                      <i className="icofont-close"></i>
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-
-                          {/* Footer: Total Amount + Submit button */}
-                          <div className="d-flex justify-content-between align-items-center mt-3">
-                            <h5 className="fw-bold mb-0">
-                              Total Amount: ₹{totalAmount}
-                            </h5>
-                             <button
-                               type="button"
-                               className="btn btn-warning"
-                               disabled={Number(totalAmount) <= 0 || isSubmitting}
-                               onClick={handleSubmitCollection}
-                             >
-                               {isSubmitting ? (
-                                 <>
-                                   <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                   Submitting...
-                                 </>
-                               ) : (
-                                 "Submit"
-                               )}
-                             </button>
-                          </div>
-                        </div>
-                      </div>
+                    {/* Footer: Total Amount + Submit button */}
+                    <div className="d-flex justify-content-between align-items-center mt-3">
+                      <h5 className="fw-bold mb-0">
+                        Total Amount: ₹{totalAmount}
+                      </h5>
+                      <button
+                        type="button"
+                        className="btn btn-warning"
+                        disabled={Number(totalAmount) <= 0 || isSubmitting}
+                        onClick={handleSubmitCollection}
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Submitting...
+                          </>
+                        ) : (
+                          "Submit"
+                        )}
+                      </button>
                     </div>
+
+
+
+
                   </div>
                 </>
               )}

@@ -254,30 +254,25 @@ const RequestForBlood = () => {
 
   if (selectedPatient) {
     return (
-      <div className="body d-flex py-3">
-        <div className="container-fluid">
-          <div className="row align-items-center">
-            <div className="border-0 mb-4 w-100">
-              <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom">
-                <h3 className="fw-bold mb-0">BLOOD REQUEST TO BLOOD BANK</h3>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setSelectedPatient(null)}
-                >
-                  <i className="icofont-arrow-left me-1" /> Back to Search
-                </button>
-              </div>
+      <div className="content-wrapper">
+        <div className="card">
+
+          <div className="card-header">
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-back" title="Back to Search" onClick={() => setSelectedPatient(null)}><i class="icofont-arrow-left"></i></button>
+              <h4 class="card-title p-2 mb-0 ps-0">Blood Request to Blood Bank</h4>
             </div>
           </div>
 
-          <div className="card shadow mb-3">
-            <div className="card-header py-3 border-bottom-1">
-              <h6 className="mb-0 fw-bold">Patient Details</h6>
-            </div>
-            <div className="card-body">
-              <div className="row g-3">
-                {[
+          <div className="card-body">
+
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Patient Details</h4>
+              </div>
+              <div className="card-body">
+                <div className="row g-3">
+                  {[
                   ["Patient Name", selectedPatient.patientName],
                   ["Age / Gender", `${selectedPatient.age} / ${selectedPatient.gender}`],
                   // ["Mobile No.", selectedPatient.mobileNo],
@@ -287,114 +282,119 @@ const RequestForBlood = () => {
                   ["Ward / OT", selectedPatient.wardOt],
                   ["Room / Bed", `${selectedPatient.room || ""} / ${selectedPatient.bed || ""}`],
                   ["Treating Doctor", selectedPatient.treatingDoctor],
-                ].map(([label, value]) => (
-                  <div className="col-md-4" key={label}>
+                  ].map(([label, value]) => (
+                  <div className="col-md-3" key={label}>
                     <label className="form-label">{label}</label>
                     <input className="form-control" value={value || ""} readOnly />
                   </div>
-                ))}
-                <div className="col-md-4">
-                  <label className="form-label">Blood Group <span className="text-danger">*</span></label>
-                  <select
-                    className="form-select"
-                    value={bloodGroupId}
-                    onChange={(event) => setBloodGroupId(event.target.value)}
-                    disabled={isSubmitting}
-                    required
-                  >
-                    <option value="">Select Blood Group</option>
-                    {bloodGroupOptions.map((bloodGroup) => (
-                      <option
-                        key={bloodGroup.bloodGroupId}
-                        value={bloodGroup.bloodGroupId}
-                      >
-                        {bloodGroup.bloodGroupName || bloodGroup.bloodGroupCode}
-                      </option>
-                    ))}
-                  </select>
+                  ))}
+                  <div className="col-md-3">
+                    <label className="form-label">Blood Group <span className="text-danger">*</span></label>
+                    <select
+                      className="form-select"
+                      value={bloodGroupId}
+                      onChange={(event) => setBloodGroupId(event.target.value)}
+                      disabled={isSubmitting}
+                      required
+                    >
+                      <option value="">Select Blood Group</option>
+                      {bloodGroupOptions.map((bloodGroup) => (
+                        <option
+                          key={bloodGroup.bloodGroupId}
+                          value={bloodGroup.bloodGroupId}
+                        >
+                          {bloodGroup.bloodGroupName || bloodGroup.bloodGroupCode}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="card shadow mb-3">
-            <div className="card-header py-3 border-bottom-1">
-              <h6 className="mb-0 fw-bold">Blood Requirement Details</h6>
-            </div>
-            <div className="card-body">
-              <div className="table-responsive">
-                <table className="table table-bordered table-hover align-middle">
-                  <thead className="table-light">
-                    <tr>
-                      <th>Component Type *</th>
-                      <th>Units *</th>
-                      <th>Urgency *</th>
-                      <th>Required Date &amp; Time *</th>
-                      <th>Indication *</th>
-                      <th>Remarks</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bloodRequests.map((request, index) => (
-                      <tr key={request.id}>
-                        <td>
-                          <select className="form-select form-select-sm" value={request.componentType} onChange={(event) => updateRequest(index, "componentType", event.target.value)}>
-                            <option value="">Select Component</option>
-                            {componentOptions.map((component) => (
-                              <option key={component.componentId} value={component.componentId}>
-                                {component.componentName}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td>
-                          <input
-                            type="number"
-                            min="1"
-                            step="1"
-                            inputMode="numeric"
-                            className="form-control form-control-sm"
-                            value={request.unitsRequired}
-                            onKeyDown={(event) =>
-                              ["-", "+", ".", "e", "E"].includes(event.key) &&
-                              event.preventDefault()
-                            }
-                            onChange={(event) => updateUnits(index, event.target.value)}
-                          />
-                        </td>
-                        <td>
-                          <select className="form-select form-select-sm" value={request.urgency} onChange={(event) => updateRequest(index, "urgency", event.target.value)}>
-                            <option value="">Select</option>
-                            {urgencyOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                          </select>
-                        </td>
-                        <td><input type="datetime-local" className="form-control form-control-sm" value={request.requiredDateTime} onChange={(event) => updateRequest(index, "requiredDateTime", event.target.value)} /></td>
-                        <td>
-                          <select className="form-select form-select-sm" value={request.indication} onChange={(event) => updateRequest(index, "indication", event.target.value)}>
-                            <option value="">Select Indication</option>
-                            {indicationOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                          </select>
-                        </td>
-                        <td><input className="form-control form-control-sm" value={request.remarks} onChange={(event) => updateRequest(index, "remarks", event.target.value)} /></td>
-                        <td className="text-center">
-                          <button type="button" className="btn btn-danger btn-sm" onClick={() => removeRequestRow(index)} disabled={bloodRequests.length === 1}>X</button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <div className="card mb-3">
+              <div className="subTitle mb-0">
+                <h4>Blood Requirement Details</h4>
               </div>
-              <div className="d-flex justify-content-between align-items-center mt-3">
-                <button type="button" className="btn btn-success" onClick={addRequestRow}>+ Add Another Component</button>
-                <div>
-                  <button type="button" className="btn btn-primary me-2" onClick={submitRequest} disabled={isSubmitting}>
-                    {isSubmitting ? "Submitting..." : "Submit Request"}
-                  </button>
-                  <button type="button" className="btn btn-secondary" onClick={() => setBloodRequests([newBloodRequest(1)])}>Reset</button>
+              <div className="card-body">
+                <div className="table-responsive">
+                  <table className="table table-bordered table-hover align-middle">
+                    <thead className="table-light">
+                      <tr>
+                        <th>Component Type *</th>
+                        <th>Units *</th>
+                        <th>Urgency *</th>
+                        <th>Required Date &amp; Time *</th>
+                        <th>Indication *</th>
+                        <th>Remarks</th>
+                        <th className="text-center">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bloodRequests.map((request, index) => (
+                        <tr key={request.id}>
+                          <td>
+                            <select className="form-select form-select-sm" value={request.componentType} onChange={(event) => updateRequest(index, "componentType", event.target.value)}>
+                              <option value="">Select Component</option>
+                              {componentOptions.map((component) => (
+                                <option key={component.componentId} value={component.componentId}>
+                                  {component.componentName}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              min="1"
+                              step="1"
+                              inputMode="numeric"
+                              className="form-control form-control-sm"
+                              value={request.unitsRequired}
+                              onKeyDown={(event) =>
+                                ["-", "+", ".", "e", "E"].includes(event.key) &&
+                                event.preventDefault()
+                              }
+                              onChange={(event) => updateUnits(index, event.target.value)}
+                            />
+                          </td>
+                          <td>
+                            <select className="form-select form-select-sm" value={request.urgency} onChange={(event) => updateRequest(index, "urgency", event.target.value)}>
+                              <option value="">Select</option>
+                              {urgencyOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                            </select>
+                          </td>
+                          <td><input type="datetime-local" className="form-control form-control-sm" value={request.requiredDateTime} onChange={(event) => updateRequest(index, "requiredDateTime", event.target.value)} /></td>
+                          <td>
+                            <select className="form-select form-select-sm" value={request.indication} onChange={(event) => updateRequest(index, "indication", event.target.value)}>
+                              <option value="">Select Indication</option>
+                              {indicationOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                            </select>
+                          </td>
+                          <td><input className="form-control form-control-sm" value={request.remarks} onChange={(event) => updateRequest(index, "remarks", event.target.value)} /></td>
+                          <td className="text-center">
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeRequestRow(index)} disabled={bloodRequests.length === 1}><i class="icofont-trash"></i></button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="d-flex justify-content-between align-items-center">
+                  <button type="button" className="btn btn-success" onClick={addRequestRow}>+ Add Another Component</button>
+                  <div className="">
+                    <button type="button" className="btn btn-secondary me-2" onClick={() => setBloodRequests([newBloodRequest(1)])}>Reset</button>
+                    <button type="button" className="btn btn-primary" onClick={submitRequest} disabled={isSubmitting}>
+                      {isSubmitting ? "Submitting..." : "Submit Request"}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </div>
@@ -402,62 +402,61 @@ const RequestForBlood = () => {
   }
 
   return (
-    <div className="body d-flex py-3">
-      <div className="container-fluid">
-        <div className="row align-items-center">
-          <div className="border-0 mb-4 w-100">
-            <div className="card-header py-3 no-bg bg-transparent border-bottom">
-              <h3 className="fw-bold mb-0">BLOOD REQUEST TO BLOOD BANK</h3>
-            </div>
-          </div>
+    <div className="content-wrapper">
+      <div className="card">
+        <div className="card-header">
+          <h4 class="card-title p-1 mb-0 ps-0">Blood Request to Blood Bank</h4>
         </div>
 
-        <div className="card shadow mb-3">
-          <div className="card-header py-3 border-bottom-1"><h6 className="mb-0 fw-bold">Create Blood Request</h6></div>
-          <div className="card-body">
-            <div className="row g-3 align-items-end">
-              <div className="col-md-4">
-                <label className="form-label">Ward Name</label>
-                <select
-                  className="form-select"
-                  value={wardId}
-                  onChange={handleWardChange}
-                  disabled={isLoading}
-                >
-                  <option value="">Select Ward</option>
-                  {wardOptions.map((ward) => (
-                    <option key={ward.wardId || ward.id} value={ward.wardId || ward.id}>
-                      {ward.wardName || ward.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label">Inpatient</label>
-                <select
-                  className="form-select"
-                  value={inpatientId}
-                  onChange={(event) => setInpatientId(event.target.value)}
-                  disabled={!wardId || isLoading}
-                >
-                  <option value="">Select Inpatient</option>
-                  {inpatientOptions.map((patient) => (
-                    <option key={patient.inpatientId} value={patient.inpatientId}>
-                      {patient.patientName?.trim()} - {patient.admissionNo || patient.uhid}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="col-md-4 d-flex gap-2 flex-wrap">
-                <button type="button" className="btn btn-primary" onClick={createRequest} disabled={isLoading || !inpatientId}>
-                  Create Request
-                </button>
-                <button type="button" className="btn btn-secondary" onClick={resetSearch} disabled={isLoading}>
-                  Reset
-                </button>
-              </div>
+        <div className="card-body mb-2">
+          <div className="subTitle mb-2">
+            <h4 className="mb-0 fw-bold">Create Blood Request</h4>
+          </div>
+
+          <div className="row g-3 align-items-end">
+            <div className="col-md-3">
+              <label className="form-label">Ward Name</label>
+              <select
+                className="form-select"
+                value={wardId}
+                onChange={handleWardChange}
+                disabled={isLoading}
+              >
+                <option value="">Select Ward</option>
+                {wardOptions.map((ward) => (
+                  <option key={ward.wardId || ward.id} value={ward.wardId || ward.id}>
+                    {ward.wardName || ward.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3">
+              <label className="form-label">Inpatient</label>
+              <select
+                className="form-select"
+                value={inpatientId}
+                onChange={(event) => setInpatientId(event.target.value)}
+                disabled={!wardId || isLoading}
+              >
+                <option value="">Select Inpatient</option>
+                {inpatientOptions.map((patient) => (
+                  <option key={patient.inpatientId} value={patient.inpatientId}>
+                    {patient.patientName?.trim()} - {patient.admissionNo || patient.uhid}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3 d-flex gap-2 flex-wrap">
+              <button type="button" className="btn btn-primary" onClick={createRequest} disabled={isLoading || !inpatientId}>
+                Create Request
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={resetSearch} disabled={isLoading}>
+                Reset
+              </button>
             </div>
           </div>
+
+
         </div>
       </div>
     </div>

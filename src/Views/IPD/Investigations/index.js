@@ -234,10 +234,22 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   const [selectedReportId, setSelectedReportId] = useState(null);
   const [isDicomLoading, setIsDicomLoading] = useState(false);
   const [selectedDicomRow, setSelectedDicomRow] = useState(null);
+  const [savingOrderType, setSavingOrderType] = useState(null);
 
-  // Refs for portal dropdowns
+  // Refs for portal dropdowns and blur timers
   const labInputRefs = useRef({});
   const radiologyInputRefs = useRef({});
+  const labBlurTimersRef = useRef({});
+  const radiologyBlurTimersRef = useRef({});
+
+  useEffect(() => {
+    const labTimers = labBlurTimersRef.current;
+    const radioTimers = radiologyBlurTimersRef.current;
+    return () => {
+      Object.values(labTimers).forEach((timer) => clearTimeout(timer));
+      Object.values(radioTimers).forEach((timer) => clearTimeout(timer));
+    };
+  }, []);
 
   // ---------- Fetch investigations for dropdowns ----------
   useEffect(() => {
@@ -252,10 +264,10 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       try {
         const [labRes, radiologyRes] = await Promise.all([
           getRequest(
-            `${MAS_INVESTIGATION}/price-details?genderApplicable=${genderApplicable}`
+            `${MAS_INVESTIGATION}/price-details?genderApplicable=${genderApplicable}&ipd=true`
           ),
           getRequest(
-            `${MAS_INVESTIGATION}/price-details?genderApplicable=${genderApplicable}&radioFlag=true`
+            `${MAS_INVESTIGATION}/price-details?genderApplicable=${genderApplicable}&radioFlag=true&ipd=true`
           ),
         ]);
 
@@ -303,7 +315,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   const getStatusBadgeClass = (status) => {
-    switch(status?.toLowerCase()) {
+    switch (status?.toLowerCase()) {
       case `${STATUS_Y}`.toLowerCase():
         return 'badge bg-success';
       case `${STATUS_N}`.toLowerCase():
@@ -316,7 +328,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   const getStatusText = (status) => {
-    switch(status?.toLowerCase()) {
+    switch (status?.toLowerCase()) {
       case `${STATUS_Y}`.toLowerCase():
         return 'Completed';
       case `${STATUS_N}`.toLowerCase():
@@ -502,12 +514,12 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
     try {
       setIsViewLoading(true);
       setSelectedReportId(radOrderDtId);
-      
+
       const reportUrl = `${RADIOLOGY_REPORT_END_URL}?${REQUEST_PARAM_RAD_ORDER_DT_ID}=${radOrderDtId}`;
       const blob = await fetchPdfReportForViewAndPrint(reportUrl, "d");
       const fileURL = window.URL.createObjectURL(blob);
       setPdfUrl(fileURL);
-      
+
     } catch (err) {
       console.error("Error generating PDF:", err);
       Swal.fire({
@@ -562,76 +574,96 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   // ---------- Lab order handlers ----------
+  const clearLabBlurTimer = (id) => {
+    if (labBlurTimersRef.current[id]) {
+      clearTimeout(labBlurTimersRef.current[id]);
+      delete labBlurTimersRef.current[id];
+    }
+  };
+
   const addLabRow = () => {
-    setLabRows([...labRows, createLabRow()]);
+    Object.keys(labBlurTimersRef.current).forEach(clearLabBlurTimer);
+    setLabRows((prev) => [
+      ...prev.map((row) => (row.dropdownOpen ? { ...row, dropdownOpen: false } : row)),
+      createLabRow(),
+    ]);
   };
 
   const updateLabRow = (id, field, value) => {
-    setLabRows(
-      labRows.map((row) => (row.id === id ? { ...row, [field]: value } : row))
+    setLabRows((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
     );
   };
 
   const selectLabTest = (id, test) => {
+    clearLabBlurTimer(id);
     const testName = test.investigationName || test.testName || "";
-    setLabRows(
-      labRows.map((row) =>
+    setLabRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
-              ...row,
-              testName,
-              sample: test.sample,
-              container: test.container,
-              resultUnit: test.resultUnit,
-              searchText: testName,
-              dropdownOpen: false,
-            }
+            ...row,
+            selectedId: test.id ?? null,
+            testName,
+            sample: test.sample,
+            container: test.container,
+            resultUnit: test.resultUnit,
+            searchText: testName,
+            dropdownOpen: false,
+          }
           : row
       )
     );
   };
 
   const deleteLabRow = (id) => {
-    if (labRows.length === 1) return;
-    setLabRows(labRows.filter((row) => row.id !== id));
+    clearLabBlurTimer(id);
+    setLabRows((prev) => (prev.length === 1 ? prev : prev.filter((row) => row.id !== id)));
   };
 
   const handleLabTestNameChange = (id, value) => {
-    setLabRows(
-      labRows.map((row) =>
+    clearLabBlurTimer(id);
+    setLabRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
-              ...row,
-              searchText: value,
-              testName: "",
-              sample: "",
-              container: "",
-              resultUnit: "",
-              dropdownOpen: true,
-            }
+            ...row,
+            selectedId: null,
+            searchText: value,
+            testName: "",
+            sample: "",
+            container: "",
+            resultUnit: "",
+            dropdownOpen: true,
+          }
           : { ...row, dropdownOpen: false }
       )
     );
   };
 
   const openLabDropdown = (id) => {
-    setLabRows(
-      labRows.map((row) =>
-        row.id === id ? { ...row, dropdownOpen: true } : row
+    clearLabBlurTimer(id);
+    setLabRows((prev) =>
+      prev.map((row) =>
+        row.id === id ? { ...row, dropdownOpen: true } : { ...row, dropdownOpen: false }
       )
     );
   };
 
   const toggleLabDropdown = (id, open) => {
-    setLabRows(
-      labRows.map((row) =>
+    setLabRows((prev) =>
+      prev.map((row) =>
         row.id === id ? { ...row, dropdownOpen: open } : row
       )
     );
   };
 
   const handleLabBlur = (id) => {
-    setTimeout(() => toggleLabDropdown(id, false), 150);
+    clearLabBlurTimer(id);
+    labBlurTimersRef.current[id] = setTimeout(() => {
+      delete labBlurTimersRef.current[id];
+      toggleLabDropdown(id, false);
+    }, 150);
   };
 
   const getLabTestKey = (test) =>
@@ -666,72 +698,92 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   };
 
   // ---------- Radiology order handlers ----------
+  const clearRadiologyBlurTimer = (id) => {
+    if (radiologyBlurTimersRef.current[id]) {
+      clearTimeout(radiologyBlurTimersRef.current[id]);
+      delete radiologyBlurTimersRef.current[id];
+    }
+  };
+
   const addRadiologyRow = () => {
-    setRadiologyRows([...radiologyRows, createRadiologyRow()]);
+    Object.keys(radiologyBlurTimersRef.current).forEach(clearRadiologyBlurTimer);
+    setRadiologyRows((prev) => [
+      ...prev.map((row) => (row.dropdownOpen ? { ...row, dropdownOpen: false } : row)),
+      createRadiologyRow(),
+    ]);
   };
 
   const updateRadiologyRow = (id, field, value) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id ? { ...row, [field]: value } : row
       )
     );
   };
 
   const selectRadiologyTest = (id, test) => {
+    clearRadiologyBlurTimer(id);
     const investigationName = getRadiologyInvestigationLabel(test);
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
-              ...row,
-              investigationName,
-              searchText: investigationName,
-              dropdownOpen: false,
-            }
+            ...row,
+            selectedId: test.id ?? null,
+            investigationName,
+            searchText: investigationName,
+            dropdownOpen: false,
+          }
           : row
       )
     );
   };
 
   const deleteRadiologyRow = (id) => {
-    if (radiologyRows.length === 1) return;
-    setRadiologyRows(radiologyRows.filter((row) => row.id !== id));
+    clearRadiologyBlurTimer(id);
+    setRadiologyRows((prev) => (prev.length === 1 ? prev : prev.filter((row) => row.id !== id)));
   };
 
   const handleRadiologySearchChange = (id, value) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    clearRadiologyBlurTimer(id);
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id
           ? {
-              ...row,
-              searchText: value,
-              investigationName: "",
-              dropdownOpen: true,
-            }
+            ...row,
+            selectedId: null,
+            searchText: value,
+            investigationName: "",
+            dropdownOpen: true,
+          }
           : { ...row, dropdownOpen: false }
       )
     );
   };
 
   const openRadiologyDropdown = (id) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
-        row.id === id ? { ...row, dropdownOpen: true } : row
+    clearRadiologyBlurTimer(id);
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
+        row.id === id ? { ...row, dropdownOpen: true } : { ...row, dropdownOpen: false }
       )
     );
   };
 
   const toggleRadiologyDropdown = (id, open) => {
-    setRadiologyRows(
-      radiologyRows.map((row) =>
+    setRadiologyRows((prev) =>
+      prev.map((row) =>
         row.id === id ? { ...row, dropdownOpen: open } : row
       )
     );
   };
 
   const handleRadiologyBlur = (id) => {
-    setTimeout(() => toggleRadiologyDropdown(id, false), 150);
+    clearRadiologyBlurTimer(id);
+    radiologyBlurTimersRef.current[id] = setTimeout(() => {
+      delete radiologyBlurTimersRef.current[id];
+      toggleRadiologyDropdown(id, false);
+    }, 150);
   };
 
   const getRadiologyTestKey = (test) =>
@@ -784,21 +836,21 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
         const matchedTest =
           type === "lab"
             ? labTests.find(
-                (test) =>
-                  test.testName === row.testName ||
-                  test.investigationName === row.testName ||
-                  test.testName === row.searchText ||
-                  test.investigationName === row.searchText
-              )
+              (test) =>
+                test.testName === row.testName ||
+                test.investigationName === row.testName ||
+                test.testName === row.searchText ||
+                test.investigationName === row.searchText
+            )
             : radiologyTests.find(
-                (test) =>
-                  test.investigationName === row.investigationName ||
-                  test.testName === row.investigationName ||
-                  test.name === row.investigationName ||
-                  test.investigationName === row.searchText ||
-                  test.testName === row.searchText ||
-                  test.name === row.searchText
-              );
+              (test) =>
+                test.investigationName === row.investigationName ||
+                test.testName === row.investigationName ||
+                test.name === row.investigationName ||
+                test.investigationName === row.searchText ||
+                test.testName === row.searchText ||
+                test.name === row.searchText
+            );
 
         return {
           id: matchedTest?.id ?? null,
@@ -828,21 +880,21 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       const matchedTest =
         type === "lab"
           ? labTests.find(
-              (test) =>
-                test.testName === row.testName ||
-                test.investigationName === row.testName ||
-                test.testName === row.searchText ||
-                test.investigationName === row.searchText
-            )
+            (test) =>
+              test.testName === row.testName ||
+              test.investigationName === row.testName ||
+              test.testName === row.searchText ||
+              test.investigationName === row.searchText
+          )
           : radiologyTests.find(
-              (test) =>
-                test.investigationName === row.investigationName ||
-                test.testName === row.investigationName ||
-                test.name === row.investigationName ||
-                test.investigationName === row.searchText ||
-                test.testName === row.searchText ||
-                test.name === row.searchText
-            );
+            (test) =>
+              test.investigationName === row.investigationName ||
+              test.testName === row.investigationName ||
+              test.name === row.investigationName ||
+              test.investigationName === row.searchText ||
+              test.testName === row.searchText ||
+              test.name === row.searchText
+          );
 
       if (!matchedTest) continue;
 
@@ -897,6 +949,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       investigationReq,
     };
 
+    setSavingOrderType(type);
     try {
       const response = await postRequest(SAVE_IPD_INVESTIGATION_ORDER, payload);
       if (response?.status === 200) {
@@ -924,6 +977,8 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
         title: "Save failed",
         text: "Something went wrong while saving investigations.",
       });
+    } finally {
+      setSavingOrderType(null);
     }
   };
 
@@ -931,7 +986,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
   // Render
   // ----------------------------------------------------------------------------
   return (
-    <div>
+    <div className="innerCard">
       {pdfUrl && (
         <PdfViewer
           pdfUrl={pdfUrl}
@@ -955,7 +1010,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
         <button
           className={`btn btn-sm ${activeTab === "lab" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveTab("lab")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
           type="button"
         >
           Lab Investigation
@@ -963,7 +1018,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
         <button
           className={`btn btn-sm ${activeTab === "radiology" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveTab("radiology")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
           type="button"
         >
           Radiology Investigation
@@ -971,7 +1026,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
         <button
           className={`btn btn-sm ${activeTab === "tracking" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveTab("tracking")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
           type="button"
         >
           Order Tracking
@@ -982,7 +1037,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       {activeTab === "lab" && (
         <div className="card shadow-sm">
           <div className="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
-            <strong>Lab Investigation Order Entry</strong>
+          <h6>Lab Investigation Order Entry</h6>
             <button
               type="button"
               className="btn btn-sm btn-success"
@@ -1001,7 +1056,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                     <th style={{ width: "40%" }}>Test Name</th>
                     <th style={{ width: "20%" }}>Sample</th>
                     <th style={{ width: "20%" }}>Container</th>
-                    <th style={{ width: "15%" }}>Action</th>
+                    <th className="text-center" style={{ width: "15%" }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1065,7 +1120,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                                       <div className="d-flex justify-content-between">
                                         <span>
                                           {test.price === null ||
-                                          test.price === undefined
+                                            test.price === undefined
                                             ? "Price not configured"
                                             : `₹${finalPrice.toFixed(2)}`}
                                         </span>
@@ -1101,15 +1156,10 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                           />
                         </td>
                         <td className="text-center">
-                          <button
-                            type="button"
-                            className="btn btn-danger btn-sm"
-                            onClick={() => deleteLabRow(row.id)}
-                            disabled={labRows.length === 1}
-                            title="Delete row"
-                          >
-                            <i className="mdi mdi-delete"></i> X
-                          </button>
+                          <div className="btnCenter">
+                            <button type="button" className="btn btn-outline-danger btnDel" title="Delete row" onClick={() => deleteLabRow(row.id)}
+                              disabled={labRows.length === 1}><i class="icofont-trash"></i></button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1121,9 +1171,21 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
               <button
                 className="btn btn-primary btn-sm"
                 onClick={handleSaveLab}
+                disabled={savingOrderType === "lab"}
                 type="button"
               >
-                Save Lab Orders
+                {savingOrderType === "lab" ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    />
+                    Saving Lab Orders...
+                  </>
+                ) : (
+                  "Save Lab Orders"
+                )}
               </button>
             </div>
           </div>
@@ -1134,7 +1196,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       {activeTab === "radiology" && (
         <div className="card shadow-sm">
           <div className="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
-            <strong>Radiology Investigation Order Entry</strong>
+          <h6>Radiology Investigation Order Entry</h6>
             <button
               type="button"
               className="btn btn-sm btn-success"
@@ -1151,7 +1213,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                   <tr>
                     <th style={{ width: "5%" }}>S.No</th>
                     <th style={{ width: "80%" }}>Investigation</th>
-                    <th style={{ width: "15%" }}>Action</th>
+                    <th className="text-center" style={{ width: "15%" }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1221,7 +1283,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                                       <div className="d-flex justify-content-between">
                                         <span>
                                           {test.price === null ||
-                                          test.price === undefined
+                                            test.price === undefined
                                             ? "Price not configured"
                                             : `Rs. ${finalPrice.toFixed(2)}`}
                                         </span>
@@ -1239,15 +1301,10 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                           </PortalDropdown>
                         </td>
                         <td className="text-center">
-                          <button
-                            type="button"
-                            className="btn btn-danger btn-sm"
-                            onClick={() => deleteRadiologyRow(row.id)}
-                            disabled={radiologyRows.length === 1}
-                            title="Delete row"
-                          >
-                            <i className="mdi mdi-delete"></i> X
-                          </button>
+                        <div className="btnCenter">
+                            <button type="button" className="btn btn-outline-danger btnDel" title="Delete row" onClick={() => deleteRadiologyRow(row.id)}
+                            disabled={radiologyRows.length === 1}><i class="icofont-trash"></i></button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1259,9 +1316,21 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
               <button
                 className="btn btn-primary btn-sm"
                 onClick={handleSaveRadiology}
+                disabled={savingOrderType === "radiology"}
                 type="button"
               >
-                Save Radiology Orders
+                {savingOrderType === "radiology" ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    />
+                    Saving Radiology Orders...
+                  </>
+                ) : (
+                  "Save Radiology Orders"
+                )}
               </button>
             </div>
           </div>
@@ -1272,7 +1341,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       {activeTab === "tracking" && (
         <div className="card shadow-sm">
           <div className="card-header bg-primary text-white py-2">
-            <strong>Order Tracking</strong>
+            <h6>Order Tracking</h6>
           </div>
           <div className="card-body">
             {/* Radio buttons to switch between Lab / Radiology */}
@@ -1302,7 +1371,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                 </label>
               </div>
               <button
-                className="btn btn-success btn-sm"
+                className="btn btn-sm btn-warning"
                 onClick={handlePrintClick}
                 disabled={isGeneratingReport}
                 type="button"
@@ -1333,7 +1402,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                       <th>Sample ID</th>
                       <th>Investigation Name</th>
                       <th>Investigation Status</th>
-                      <th>Report</th>
+                      <th className="text-center">Report</th>
                     </tr>
                   ) : (
                     <tr>
@@ -1366,31 +1435,31 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                             <td>{row.sampleId}</td>
                             <td>{row.investigationName}</td>
                             <td>{row.investigationStatus}</td>
-                            <td>
+                            <td className="text-center">
                               {row.report === "View / Download" ? (
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => handleViewReport(row)}
-                              disabled={isGeneratingPdf(row.dgOrderHdId)}
-                            >
-                              {isGeneratingPdf(row.dgOrderHdId) ? (
-                                <>
-                                  <span
-                                    className="spinner-border spinner-border-sm me-1"
-                                    role="status"
-                                    aria-hidden="true"
-                                  ></span>
-                                  Generating...
-                                </>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() => handleViewReport(row)}
+                                  disabled={isGeneratingPdf(row.dgOrderHdId)}
+                                >
+                                  {isGeneratingPdf(row.dgOrderHdId) ? (
+                                    <>
+                                      <span
+                                        className="spinner-border spinner-border-sm me-1"
+                                        role="status"
+                                        aria-hidden="true"
+                                      ></span>
+                                      Generating...
+                                    </>
+                                  ) : (
+                                    "View"
+                                  )}
+                                </button>
                               ) : (
-                                "View"
+                                <span>{row.report}</span>
                               )}
-                            </button>
-                          ) : (
-                            <span>{row.report}</span>
-                          )}
-                        </td>
+                            </td>
                           </>
                         ) : (
                           <>
@@ -1399,12 +1468,12 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                             <td>{row.studyDate}</td>
                             <td>{row.modalityName}</td>
                             <td>{row.investigationName}</td>
-                            <td>
+                            <td className="text-center">
                               <span className={getStatusBadgeClass(row.studyStatus)}>
                                 {getStatusText(row.studyStatus)}
                               </span>
                             </td>
-                            <td>
+                            <td className="text-center">
                               <span className={getStatusBadgeClass(row.reportStatus)}>
                                 {getStatusText(row.reportStatus)}
                               </span>
@@ -1432,20 +1501,22 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                               )}
                             </td>
                             <td className="text-center">
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-success"
-                                onClick={() => handleDicomView(row)}
-                                disabled={isDicomLoading && selectedDicomRow === row.id}
-                              >
-                                {isDicomLoading && selectedDicomRow === row.id ? (
-                                  <>
-                                    <span className="spinner-border spinner-border-sm me-1" />
-                                  </>
-                                ) : (
-                                  <i className="fa fa-eye"></i>
-                                )}
-                              </button>
+                              <div className="btnCenter">
+                                <button
+                                  type="button"
+                                  className="btn-view"
+                                  onClick={() => handleDicomView(row)}
+                                  disabled={isDicomLoading && selectedDicomRow === row.id}
+                                >
+                                  {isDicomLoading && selectedDicomRow === row.id ? (
+                                    <>
+                                      <span className="spinner-border spinner-border-sm me-1" />
+                                    </>
+                                  ) : (
+                                    <i className="fa fa-eye"></i>
+                                  )}
+                                </button>
+                              </div>
                             </td>
                           </>
                         )}

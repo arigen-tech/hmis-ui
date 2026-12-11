@@ -221,7 +221,7 @@ const PrintBarcode = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">PRINT BARCODE</h4>
+              <h4 className="card-title p-2 mb-0 ps-0">Print Barcode</h4>
             </div>
             <div className="card-body">
               {/* Search Parameters Section */}

@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import Popup from "../../../Components/popup";
 import LoadingScreen from "../../../Components/Loading";
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { getRequest } from "../../../service/apiService";
 import { GET_MODALITY_DROPDOWN_WRT_DEPARTMENT, REQUEST_PARAM_CODE, RADIOLOGY_DEPARTMENT_CODE } from "../../../config/apiConfig";
-import { FETCH_PENDING_LIST_ERR_MSG, FETCH_RADIOLOGY_TEMPLATE_ERR_MSG } from "../../../config/constants";
+import { FETCH_PENDING_LIST_ERR_MSG } from "../../../config/constants";
+import DetailedRadiologyReportPage from "../DetailedReportPage";
 
 const PendingListRadiologyReport = () => {
-  const navigate = useNavigate();
-  
   // State for data
   const [reportData, setReportData] = useState([]);
+  const [selectedReportData, setSelectedReportData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
@@ -43,11 +42,21 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Format date as dd/MM/yyyy
+  // Format date as dd/MM/yyyy (handles dd/MM/yyyy, yyyy-MM-dd, and ISO strings)
   const formatDate = (dateString) => {
     if (!dateString) return "-";
     try {
-      const date = new Date(dateString);
+      const str = String(dateString).trim();
+      const ddmmyyyyMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (ddmmyyyyMatch) {
+        return `${ddmmyyyyMatch[1]}/${ddmmyyyyMatch[2]}/${ddmmyyyyMatch[3]}`;
+      }
+      const yyyymmddMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (yyyymmddMatch) {
+        return `${yyyymmddMatch[3]}/${yyyymmddMatch[2]}/${yyyymmddMatch[1]}`;
+      }
+      const date = new Date(str);
+      if (Number.isNaN(date.getTime())) return "-";
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
@@ -57,11 +66,17 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Format time from ISO string
+  // Format time as HH:mm (handles "dd/MM/yyyy HH:mm", "HH:mm", and ISO strings)
   const formatTime = (dateTimeString) => {
     if (!dateTimeString) return "-";
     try {
-      const date = new Date(dateTimeString);
+      const str = String(dateTimeString).trim();
+      const timeMatch = str.match(/(?:^|\s|T)(\d{2}):(\d{2})(?::\d{2})?$/);
+      if (timeMatch) {
+        return `${timeMatch[1]}:${timeMatch[2]}`;
+      }
+      const date = new Date(str);
+      if (Number.isNaN(date.getTime())) return "-";
       const hours = String(date.getHours()).padStart(2, '0');
       const minutes = String(date.getMinutes()).padStart(2, '0');
       return `${hours}:${minutes}`;
@@ -70,9 +85,12 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Format study time from the studyTime object
+  // Format study time from a studyTime object or string
   const formatStudyTime = (studyTime) => {
     if (!studyTime) return "-";
+    if (typeof studyTime === "string") {
+      return formatTime(studyTime);
+    }
     try {
       const hours = String(studyTime.hour || 0).padStart(2, '0');
       const minutes = String(studyTime.minute || 0).padStart(2, '0');
@@ -185,33 +203,35 @@ const PendingListRadiologyReport = () => {
     }
   };
 
-  // Navigate to detailed report page with modalityId
+  // Open detailed report page inline without changing URL
   const handleRowClick = (item) => {
-    try {
-      // Navigate to detailed report page with all required data
-      navigate('/DetailedRadiologyReportPage', { 
-        state: { 
-          radOrderDtId: item.id,
-          accessionNo: item.accessionNo,
-          patientName: item.patientName,
-          uhid: item.uhid,
-          modalityId: item.modalityId, // Pass modalityId to fetch templates on the next page
-          modality: item.modality,
-          investigationName: item.investigationName,
-          // Pass any other required fields from the row
-          age: item.age,
-          gender: item.gender,
-          contactNo: item.contactNo,
-          orderDate: item.orderDate,
-          orderTime: item.orderTime,
-          studyDate: item.studyDate,
-          studyTime: item.studyTime,
-          department: item.department
-        } 
-      });
-    } catch (error) {
-      console.error("Error navigating to detailed report:", error);
-      showPopup(FETCH_RADIOLOGY_TEMPLATE_ERR_MSG, "error");
+    setSelectedReportData({
+      radOrderDtId: item.id,
+      accessionNo: item.accessionNo,
+      patientName: item.patientName,
+      uhid: item.uhid,
+      modalityId: item.modalityId, // Pass modalityId to fetch templates on the detailed page
+      modality: item.modality,
+      investigationName: item.investigationName,
+      age: item.age,
+      gender: item.gender,
+      contactNo: item.contactNo,
+      orderDate: item.orderDate,
+      orderTime: item.orderTime,
+      studyDate: item.studyDate,
+      studyTime: item.studyTime,
+      department: item.department,
+    });
+  };
+
+  const handleBackFromDetailedReport = (shouldRefresh = false) => {
+    setSelectedReportData(null);
+    if (shouldRefresh) {
+      if (isSearchMode) {
+        fetchPendingReports(currentPage, searchPatientName, searchMobileNo, searchModalityId, true);
+      } else {
+        fetchPendingReports(currentPage, "", "", "", false);
+      }
     }
   };
 
@@ -220,13 +240,22 @@ const PendingListRadiologyReport = () => {
     setPopupMessage({ message, type, onClose: () => setPopupMessage(null) });
   };
 
+  if (selectedReportData) {
+    return (
+      <DetailedRadiologyReportPage
+        reportData={selectedReportData}
+        onBack={handleBackFromDetailedReport}
+      />
+    );
+  }
+
   return (
     <div className="content-wrapper">
       <div className="row">
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Pending List for Radiology Report</h4>
+              <h4 className="card-title p-2 mb-0 ps-0">Pending List for Radiology Report</h4>
             </div>
 
             <div className="card-body">
