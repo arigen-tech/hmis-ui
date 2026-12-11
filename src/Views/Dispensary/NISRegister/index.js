@@ -53,11 +53,11 @@ const NISRegister = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title mb-0">NIS Register</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">NIS Register</h4>
             </div>
             <div className="card-body">
               {/* Filter Section */}
-              <div className="row mb-4 align-items-end">
+              <div className="row mb-2 align-items-end">
                 <div className="col-md-3">
                   <label className="form-label">From Date</label>
                   <input
@@ -78,7 +78,7 @@ const NISRegister = () => {
                   />
                 </div>
 
-                <div className="col-md-3 d-flex justify-content-end">
+                <div className="col-md-3 d-flex">
                   <button
                     className="btn btn-primary"
                     onClick={handleGenerateReport}

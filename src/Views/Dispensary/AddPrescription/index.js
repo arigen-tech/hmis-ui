@@ -511,17 +511,17 @@ const AddPrescription = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Add New Prescription</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Add New Prescription</h4>
             </div>
             <div className="card-body">
               {/* ----- Patient Details (only two fields) ----- */}
-              <div className="card shadow mb-4">
-                <div className="card-header py-3 bg-light">
-                  <h6 className="mb-0 fw-bold">Patient Details</h6>
+              <div className="card mb-4">
+                <div className="subTitle mb-0">
+                  <h4>Patient Details</h4>
                 </div>
                 <div className="card-body">
                   <div className="row g-3">
-                    <div className="form-group col-md-4">
+                    <div className="form-group col-md-3">
                       <label>Patient Name <span className="text-danger">*</span></label>
                       <input
                         type="text"
@@ -531,7 +531,7 @@ const AddPrescription = () => {
                         onChange={(e) => handleFormChange("patientName", e.target.value)}
                       />
                     </div>
-                    <div className="form-group col-md-4">
+                    <div className="form-group col-md-3">
                       <label>Mobile No. <span className="text-danger">*</span></label>
                       <input
                         type="text"
@@ -546,11 +546,9 @@ const AddPrescription = () => {
               </div>
 
               {/* ----- Medicine Grid ----- */}
-              <h6 className="fw-bold mt-4">Medicine Details</h6>
-              <div className="d-flex justify-content-end mb-2">
-                <button type="button" className="btn btn-success" onClick={addMedicineRow}>
-                  Add Medicine +
-                </button>
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <h4 className="fw-semibold mb-0">Medicine Details</h4>
+                <button type="button" className="btn btn-success" onClick={addMedicineRow}>Add Medicine +</button>
               </div>
 
               <div className="table-responsive">
@@ -686,7 +684,7 @@ const AddPrescription = () => {
                               const freqId = parseInt(e.target.value);
                               const freq = allFrequencies.find(f => f.frequencyId === freqId);
                               const freqName = freq ? freq.frequencyName : "";
-                              
+
                               // Update both frequencyId and frequency in one state update
                               setDetailEntries(prev =>
                                 prev.map(item =>
@@ -829,14 +827,10 @@ const AddPrescription = () => {
                           />
                         </td>
                         <td className="text-center">
-                          <button
-                            type="button"
-                            className="btn btn-danger btn-sm"
-                            onClick={() => deleteMedicineRow(entry.id)}
-                            disabled={detailEntries.length === 1}
-                          >
-                            <i className="icofont-close"></i>
-                          </button>
+                          <div className="btnCenter">
+                            <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => deleteMedicineRow(entry.id)}
+                              disabled={detailEntries.length === 1}><i class="icofont-trash"></i></button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -847,11 +841,11 @@ const AddPrescription = () => {
                 </table>
               </div>
 
-              <div className="d-flex justify-content-end mt-4">
-                <button type="button" className="btn btn-success me-2" onClick={handleSubmit} disabled={isSubmitting}>
+              <div className="d-flex justify-content-end mt-2">
+                <button type="button" className="btn btn-secondary me-2" onClick={resetForm}>Reset</button>
+                <button type="button" className="btn btn-success" onClick={handleSubmit} disabled={isSubmitting}>
                   {isSubmitting ? "Saving..." : "Save Prescription"}
                 </button>
-                <button type="button" className="btn btn-secondary" onClick={resetForm}>Reset</button>
               </div>
             </div>
           </div>
