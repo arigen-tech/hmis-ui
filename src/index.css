@@ -26169,9 +26169,9 @@ table td .status {
 .vitalDetails .form-label {
   display: flex;
   align-items: center;
-  margin-bottom: 0;
+  margin-bottom: 0 !important;
   font-weight: 600;
-  margin-right: 8px;
+  margin-right: 8px !important;
 }
 
 .vitalDetails .input-group-text {
@@ -26815,3 +26815,46 @@ table td .status {
 }
 
 /* ********************** */
+
+.qwq {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.appointmentCard {
+  background: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+.appointmentCard > div {
+  flex: 1;
+}
+.appointmentCard .btnDiv {
+  flex: 0 0 38px;
+  align-self: flex-end;
+}
+
+.cardSep {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 8px 24px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.cardSep:hover {
+  border-color: #6366f1;
+  /* transform: translateY(-2px); */
+}
