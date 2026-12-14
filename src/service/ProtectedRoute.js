@@ -296,6 +296,7 @@ const validRoutes = [
   "/PACClearance",
   "/opd-patient-queue",
   "/patient-consent",
+  "/post-operative-recovery",
 ];
 
 // Routes that should bypass authorization

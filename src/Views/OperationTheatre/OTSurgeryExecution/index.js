@@ -13,6 +13,8 @@ import DrugsTab from "./tabs/DrugsTab";
 import ConsumablesTab from "./tabs/ConsumablesTab";
 import ImplantsTab from "./tabs/ImplantsTab";
 import OperativeTab from "./tabs/OperativeTab";
+import FinalizationTab from "./tabs/FinalizationTab";
+import SignOutTab from "./tabs/SignOutTab";
 
 // ----- Static option lists -----
 const YES_NO_OPTIONS = ["Yes", "No"];
@@ -37,9 +39,10 @@ const TABS = [
   { key: "consumables", label: "Consumables" },
   { key: "implants", label: "Implants" },
   { key: "operative", label: "Operative Details" },
+  { key: "finalization", label: "Finalization" },
+  { key: "signout", label: "Sign Out" },
   // { key: "specimen", label: "Specimen" },
   // { key: "complications", label: "Complications" },
-  // { key: "signout", label: "Sign-Out" },
 ];
 
 // Helper to format scheduled date and time using dateUtils
@@ -313,642 +316,519 @@ const OTSurgeryExecution = () => {
   };
 
   const executionTabs = useSurgeryExecutionTabs({
-      activeTab,
-      appliedFilters,
-      checkAnesthesiaRequired,
-      currentPage,
-      fetchPatientSurgeryWorklist,
-      getLoggedInUserName,
-      selectedPatient,
-      setActiveTab,
-      setLoading,
-      setSelectedPatient,
-      setView,
-      showPopup,
-    });
+    activeTab,
+    appliedFilters,
+    checkAnesthesiaRequired,
+    currentPage,
+    fetchPatientSurgeryWorklist,
+    getLoggedInUserName,
+    selectedPatient,
+    setActiveTab,
+    setLoading,
+    setSelectedPatient,
+    setView,
+    showPopup,
+  });
 
-    const {
-      backToWorklist,
-      complications,
-      handleAddSpecimenRow,
-      handleComplicationsChange,
-      handleRemoveSpecimenRow,
-      handleSaveTab,
-      handleSignOutChange,
-      handleSpecimenRowChange,
-      isSelectedPatientAnesthesiaRequired,
-      isSelectedPatientExecutionCompleted,
-      isSelectedPatientPacPending,
-      openExecution,
-      savingTab,
-      signOut,
-      specimenRows,
-    } = executionTabs;
+  const {
+    backToWorklist,
+    complications,
+    handleAddSpecimenRow,
+    handleComplicationsChange,
+    handleRemoveSpecimenRow,
+    handleSaveTab,
+    handleSignOutChange,
+    handleSpecimenRowChange,
+    isSelectedPatientAnesthesiaRequired,
+    isSelectedPatientExecutionCompleted,
+    isSelectedPatientPacPending,
+    openExecution,
+    savingTab,
+    signOut,
+    specimenRows,
+  } = executionTabs;
 
-    // RENDER: OT SURGERY WORKLIST
-    // ============================================================
-    const renderWorklist = () => (
-      <div className="card form-card">
-        <div className="card-header">
-          <h4 className="card-title p-2 mb-0">OT Surgery Worklist</h4>
-        </div>
-        <div className="card-body">
-          <div className="mb-4">
-            <div className="row g-3 align-items-end">
-              <div className="col-md-4">
-                <label className="form-label fw-bold">Search</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Search by UHID, Patient, Surgery or Surgeon..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      handleSearch();
-                    }
-                  }}
-                />
-              </div>
-              <div className="col-md-3 d-flex gap-2">
-                <button
-                  className="btn btn-primary"
-                  onClick={handleSearch}
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <>
-                      <span
-                        className="spinner-border spinner-border-sm me-1"
-                        role="status"
-                        aria-hidden="true"
-                      ></span>
-                      Searching...
-                    </>
-                  ) : (
-                    <>
-                      <i className="fa fa-search me-1"></i> Search
-                    </>
-                  )}
-                </button>
-                <button
-                  className="btn btn-secondary"
-                  onClick={handleReset}
-                  disabled={loading}
-                >
-                  <i className="fa fa-refresh me-1"></i> Reset
-                </button>
-              </div>
+  // RENDER: OT SURGERY WORKLIST
+  // ============================================================
+  const renderWorklist = () => (
+    <div className="card form-card">
+      <div className="card-header">
+        <h4 className="card-title p-2 mb-0">OT Surgery Worklist</h4>
+      </div>
+      <div className="card-body">
+        <div className="mb-4">
+          <div className="row g-3 align-items-end">
+            <div className="col-md-4">
+              <label className="form-label fw-bold">Search</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search by UHID, Patient, Surgery or Surgeon..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    handleSearch();
+                  }
+                }}
+              />
+            </div>
+            <div className="col-md-3 d-flex gap-2">
+              <button
+                className="btn btn-primary"
+                onClick={handleSearch}
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-1"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    Searching...
+                  </>
+                ) : (
+                  <>
+                    <i className="fa fa-search me-1"></i> Search
+                  </>
+                )}
+              </button>
+              <button
+                className="btn btn-secondary"
+                onClick={handleReset}
+                disabled={loading}
+              >
+                <i className="fa fa-refresh me-1"></i> Reset
+              </button>
             </div>
           </div>
-
-          <div className="table-responsive">
-            <table className="table table-bordered table-hover align-middle">
-              <thead className="table-light">
-                <tr>
-                  <th>UHID / IP No.</th>
-                  <th>Patient</th>
-                  <th>Age / Gender</th>
-                  <th>Department</th>
-                  <th>Surgery</th>
-                  <th>Surgeon</th>
-                  <th>OT</th>
-                  <th>Scheduled Time</th>
-                  <th>PAC</th>
-                  <th>Pre-Op Checklist</th>
-                  <th className="text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {worklistData.length > 0 ? (
-                  worklistData.map((item) => (
-                    <tr
-                      key={item.id}
-                      onClick={() => openExecution(item)}
-                      style={{
-                        cursor: item.isPacPending ? "not-allowed" : "pointer",
-                        backgroundColor: item.isPacPending ? "#fff7f7" : undefined,
-                      }}
-                      className={item.isPacPending ? "text-muted" : ""}
-                      title={
-                        item.isPacPending
-                          ? "PAC Clearance is pending (PAC Required: Yes, PAC Done: No). Cannot open OT Surgery Execution."
-                          : "Click to open OT Surgery Execution"
-                      }
-                    >
-                      <td>{item.uhidOrIp}</td>
-                      <td>{item.patientName}</td>
-                      <td>{item.ageGender}</td>
-                      <td>{item.department}</td>
-                      <td>{item.surgery}</td>
-                      <td>{item.surgeon}</td>
-                      <td>{item.ot}</td>
-                      <td>{item.scheduledTime}</td>
-                      <td>{getPacBadge(item)}</td>
-                      <td>{getChecklistBadge(item)}</td>
-                      <td className="text-center">
-                        {getExecutionStatusBadge(item.status)}
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="11" className="text-center">
-                      No patients in the worklist.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <Pagination
-            totalItems={totalItems}
-            itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-            currentPage={currentPage}
-            onPageChange={handlePageChange}
-          />
-        </div>
-      </div>
-    );
-
-    // ============================================================
-    // RENDER: TAB CONTENT
-    // ============================================================
-
-    const renderSpecimenTab = () => (
-      <div>
-        <div className="d-flex justify-content-between align-items-center mb-2">
-          <h6 className="fw-bold mb-0">Specimens Sent</h6>
-          <button className="btn btn-success btn-sm" onClick={handleAddSpecimenRow}>
-            <i className="fa fa-plus me-1"></i> Add Specimen
-          </button>
         </div>
 
         <div className="table-responsive">
-          <table className="table table-bordered table-sm align-middle">
+          <table className="table table-bordered table-hover align-middle">
             <thead className="table-light">
               <tr>
-                <th>Specimen Name</th>
-                <th style={{ width: "160px" }}>Type</th>
-                <th style={{ width: "160px" }}>Container</th>
-                <th style={{ width: "110px" }}>Sent to Lab</th>
-                <th>Remarks</th>
-                <th style={{ width: "50px" }}>Action</th>
+                <th>UHID / IP No.</th>
+                <th>Patient</th>
+                <th>Age / Gender</th>
+                <th>Department</th>
+                <th>Surgery</th>
+                <th>Surgeon</th>
+                <th>OT</th>
+                <th>Scheduled Time</th>
+                <th>PAC</th>
+                <th>Pre-Op Checklist</th>
+                <th className="text-center">Status</th>
               </tr>
             </thead>
             <tbody>
-              {specimenRows.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      value={row.specimenName}
-                      onChange={(e) => handleSpecimenRowChange(row.id, "specimenName", e.target.value)}
-                      placeholder="e.g. Excised tissue"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      value={row.type}
-                      onChange={(e) => handleSpecimenRowChange(row.id, "type", e.target.value)}
-                      placeholder="e.g. Histopathology"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      value={row.container}
-                      onChange={(e) => handleSpecimenRowChange(row.id, "container", e.target.value)}
-                      placeholder="e.g. Formalin jar"
-                    />
-                  </td>
-                  <td>
-                    <select
-                      className="form-select form-select-sm"
-                      value={row.sentToLab}
-                      onChange={(e) => handleSpecimenRowChange(row.id, "sentToLab", e.target.value)}
-                    >
-                      {YES_NO_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      value={row.remarks}
-                      onChange={(e) => handleSpecimenRowChange(row.id, "remarks", e.target.value)}
-                      placeholder="Optional"
-                    />
-                  </td>
-                  <td className="text-center">
-                    <button className="btn btn-outline-danger btnDel" title="Delete" onClick={() => handleRemoveSpecimenRow(row.id)}
-                      disabled={specimenRows.length === 1}><i class="icofont-trash"></i></button>
+              {worklistData.length > 0 ? (
+                worklistData.map((item) => (
+                  <tr
+                    key={item.id}
+                    onClick={() => openExecution(item)}
+                    style={{
+                      cursor: item.isPacPending ? "not-allowed" : "pointer",
+                      backgroundColor: item.isPacPending ? "#fff7f7" : undefined,
+                    }}
+                    className={item.isPacPending ? "text-muted" : ""}
+                    title={
+                      item.isPacPending
+                        ? "PAC Clearance is pending (PAC Required: Yes, PAC Done: No). Cannot open OT Surgery Execution."
+                        : "Click to open OT Surgery Execution"
+                    }
+                  >
+                    <td>{item.uhidOrIp}</td>
+                    <td>{item.patientName}</td>
+                    <td>{item.ageGender}</td>
+                    <td>{item.department}</td>
+                    <td>{item.surgery}</td>
+                    <td>{item.surgeon}</td>
+                    <td>{item.ot}</td>
+                    <td>{item.scheduledTime}</td>
+                    <td>{getPacBadge(item)}</td>
+                    <td>{getChecklistBadge(item)}</td>
+                    <td className="text-center">
+                      {getExecutionStatusBadge(item.status)}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="11" className="text-center">
+                    No patients in the worklist.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
 
-        <div className="d-flex justify-content-end">
-          <button
-            className="btn btn-primary"
-            onClick={() => handleSaveTab("Specimen details")}
-            disabled={isSelectedPatientPacPending}
-            title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
-          >
-            Save Specimen
-          </button>
-        </div>
+        <Pagination
+          totalItems={totalItems}
+          itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+          currentPage={currentPage}
+          onPageChange={handlePageChange}
+        />
       </div>
-    );
+    </div>
+  );
 
-    const renderComplicationsTab = () => (
-      <div>
-        <h6 className="fw-bold mb-2">Complications</h6>
-        <div className="row">
-          <div className="col-md-3 mb-3">
-            <label className="form-label fw-bold">Any Complications</label>
-            <select
-              className="form-select"
-              value={complications.anyComplications}
-              onChange={(e) => handleComplicationsChange("anyComplications", e.target.value)}
-            >
-              {YES_NO_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-          </div>
-          {complications.anyComplications === "Yes" && (
-            <div className="col-md-3 mb-3">
-              <label className="form-label fw-bold">Severity</label>
-              <select
-                className="form-select"
-                value={complications.severity}
-                onChange={(e) => handleComplicationsChange("severity", e.target.value)}
-              >
-                <option value="">Select</option>
-                <option value="Minor">Minor</option>
-                <option value="Major">Major</option>
-              </select>
-            </div>
-          )}
+  // ============================================================
+  // RENDER: TAB CONTENT
+  // ============================================================
 
-
-          {complications.anyComplications === "Yes" && (
-            <>
-              <div className="col-md-3 mb-3">
-                <label className="form-label fw-bold">Description</label>
-                <textarea
-                  className="form-control"
-                  rows="2"
-                  value={complications.description}
-                  onChange={(e) => handleComplicationsChange("description", e.target.value)}
-                />
-              </div>
-              <div className="col-md-3 mb-3">
-                <label className="form-label fw-bold">Action Taken</label>
-                <textarea
-                  className="form-control"
-                  rows="2"
-                  value={complications.actionTaken}
-                  onChange={(e) => handleComplicationsChange("actionTaken", e.target.value)}
-                />
-              </div>
-            </>
-          )}
-
-        </div>
-
-        <div className="d-flex justify-content-end">
-          <button
-            className="btn btn-primary"
-            onClick={() => handleSaveTab("Complications")}
-            disabled={isSelectedPatientPacPending}
-            title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
-          >
-            Save Complications
-          </button>
-        </div>
+  const renderSpecimenTab = () => (
+    <div>
+      <div className="d-flex justify-content-between align-items-center mb-2">
+        <h6 className="fw-bold mb-0">Specimens Sent</h6>
+        <button className="btn btn-success btn-sm" onClick={handleAddSpecimenRow}>
+          <i className="fa fa-plus me-1"></i> Add Specimen
+        </button>
       </div>
-    );
 
-    const renderSignOutTab = () => (
-      <div>
-        <h6 className="fw-bold mb-2">Sign-Out</h6>
-        <div className="row">
-          <div className="col-md-3 mb-3">
-            <label className="form-label fw-bold">Instrument Count Confirmed</label>
-            <select
-              className="form-select"
-              value={signOut.instrumentCountConfirmed}
-              onChange={(e) => handleSignOutChange("instrumentCountConfirmed", e.target.value)}
-            >
-              {YES_NO_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-          </div>
-          <div className="col-md-3 mb-3">
-            <label className="form-label fw-bold">Sponge Count Confirmed</label>
-            <select
-              className="form-select"
-              value={signOut.spongeCountConfirmed}
-              onChange={(e) => handleSignOutChange("spongeCountConfirmed", e.target.value)}
-            >
-              {YES_NO_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-          </div>
-          <div className="col-md-3 mb-3">
-            <label className="form-label fw-bold">Specimen Labeled</label>
-            <select
-              className="form-select"
-              value={signOut.specimenLabeled}
-              onChange={(e) => handleSignOutChange("specimenLabeled", e.target.value)}
-            >
-              {YES_NO_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-          </div>
+      <div className="table-responsive">
+        <table className="table table-bordered table-sm align-middle">
+          <thead className="table-light">
+            <tr>
+              <th>Specimen Name</th>
+              <th style={{ width: "160px" }}>Type</th>
+              <th style={{ width: "160px" }}>Container</th>
+              <th style={{ width: "110px" }}>Sent to Lab</th>
+              <th>Remarks</th>
+              <th style={{ width: "50px" }}>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {specimenRows.map((row) => (
+              <tr key={row.id}>
+                <td>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    value={row.specimenName}
+                    onChange={(e) => handleSpecimenRowChange(row.id, "specimenName", e.target.value)}
+                    placeholder="e.g. Excised tissue"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    value={row.type}
+                    onChange={(e) => handleSpecimenRowChange(row.id, "type", e.target.value)}
+                    placeholder="e.g. Histopathology"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    value={row.container}
+                    onChange={(e) => handleSpecimenRowChange(row.id, "container", e.target.value)}
+                    placeholder="e.g. Formalin jar"
+                  />
+                </td>
+                <td>
+                  <select
+                    className="form-select form-select-sm"
+                    value={row.sentToLab}
+                    onChange={(e) => handleSpecimenRowChange(row.id, "sentToLab", e.target.value)}
+                  >
+                    {YES_NO_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    value={row.remarks}
+                    onChange={(e) => handleSpecimenRowChange(row.id, "remarks", e.target.value)}
+                    placeholder="Optional"
+                  />
+                </td>
+                <td className="text-center">
+                  <button className="btn btn-outline-danger btnDel" title="Delete" onClick={() => handleRemoveSpecimenRow(row.id)}
+                    disabled={specimenRows.length === 1}><i class="icofont-trash"></i></button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
+      <div className="d-flex justify-content-end">
+        <button
+          className="btn btn-primary"
+          onClick={() => handleSaveTab("Specimen details")}
+          disabled={isSelectedPatientPacPending}
+          title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
+        >
+          Save Specimen
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderComplicationsTab = () => (
+    <div>
+      <h6 className="fw-bold mb-2">Complications</h6>
+      <div className="row">
+        <div className="col-md-3 mb-3">
+          <label className="form-label fw-bold">Any Complications</label>
+          <select
+            className="form-select"
+            value={complications.anyComplications}
+            onChange={(e) => handleComplicationsChange("anyComplications", e.target.value)}
+          >
+            {YES_NO_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>{opt}</option>
+            ))}
+          </select>
+        </div>
+        {complications.anyComplications === "Yes" && (
           <div className="col-md-3 mb-3">
-            <label className="form-label fw-bold">Equipment Issues</label>
+            <label className="form-label fw-bold">Severity</label>
             <select
               className="form-select"
-              value={signOut.equipmentIssues}
-              onChange={(e) => handleSignOutChange("equipmentIssues", e.target.value)}
+              value={complications.severity}
+              onChange={(e) => handleComplicationsChange("severity", e.target.value)}
             >
-              {YES_NO_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
+              <option value="">Select</option>
+              <option value="Minor">Minor</option>
+              <option value="Major">Major</option>
             </select>
           </div>
-          {signOut.equipmentIssues === "Yes" && (
+        )}
+
+
+        {complications.anyComplications === "Yes" && (
+          <>
             <div className="col-md-3 mb-3">
-              <label className="form-label fw-bold">Equipment Issue Notes</label>
-              <input
-                type="text"
+              <label className="form-label fw-bold">Description</label>
+              <textarea
                 className="form-control"
-                value={signOut.equipmentIssuesNotes}
-                onChange={(e) => handleSignOutChange("equipmentIssuesNotes", e.target.value)}
+                rows="2"
+                value={complications.description}
+                onChange={(e) => handleComplicationsChange("description", e.target.value)}
               />
             </div>
-          )}
-
-          <div className="col-md-6 mb-3">
-            <label className="form-label fw-bold">Key Concerns for Recovery</label>
-            <textarea
-              className="form-control"
-              rows="2"
-              value={signOut.keyConcernsForRecovery}
-              onChange={(e) => handleSignOutChange("keyConcernsForRecovery", e.target.value)}
-            />
-          </div>
-
-          <div className="col-md-3 mb-2">
-            <label className="form-label fw-bold small mb-1">Confirmed By</label>
-            <input
-              type="text"
-              className="form-control form-control-sm"
-              value={getLoggedInUserName() ? `${getLoggedInUserName()} (Auto)` : "Auto"}
-              readOnly
-              style={{ backgroundColor: "#e9ecef" }}
-            />
-          </div>
-          <div className="col-md-3 mb-2">
-            <label className="form-label fw-bold small mb-1">Date / Time</label>
-            <input
-              type="text"
-              className="form-control form-control-sm"
-              value={`${getCurrentDateTimeLabel()} (Auto)`}
-              readOnly
-              style={{ backgroundColor: "#e9ecef" }}
-            />
-          </div>
-
-        </div>
-
-
-
-        <div className="d-flex justify-content-end">
-          <button
-            type="button"
-            className="btn btn-success"
-            onClick={() => handleSaveTab("Sign-Out")}
-            disabled={Boolean(savingTab) || isSelectedPatientPacPending}
-            title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
-          >
-            {savingTab === "signout" ? (
-              <>
-                <span
-                  className="spinner-border spinner-border-sm me-2"
-                  role="status"
-                  aria-hidden="true"
-                ></span>
-                Completing Sign-Out...
-              </>
-            ) : (
-              <>
-                <i className="fa fa-check-circle me-1"></i> Complete Sign-Out
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-    );
-
-    const renderTabContent = () => {
-      if (activeTab === "anaesthesia" && !executionTabs.isSelectedPatientAnesthesiaRequired) {
-        return (
-          <div className="alert alert-secondary py-3 text-center my-3">
-            <i className="fa fa-info-circle me-2"></i>
-            Anaesthesia details are not required for this surgery (Anesthesia Required: No).
-          </div>
-        );
-      }
-      switch (activeTab) {
-        case "anaesthesia":
-          return <AnaesthesiaTab {...executionTabs} YES_NO_OPTIONS={YES_NO_OPTIONS} />;
-        case "drugs":
-          return <DrugsTab {...executionTabs} />;
-        case "consumables":
-          return <ConsumablesTab {...executionTabs} />;
-        case "implants":
-          return <ImplantsTab {...executionTabs} />;
-        case "operative":
-          return <OperativeTab {...executionTabs} YES_NO_OPTIONS={YES_NO_OPTIONS} />;
-        case "specimen": return renderSpecimenTab();
-        case "complications": return renderComplicationsTab();
-        case "signout": return renderSignOutTab();
-        default: return null;
-      }
-    };
-
-    const renderExecution = () => (
-      <div className="card form-card">
-
-        <div className="card-header">
-          <div className="d-flex align-items-center gap-1">
-            <button className="btn-back" title="Back to OT Surgery Worklist" onClick={backToWorklist}>
-              <i className="icofont-arrow-left"></i>
-            </button>
-            <h4 className="card-title p-2 mb-0">OT Surgery Execution</h4>
-          </div>
-        </div>
-
-
-        <div className="card-body">
-          {isSelectedPatientPacPending && (
-            <div className="alert alert-danger d-flex align-items-center mb-3 py-2 px-3" role="alert">
-              <i className="fa fa-exclamation-triangle me-2 fs-5"></i>
-              <div>
-                <strong>PAC Clearance Pending:</strong> This patient has PAC Required set to Yes and PAC Done set to No. Surgery execution details cannot be saved until PAC clearance is completed.
-              </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Action Taken</label>
+              <textarea
+                className="form-control"
+                rows="2"
+                value={complications.actionTaken}
+                onChange={(e) => handleComplicationsChange("actionTaken", e.target.value)}
+              />
             </div>
-          )}
-
-          {isSelectedPatientExecutionCompleted && (
-            <div className="alert alert-info d-flex align-items-center mb-3 py-2 px-3" role="alert">
-              <i className="fa fa-check-circle me-2 fs-5"></i>
-              <div>
-                <strong>Surgery Execution {selectedPatient?.executionStatus || "Completed"}:</strong> This surgery execution is already submitted/completed. Save and submit actions are disabled.
-              </div>
-            </div>
-          )}
-
-          {/* Patient / Booking Details */}
-          <h5 className="fw-bold mb-2">Patient / Booking Details</h5>
-          <section className="patient-card mb-4">
-            <div className="patient-header">
-              <h4>{selectedPatient?.patientName}</h4>
-              <p>UHID / IP No.: <strong> {selectedPatient?.uhidOrIp}</strong></p>
-            </div>
-            <div className="details-grid grid-col-4">
-              <div className="detail-item">
-                <span className="detail-label">Age / Gender: </span>
-                <span className="detail-value">{selectedPatient?.ageGender}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">Department:</span>
-                <span className="detail-value">{selectedPatient?.department}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">Operation Theatre:</span>
-                <span className="detail-value">{selectedPatient?.ot}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">Surgeon: </span>
-                <span className="detail-value">{selectedPatient?.surgeon}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">Surgery:</span>
-                <span className="detail-value">{selectedPatient?.surgery}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">Scheduled: </span>
-                <span className="detail-value" style={{ color: "#059669" }}>{selectedPatient?.scheduledTime}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">PAC: </span>
-                <span className="detail-value">{getPacBadge(selectedPatient)}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">Pre-Op Checklist:  </span>
-                <span className="detail-value">{getChecklistBadge(selectedPatient)}</span>
-              </div>
-            </div>
-          </section>
-
-
-          <div className="tab-container">
-
-            {/* Tab Navigation */}
-            <ul className="nav nav-tabs">
-              {TABS.map((tab) => {
-                const isTabDisabled =
-                  tab.key === "anaesthesia" && !isSelectedPatientAnesthesiaRequired;
-
-                return (
-                  <li className="nav-item" key={tab.key}>
-                    <button
-                      type="button"
-                      className={`nav-link ${activeTab === tab.key ? "active" : ""} ${isTabDisabled ? "disabled text-muted" : ""
-                        }`}
-                      onClick={() => {
-                        if (!isTabDisabled) {
-                          setActiveTab(tab.key);
-                        }
-                      }}
-                      disabled={isTabDisabled}
-                      title={
-                        isTabDisabled
-                          ? "Anaesthesia not required for this surgery (anesthesiaRequired: N)"
-                          : tab.label
-                      }
-                      style={
-                        isTabDisabled
-                          ? { cursor: "not-allowed", opacity: 0.6 }
-                          : {}
-                      }
-                    >
-                      {tab.label}
-                      {isTabDisabled && (
-                        <span
-                          className="badge bg-secondary ms-1"
-                          style={{ fontSize: "0.65rem" }}
-                        >
-                          N/A
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {/* Tab Content */}
-            <div className="tab-content-panel" >{renderTabContent()}</div>
-          </div>
-
-
-
-        </div>
-      </div>
-    );
-
-    // ============================================================
-    // MAIN RENDER
-    // ============================================================
-    return (
-      <div className="content-wrapper">
-        {loading && <LoadingScreen />}
-        <div className="row">
-          <div className="col-12 grid-margin stretch-card">
-            {view === "worklist" ? renderWorklist() : renderExecution()}
-          </div>
-        </div>
-
-        <DrugTabOverlays {...executionTabs} />
-        <ConsumableTabOverlays {...executionTabs} />
-        {popupMessage && (
-          <Popup
-            message={popupMessage.message}
-            type={popupMessage.type}
-            onClose={popupMessage.onClose}
-          />
+          </>
         )}
 
       </div>
-    );
+
+      <div className="d-flex justify-content-end">
+        <button
+          className="btn btn-primary"
+          onClick={() => handleSaveTab("Complications")}
+          disabled={isSelectedPatientPacPending}
+          title={isSelectedPatientPacPending ? "PAC Clearance is pending. Cannot save data." : ""}
+        >
+          Save Complications
+        </button>
+      </div>
+    </div>
+  );
+
+ 
+  const renderTabContent = () => {
+    if (activeTab === "anaesthesia" && !executionTabs.isSelectedPatientAnesthesiaRequired) {
+      return (
+        <div className="alert alert-secondary py-3 text-center my-3">
+          <i className="fa fa-info-circle me-2"></i>
+          Anaesthesia details are not required for this surgery (Anesthesia Required: No).
+        </div>
+      );
+    }
+    switch (activeTab) {
+      case "anaesthesia":
+        return <AnaesthesiaTab {...executionTabs} YES_NO_OPTIONS={YES_NO_OPTIONS} />;
+      case "drugs":
+        return <DrugsTab {...executionTabs} />;
+      case "consumables":
+        return <ConsumablesTab {...executionTabs} />;
+      case "implants":
+        return <ImplantsTab {...executionTabs} />;
+      case "operative":
+        return <OperativeTab {...executionTabs} YES_NO_OPTIONS={YES_NO_OPTIONS} />;
+      case "specimen": return renderSpecimenTab();
+      case "complications": return renderComplicationsTab();
+      case "finalization":
+        return <FinalizationTab {...executionTabs} />;
+      case "signout":
+        return <SignOutTab {...executionTabs} />;
+      default: return null;
+    }
   };
 
-  export default OTSurgeryExecution;
+  const renderExecution = () => (
+    <div className="card form-card">
+
+      <div className="card-header">
+        <div className="d-flex align-items-center gap-1">
+          <button className="btn-back" title="Back to OT Surgery Worklist" onClick={backToWorklist}>
+            <i className="icofont-arrow-left"></i>
+          </button>
+          <h4 className="card-title p-2 mb-0">OT Surgery Execution</h4>
+        </div>
+      </div>
+
+
+      <div className="card-body">
+        {isSelectedPatientPacPending && (
+          <div className="alert alert-danger d-flex align-items-center mb-3 py-2 px-3" role="alert">
+            <i className="fa fa-exclamation-triangle me-2 fs-5"></i>
+            <div>
+              <strong>PAC Clearance Pending:</strong> This patient has PAC Required set to Yes and PAC Done set to No. Surgery execution details cannot be saved until PAC clearance is completed.
+            </div>
+          </div>
+        )}
+
+        {isSelectedPatientExecutionCompleted && (
+          <div className="alert alert-info d-flex align-items-center mb-3 py-2 px-3" role="alert">
+            <i className="fa fa-check-circle me-2 fs-5"></i>
+            <div>
+              <strong>Surgery Execution {selectedPatient?.executionStatus || "Completed"}:</strong> This surgery execution is already submitted/completed. Save and submit actions are disabled.
+            </div>
+          </div>
+        )}
+
+        {/* Patient / Booking Details */}
+        <h5 className="fw-bold mb-2">Patient / Booking Details</h5>
+        <section className="patient-card mb-4">
+          <div className="patient-header">
+            <h4>{selectedPatient?.patientName}</h4>
+            <p>UHID / IP No.: <strong> {selectedPatient?.uhidOrIp}</strong></p>
+          </div>
+          <div className="details-grid grid-col-4">
+            <div className="detail-item">
+              <span className="detail-label">Age / Gender: </span>
+              <span className="detail-value">{selectedPatient?.ageGender}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Department:</span>
+              <span className="detail-value">{selectedPatient?.department}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Operation Theatre:</span>
+              <span className="detail-value">{selectedPatient?.ot}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Surgeon: </span>
+              <span className="detail-value">{selectedPatient?.surgeon}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Surgery:</span>
+              <span className="detail-value">{selectedPatient?.surgery}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Scheduled: </span>
+              <span className="detail-value" style={{ color: "#059669" }}>{selectedPatient?.scheduledTime}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">PAC: </span>
+              <span className="detail-value">{getPacBadge(selectedPatient)}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Pre-Op Checklist:  </span>
+              <span className="detail-value">{getChecklistBadge(selectedPatient)}</span>
+            </div>
+          </div>
+        </section>
+
+
+        <div className="tab-container">
+
+          {/* Tab Navigation */}
+          <ul className="nav nav-tabs">
+            {TABS.map((tab) => {
+              const isTabDisabled =
+                tab.key === "anaesthesia" && !isSelectedPatientAnesthesiaRequired;
+
+              return (
+                <li className="nav-item" key={tab.key}>
+                  <button
+                    type="button"
+                    className={`nav-link ${activeTab === tab.key ? "active" : ""} ${isTabDisabled ? "disabled text-muted" : ""
+                      }`}
+                    onClick={() => {
+                      if (!isTabDisabled) {
+                        setActiveTab(tab.key);
+                      }
+                    }}
+                    disabled={isTabDisabled}
+                    title={
+                      isTabDisabled
+                        ? "Anaesthesia not required for this surgery (anesthesiaRequired: N)"
+                        : tab.label
+                    }
+                    style={
+                      isTabDisabled
+                        ? { cursor: "not-allowed", opacity: 0.6 }
+                        : {}
+                    }
+                  >
+                    {tab.label}
+                    {isTabDisabled && (
+                      <span
+                        className="badge bg-secondary ms-1"
+                        style={{ fontSize: "0.65rem" }}
+                      >
+                        N/A
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {/* Tab Content */}
+          <div className="tab-content-panel" >{renderTabContent()}</div>
+        </div>
+
+
+
+      </div>
+    </div>
+  );
+
+  // ============================================================
+  // MAIN RENDER
+  // ============================================================
+  return (
+    <div className="content-wrapper">
+      {loading && <LoadingScreen />}
+      <div className="row">
+        <div className="col-12 grid-margin stretch-card">
+          {view === "worklist" ? renderWorklist() : renderExecution()}
+        </div>
+      </div>
+
+      <DrugTabOverlays {...executionTabs} />
+      <ConsumableTabOverlays {...executionTabs} />
+      {popupMessage && (
+        <Popup
+          message={popupMessage.message}
+          type={popupMessage.type}
+          onClose={popupMessage.onClose}
+        />
+      )}
+
+    </div>
+  );
+};
+
+export default OTSurgeryExecution;

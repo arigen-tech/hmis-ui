@@ -10,15 +10,16 @@ const ImplantsTab = ({
   isSelectedPatientPacPending,
   savingTab,
 }) => (
-  <div>
-    <div className="d-flex justify-content-between align-items-center mb-2">
-      <h6 className="fw-bold mb-0">Implants Used</h6>
+  <div className="card mb-2">
+    <div className="subTitle mb-0">
+      <h4>Implants Used</h4>
       <button className="btn btn-success btn-sm" onClick={handleAddImplantRow}>
         <i className="fa fa-plus me-1"></i> Add Implant
       </button>
     </div>
 
-    <div className="table-responsive">
+    <div className="card-body">
+      <div className="table-responsive">
       <table className="table table-bordered table-sm align-middle">
         <thead className="table-light">
           <tr>
@@ -114,6 +115,8 @@ const ImplantsTab = ({
         )}
       </button>
     </div>
+    </div>
+    
   </div>
 );
 
