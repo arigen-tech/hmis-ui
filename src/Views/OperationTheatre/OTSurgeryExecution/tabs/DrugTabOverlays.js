@@ -138,7 +138,7 @@ const DrugTabOverlays = ({
         className="modal d-block"
         tabIndex="-1"
         role="dialog"
-        style={{ backgroundColor: "rgba(0,0,0,0.5)", zIndex: 1055 }}
+        style={{ backgroundColor: "rgba(0,0,0,0.5)", zIndex: 1055, position:"absolute" }}
       >
         <div className="modal-dialog modal-dialog-centered modal-xl">
           <div className="modal-content shadow">

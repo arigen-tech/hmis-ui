@@ -26449,6 +26449,10 @@ table td .status {
   margin-top: -1px;
 }
 
+.tab-content-panel .subTitle h4{
+  font-size: 13px !important;
+}
+
 /* *********************** */
 
 .infoStatus {
@@ -26835,9 +26839,11 @@ table td .status {
   align-items: flex-end;
   gap: 16px;
 }
-.appointmentCard > div {
+
+.appointmentCard>div {
   flex: 1;
 }
+
 .appointmentCard .btnDiv {
   flex: 0 0 38px;
   align-self: flex-end;
@@ -26858,3 +26864,114 @@ table td .status {
   border-color: #6366f1;
   /* transform: translateY(-2px); */
 }
+
+/* *********************** */
+
+
+
+.verification-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.verification-grid .verification-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 59px;
+  padding: 10px 13px;
+  background: #ffffff;
+  border: 1px solid #e3e7eb;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.verification-grid .verification-card:hover {
+  border-color: #b9d9c6;
+  box-shadow: 0 3px 10px rgba(25, 90, 52, 0.06);
+  transform: translateY(-1px);
+}
+
+.verification-grid .status-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #26965a;
+}
+
+.verification-grid .status-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.verification-grid .card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.verification-grid .card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #30343b;
+  line-height: 18px;
+}
+
+.verification-grid .card-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: #29965b;
+  line-height: 15px;
+}
+
+/* ************** */
+
+
+.tabsContainer {
+  width: 100%;
+}
+.tabsContainer .tabs-header {
+  display: flex;
+  gap: 5px;
+  border-bottom: 2px solid #ddd;
+}
+
+.tabsContainer .tab {
+  padding: 9px 20px;
+  border: none;
+  background: #f1f1f1;
+  cursor: pointer;
+  font-size: 14px;
+  color: rgb(0 0 0 / 0.80);
+  transition: 0.3s;
+  border-radius: 8px 8px 0px 0px;
+  margin-bottom: -2px;
+  border: solid 1px rgb(0 0 0/0.15);
+  border-bottom: 0;
+}
+
+.tabsContainer .tab:hover {
+  background: #e5e5e5;
+}
+
+.tabsContainer .tab.active {
+  background: var(--primary-color);
+  color: white;
+  border: solid 1px var(--primary-color);
+  border-bottom: 0;
+}
+
+.tabsContainer .tabs-content {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-top: none;
+  min-height: 120px;
+  border-radius: 0px 0px 8px 8px;
+}
+
+

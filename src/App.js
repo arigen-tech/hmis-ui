@@ -303,6 +303,7 @@ import OpdPatientQueue from './Views/OPD/OpdPatientQueue';
 // import TemplateResultEditor from './Views/Laboratory/TemplateResultEditor';
 import OTSurgeryExecution from './Views/OperationTheatre/OTSurgeryExecution';
 import PatientConsent from './Views/OperationTheatre/PatientConsent';
+import PostOperativeRecovery from './Views/OperationTheatre/PostOperativeRecovery';
 const PageNotFound = React.lazy(() => import('./Components/PageNotFound/PageNotFound'));
 
 
@@ -638,6 +639,7 @@ function App() {
                 <Route path="/PACClearance" element={<PACClearance/>} />
                 <Route path="/opd-patient-queue" element={<OpdPatientQueue />} />
                 <Route path="/patient-consent" element={<PatientConsent />} />
+                <Route path="/post-operative-recovery" element={<PostOperativeRecovery />} />
                 
                 </Route>
             </Route>
