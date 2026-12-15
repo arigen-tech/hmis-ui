@@ -6,9 +6,6 @@ const PostOperativeRecovery = () => {
     const [operativeRecovery, setOperativeRecovery] = useState(false);
     const [activeTab, setActiveTab] = useState("recovery");
 
-
-    console.log("Aanand jiiiii", operativeRecovery)
-
     // ============================================================
     // RENDER: TAB CONTENT
     // ============================================================
@@ -102,27 +99,6 @@ const PostOperativeRecovery = () => {
 
                                 <div className="tabs-content">{renderTabContent()}</div>
                             </div>
-
-
-
-
-
-
-                            {/* <div className="row align-items-end mb-2">
-                            <div className="col-md-3 mb-3">
-                                <label className="form-label fw-bold">Patient Name</label>
-                                <input type="text" className="form-control" placeholder="Enter patient name" />
-                            </div>
-                            <div className="col-md-3 mb-3">
-                                <label className="form-label fw-bold">Mobile No.</label>
-                                <input type="text" className="form-control" placeholder="Enter mobile number" minLength={10} maxLength={10} />
-                            </div>
-                            <div className="col-md-3 mb-3">
-                                <button type="button" className="btn btn-secondary">Reset</button>
-                            </div>
-                        </div> */}
-
-
 
                         </div>
                     </div>
