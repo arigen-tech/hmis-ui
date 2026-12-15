@@ -1,23 +1,24 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Swal from "sweetalert2";
 import { integrationService } from "../../../service/integrationService";
 import { postRequest, getRequest, postPublicRequest } from "../../../service/apiService";
 import { FOLLOWUP_PATIENTS_LIST } from "../../../config/apiConfig";
-import Pagination from "../../../Components/Pagination"; 
-import Popup from "../../../Components/popup"; 
+import { formatDateTimeForDisplay } from "../../../utils/dateUtils";
+import Pagination from "../../../Components/Pagination";
+import Popup from "../../../Components/popup";
 import "./abdmMilestone2.css";
 
-// Assuming you have a dateUtils file. If not, this fallback formats to "DD-MMM-YYYY" (e.g., 01-Dec-2026)
+// Assuming you have a dateUtils file. If not, this fallback formats to "DD-MMM-YYYY" (e.g. 01-Dec-2026)
 const formatRecordDate = (dateString) => {
   if (!dateString) return "--";
   const date = new Date(dateString);
-  if (isNaN(date.getTime())) return dateString; 
-  
-  const day = String(date.getDate()).padStart(2, '0');
+  if (isNaN(date.getTime())) return dateString;
+
+  const day = String(date.getDate()).padStart(2, "0");
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const month = monthNames[date.getMonth()];
   const year = date.getFullYear();
-  
+
   return `${day}-${month}-${year}`;
 };
 
@@ -30,7 +31,23 @@ const AbdmMilestone2 = () => {
   const [showSuccessLinked, setShowSuccessLinked] = useState(false);
   const [showFailedLinked, setShowFailedLinked] = useState(false);
   const [viewRecords, setViewRecords] = useState(false);
-  
+
+  // --- ABDM HIE Details Popup State ---
+  const [showHieDetailsModal, setShowHieDetailsModal] = useState(false);
+  const [hieModalClosing, setHieModalClosing] = useState(false);
+  const [hieDetailsLoading, setHieDetailsLoading] = useState(false);
+  const [hieDetails, setHieDetails] = useState(null);
+  const [hieDetailsError, setHieDetailsError] = useState(null);
+  const [activeViewRecordKey, setActiveViewRecordKey] = useState(null);
+  const [hiePopupPos, setHiePopupPos] = useState({
+    top: 0,
+    left: 0,
+    placement: "left", // 'left' | 'right' | 'bottom' | 'top'
+    arrowOffset: 32,
+    buttonRect: null,
+  });
+  const hiePopupRef = useRef(null);
+
   // --- Popup State ---
   const [popupMessage, setPopupMessage] = useState(null);
 
@@ -48,18 +65,18 @@ const AbdmMilestone2 = () => {
   // --- Health Records & Dropdown States ---
   const [documentTypes, setDocumentTypes] = useState([]);
   const [selectedHiType, setSelectedHiType] = useState("");
-  const [selectedLinkingStatus, setSelectedLinkingStatus] = useState(""); 
+  const [selectedLinkingStatus, setSelectedLinkingStatus] = useState("");
   const [healthRecords, setHealthRecords] = useState([]);
   const [recordsTotalItems, setRecordsTotalItems] = useState(0);
   const [recordsCurrentPage, setRecordsCurrentPage] = useState(1);
   const [isHealthRecordsLoading, setIsHealthRecordsLoading] = useState(false);
-  const [selectedRecordRefs, setSelectedRecordRefs] = useState([]); 
-  
+  const [selectedRecordRefs, setSelectedRecordRefs] = useState([]);
+
   // --- Summary Counts States ---
   const [recordCounts, setRecordCounts] = useState({
     totalRecords: 0,
     linkedCount: 0,
-    notLinkedCount: 0
+    notLinkedCount: 0,
   });
   const [isCountsLoading, setIsCountsLoading] = useState(false);
 
@@ -89,7 +106,7 @@ const AbdmMilestone2 = () => {
     dateFrom: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
     dateTo: new Date().toISOString().split("T")[0],
     expiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
-    accessMode: "VIEW"
+    accessMode: "VIEW",
   });
 
   // Decrypted Clinical Data Viewer States
@@ -99,21 +116,21 @@ const AbdmMilestone2 = () => {
   // Mock Data Sets for Demo Mode
   const mockPatients = [
     { patientId: "P-1092", uhidNo: "UHID-2026-0092", patientName: "Aarav Sharma", gender: "Male", age: 34, mobileNo: "9876543210", abhaNumber: "91-2304-9843-1209", abhaAddress: "aaravsharma@abdm", isLinked: true },
-    { patientId: "P-1093", uhidNo: "UHID-2026-0093", patientName: "Priya Patel", gender: "Female", age: 29, mobileNo: "8765432109", abhaNumber: "", abhaAddress: "", isLinked: false }
+    { patientId: "P-1093", uhidNo: "UHID-2026-0093", patientName: "Priya Patel", gender: "Female", age: 29, mobileNo: "8765432109", abhaNumber: "", abhaAddress: "", isLinked: false },
   ];
 
   const mockCareContexts = {
     "P-1092": [
-      { id: "CC-101", referenceNumber: "OPD-2201", display: "OPD Consultation - General Medicine", type: "OPD", date: "2026-06-20", linked: true }
-    ]
+      { id: "CC-101", referenceNumber: "OPD-2201", display: "OPD Consultation - General Medicine", type: "OPD", date: "2026-06-20", linked: true },
+    ],
   };
 
   const mockConsentRequests = [
-    { consentRequestId: "CR-8802", abhaAddress: "aaravsharma@abdm", purpose: "REFERRAL", hiTypes: ["OPD_PRESCRIPTION", "DIAGNOSTIC_REPORT"], status: "GRANTED", expiry: "2026-07-15T18:30", dateFrom: "2026-06-01", dateTo: "2026-06-30" }
+    { consentRequestId: "CR-8802", abhaAddress: "aaravsharma@abdm", purpose: "REFERRAL", hiTypes: ["OPD_PRESCRIPTION", "DIAGNOSTIC_REPORT"], status: "GRANTED", expiry: "2026-07-15T18:30", dateFrom: "2026-06-01", dateTo: "2026-06-30" },
   ];
 
   const mockDecryptedRecords = {
-    "CR-8802": { patient: { name: "Aarav Sharma", age: 34, gender: "Male" }, provider: { hospital: "City General Hospital", doctor: "Dr. Rajesh Gupta (MD)" }, diagnosis: "Acute Brachial Plexus Neuritis / Viral Fever", prescriptions: [], investigations: [] }
+    "CR-8802": { patient: { name: "Aarav Sharma", age: 34, gender: "Male" }, provider: { hospital: "City General Hospital", doctor: "Dr. Rajesh Gupta (MD)" }, diagnosis: "Acute Brachial Plexus Neuritis / Viral Fever", prescriptions: [], investigations: [] },
   };
 
   // Initialize Lists on Mount/Mode Switch
@@ -175,7 +192,7 @@ const AbdmMilestone2 = () => {
     return {
       source: record.source,
       sourceId: String(record.sourceId),
-      display: `${record.source} visit ${record.orderDate}`
+      display: `${record.source} visit ${record.orderDate}`,
     };
   };
 
@@ -191,7 +208,7 @@ const AbdmMilestone2 = () => {
     const currentStatus = selectedLinkingStatus;
     const currentPage = recordsCurrentPage;
 
-    setLinkingRowId(record.sourceId); 
+    setLinkingRowId(record.sourceId);
     try {
       const payload = {
         patientId: String(selectedPatient.id),
@@ -200,29 +217,29 @@ const AbdmMilestone2 = () => {
         yearOfBirth: getYearOfBirth(selectedPatient.patientAge),
         abhaNumber: selectedPatient.patientAbhaId,
         abhaAddress: selectedPatient.patientAbhaAddress,
-        careContexts: [buildCareContext(record)]
+        careContexts: [buildCareContext(record)],
       };
 
       const res = await postPublicRequest("/api/v1/abdm/m2/link/initiate", payload);
-      
+
       if (res && (res.status === true || res.status === 200)) {
         showPopup(res.message || "Care context link request submitted.", "success");
-        
+
         setTimeout(async () => {
-            await fetchPatientRecords(currentPatientId, currentHiType, currentStatus, currentPage);
-            await fetchRecordCounts(currentPatientId, currentHiType); // Refresh counts
-            setLinkingRowId(null);
+          await fetchPatientRecords(currentPatientId, currentHiType, currentStatus, currentPage);
+          await fetchRecordCounts(currentPatientId, currentHiType); // Refresh counts
+          setLinkingRowId(null);
         }, 1000);
-        return; 
+        return;
       } else {
         showPopup(res.message || "Failed to link record.", "error");
       }
     } catch (error) {
       showPopup(error.message || "An error occurred while linking.", "error");
-    } 
-    
+    }
+
     if (linkingRowId === record.sourceId) {
-        setLinkingRowId(null);
+      setLinkingRowId(null);
     }
   };
 
@@ -246,7 +263,7 @@ const AbdmMilestone2 = () => {
     setIsLinkingSelected(true);
     try {
       const selectedContexts = healthRecords
-        .filter(r => selectedRecordRefs.includes(r.referenceNo))
+        .filter((r) => selectedRecordRefs.includes(r.referenceNo))
         .map(buildCareContext);
 
       const payload = {
@@ -256,30 +273,30 @@ const AbdmMilestone2 = () => {
         yearOfBirth: getYearOfBirth(selectedPatient.patientAge),
         abhaNumber: selectedPatient.patientAbhaId,
         abhaAddress: selectedPatient.patientAbhaAddress,
-        careContexts: selectedContexts
+        careContexts: selectedContexts,
       };
 
       const res = await postPublicRequest("/api/v1/abdm/m2/link/initiate", payload);
 
       if (res && (res.status === true || res.status === 200)) {
         showPopup(res.message || "Care contexts link request submitted.", "success");
-        setSelectedRecordRefs([]); 
-        
+        setSelectedRecordRefs([]);
+
         setTimeout(async () => {
-            await fetchPatientRecords(currentPatientId, currentHiType, currentStatus, currentPage);
-            await fetchRecordCounts(currentPatientId, currentHiType); // Refresh counts
-            setIsLinkingSelected(false);
+          await fetchPatientRecords(currentPatientId, currentHiType, currentStatus, currentPage);
+          await fetchRecordCounts(currentPatientId, currentHiType); // Refresh counts
+          setIsLinkingSelected(false);
         }, 1000);
-        return; 
+        return;
       } else {
         showPopup(res.message || "Failed to link records.", "error");
       }
     } catch (error) {
       showPopup(error.message || "An error occurred while linking.", "error");
-    } 
-    
+    }
+
     if (isLinkingSelected) {
-        setIsLinkingSelected(false);
+      setIsLinkingSelected(false);
     }
   };
 
@@ -293,15 +310,15 @@ const AbdmMilestone2 = () => {
         mobileNo: searchMobile.trim() || null,
         patientName: searchName.trim() || null,
         uhidNo: searchUhid.trim() || null,
-        appointmentDate: null
+        appointmentDate: null,
       };
 
       const response = await postRequest(`/registration/searchPatient?page=0&size=${itemsPerPage}`, payload);
-      
+
       if (response && response.status === 200 && response.response) {
         setSearchResults(response.response.content || []);
         setTotalResults(response.response.totalElements || 0);
-        setCurrentPage(1); 
+        setCurrentPage(1);
       } else {
         setSearchResults([]);
         setTotalResults(0);
@@ -324,11 +341,11 @@ const AbdmMilestone2 = () => {
         mobileNo: searchMobile.trim() || null,
         patientName: searchName.trim() || null,
         uhidNo: searchUhid.trim() || null,
-        appointmentDate: null
+        appointmentDate: null,
       };
-      
+
       const response = await postRequest(`/registration/searchPatient?page=${newPage - 1}&size=${itemsPerPage}`, payload);
-      
+
       if (response && response.status === 200 && response.response) {
         setSearchResults(response.response.content || []);
         setTotalResults(response.response.totalElements || 0);
@@ -347,7 +364,7 @@ const AbdmMilestone2 = () => {
     setSearchMobile("");
     setSearchName("");
     setSearchUhid("");
-    
+
     setSearchResults([]);
     setTotalResults(0);
     setCurrentPage(1);
@@ -391,11 +408,11 @@ const AbdmMilestone2 = () => {
     setIsHealthRecordsLoading(true);
     try {
       let url = `/api/v1/abdm/m2/records/${patientId}?page=${page - 1}&size=5&hiType=${hiType}`;
-      
+
       if (status === "y" || status === "n") {
         url += `&abhaLinkedStatus=${status}`;
       }
-      
+
       const res = await getRequest(url);
       if (res && res.status === 200 && res.response) {
         setHealthRecords(res.response.content || []);
@@ -419,19 +436,19 @@ const AbdmMilestone2 = () => {
     setHealthRecords([]);
     setRecordsTotalItems(0);
     setRecordsCurrentPage(1);
-    setSelectedRecordRefs([]); 
-    setSelectedLinkingStatus(""); 
+    setSelectedRecordRefs([]);
+    setSelectedLinkingStatus("");
     setRecordCounts({ totalRecords: 0, linkedCount: 0, notLinkedCount: 0 });
 
     try {
       const hiTypeRes = await getRequest("/master/fhir-hi-types/1");
       if (hiTypeRes && hiTypeRes.status === 200 && hiTypeRes.response) {
         setDocumentTypes(hiTypeRes.response);
-        
+
         if (hiTypeRes.response.length > 0) {
           const firstTypeCode = hiTypeRes.response[0].hiTypeCode;
           setSelectedHiType(firstTypeCode);
-          
+
           // Fetch both records and counts in parallel
           fetchPatientRecords(patient.id || patient.patientId, firstTypeCode, "", 1);
           fetchRecordCounts(patient.id || patient.patientId, firstTypeCode);
@@ -485,19 +502,292 @@ const AbdmMilestone2 = () => {
   // --- Checkbox Toggle Handler ---
   const handleToggleRecordSelection = (refNo) => {
     setSelectedRecordRefs((prev) =>
-      prev.includes(refNo)
-        ? prev.filter((id) => id !== refNo)
-        : [...prev, refNo]
+      prev.includes(refNo) ? prev.filter((id) => id !== refNo) : [...prev, refNo]
     );
   };
+
+  // --- Close ABDM HIE Details Popup with animation ---
+  const closeHieDetailsModal = () => {
+    if (!showHieDetailsModal) return;
+    setHieModalClosing(true);
+    setTimeout(() => {
+      setShowHieDetailsModal(false);
+      setHieModalClosing(false);
+      setActiveViewRecordKey(null);
+    }, 180);
+  };
+
+  // --- View ABDM HIE Details (for linked records) ---
+  const handleViewHieDetails = async (record, event) => {
+    const btnRect = event?.currentTarget?.getBoundingClientRect() || null;
+    const recordKey = record.referenceNo || record.sourceId;
+
+    setActiveViewRecordKey(recordKey);
+    setHieModalClosing(false);
+    setShowHieDetailsModal(true);
+    setHieDetailsLoading(true);
+    setHieDetails(null);
+    setHieDetailsError(null);
+
+    // Set an initial approximate position near the button before layout effect refines it
+    if (btnRect) {
+      const approxWidth = 470;
+      const approxHeight = 330;
+      let initLeft = btnRect.left - approxWidth - 16;
+      if (initLeft < 16) initLeft = Math.max(16, btnRect.left - approxWidth / 2);
+      let initTop = btnRect.top + btnRect.height / 2 - approxHeight / 2;
+      initTop = Math.max(16, Math.min(initTop, window.innerHeight - approxHeight - 16));
+      setHiePopupPos({
+        top: initTop,
+        left: initLeft,
+        placement: "left",
+        arrowOffset: 32,
+        buttonRect: btnRect,
+      });
+    }
+
+    try {
+      const source = encodeURIComponent(record.source || "");
+      const sourceId = encodeURIComponent(record.sourceId || "");
+      const res = await getRequest(
+        `/api/v1/abdm/m2/records/abdm-hie-details?source=${source}&sourceId=${sourceId}`
+      );
+
+      if (res && res.status === 200 && res.response) {
+        setHieDetails(res.response);
+      } else {
+        setHieDetailsError(res?.message || "Failed to load HIE details.");
+      }
+    } catch (error) {
+      setHieDetailsError(error.message || "An error occurred while fetching HIE details.");
+    } finally {
+      setHieDetailsLoading(false);
+    }
+  };
+
+  // Calculate exact popup position near the clicked View button
+  useLayoutEffect(() => {
+    if (!showHieDetailsModal || !hiePopupPos.buttonRect || !hiePopupRef.current) return;
+
+    const updatePosition = () => {
+      const btnRect = hiePopupPos.buttonRect;
+      const popup = hiePopupRef.current;
+      if (!popup || !btnRect) return;
+
+      const popRect = popup.getBoundingClientRect();
+      const popW = popRect.width || 470;
+      const popH = popRect.height || 330;
+      const gap = 16;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let placement = "left";
+      let top = btnRect.top + btnRect.height / 2 - popH / 2;
+      let left = btnRect.left - popW - gap;
+
+      // Prefer left of button; if no room, open below; then above; then right
+      if (left < 16) {
+        placement = "bottom";
+        left = btnRect.left + btnRect.width / 2 - popW / 2;
+        top = btnRect.bottom + gap;
+      }
+
+      if (placement === "bottom" && top + popH > vh - 16) {
+        placement = "top";
+        top = btnRect.top - popH - gap;
+      }
+
+      if ((placement === "top" || placement === "bottom") && top < 16) {
+        if (btnRect.right + gap + popW < vw - 16) {
+          placement = "right";
+          left = btnRect.right + gap;
+          top = btnRect.top + btnRect.height / 2 - popH / 2;
+        } else {
+          top = Math.max(16, Math.min(top, vh - popH - 16));
+        }
+      }
+
+      left = Math.max(16, Math.min(left, vw - popW - 16));
+      top = Math.max(16, Math.min(top, vh - popH - 16));
+
+      // Position the arrow so it points directly at the button center
+      let arrowOffset = 32;
+      if (placement === "left" || placement === "right") {
+        const btnCenterY = btnRect.top + btnRect.height / 2;
+        arrowOffset = Math.max(24, Math.min(popH - 24, btnCenterY - top));
+      } else {
+        const btnCenterX = btnRect.left + btnRect.width / 2;
+        arrowOffset = Math.max(28, Math.min(popW - 28, btnCenterX - left));
+      }
+
+      setHiePopupPos((prev) => {
+        if (
+          prev.top === top &&
+          prev.left === left &&
+          prev.placement === placement &&
+          prev.arrowOffset === arrowOffset
+        ) {
+          return prev;
+        }
+        return { ...prev, top, left, placement, arrowOffset };
+      });
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [showHieDetailsModal, hiePopupPos.buttonRect, hieDetailsLoading, hieDetails, hieDetailsError, hieModalClosing]);
+
+  // Close on Escape key
+  useEffect(() => {
+    if (!showHieDetailsModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeHieDetailsModal();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showHieDetailsModal]);
 
   const handleVerifyOtp = async () => { /* ... Existing logic ... */ };
   const handleRaiseConsent = async (e) => { /* ... Existing logic ... */ };
   const handleCheckConsentStatus = async (consentId) => { /* ... Existing logic ... */ };
   const handleFetchRecords = async (consent) => { /* ... Existing logic ... */ };
 
+  // Animation styles for anchored popup
+  const popupAnimationName =
+    hiePopupPos.placement === "left"
+      ? "hiePopInFromRight"
+      : hiePopupPos.placement === "right"
+      ? "hiePopInFromLeft"
+      : hiePopupPos.placement === "bottom"
+      ? "hiePopInFromTop"
+      : "hiePopInFromBottom";
+
   return (
     <div className="abdm-container">
+      {/* Styles for anchored popup & linking animation */}
+      <style>{`
+        @keyframes hiePopInFromRight {
+          0% { opacity: 0; transform: translateX(22px) scale(0.92); }
+          100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes hiePopInFromLeft {
+          0% { opacity: 0; transform: translateX(-22px) scale(0.92); }
+          100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes hiePopInFromTop {
+          0% { opacity: 0; transform: translateY(-18px) scale(0.92); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes hiePopInFromBottom {
+          0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes hiePopOut {
+          0% { opacity: 1; transform: scale(1); }
+          100% { opacity: 0; transform: scale(0.92); }
+        }
+        @keyframes hieRowFadeUp {
+          0% { opacity: 0; transform: translateY(7px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes hieSpinnerPulse {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.09); opacity: 0.85; }
+        }
+        @keyframes hieLinkGlow {
+          0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+          70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+        @keyframes hieArrowDot {
+          0%, 100% { transform: scale(1); opacity: 0.95; }
+          50% { transform: scale(1.35); opacity: 0.55; }
+        }
+        .btn-linked-active {
+          background-color: #2563eb !important;
+          border-color: #2563eb !important;
+          color: #fff !important;
+          animation: hieLinkGlow 1.6s infinite;
+          position: relative;
+        }
+        .hie-anchored-popup {
+          position: fixed;
+          width: 470px;
+          max-width: calc(100vw - 32px);
+          background: #ffffff;
+          border-radius: 14px;
+          border: 1px solid #dbeafe;
+          box-shadow: 0 18px 45px -10px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(37, 99, 235, 0.08);
+          z-index: 1050;
+          overflow: visible;
+        }
+        .hie-popup-card {
+          border-radius: 14px;
+          overflow: hidden;
+          background: #fff;
+          transform-origin: center;
+        }
+        .hie-popup-arrow {
+          position: absolute;
+          width: 15px;
+          height: 15px;
+          background: #ffffff;
+          transform: rotate(45deg);
+          z-index: -1;
+        }
+        .hie-popup-arrow.arrow-left {
+          right: -8px;
+          border-top: 1px solid #dbeafe;
+          border-right: 1px solid #dbeafe;
+          box-shadow: 3px -3px 8px rgba(15, 23, 42, 0.06);
+        }
+        .hie-popup-arrow.arrow-right {
+          left: -8px;
+          border-bottom: 1px solid #dbeafe;
+          border-left: 1px solid #dbeafe;
+          box-shadow: -3px 3px 8px rgba(15, 23, 42, 0.06);
+        }
+        .hie-popup-arrow.arrow-bottom {
+          top: -8px;
+          border-top: 1px solid #dbeafe;
+          border-left: 1px solid #dbeafe;
+          box-shadow: -3px -3px 8px rgba(15, 23, 42, 0.06);
+        }
+        .hie-popup-arrow.arrow-top {
+          bottom: -8px;
+          border-bottom: 1px solid #dbeafe;
+          border-right: 1px solid #dbeafe;
+          box-shadow: 3px 3px 8px rgba(15, 23, 42, 0.06);
+        }
+        .hie-arrow-dot {
+          position: absolute;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #2563eb;
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+          animation: hieArrowDot 1.4s ease-in-out infinite;
+        }
+        .hie-detail-row {
+          animation: hieRowFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hie-detail-text {
+          font-size: 15px;
+          line-height: 1.55;
+          color: #1e293b;
+        }
+        .hie-id-text {
+          font-size: 15px;
+          line-height: 1.55;
+          color: #1e293b;
+        }
+      `}</style>
+
       {popupMessage && (
         <Popup
           message={popupMessage.message}
@@ -557,13 +847,13 @@ const AbdmMilestone2 = () => {
               <div className="row g-3 align-items-end">
                 <div className="col-md-3">
                   <label className="form-label fw-bold">Mobile No.</label>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    placeholder="Enter Mobile No." 
-                    value={searchMobile} 
-                    onChange={(e) => setSearchMobile(e.target.value.replace(/\D/g, ""))} 
-                    maxLength={10} 
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter Mobile No."
+                    value={searchMobile}
+                    onChange={(e) => setSearchMobile(e.target.value.replace(/\D/g, ""))}
+                    maxLength={10}
                   />
                 </div>
                 <div className="col-md-3">
@@ -586,7 +876,7 @@ const AbdmMilestone2 = () => {
             </form>
 
             <div className="subTitle"><h4>Patient Search Results</h4></div>
-            
+
             <div className="abdm-table-wrapper" style={{ position: "relative", minHeight: "200px" }}>
               {isTableLoading && (
                 <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(255, 255, 255, 0.7)", zIndex: 10, display: "flex", justifyContent: "center", alignItems: "center" }}>
@@ -682,7 +972,7 @@ const AbdmMilestone2 = () => {
                       <div><p>Total Records</p><span>All records</span></div>
                     </div>
                     {isCountsLoading ? (
-                      <div className="d-flex align-items-center" style={{ height: '40px' }}>
+                      <div className="d-flex align-items-center" style={{ height: "40px" }}>
                         <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
                       </div>
                     ) : (
@@ -695,7 +985,7 @@ const AbdmMilestone2 = () => {
                       <div><p>Linked</p><span>Successfully linked</span></div>
                     </div>
                     {isCountsLoading ? (
-                      <div className="d-flex align-items-center" style={{ height: '40px' }}>
+                      <div className="d-flex align-items-center" style={{ height: "40px" }}>
                         <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
                       </div>
                     ) : (
@@ -708,7 +998,7 @@ const AbdmMilestone2 = () => {
                       <div><p>Not Linked</p><span>Pending linkage</span></div>
                     </div>
                     {isCountsLoading ? (
-                      <div className="d-flex align-items-center" style={{ height: '40px' }}>
+                      <div className="d-flex align-items-center" style={{ height: "40px" }}>
                         <div className="spinner-border spinner-border-sm text-primary" role="status"></div>
                       </div>
                     ) : (
@@ -773,58 +1063,70 @@ const AbdmMilestone2 = () => {
                       </thead>
                       <tbody>
                         {healthRecords.length > 0 ? (
-                          healthRecords.map((record, index) => (
-                            <tr key={index}>
-                              <td className="text-center">
-                                <div className="form-check">
-                                  <input 
-                                    className="form-check-input" 
-                                    type="checkbox" 
-                                    checked={selectedRecordRefs.includes(record.referenceNo)}
-                                    disabled={record.abhaLinkedStatus === "Y"} 
-                                    onChange={() => handleToggleRecordSelection(record.referenceNo)}
-                                  />
-                                </div>
-                              </td>
-                              <td>
-                                <div className="refDetails">
-                                  <p>{documentTypes.find(t => t.hiTypeCode === record.documentType)?.hiTypeName || record.documentType}</p>
-                                  <span>{record.referenceNo}</span>, <span> {record.departmentName}</span>
-                                </div>
-                              </td>
-                              <td>{formatRecordDate(record.orderDate)}</td>
-                              <td className="text-center">
-                                {record.abhaLinkedStatus === "Y" ? (
-                                  <span className="status-tag linked">Linked</span>
-                                ) : (
-                                  <span className="status-tag unlinked">Not Linked</span>
-                                )}
-                              </td>
-                              <td>{record.abhaLinkedStatus === "Y" ? formatRecordDate(record.abhaLinkedDate) : "--"}</td>
-                              <td className="text-center">
-                                <button 
-                                  className="btn btn-sm btn-outline-primary" 
-                                  title={record.abhaLinkedStatus === "Y" ? "View Records" : "Link Records"}
-                                  disabled={linkingRowId === record.sourceId}
-                                  onClick={() => {
-                                    if (record.abhaLinkedStatus === "Y") {
-                                      setShowSuccessLinked(true);
-                                    } else {
-                                      handleLinkSingleRecord(record);
-                                    }
-                                  }}
-                                >
-                                  {linkingRowId === record.sourceId ? (
-                                    <span className="spinner-border spinner-border-sm"></span>
-                                  ) : record.abhaLinkedStatus === "Y" ? (
-                                    "View"
+                          healthRecords.map((record, index) => {
+                            const recordKey = record.referenceNo || record.sourceId;
+                            const isActiveViewBtn =
+                              showHieDetailsModal &&
+                              !hieModalClosing &&
+                              activeViewRecordKey === recordKey;
+
+                            return (
+                              <tr key={index}>
+                                <td className="text-center">
+                                  <div className="form-check">
+                                    <input
+                                      className="form-check-input"
+                                      type="checkbox"
+                                      checked={selectedRecordRefs.includes(record.referenceNo)}
+                                      disabled={record.abhaLinkedStatus === "Y"}
+                                      onChange={() => handleToggleRecordSelection(record.referenceNo)}
+                                    />
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="refDetails">
+                                    <p>{documentTypes.find((t) => t.hiTypeCode === record.documentType)?.hiTypeName || record.documentType}</p>
+                                    <span>{record.referenceNo}</span>, <span> {record.departmentName}</span>
+                                  </div>
+                                </td>
+                                <td>{formatRecordDate(record.orderDate)}</td>
+                                <td className="text-center">
+                                  {record.abhaLinkedStatus === "Y" ? (
+                                    <span className="status-tag linked">Linked</span>
                                   ) : (
-                                    "Link"
+                                    <span className="status-tag unlinked">Not Linked</span>
                                   )}
-                                </button>
-                              </td>
-                            </tr>
-                          ))
+                                </td>
+                                <td>{record.abhaLinkedStatus === "Y" ? formatRecordDate(record.abhaLinkedDate) : "--"}</td>
+                                <td className="text-center">
+                                  <button
+                                    className={`btn btn-sm ${isActiveViewBtn ? "btn-linked-active" : "btn-outline-primary"}`}
+                                    title={record.abhaLinkedStatus === "Y" ? "View Records" : "Link Records"}
+                                    disabled={linkingRowId === record.sourceId}
+                                    onClick={(e) => {
+                                      if (record.abhaLinkedStatus === "Y") {
+                                        if (isActiveViewBtn) {
+                                          closeHieDetailsModal();
+                                        } else {
+                                          handleViewHieDetails(record, e);
+                                        }
+                                      } else {
+                                        handleLinkSingleRecord(record);
+                                      }
+                                    }}
+                                  >
+                                    {linkingRowId === record.sourceId ? (
+                                      <span className="spinner-border spinner-border-sm"></span>
+                                    ) : record.abhaLinkedStatus === "Y" ? (
+                                      "View"
+                                    ) : (
+                                      "Link"
+                                    )}
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
                         ) : (
                           !isHealthRecordsLoading && (
                             <tr>
@@ -844,9 +1146,9 @@ const AbdmMilestone2 = () => {
 
                   {/* Link Selected Button */}
                   <div className="d-flex justify-content-end mt-3">
-                    <button 
-                      className="btn-abdm btn-abdm-primary" 
-                      disabled={selectedRecordRefs.length === 0 || isLinkingSelected} 
+                    <button
+                      className="btn-abdm btn-abdm-primary"
+                      disabled={selectedRecordRefs.length === 0 || isLinkingSelected}
                       onClick={handleInitiateLinking}
                     >
                       {isLinkingSelected ? (
@@ -863,7 +1165,7 @@ const AbdmMilestone2 = () => {
 
           {/* POPUPS AND OTHER HIDDEN SECTIONS REMAIN SAME */}
           {showSuccessLinked && (
-            <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: "1040" }}>
+            <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: "rgba(0,0,0,0.5)", zIndex: "1040" }}>
               <div className="modal-dialog modal-lg modal-dialog-centered">
                 <div className="modal-content">
                   <div className="modal-header">
@@ -889,7 +1191,7 @@ const AbdmMilestone2 = () => {
           )}
 
           {showFailedLinked && (
-            <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: "1040" }}>
+            <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: "rgba(0,0,0,0.5)", zIndex: "1040" }}>
               <div className="modal-dialog modal-lg modal-dialog-centered">
                 <div className="modal-content">
                   <div className="modal-header">
@@ -914,9 +1216,244 @@ const AbdmMilestone2 = () => {
               </div>
             </div>
           )}
-          
+
+          {/* ABDM HIE DETAILS ANCHORED POPUP (opens near clicked View button) */}
+          {showHieDetailsModal && (
+            <>
+              {/* Subtle transparent backdrop to capture outside clicks */}
+              <div
+                onClick={closeHieDetailsModal}
+                style={{
+                  position: "fixed",
+                  inset: 0,
+                  background: "rgba(15, 23, 42, 0.08)",
+                  zIndex: 1049,
+                  opacity: hieModalClosing ? 0 : 1,
+                  transition: "opacity 0.18s ease",
+                }}
+              />
+
+              <div
+                ref={hiePopupRef}
+                className="hie-anchored-popup"
+                style={{
+                  top: `${hiePopupPos.top}px`,
+                  left: `${hiePopupPos.left}px`,
+                  opacity: hieModalClosing ? 0 : 1,
+                  transform: hieModalClosing ? "scale(0.92)" : "scale(1)",
+                  transition: "opacity 0.18s ease, transform 0.18s ease",
+                }}
+              >
+                {/* Pointer arrow linked to the View button */}
+                <div
+                  className={`hie-popup-arrow ${
+                    hiePopupPos.placement === "left"
+                      ? "arrow-left"
+                      : hiePopupPos.placement === "right"
+                      ? "arrow-right"
+                      : hiePopupPos.placement === "bottom"
+                      ? "arrow-bottom"
+                      : "arrow-top"
+                  }`}
+                  style={
+                    hiePopupPos.placement === "left" || hiePopupPos.placement === "right"
+                      ? { top: `${hiePopupPos.arrowOffset - 7}px` }
+                      : { left: `${hiePopupPos.arrowOffset - 7}px` }
+                  }
+                />
+
+                {/* Animated glowing dot on the arrow tip to visually link with button */}
+                <div
+                  className="hie-arrow-dot"
+                  style={
+                    hiePopupPos.placement === "left"
+                      ? { right: "-4px", top: `${hiePopupPos.arrowOffset - 4}px` }
+                      : hiePopupPos.placement === "right"
+                      ? { left: "-4px", top: `${hiePopupPos.arrowOffset - 4}px` }
+                      : hiePopupPos.placement === "bottom"
+                      ? { top: "-4px", left: `${hiePopupPos.arrowOffset - 4}px` }
+                      : { bottom: "-4px", left: `${hiePopupPos.arrowOffset - 4}px` }
+                  }
+                />
+
+                <div
+                  className="hie-popup-card"
+                  style={{
+                    animation: hieModalClosing
+                      ? "hiePopOut 0.18s ease forwards"
+                      : `${popupAnimationName} 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards`,
+                  }}
+                >
+                  {/* Top accent gradient bar */}
+                  <div
+                    style={{
+                      height: "4px",
+                      background: "linear-gradient(90deg, #2563eb 0%, #0ea5e9 55%, #10b981 100%)",
+                    }}
+                  />
+
+                  {/* Header */}
+                  <div
+                    className="d-flex align-items-center justify-content-between px-3 py-2"
+                    style={{
+                      borderBottom: "1px solid #eff6ff",
+                      background: "linear-gradient(180deg, #f8fbff 0%, #ffffff 100%)",
+                    }}
+                  >
+                    <div className="d-flex align-items-center gap-2">
+                      <span
+                        className="d-inline-flex align-items-center justify-content-center"
+                        style={{
+                          width: "34px",
+                          height: "34px",
+                          borderRadius: "9px",
+                          background: "#eff6ff",
+                          color: "#2563eb",
+                          fontSize: "18px",
+                        }}
+                      >
+                        <i className="icofont-link" />
+                      </span>
+                      <h6 className="mb-0 fw-bold" style={{ color: "#0f172a", fontSize: "17px" }}>
+                        ABDM HIE Request Details
+                      </h6>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-close"
+                      style={{ fontSize: "12px" }}
+                      onClick={closeHieDetailsModal}
+                      aria-label="Close"
+                    />
+                  </div>
+
+                  {/* Body */}
+                  <div className="p-3" style={{ maxHeight: "72vh", overflowY: "auto" }}>
+                    {hieDetailsLoading && (
+                      <div className="d-flex flex-column align-items-center justify-content-center py-4">
+                        <div className="position-relative d-flex align-items-center justify-content-center">
+                          <div
+                            className="spinner-border text-primary"
+                            role="status"
+                            style={{
+                              width: "3.3rem",
+                              height: "3.3rem",
+                              borderWidth: "0.34rem",
+                              animation:
+                                "spinner-border .85s linear infinite, hieSpinnerPulse 1.3s ease-in-out infinite",
+                            }}
+                          >
+                            <span className="visually-hidden">Loading...</span>
+                          </div>
+                          <span
+                            style={{
+                              position: "absolute",
+                              width: "0.6rem",
+                              height: "0.6rem",
+                              borderRadius: "50%",
+                              background: "#2563eb",
+                            }}
+                          />
+                        </div>
+                        <p className="mt-3 mb-0 fw-semibold text-muted" style={{ fontSize: "15px" }}>
+                          Fetching ABDM HIE details...
+                        </p>
+                      </div>
+                    )}
+
+                    {!hieDetailsLoading && hieDetailsError && (
+                      <div className="alert alert-danger mb-0 py-2" style={{ fontSize: "15px" }}>
+                        {hieDetailsError}
+                      </div>
+                    )}
+
+                    {!hieDetailsLoading && !hieDetailsError && hieDetails && (
+                      <div>
+                        {/* IDs block */}
+                        <div
+                          className="p-3 rounded-3 mb-2 hie-detail-row"
+                          style={{
+                            background: "#f8fafc",
+                            border: "1px solid #e2e8f0",
+                            animationDelay: "0.03s",
+                          }}
+                        >
+                          <p className="mb-2 hie-id-text">
+                            <strong style={{ color: "#000" }}>Transaction ID:</strong>{" "}
+                            <span className="fw-bold" style={{ color: "#000" }}>
+                              {hieDetails.transactionId || "-"}
+                            </span>
+                          </p>
+                          <p className="mb-2 hie-id-text">
+                            <strong>Request ID:</strong> {hieDetails.requestId || "-"}
+                          </p>
+                          <p className="mb-0 hie-id-text">
+                            <strong>Consent ID:</strong> {hieDetails.consentId || "-"}
+                          </p>
+                        </div>
+
+                        {/* Line break divider */}
+                        <hr className="my-3" style={{ opacity: 0.25 }} />
+
+                        {/* Patient details block */}
+                        <div className="hie-detail-row" style={{ animationDelay: "0.09s" }}>
+                          <p className="mb-2 hie-detail-text">
+                            <strong>Patient Name:</strong> {hieDetails.patientName || "-"}
+                          </p>
+                        </div>
+                        <div className="hie-detail-row" style={{ animationDelay: "0.14s" }}>
+                          <p className="mb-2 hie-detail-text">
+                            <strong>Document Type:</strong> {hieDetails.hiType || "-"}
+                          </p>
+                        </div>
+                        <div className="hie-detail-row" style={{ animationDelay: "0.19s" }}>
+                          <p className="mb-2 hie-detail-text d-flex align-items-center gap-2">
+                            <span>
+                              <strong>Transfer Status:</strong> {hieDetails.status || "-"}
+                            </span>
+                            <span
+                              style={{
+                                color: "#059669",
+                                fontWeight: "bold",
+                                fontSize: "1.2rem",
+                                lineHeight: 1,
+                              }}
+                              aria-label="delivered"
+                            >
+                              ✔
+                            </span>
+                          </p>
+                        </div>
+                        <div className="hie-detail-row" style={{ animationDelay: "0.24s" }}>
+                          <p className="mb-0 hie-detail-text">
+                            <strong>Transfer Date &amp; Time:</strong>{" "}
+                            {formatDateTimeForDisplay(hieDetails.deliverAt)}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer */}
+                  <div
+                    className="d-flex justify-content-end px-3 py-2"
+                    style={{ borderTop: "1px solid #f1f5f9", background: "#fafcff" }}
+                  >
+                    <button
+                      className="btn btn-secondary px-3 py-1"
+                      style={{ fontSize: "14.5px", fontWeight: 500 }}
+                      onClick={closeHieDetailsModal}
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
           <div className="grid-layout" style={{ display: "none" }}>
-             {/* Old hidden screen */}
+            {/* Old hidden screen */}
           </div>
         </div>
       )}
@@ -931,11 +1468,11 @@ const AbdmMilestone2 = () => {
               <form onSubmit={handleRaiseConsent}>
                 <div className="form-group-custom">
                   <label htmlFor="consentAbhaInput">Patient ABHA Address ID</label>
-                  <input type="text" id="consentAbhaInput" className="input-custom" placeholder="patient@abdm" value={consentForm.abhaAddress} onChange={(e) => setConsentForm(prev => ({ ...prev, abhaAddress: e.target.value }))} required />
+                  <input type="text" id="consentAbhaInput" className="input-custom" placeholder="patient@abdm" value={consentForm.abhaAddress} onChange={(e) => setConsentForm((prev) => ({ ...prev, abhaAddress: e.target.value }))} required />
                 </div>
                 <div className="form-group-custom">
                   <label htmlFor="consentPurpose">Purpose of Access</label>
-                  <select id="consentPurpose" className="input-custom" value={consentForm.purpose} onChange={(e) => setConsentForm(prev => ({ ...prev, purpose: e.target.value }))}>
+                  <select id="consentPurpose" className="input-custom" value={consentForm.purpose} onChange={(e) => setConsentForm((prev) => ({ ...prev, purpose: e.target.value }))}>
                     <option value="REFERRAL">Referral (General Practice)</option>
                     <option value="CARE_MANAGEMENT">Chronic Care Management</option>
                     <option value="SELF_REQUEST">Patient Self-Request</option>
