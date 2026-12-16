@@ -25564,6 +25564,18 @@ body.rtl_mode .modal.right.fade.show .modal-dialog {
 }
 
 
+.btnBack {
+  background-color: transparent;
+  width: 30px;
+  height: 30px;
+  border-radius: 30px !important;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
 /* Accordion added by Aanand  */
 .forHeader .card .card-header {
   background-color: #f5f5f5 !important;
@@ -26449,7 +26461,7 @@ table td .status {
   margin-top: -1px;
 }
 
-.tab-content-panel .subTitle h4{
+.tab-content-panel .subTitle h4 {
   font-size: 13px !important;
 }
 
@@ -26585,7 +26597,7 @@ table td .status {
 .detail-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .detail-label {
@@ -26934,6 +26946,7 @@ table td .status {
 .tabsContainer {
   width: 100%;
 }
+
 .tabsContainer .tabs-header {
   display: flex;
   gap: 5px;
@@ -26941,7 +26954,7 @@ table td .status {
 }
 
 .tabsContainer .tab {
-  padding: 9px 20px;
+  padding: 7px 20px;
   border: none;
   background: #f1f1f1;
   cursor: pointer;
@@ -26974,4 +26987,162 @@ table td .status {
   border-radius: 0px 0px 8px 8px;
 }
 
+/* ******************** */
 
+.timelineContainer .timeline {
+  position: relative;
+  padding-top: 5px;
+}
+
+.timelineContainer .timelineItem {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  min-height: 55px;
+  padding-bottom: 15px;
+}
+
+/* Connecting vertical line */
+.timelineContainer .timelineItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 13px;
+  width: 1px;
+  height: calc(100% - 5px);
+  background: #dddddd;
+}
+
+.timelineContainer .timelineItem:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  right: 0px;
+  bottom: 8px;
+  width: 99%;
+  height: 1px;
+  background: #eee;
+}
+
+/* Timeline icon */
+.timelineContainer .timelineIcon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  background: var(--white-color);
+  margin-right: 9px;
+  margin-top: 2px;
+}
+
+/* Completed */
+.timelineContainer .completed .timelineIcon {
+  border: 1px solid #48a477;
+  color: #48a477;
+}
+
+.timelineContainer .completed .timelineIcon span {
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* In progress */
+.timelineContainer .in-progress .timelineIcon {
+  border: 1px solid #d27b53;
+  color: #d27b53;
+}
+
+.timelineContainer .in-progress .timelineIcon span {
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* Pending */
+.timelineContainer .pending .timelineIcon {
+  width: 15px;
+  height: 15px;
+  background: #666666;
+  border: none;
+  margin-left: -1px;
+  margin-right: 8px;
+}
+
+/* Content */
+.timelineContainer .timeline-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.timelineContainer .step-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #333333;
+  line-height: 16px;
+}
+
+.timelineContainer .step-date {
+  font-size: 12px;
+  color: #858585;
+  margin-top: 5px;
+  line-height: 14px;
+}
+
+/* Status */
+.timelineContainer .status {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+  min-width: 70px;
+  padding-top: 3px;
+  margin-left: 8px;
+}
+
+.timelineContainer .completed .status {
+  color: #30a46b;
+}
+
+.timelineContainer .in-progress .status {
+  color: #c77b55;
+}
+
+.timelineContainer .pending .status {
+  color: #999999;
+  padding-top: 4px;
+}
+
+/* ******************* */
+
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px 20px;
+  font-family: Arial, sans-serif;
+}
+
+.checklist .checklistItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #333;
+}
+
+.checklist .checkIcon {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #55a879;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #55a879;
+  font-size: 9px;
+  font-weight: bold;
+  flex-shrink: 0;
+}

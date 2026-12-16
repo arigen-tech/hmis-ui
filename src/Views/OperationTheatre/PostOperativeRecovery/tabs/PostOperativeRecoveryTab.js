@@ -120,16 +120,6 @@ const PostOperativeRecoveryTab = ({setOperativeRecovery}) => {
                             </tbody>
                         </table>
                     </div>
-                    {/* <div className="row mb-2">
-                        <div className="col-md-6">
-                            <label className="form-label">Surgeon Instructions</label>
-                            <textarea className="form-control" placeholder="Monitor vitals, surgical site and dressing. Follow prescribed medication orders." readOnly ></textarea>
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Anaesthetist Instructions</label>
-                            <textarea className="form-control" placeholder="Monitor oxygen saturation, respiratory status and level of consciousness." readOnly></textarea>
-                        </div>
-                    </div> */}
                 </div>
             </div>
 
@@ -143,21 +133,21 @@ const PostOperativeRecoveryTab = ({setOperativeRecovery}) => {
                     <div className="row mb-2">
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Airway Status</label>
-                            <select class="form-select">
+                            <select className="form-select">
                                 <option placeholder="">Select</option>
                                 <option placeholder=""></option>
                             </select>
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Oxygen Support</label>
-                            <select class="form-select">
+                            <select className="form-select">
                                 <option placeholder="">Select</option>
                                 <option placeholder=""></option>
                             </select>
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Nausea / Vomiting</label>
-                            <select class="form-select">
+                            <select className="form-select">
                                 <option placeholder="">Select</option>
                                 <option placeholder=""></option>
                             </select>
@@ -165,14 +155,14 @@ const PostOperativeRecoveryTab = ({setOperativeRecovery}) => {
 
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Active Bleeding</label>
-                            <select class="form-select">
+                            <select className="form-select">
                                 <option placeholder="">Select</option>
                                 <option placeholder=""></option>
                             </select>
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Consciousness</label>
-                            <select class="form-select">
+                            <select className="form-select">
                                 <option placeholder="">Select</option>
                                 <option placeholder=""></option>
                             </select>
@@ -185,7 +175,7 @@ const PostOperativeRecoveryTab = ({setOperativeRecovery}) => {
 
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Clearance Status <span className="text-danger">*</span></label>
-                            <select class="form-select">
+                            <select className="form-select">
                                 <option placeholder="">Select</option>
                                 <option placeholder="">Under Observation</option>
                             </select>
@@ -208,7 +198,7 @@ const PostOperativeRecoveryTab = ({setOperativeRecovery}) => {
                 </div>
             </div>
             <div className="d-flex justify-content-between align-items-center">
-                <button class="btn btnOutline" onClick={() => setOperativeRecovery(false)}><i class="icofont-arrow-left"></i> <span>Back to List</span></button>
+                <button className="btn btnOutline" onClick={() => setOperativeRecovery(false)}><i className="icofont-arrow-left"></i> <span>Back to List</span></button>
                 <button type="button" className="btn btn-primary">Save Observation</button>
             </div>
 
@@ -270,14 +260,14 @@ const PostOperativeRecoveryTab = ({setOperativeRecovery}) => {
                                     </div>
                                     <div className="col-md-4 mb-3">
                                         <label className="form-label">Consciousness</label>
-                                        <select class="form-select">
+                                        <select className="form-select">
                                             <option placeholder="">Select</option>
                                             <option placeholder=""></option>
                                         </select>
                                     </div>
                                     <div className="col-md-4 mb-3">
                                         <label className="form-label">Oxygen Support</label>
-                                        <select class="form-select">
+                                        <select className="form-select">
                                             <option placeholder="">Select</option>
                                             <option placeholder=""></option>
                                         </select>
