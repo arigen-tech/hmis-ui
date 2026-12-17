@@ -739,9 +739,9 @@ const NursingCareModule = ({ selectedPatient }) => {
 
       {activeTab === 'procedures' && (
         <div className="card shadow-sm">
-          <div className="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <strong>Procedure List</strong>
-            <button className="btn btn-sm btn-light" onClick={() => {
+          <div className="subTitle mb-0">
+            <h4>Procedure List</h4>
+            <button className="btn btn-sm btn-success" onClick={() => {
               setNewProcedure({ ...newProcedure, dateTime: nowDateTimeLocal() });
               setShowAddProcedureModal(true);
             }}>+ Add Procedure</button>
@@ -785,9 +785,9 @@ const NursingCareModule = ({ selectedPatient }) => {
 
       {activeTab === 'consumables' && (
         <div className="card shadow-sm">
-          <div className="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
-            <strong>Consumable List</strong>
-            <button className="btn btn-sm btn-light" onClick={() => {
+          <div className="subTitle mb-0">
+            <h4>Consumable List</h4>
+            <button className="btn btn-sm btn-success" onClick={() => {
               setTemplateItems([]);
               setManualRows([createEmptyManualRow()]);
               setSelectedTemplateId('');
@@ -869,9 +869,9 @@ const NursingCareModule = ({ selectedPatient }) => {
         <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1040 }}>
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
-              <div className="modal-header bg-primary text-white">
+              <div className="modal-header">
                 <h5 className="modal-title">Add New Procedure</h5>
-                <button type="button" className="btn-close btn-close-white" onClick={() => setShowAddProcedureModal(false)}></button>
+                <button type="button" className="btn-close" onClick={() => setShowAddProcedureModal(false)}></button>
               </div>
               <div className="modal-body">
                 <div className="mb-2 position-relative">
@@ -923,15 +923,15 @@ const NursingCareModule = ({ selectedPatient }) => {
         <div className="modal show d-block" tabIndex="-1" style={sideModalOverlayStyle}>
           <div className="modal-dialog modal-lg modal-dialog-centered" style={{ maxWidth: '900px' }}>
             <div className="modal-content" style={sideModalContentStyle}>
-              <div className="modal-header bg-secondary text-white">
+              <div className="modal-header">
                 <h5 className="modal-title">New Consumable Entry</h5>
-                <button type="button" className="btn-close btn-close-white" onClick={() => { setShowAddConsumableModal(false); resetConsumableModal(); }}></button>
+                <button type="button" className="btn-close" onClick={() => { setShowAddConsumableModal(false); resetConsumableModal(); }}></button>
               </div>
               <div className="modal-body" style={sideModalBodyStyle}>
                 <div className="row g-2 mb-3">
                   <div className="col-md-6 position-relative">
-                    <label className="form-label small">Apply Template (optional)</label>
-                    <input type="text" className="form-control form-control-sm" value={applyTemplateSearchText}
+                    <label className="form-label">Apply Template (optional)</label>
+                    <input type="text" className="form-control form-control-sm" style={{ height: "31px" }} value={applyTemplateSearchText}
                       onChange={(e) => {
                         const val = e.target.value;
                         handleApplyTemplateSearchChange(val);
@@ -954,8 +954,8 @@ const NursingCareModule = ({ selectedPatient }) => {
                     )}
                   </div>
                   <div className="col-md-6 d-flex align-items-end gap-2">
-                    <button className="btn btn-outline-primary btn-sm" onClick={() => openTemplateModal(null)}>Manage Templates</button>
-                    <button className="btn btn-outline-secondary btn-sm" style={{ border: '1px solid #6c757d' }} onClick={resetConsumableModal}>Reset</button>
+                    <button className="btn btn-secondary btn-sm" style={{ border: '1px solid #6c757d' }} onClick={resetConsumableModal}>Reset</button>
+                    <button className="btn btn-primary btn-sm" onClick={() => openTemplateModal(null)}>Manage Templates</button>
                   </div>
                 </div>
 
@@ -1015,7 +1015,7 @@ const NursingCareModule = ({ selectedPatient }) => {
                       </table>
                     </div>
                     <div className="d-flex justify-content-end">
-                      <button className="btn btn-success btn-sm" onClick={addTemplateItems} disabled={isSavingConsumables}>
+                      <button className="btn btn-primary btn-sm" onClick={addTemplateItems} disabled={isSavingConsumables}>
                         {isSavingConsumables ? 'Saving...' : `Save All (${templateItems.length} items)`}
                       </button>
                     </div>
@@ -1023,7 +1023,7 @@ const NursingCareModule = ({ selectedPatient }) => {
                 ) : (
                   <div>
                     <div className="d-flex justify-content-end mb-2">
-                      <button className="btn btn-outline-primary btn-sm" onClick={addManualRow}>+ Add Row</button>
+                      <button className="btn btn-success btn-sm" onClick={addManualRow}>+ Add Row</button>
                     </div>
                     <div className="table-responsive">
                       <table className="table table-sm table-bordered align-middle">
@@ -1075,9 +1075,11 @@ const NursingCareModule = ({ selectedPatient }) => {
                                 </select>
                               </td>
                               <td className="text-center">
-                                <button className="btn btn-sm btn-outline-danger" onClick={() => removeManualRow(idx)}
-                                  disabled={manualRows.length === 1}
-                                  title={manualRows.length === 1 ? 'At least one row is required' : 'Remove row'}>✕</button>
+                                <div className="btnCenter">
+                                  <button type="button" className="btn btn-outline-danger btnDel" onClick={() => removeManualRow(idx)}
+                                    disabled={manualRows.length === 1}
+                                    title={manualRows.length === 1 ? 'At least one row is required' : 'Remove row'}><i class="icofont-trash"></i></button>
+                                </div>
                               </td>
                             </tr>
                           ))}
@@ -1085,7 +1087,7 @@ const NursingCareModule = ({ selectedPatient }) => {
                       </table>
                     </div>
                     <div className="d-flex justify-content-end mt-2">
-                      <button className="btn btn-success btn-sm" onClick={saveManualItems} disabled={isSavingConsumables}>
+                      <button className="btn btn-primary btn-sm" onClick={saveManualItems} disabled={isSavingConsumables}>
                         {isSavingConsumables ? 'Saving...' : `Save All (${manualRows.filter(r => r.item || r.itemId).length} items)`}
                       </button>
                     </div>
@@ -1104,9 +1106,9 @@ const NursingCareModule = ({ selectedPatient }) => {
         <div className="modal show d-block" tabIndex="-1" style={{ ...sideModalOverlayStyle, zIndex: 1050 }}>
           <div className="modal-dialog modal-lg modal-dialog-centered">
             <div className="modal-content" style={sideModalContentStyle}>
-              <div className="modal-header bg-info text-white">
+              <div className="modal-header">
                 <h5 className="modal-title">{templateForm.id ? 'Edit Template' : 'New Template'}</h5>
-                <button type="button" className="btn-close btn-close-white" onClick={() => setShowTemplateModal(false)}></button>
+                <button type="button" className="btn-close" onClick={() => setShowTemplateModal(false)}></button>
               </div>
               <div className="modal-body" style={sideModalBodyStyle}>
                 <div className="row g-2 mb-3">
@@ -1165,14 +1167,16 @@ const NursingCareModule = ({ selectedPatient }) => {
                               placeholder="0" />
                           </td>
                           <td className="text-center">
-                            <button className="btn btn-sm btn-outline-danger" onClick={() => removeTemplateItemRow(idx)}>✕</button>
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeTemplateItemRow(idx)}><i class="icofont-trash"></i></button>
+                            </div>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <button className="btn btn-sm btn-outline-secondary" onClick={addTemplateItemRow}>+ Add Item</button>
+                <button className="btn btn-sm btn-success" onClick={addTemplateItemRow}>+ Add Item</button>
               </div>
               <div className="modal-footer">
                 <button className="btn btn-secondary btn-sm" onClick={() => setShowTemplateModal(false)}>Cancel</button>

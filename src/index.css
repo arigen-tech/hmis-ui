@@ -22611,6 +22611,7 @@ body.rtl_mode .modal.right.fade.show .modal-dialog {
 .form-select {
   border-color: var(--border-color);
   background-color: var(--card-color);
+  border-color: rgb(0 0 0 / 0.20) !important;
   color: var(--text-color);
   font-size: 14px !important;
 }

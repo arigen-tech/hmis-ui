@@ -556,7 +556,7 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
   }
 
   return (
-    <div className="innerCard">
+    <div className="">
       {popupMessage && (
         <Popup
           message={popupMessage.message}
@@ -600,8 +600,8 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
       {/* ─── VITALS SECTION ─── */}
       {activeView === "vitals" && (
         <div className="card shadow-sm">
-          <div className="card-header bg-primary text-white py-2">
-            <strong>Vitals Entry</strong>
+          <div className="subTitle mb-0">
+            <h4>Vitals Entry</h4>
           </div>
           <div className="card-body p-0">
             {loading ? (
@@ -846,9 +846,9 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
       {activeView === "intakeOutput" && (
         <div>
           {/* Intake Card */}
-          <div className="card shadow-sm mb-4">
-            <div className="card-header bg-success text-white py-2">
-              <strong>Intake Entry</strong>
+          <div className="card mb-4">
+            <div className="subTitle mb-0">
+              <h4>Intake Entry</h4>
             </div>
             <div className="card-body p-0">
               <div className="table-responsive">
@@ -902,9 +902,9 @@ const VitalsandMonitoring = ({ selectedPatient }) => {
           </div>
 
           {/* Output Card */}
-          <div className="card shadow-sm">
-            <div className="card-header bg-warning py-2">
-              <strong>Output Entry</strong>
+          <div className="card mb-2">
+            <div className="subTitle mb-0">
+              <h4>Output Entry</h4>
             </div>
             <div className="card-body p-0">
               <div className="table-responsive">

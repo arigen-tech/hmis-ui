@@ -29,7 +29,6 @@ const SurgeryHistory = () => {
     const location = useLocation();
 
 
-
     const renderTabOtSurgery = () => {
         switch (activeTab) {
             case "summary": return <SummaryViewTab />;
@@ -110,7 +109,7 @@ const SurgeryHistory = () => {
 
                         <div className="d-flex justify-content-end gap-2">
                             <button type="button" className="btn btn-secondary" onClick={() => setIsViewDetails(false)}>Close</button>
-                            <button type="button" className="btn btn-warning"><i class="fa fa-print"></i> Print Surgery Report</button>
+                            <button type="button" className="btn btn-warning"><i className="fa fa-print"></i> Print Surgery Report</button>
                         </div>
 
                     </div>
@@ -188,7 +187,7 @@ const SurgeryHistory = () => {
                                     <td>General</td>
                                     <td>ICU</td>
                                     <td className="text-center">
-                                        <sapn className="badge text-bg-success">Completed</sapn>
+                                        <span className="badge text-bg-success">Completed</span>
                                     </td>
                                     <td className="text-center">
                                         <button type="button" className="btn btn-outline-primary btn-sm">View Details</button>

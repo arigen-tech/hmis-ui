@@ -410,7 +410,7 @@ const IPDInitialAssessment = ({ selectedPatient, onAssessmentSubmit }) => {
 
   return (
     <>
-      <div className="innerCard">
+      <div className="">
       {reportPdfUrl && (
         <PdfViewer
           pdfUrl={reportPdfUrl}
@@ -424,9 +424,9 @@ const IPDInitialAssessment = ({ selectedPatient, onAssessmentSubmit }) => {
         {/* A. NURSING ASSESSMENT                                            */}
         {/* ---------------------------------------------------------------- */}
         <div className="col-12 col-lg-6">
-          <div className="card shadow-sm h-100">
-            <div className="card-header text-white ">
-              <h6 className="mb-0">A. Nursing Assessment</h6>
+          <div className="card h-100">
+            <div className="subTitle mb-0">
+              <h4>A. Nursing Assessment</h4>
             </div>
             <div className="card-body">
               <div className="row g-3">
@@ -761,9 +761,9 @@ const IPDInitialAssessment = ({ selectedPatient, onAssessmentSubmit }) => {
         {/* B. MEDICAL ASSESSMENT                                            */}
         {/* ---------------------------------------------------------------- */}
         <div className="col-12 col-lg-6">
-          <div className="card shadow-sm h-100">
-            <div className="card-header bg-light">
-            <h6 className="mb-0">B. Medical Assessment</h6>
+          <div className="card h-100">
+            <div className="subTitle mb-0">
+            <h4>B. Medical Assessment</h4>
             </div>
             <div className="card-body">
               <div className="row g-3">

@@ -5901,7 +5901,7 @@ const OpdRRecallPatient = () => {
                                         checked={isPregnant}
                                         onChange={(e) => setIsPregnant(e.target.checked)}
                                       />
-                                      <sapn>Pregnant</sapn>
+                                      <span>Pregnant</span>
                                     </label>
                                   </div>
                                 </div>

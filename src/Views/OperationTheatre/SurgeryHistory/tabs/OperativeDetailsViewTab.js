@@ -54,24 +54,24 @@ const OperativeDetailsViewTab = () => {
       <div className='row'>
         <div className="col-md-4 mb-3">
           <label className="form-label">Operative Notes</label>
-          <textarea className="form-control" readOnly>Recorded clinical details from the operative record.</textarea>
+          <textarea className="form-control" readOnly placeholder="Recorded clinical details from the operative record."></textarea>
         </div>
         <div className="col-md-4 mb-3">
           <label className="form-label">Surgical Findings</label>
-          <textarea className="form-control" readOnly>Recorded clinical details from the operative record.</textarea>
+          <textarea className="form-control" readOnly placeholder="Recorded clinical details from the operative record."></textarea>
         </div>
         <div className="col-md-4 mb-3">
           <label className="form-label">Post-Operative Notes</label>
-          <textarea className="form-control" readOnly>Recorded clinical details from the operative record.</textarea>
+          <textarea className="form-control" readOnly placeholder="Recorded clinical details from the operative record."></textarea>
         </div>
 
         <div className="col-md-6 mb-3">
           <label className="form-label">Post-Operative Instructions</label>
-          <textarea className="form-control" readOnly>Recorded clinical details from the operative record.</textarea>
+          <textarea className="form-control" readOnly placeholder="Recorded clinical details from the operative record."></textarea>
         </div>
         <div className="col-md-6 mb-3">
           <label className="form-label">Additional Notes</label>
-          <textarea className="form-control" readOnly>Recorded clinical details from the operative record.</textarea>
+          <textarea className="form-control" readOnly placeholder="Recorded clinical details from the operative record."></textarea>
         </div>
       </div>
     </>

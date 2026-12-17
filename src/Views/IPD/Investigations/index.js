@@ -83,7 +83,7 @@ const Pagination = ({
 
   return (
     <nav>
-      <ul className="pagination justify-content-end mt-3">
+      <ul className="pagination justify-content-end mb-0">
         <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
           <button
             className="page-link"
@@ -1036,8 +1036,8 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       {/* ========== LAB TAB ========== */}
       {activeTab === "lab" && (
         <div className="card shadow-sm">
-          <div className="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
-          <h6>Lab Investigation Order Entry</h6>
+          <div className="subTitle mb-0">
+          <h4>Lab Investigation Order Entry</h4>
             <button
               type="button"
               className="btn btn-sm btn-success"
@@ -1167,7 +1167,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                 </tbody>
               </table>
             </div>
-            <div className="d-flex justify-content-end mt-3">
+            <div className="d-flex justify-content-end">
               <button
                 className="btn btn-primary btn-sm"
                 onClick={handleSaveLab}
@@ -1195,8 +1195,8 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       {/* ========== RADIOLOGY TAB ========== */}
       {activeTab === "radiology" && (
         <div className="card shadow-sm">
-          <div className="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
-          <h6>Radiology Investigation Order Entry</h6>
+          <div className="subTitle mb-0">
+          <h4>Radiology Investigation Order Entry</h4>
             <button
               type="button"
               className="btn btn-sm btn-success"
@@ -1312,7 +1312,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                 </tbody>
               </table>
             </div>
-            <div className="d-flex justify-content-end mt-3">
+            <div className="d-flex justify-content-end">
               <button
                 className="btn btn-primary btn-sm"
                 onClick={handleSaveRadiology}
@@ -1340,8 +1340,8 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
       {/* ========== TRACKING TAB ========== */}
       {activeTab === "tracking" && (
         <div className="card shadow-sm">
-          <div className="card-header bg-primary text-white py-2">
-            <h6>Order Tracking</h6>
+          <div className="subTitle mb-0">
+            <h4>Order Tracking</h4>
           </div>
           <div className="card-body">
             {/* Radio buttons to switch between Lab / Radiology */}
@@ -1356,7 +1356,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                     onChange={() => handleTrackingTypeChange("lab")}
                     className="me-1"
                   />
-                  Lab Orders
+                  <span className="fw-semibold">Lab Orders</span>
                 </label>
                 <label className="mb-0">
                   <input
@@ -1367,7 +1367,7 @@ const InvestigationOrderandTracking = ({ selectedPatient }) => {
                     onChange={() => handleTrackingTypeChange("radiology")}
                     className="me-1"
                   />
-                  Radiology Orders
+                  <span className="fw-semibold">Radiology Orders</span>
                 </label>
               </div>
               <button

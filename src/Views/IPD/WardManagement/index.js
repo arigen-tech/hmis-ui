@@ -790,45 +790,15 @@ const WardManagement = () => {
 
                             {/* Tab Content */}
                             <div className="">
-                              <div className="card-body" style={{padding: "12px"}}>
+                              <div className="card-body" style={{ padding: "12px" }}>
                                 <div className="subTitle">
                                   <h4>{activeTab}</h4>
                                 </div>
                                 {/* ------------------ */}
 
-                                {activeTab === "Clinical Dashboard" && (
-                                  <ClinicalDashboard selectedPatient={selectedPatient} />
-                                )}
-
                                 {activeTab === "Admission Details" && (
                                   <AdmissionDetails selectedPatient={selectedPatient} />
                                 )}
-
-                                {activeTab === "Blood / Transfusion" && (
-                                  <BloodTransfusion
-                                    selectedPatient={selectedPatient}
-                                    selectedWard={selectedWard}
-                                  />
-
-                                )}
-                                {activeTab === "OT Details" && (
-                                  <OTDetails selectedPatient={selectedPatient} selectedWard={selectedWard} />
-                                )}
-
-                                {activeTab === "Patient Consent" && (
-                                  <PatientConsentForm selectedPatient={selectedPatient} />
-                                )}
-
-                                {/* 
-{activeTab === "OT Details" && (
-  <OTDetails selectedPatient={selectedPatient} selectedWard={selectedWard} />
-)} */}
-
-
-                                {activeTab === "Shift Handover" && (
-                                  <ShiftHandover selectedPatient={selectedPatient} />
-                                )}
-
 
                                 {activeTab === "IPD Initial Assessment" && (
                                   <IPDInitialAssessment
@@ -837,16 +807,12 @@ const WardManagement = () => {
                                   />
                                 )}
 
-                                {activeTab === "Medication / MAR" && (
-                                  <MedicationModule selectedPatient={selectedPatient} />
+                                {activeTab === "Clinical Dashboard" && (
+                                  <ClinicalDashboard selectedPatient={selectedPatient} />
                                 )}
 
                                 {activeTab === "Doctor Visit / Case Notes" && (
                                   <DoctorVisitCaseNotes selectedPatient={selectedPatient} />
-                                )}
-
-                                {activeTab === "Ward / Bed Transfer" && (
-                                  <BedTransfer selectedPatient={selectedPatient} selectedWard={selectedWard} />
                                 )}
 
                                 {activeTab === "Vitals & Monitoring" && (
@@ -857,17 +823,48 @@ const WardManagement = () => {
                                   <InvestigationOrderandTracking selectedPatient={selectedPatient} />
                                 )}
 
+                                {activeTab === "Medication / MAR" && (
+                                  <MedicationModule selectedPatient={selectedPatient} />
+                                )}
+
+                                {activeTab === "Blood / Transfusion" && (
+                                  <BloodTransfusion
+                                    selectedPatient={selectedPatient}
+                                    selectedWard={selectedWard}
+                                  />
+                                )}
+
+                                {activeTab === "OT Details" && (
+                                  <OTDetails selectedPatient={selectedPatient} selectedWard={selectedWard} />
+                                )}
+
+                                {activeTab === "Patient Consent" && (
+                                  <PatientConsentForm selectedPatient={selectedPatient} />
+                                )}
+
+                                {activeTab === "Nursing Care / Procedures" && (
+                                  <NursingCareModule selectedPatient={selectedPatient} />
+                                )}
+
                                 {activeTab === "Diet" && (
                                   <DietOrderHistory selectedPatient={selectedPatient} />
+                                )}
+
+                                {activeTab === "Shift Handover" && (
+                                  <ShiftHandover selectedPatient={selectedPatient} />
+                                )}
+
+                                {activeTab === "Ward / Bed Transfer" && (
+                                  <BedTransfer selectedPatient={selectedPatient} selectedWard={selectedWard} />
                                 )}
 
                                 {activeTab === "Discharge" && (
                                   <DischargeFromWard selectedPatient={selectedPatient} />
                                 )}
 
-                                {activeTab === "Nursing Care / Procedures" && (
-                                  <NursingCareModule selectedPatient={selectedPatient} />
-                                )}
+                                {/* {activeTab === "OT Details" && (
+                                  <OTDetails selectedPatient={selectedPatient} selectedWard={selectedWard} />
+                                )} */}
 
                                 {/* Fallback for any undefined tabs */}
                                 {activeTab !== "Clinical Dashboard" &&
@@ -879,10 +876,8 @@ const WardManagement = () => {
                                   activeTab !== "Investigations / Orders" &&
                                   activeTab !== "Diet" &&
                                   activeTab !== "Discharge" &&
-                                  activeTab !== "Nursing Care / Procedures" && (
-                                    <div>
-                                    </div>
-                                  )}
+                                  activeTab !== "Nursing Care / Procedures" && (<div></div>)
+                                }
                               </div>
                             </div>
                           </>

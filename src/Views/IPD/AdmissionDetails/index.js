@@ -96,13 +96,13 @@ const AdmissionDetails = ({ selectedPatient }) => {
 
   return (
     <>
-      <div className="admission-details innerCard">
+      <div className="admission-details">
         <div className="row">
           {/* Section 1: Patient Information */}
           <div className="col-md-6 mb-3">
             <div className="card">
-              <div className="card-header bg-light">
-                <h6 className="mb-0">Patient Information</h6>
+              <div className="subTitle mb-0">
+                <h4>Patient Information</h4>
               </div>
               <div className="card-body">
                 <table className="table table-sm table-bordered mb-0">
@@ -140,8 +140,8 @@ const AdmissionDetails = ({ selectedPatient }) => {
           {/* Section 2: Admission Information */}
           <div className="col-md-6 mb-3">
             <div className="card">
-              <div className="card-header bg-light">
-                <h6 className="mb-0">Admission Information</h6>
+              <div className="subTitle mb-0">
+                <h4>Admission Information</h4>
               </div>
               <div className="card-body">
                 <table className="table table-sm table-bordered mb-0">
@@ -183,8 +183,8 @@ const AdmissionDetails = ({ selectedPatient }) => {
           {/* Section 3: Doctor & Location */}
           <div className="col-md-6 mb-3">
             <div className="card">
-              <div className="card-header bg-light">
-                <h6 className="mb-0">Doctor & Location</h6>
+              <div className="subTitle mb-0">
+                <h4>Doctor & Location</h4>
               </div>
               <div className="card-body">
                 <table className="table table-sm table-bordered mb-0">
@@ -226,8 +226,8 @@ const AdmissionDetails = ({ selectedPatient }) => {
           {/* Section 4: Clinical Details at Admission */}
           <div className="col-md-6 mb-3">
             <div className="card">
-              <div className="card-header bg-light">
-                <h6 className="mb-0">Clinical Details at Admission</h6>
+              <div className="subTitle mb-0">
+                <h4>Clinical Details at Admission</h4>
               </div>
               <div className="card-body">
                 <table className="table table-sm table-bordered mb-0">
@@ -265,8 +265,8 @@ const AdmissionDetails = ({ selectedPatient }) => {
           {/* Section 5: NOK Details */}
           <div className="col-md-6 mb-3">
             <div className="card">
-              <div className="card-header bg-light">
-                <h6 className="mb-0">NOK Details</h6>
+              <div className="subTitle mb-0">
+                <h4>NOK Details</h4>
               </div>
               <div className="card-body">
                 <table className="table table-sm table-bordered mb-0">
@@ -297,8 +297,8 @@ const AdmissionDetails = ({ selectedPatient }) => {
           {referralTransfer && (
             <div className="col-md-6 mb-3">
               <div className="card">
-                <div className="card-header bg-light">
-                  <h6 className="mb-0">Referral / Transfer Details</h6>
+                <div className="subTitle mb-0">
+                  <h4>Referral / Transfer Details</h4>
                 </div>
                 <div className="card-body">
                   <table className="table table-sm table-bordered mb-0">
@@ -325,8 +325,8 @@ const AdmissionDetails = ({ selectedPatient }) => {
           {/* Section 7: Document Details */}
           <div className="col-12 mb-3-">
             <div className="card">
-              <div className="card-header bg-light">
-                <h6 className="mb-0">Document Details</h6>
+              <div className="subTitle mb-0">
+                <h4>Document Details</h4>
               </div>
               <div className="card-body">
                 <div className="table-responsive">

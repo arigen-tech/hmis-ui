@@ -1403,9 +1403,9 @@ const DischargeFromWard = ({ selectedPatient }) => {
             </div>
 
             {/* Payment Details */}
-            <div className="card mt-3 mb-3 bg-light">
-              <div className="card-header bg-secondary text-white py-1">
-                <strong>Payment Details</strong>
+            <div className="card mt-3 mb-4 bg-light">
+              <div className="subTitle mb-0">
+                <h4>Payment Details</h4>
               </div>
               <div className="card-body py-2">
                 <div className="row">
@@ -1436,9 +1436,9 @@ const DischargeFromWard = ({ selectedPatient }) => {
             </div>
 
             {/* Discharge Details */}
-            <div className="card mt-3">
-              <div className="card-header bg-secondary text-white py-1">
-                <strong>Discharge Details</strong>
+            <div className="card mt-4">
+              <div className="subTitle mb-0">
+                <h4>Discharge Details</h4>
               </div>
               <div className="card-body">
                 <div className="row g-3">
@@ -1495,7 +1495,7 @@ const DischargeFromWard = ({ selectedPatient }) => {
                       ))}
                     </select>
                   </div>
-                  <div className="col-12">
+                  <div className="col-md-3">
                     <label className="form-label">Discharge to:</label>
                     <div className="d-flex gap-4">
                       <div className="form-check">
@@ -1527,7 +1527,7 @@ const DischargeFromWard = ({ selectedPatient }) => {
                     </div>
                   </div>
                   {dischargeData.dischargeTo === "otherHospital" && (
-                    <div className="col-md-6">
+                    <div className="col-md-9">
                       <label className="form-label">
                         Hospital Name <span className="text-danger">*</span>
                       </label>

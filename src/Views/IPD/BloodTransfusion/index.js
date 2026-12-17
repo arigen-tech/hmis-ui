@@ -570,7 +570,7 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
   /*  Render                                                           */
   /* ================================================================ */
   return (
-    <div className="innerCard">
+    <div className="">
       <div className="d-flex gap-2 mb-3 flex-wrap">
         <button
           className={`btn btn-sm ${activeView === "request" ? "btn-primary" : "btn-outline-primary"}`}
@@ -605,8 +605,8 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
       {/* ============================ BLOOD REQUEST ============================ */}
       {activeView === "request" && (
         <div className="card">
-          <div className="card-header bg-primary text-white py-2">
-            <h6>Blood Requirement Details</h6>
+          <div className="subTitle mb-0">
+            <h4>Blood Requirement Details</h4>
           </div>
           <div className="card-body">
             <div className="row g-2 mb-3">
