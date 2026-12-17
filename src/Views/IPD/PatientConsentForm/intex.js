@@ -240,7 +240,7 @@ const PatientConsentForm = ({ selectedPatient }) => {
             <div className="">
                 <div className="row mb-3">
                     <div className="col-md-6 mb-2">
-                        <label className="form-label fw-bold small mb-1">
+                        <label className="form-label">
                             Consent Type <span className="text-danger">*</span>
                         </label>
                         <select
@@ -260,7 +260,7 @@ const PatientConsentForm = ({ selectedPatient }) => {
                         </select>
                     </div>
                     <div className="col-md-6 mb-2">
-                        <label className="form-label fw-bold">Remarks</label>
+                        <label className="form-label">Remarks</label>
                         <textarea
                             className="form-control"
                             rows="2"
@@ -272,7 +272,7 @@ const PatientConsentForm = ({ selectedPatient }) => {
                         ></textarea>
                     </div>
                     <div className="col-md-6 mb-2">
-                        <label className="form-label fw-bold small mb-1">
+                        <label className="form-label">
                             Consent Document <span className="text-danger">*</span>
                         </label>
                         <input
@@ -292,13 +292,13 @@ const PatientConsentForm = ({ selectedPatient }) => {
                     {surgeries && surgeries.length > 0 && (
                         <div className="col-12 mt-2 mb-2">
                             <div className="d-flex justify-content-between align-items-center mb-2">
-                                <label className="form-label fw-bold text-primary mb-0">
+                                <label className="form-label fw-bold mb-0">
                                     Surgeries List
                                 </label>
                                 {selectedSurgery && (
                                     <button
                                         type="button"
-                                        className="btn btn-link btn-sm p-0 text-decoration-none"
+                                        className="btn btn-outline-primary btn-sm"
                                         onClick={() => setSelectedSurgery(null)}
                                         disabled={isSubmitting}
                                     >
@@ -396,7 +396,7 @@ const PatientConsentForm = ({ selectedPatient }) => {
 
                 <div className="">
                     <hr />
-                    <h6 className="fw-bold text-primary mb-2">Uploaded Consent History</h6>
+                    <h6 className="fw-bold mb-2">Uploaded Consent History</h6>
                     <div className="table-responsive">
                         <table className="table table-bordered table-hover align-middle">
                             <thead className="table-light">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { getRequest, postRequest } from '../../../service/apiService';
-import { MAS_FREQUENCY_GET_ALL, MAS_ROUTE_GET_ALL, GET_ALL_DRUGS_BY_SECTION, GET_MEDICATION_TREATMENT_BY_INPATIENT_ID, SAVE_IPD_MEDICATION_TREATMENT, STOP_IPD_MEDICATION_TREATMENT, GET_STOCK_BATCHES_ITEM_WISE, GET_CURRENT_USER_PROFILE_BY_NAME, GET_MAR_MEDICINE_LIST, GET_MAR_ADMINISTRATION_LOG, SAVE_MAR_DETAILS, SAVE_ADVERSE_REACTION, GET_ADVERSE_REACTION_DETAILS} from '../../../config/apiConfig';
+import { MAS_FREQUENCY_GET_ALL, MAS_ROUTE_GET_ALL, GET_ALL_DRUGS_BY_SECTION, GET_MEDICATION_TREATMENT_BY_INPATIENT_ID, SAVE_IPD_MEDICATION_TREATMENT, STOP_IPD_MEDICATION_TREATMENT, GET_STOCK_BATCHES_ITEM_WISE, GET_CURRENT_USER_PROFILE_BY_NAME, GET_MAR_MEDICINE_LIST, GET_MAR_ADMINISTRATION_LOG, SAVE_MAR_DETAILS, SAVE_ADVERSE_REACTION, GET_ADVERSE_REACTION_DETAILS } from '../../../config/apiConfig';
 import ConfirmationPopup from '../../../Components/ConfirmationPopup';
 import { formatDateForDisplay, formatDateTimeForDisplay, formatDateTimeWithSecondsForDisplay } from '../../../utils/dateUtils';
 
@@ -470,7 +470,7 @@ const MedicationModule = ({ selectedPatient }) => {
       alert('Please fill all required fields (Medicine Name, Route, Dose, Frequency, Start Date, Total Days)');
       return;
     }
-    
+
     setMedSaving(true);
     const payload = {
       inpatientId: Number(inpatientId) || 0,
@@ -512,7 +512,7 @@ const MedicationModule = ({ selectedPatient }) => {
       showConfirmationPopup(
         error?.message || "Failed to save medication.",
         "danger",
-        () => {}
+        () => { }
       );
     } finally {
       setMedSaving(false);
@@ -851,7 +851,7 @@ const MedicationModule = ({ selectedPatient }) => {
       alert('Please select the Doctor Name since Doctor Informed is set to Yes.');
       return;
     }
-    
+
     const payload = {
       inpatientId: Number(inpatientId) || 0,
       medicationId: Number(newAdverse.itemId) || 0,
@@ -897,7 +897,8 @@ const MedicationModule = ({ selectedPatient }) => {
 
 
   return (
-    <div className='innerCard'>
+    <>
+      <div className=''>
       <div className="d-flex gap-2 mb-3">
         <button
           className={`btn btn-sm ${activeView === "medications" ? "btn-primary" : "btn-outline-primary"}`}
@@ -918,9 +919,9 @@ const MedicationModule = ({ selectedPatient }) => {
       {activeView === "medications" && (
         <>
           <div className="card shadow-sm mb-4">
-            <div className="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-              <h6>Current Medications (Active Orders)</h6>
-              <button className="btn btn-sm btn-light" onClick={openAddMedModal}>
+            <div className="subTitle mb-0">
+              <h4>Current Medications (Active Orders)</h4>
+              <button className="btn btn-sm btn-success" onClick={openAddMedModal}>
                 + Add Medication
               </button>
             </div>
@@ -932,12 +933,12 @@ const MedicationModule = ({ selectedPatient }) => {
                       <th style={{ width: '40px' }}>Select</th>
                       <th>Medicine</th>
                       <th>Route</th>
-                      <th>Dose</th>
+                      <th className='text-center'>Dose</th>
                       <th>Frequency</th>
                       <th>Start Date</th>
                       <th>Administered By</th>
                       <th>Stop Date</th>
-                      <th>Actions</th>
+                      <th className='text-center'>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -963,12 +964,12 @@ const MedicationModule = ({ selectedPatient }) => {
                           </td>
                           <td>{med.medicineName}</td>
                           <td>{med.route}</td>
-                          <td>{med.dose}</td>
+                          <td className='text-center'>{med.dose}</td>
                           <td>{med.frequency}</td>
                           <td>{formatDateTimeWithSecondsForDisplay(med.startDate)}</td>
                           <td>{med.administeredBy || 'N/A'}</td>
                           <td>{formatDateTimeWithSecondsForDisplay(med.stopDate)}</td>
-                          <td>
+                          <td className='text-center'>
                             <button
                               className="btn btn-sm btn-outline-danger me-1"
                               onClick={() => openStopModal(med)}
@@ -991,18 +992,18 @@ const MedicationModule = ({ selectedPatient }) => {
               </div>
             </div>
             <div className="card-footer d-flex justify-content-end">
-              <button className="btn btn-success btn-sm" onClick={openMarEntry}>
+              <button className="btn btn-primary btn-sm" onClick={openMarEntry}>
                 Enter MAR for Selected
               </button>
             </div>
           </div>
 
           <div className="card shadow-sm">
-            <div className="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
-              <h6>MAR Administration Log</h6>
+            <div className="subTitle mb-0">
+              <h4>MAR Administration Log</h4>
               <div style={{ width: '250px' }}>
                 <select
-                  className="form-select form-select-sm"
+                  className="form-select customSelectSm border-primary"
                   value={logFilterItemId}
                   onChange={(e) => {
                     setLogFilterItemId(e.target.value);
@@ -1064,7 +1065,7 @@ const MedicationModule = ({ selectedPatient }) => {
                   </tbody>
                 </table>
               </div>
-              
+
               <div className="d-flex justify-content-between align-items-center mt-3 p-2 border-top">
                 <div className="d-flex align-items-center">
                   <span className="me-2" style={{ fontSize: '0.85rem' }}>Show:</span>
@@ -1110,9 +1111,9 @@ const MedicationModule = ({ selectedPatient }) => {
 
       {activeView === "adverse" && (
         <div className="card shadow-sm">
-          <div className="card-header bg-danger text-white d-flex justify-content-between align-items-center">
-            <strong>Adverse Events</strong>
-            <button className="btn btn-sm btn-light" onClick={openAdverseModal}>
+          <div className="subTitle mb-0">
+            <h4>Adverse Events</h4>
+            <button className="btn btn-sm btn-success" onClick={openAdverseModal}>
               + Report Event
             </button>
           </div>
@@ -1125,55 +1126,55 @@ const MedicationModule = ({ selectedPatient }) => {
                     <th>Dose / Route</th>
                     <th>Reaction Date & Time</th>
                     <th>Reaction / Symptoms</th>
-                      <th>Severity</th>
-                      <th>Action Taken</th>
-                      <th>Doctor Informed</th>
-                      <th>Medication Stopped</th>
+                    <th>Severity</th>
+                    <th>Action Taken</th>
+                    <th>Doctor Informed</th>
+                    <th>Medication Stopped</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {adverseEventsLoading ? (
+                    <tr>
+                      <td colSpan="8" className="text-center py-4">
+                        <div className="spinner-border text-primary spinner-border-sm me-2" role="status">
+                          <span className="visually-hidden">Loading...</span>
+                        </div>
+                        Loading adverse events...
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {adverseEventsLoading ? (
-                      <tr>
-                        <td colSpan="8" className="text-center py-4">
-                          <div className="spinner-border text-primary spinner-border-sm me-2" role="status">
-                            <span className="visually-hidden">Loading...</span>
-                          </div>
-                          Loading adverse events...
+                  ) : adverseEvents.length === 0 ? (
+                    <tr>
+                      <td colSpan="8" className="text-center py-4 text-muted">
+                        No adverse events reported.
+                      </td>
+                    </tr>
+                  ) : (
+                    adverseEvents.map(event => (
+                      <tr key={event.id}>
+                        <td>{event.medicineName}</td>
+                        <td>{[event.dose, event.route].filter(Boolean).join(' / ') || '—'}</td>
+                        <td>{event.reactionDateTime ? new Date(event.reactionDateTime).toLocaleString() : '—'}</td>
+                        <td>{event.reaction}</td>
+                        <td>
+                          <span className={`badge bg-${event.severity === 'Severe' ? 'danger' : event.severity === 'Moderate' ? 'warning' : 'secondary'}`}>
+                            {event.severity}
+                          </span>
                         </td>
-                      </tr>
-                    ) : adverseEvents.length === 0 ? (
-                      <tr>
-                        <td colSpan="8" className="text-center py-4 text-muted">
-                          No adverse events reported.
+                        <td>{event.actionTaken}</td>
+                        <td>
+                          {event.doctorInformed === 'Yes'
+                            ? `Yes${event.doctorName ? ` (${event.doctorName})` : ''}`
+                            : 'No'}
                         </td>
+                        <td>{event.medicationStopped}</td>
                       </tr>
-                    ) : (
-                      adverseEvents.map(event => (
-                        <tr key={event.id}>
-                          <td>{event.medicineName}</td>
-                          <td>{[event.dose, event.route].filter(Boolean).join(' / ') || '—'}</td>
-                          <td>{event.reactionDateTime ? new Date(event.reactionDateTime).toLocaleString() : '—'}</td>
-                          <td>{event.reaction}</td>
-                          <td>
-                            <span className={`badge bg-${event.severity === 'Severe' ? 'danger' : event.severity === 'Moderate' ? 'warning' : 'secondary'}`}>
-                              {event.severity}
-                            </span>
-                          </td>
-                          <td>{event.actionTaken}</td>
-                          <td>
-                            {event.doctorInformed === 'Yes'
-                              ? `Yes${event.doctorName ? ` (${event.doctorName})` : ''}`
-                              : 'No'}
-                          </td>
-                          <td>{event.medicationStopped}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
+        </div>
       )}
 
       {showAddMedModal && (
@@ -1500,8 +1501,8 @@ const MedicationModule = ({ selectedPatient }) => {
                       <thead className="table-light">
                         <tr>
                           <th>
-                            <input 
-                              type="checkbox" 
+                            <input
+                              type="checkbox"
                               onChange={e => {
                                 const checked = e.target.checked;
                                 setMarEntryItems(prev => prev.map(item => ({
@@ -1776,6 +1777,18 @@ const MedicationModule = ({ selectedPatient }) => {
         />
       )}
     </div>
+
+    <style>
+        {`
+          .customSelectSm {
+            font-size: 0.875rem;
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem;
+            height: auto;
+          }
+        `}
+      </style>
+    </>
   );
 };
 

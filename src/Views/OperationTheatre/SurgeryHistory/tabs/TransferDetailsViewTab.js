@@ -56,11 +56,11 @@ const TransferDetailsViewTab = () => {
             <div className='row'>
                 <div className="col-md-6 mb-2">
                     <label className="form-label">Transfer Reason</label>
-                    <textarea className="form-control" readOnly>Post-operative monitoring as advised by the treating clinician.</textarea>
+                    <textarea className="form-control" readOnly placeholder="Post-operative monitoring as advised by the treating clinician."></textarea>
                 </div>
                 <div className="col-md-6 mb-2">
                     <label className="form-label">Receiving Remarks</label>
-                    <textarea className="form-control" readOnly>Patient received and clinical handover acknowledged.</textarea>
+                    <textarea className="form-control" readOnly placeholder="Patient received and clinical handover acknowledged."></textarea>
                 </div>                
             </div>
         </>

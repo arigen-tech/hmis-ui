@@ -513,7 +513,7 @@ const DoctorVisitCaseNotes = ({ selectedPatient }) => {
   }
 
   return (
-    <div className="innerCard">
+    <div className="">
       {popupMessage && (
         <Popup
           message={popupMessage.message}
@@ -549,8 +549,8 @@ const DoctorVisitCaseNotes = ({ selectedPatient }) => {
       {/* ─── DOCTOR VISIT SECTION ─── */}
       {activeView === "doctorVisit" && (
         <div className="card">
-          <div className="card-header bg-primary text-white py-2">
-            <strong>Doctor Visit / Case Notes</strong>
+          <div className="subTitle mb-0">
+            <h4>Doctor Visit / Case Notes</h4>
           </div>
           <div className="card-body">
             {/* Form Fields */}
@@ -678,27 +678,27 @@ const DoctorVisitCaseNotes = ({ selectedPatient }) => {
                 />
               </div>
               <div className="col-12 gap-2 d-flex justify-content-end">
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={handleSaveDoctorVisit}
-                    disabled={isSaving}
-                  >
-                    <i className="fa fa-save me-1"></i> {isSaving ? "Saving..." : "Save Visit"}
-                  </button>
-                  <button
-                    className="btn btn-sm btn-warning"
-                    onClick={handlePrintClick}
-                    disabled={isGeneratingReport}
-                  >
-                    {isGeneratingReport ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                        Printing...
-                      </>
-                    ) : (
-                      "Print"
-                    )}
-                  </button>
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={handleSaveDoctorVisit}
+                  disabled={isSaving}
+                >
+                  <i className="fa fa-save me-1"></i> {isSaving ? "Saving..." : "Save Visit"}
+                </button>
+                <button
+                  className="btn btn-sm btn-warning"
+                  onClick={handlePrintClick}
+                  disabled={isGeneratingReport}
+                >
+                  {isGeneratingReport ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                      Printing...
+                    </>
+                  ) : (
+                    "Print"
+                  )}
+                </button>
               </div>
 
             </div>
@@ -719,25 +719,23 @@ const DoctorVisitCaseNotes = ({ selectedPatient }) => {
               ) : (
                 doctorVisitHistory.map((visit) => (
                   <div key={visit.caseSheetEntryId || visit.id} className="card mb-3">
-                    <div className="card-header bg-light">
-                      <div className="d-flex justify-content-between align-items-center">
-                        <div>
-                          <strong>{formatDateTime(visit.visitDateTime)}</strong> |
-                          <span className="ms-2">{visit.doctorName}</span> |
-                          <span className="ms-2 text-muted">{visit.departmentName || visit.department}</span>
-                          {visit.visitTypeName && (
-                            <>
-                              {" | "}
-                              <span className="ms-2 text-info">{visit.visitTypeName}</span>
-                            </>
-                          )}
-                        </div>
-                        {visit.capturedBy && (
-                          <div className="text-muted small">
-                            Captured By: {visit.capturedBy}
-                          </div>
+                    <div className="subTitle mb-0">
+                      <h4 className="d-flex align-items-center gap-2">
+                        {formatDateTime(visit.visitDateTime)} |
+                        <span className="">{visit.doctorName}</span> |
+                        <span className="text-muted-">{visit.departmentName || visit.department}</span>
+                        {visit.visitTypeName && (
+                          <>
+                            {" | "}
+                            <span className="text-info-">{visit.visitTypeName}</span>
+                          </>
                         )}
-                      </div>
+                      </h4>
+                      {visit.capturedBy && (
+                        <div className="text-muted small">
+                          Captured By: {visit.capturedBy}
+                        </div>
+                      )}
                     </div>
                     <div className="card-body">
                       <div className="mb-2"><strong>Notes:</strong> {visit.notes || visit.doctorNotes}</div>
@@ -758,8 +756,8 @@ const DoctorVisitCaseNotes = ({ selectedPatient }) => {
       {/* ─── DIAGNOSIS SECTION ─── */}
       {activeView === "diagnosis" && (
         <div className="card">
-          <div className="card-header bg-primary text-white py-2">
-            <strong>Diagnosis List</strong>
+          <div className="subTitle mb-0">
+            <h4>Diagnosis List</h4>
           </div>
           <div className="card-body">
             <div className="table-responsive mb-3">

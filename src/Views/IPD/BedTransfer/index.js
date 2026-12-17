@@ -716,7 +716,7 @@ const BedTransfer = ({ selectedPatient, setSelectedPatient, selectedWard, isWard
                 className="btn btn-success btn-sm me-2"
                 onClick={() => handleAcceptTransfer(transfer, transfer.targetBed)}
               >
-               <sapn>✓ </sapn> Accept Transfer
+                <span>✓ </span> Accept Transfer
               </button>
             )}
             <button
@@ -763,152 +763,155 @@ const BedTransfer = ({ selectedPatient, setSelectedPatient, selectedWard, isWard
       {activeView === "request" && (
         <div className="innerCard">
           <div className="card">
-          <div className="card-header bg-primary text-white py-2">
-            <strong>Ward / Bed Transfer Request</strong>
-            <span className="ms-2 opacity-75" style={{fontSize:"11px"}}>[{generateTRFNo()}] | {formatDateTimeForDisplay(new Date().toISOString())}</span>
-          </div>
-          <div className="card-body">
-            {selectedPatient && (
-              <>
-                <div class="patient-header">
-                  <h4>{selectedPatient.patientName} ({selectedPatient.ageGender})</h4>
-                  <p>UHID: <strong> {selectedPatient.uhidNo || ""}</strong> | Current Location: <strong> {selectedPatient.ward} / {selectedPatient.bedNo}</strong></p>
-                </div>
-              </>
-              
-            )}
+            <div className="subTitle mb-0">
+              <h4>Ward / Bed Transfer Request</h4>
+              <span className="ms-2 opacity-75-" style={{ fontSize: "11px" }}>[{generateTRFNo()}] | {formatDateTimeForDisplay(new Date().toISOString())}</span>
+            </div>
+            <div className="card-body">
+              {selectedPatient && (
+                <>
+                  <div class="patient-header mb-3">
+                    <h4>{selectedPatient.patientName} ({selectedPatient.ageGender})</h4>
+                    <p>UHID: <strong> {selectedPatient.uhidNo || ""}</strong> | Current Location: <strong> {selectedPatient.ward} / {selectedPatient.bedNo}</strong></p>
+                  </div>
+                </>
 
-            <div className="row g-3">
-              <div className="col-md-4">
-                <label className="form-label small fw-bold">Target Ward</label>
-                <select className="form-select form-select-sm" name="targetWardId" value={requestForm.targetWardId} onChange={handleRequestFormChange}>
-                  <option value="">Select Ward </option>
-                  {wardsList.map(w => (
-                    <option key={w.wardId || w.id} value={w.wardId || w.id}>
-                      {(w.wardName || w.name)?.trim()}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              )}
 
-              <div className="col-md-4">
-                <label className="form-label small fw-bold">Preferred Bed</label>
-                <select
-                  className="form-select form-select-sm"
-                  name="targetBed"
-                  value={requestForm.targetBed}
-                  onChange={handleRequestFormChange}
-                  disabled={!requestForm.targetWardId || loadingBeds}
-                >
-                  <option value="">
-                    {loadingBeds ? "Loading beds..." : "Any Available"}
-                  </option>
-                  {targetWardBeds.map(b => (
-                    <option key={b.bedId || b.bedNo} value={b.bedId}>
-                      {b.bedNo || `Bed-${b.bedId}`}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-md-4">
-                <label className="form-label small fw-bold">Target Department <span className="text-danger">*</span></label>
-                <select className="form-select form-select-sm" name="departmentId" value={requestForm.departmentId} onChange={handleRequestFormChange}>
-                  <option value="">Select Department</option>
-                  {departments.map(d => (
-                    <option key={d.id || d.departmentId} value={d.id || d.departmentId}>
-                      {d.departmentName || d.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-md-4">
-                <label className="form-label small fw-bold">Doctor In Charge <span className="text-danger">*</span></label>
-                <select className="form-select form-select-sm" name="doctorInCharge" value={requestForm.doctorInCharge} onChange={handleRequestFormChange}>
-                  <option value=""> Select Doctor </option>
-                  {doctors.map(d => {
-                    const docName = d.firstName ? [d.firstName, d.middleName, d.lastName].filter(Boolean).join(" ") : (d.name || d.userName || "");
-                    return (
-                      <option key={d.userId || d.id} value={docName}>
-                        {docName}
+              <div className="row g-3">
+                <div className="col-md-3">
+                  <label className="form-label">Target Ward</label>
+                  <select className="form-select form-select-sm" name="targetWardId" value={requestForm.targetWardId} onChange={handleRequestFormChange}>
+                    <option value="">Select Ward </option>
+                    {wardsList.map(w => (
+                      <option key={w.wardId || w.id} value={w.wardId || w.id}>
+                        {(w.wardName || w.name)?.trim()}
                       </option>
-                    );
-                  })}
-                </select>
-              </div>
-
-              <div className="col-md-4">
-                <label className="form-label small fw-bold">Priority</label>
-                <div className="d-flex gap-3">
-                  {["Normal", "Emergency"].map(p => (
-                    <div className="form-check" key={p}>
-                      <input
-                        className="form-check-input"
-                        type="radio"
-                        name="priority"
-                        value={p}
-                        checked={requestForm.priority === p}
-                        onChange={handleRequestFormChange}
-                      />
-                      <label className="form-check-label small">{p}</label>
-                    </div>
-                  ))}
+                    ))}
+                  </select>
                 </div>
-              </div>
 
-              <div className="col-md-12">
-                <label className="form-label small fw-bold">Reason for Transfer</label>
-                <div className="d-flex gap-3 flex-wrap mb-2">
-                  {transferReasonsList.map(r => (
-                    <div className="form-check" key={r.id}>
-                      <input
-                        className="form-check-input"
-                        type="radio"
-                        name="reason"
-                        value={r.reason}
-                        checked={requestForm.reason === r.reason}
-                        onChange={handleRequestFormChange}
-                      />
-                      <label className="form-check-label small">{r.reason}</label>
-                    </div>
-                  ))}
+                <div className="col-md-3">
+                  <label className="form-label">Preferred Bed</label>
+                  <select
+                    className="form-select form-select-sm"
+                    name="targetBed"
+                    value={requestForm.targetBed}
+                    onChange={handleRequestFormChange}
+                    disabled={!requestForm.targetWardId || loadingBeds}
+                  >
+                    <option value="">
+                      {loadingBeds ? "Loading beds..." : "Any Available"}
+                    </option>
+                    {targetWardBeds.map(b => (
+                      <option key={b.bedId || b.bedNo} value={b.bedId}>
+                        {b.bedNo || `Bed-${b.bedId}`}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                {requestForm.reason === "Other" && (
-                  <input
-                    type="text"
+
+                <div className="col-md-3">
+                  <label className="form-label">Target Department <span className="text-danger">*</span></label>
+                  <select className="form-select form-select-sm" name="departmentId" value={requestForm.departmentId} onChange={handleRequestFormChange}>
+                    <option value="">Select Department</option>
+                    {departments.map(d => (
+                      <option key={d.id || d.departmentId} value={d.id || d.departmentId}>
+                        {d.departmentName || d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-md-3">
+                  <label className="form-label">Doctor In Charge <span className="text-danger">*</span></label>
+                  <select className="form-select form-select-sm" name="doctorInCharge" value={requestForm.doctorInCharge} onChange={handleRequestFormChange}>
+                    <option value=""> Select Doctor </option>
+                    {doctors.map(d => {
+                      const docName = d.firstName ? [d.firstName, d.middleName, d.lastName].filter(Boolean).join(" ") : (d.name || d.userName || "");
+                      return (
+                        <option key={d.userId || d.id} value={docName}>
+                          {docName}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+
+                <div className="col-md-3">
+                  <label className="form-label">Priority</label>
+                  <div className="d-flex gap-4">
+                    {["Normal", "Emergency"].map(p => (
+                      <div className="form-check" key={p}>
+                        <label className="form-check-label">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="priority"
+                            value={p}
+                            checked={requestForm.priority === p}
+                            onChange={handleRequestFormChange}
+                          />
+                          <span>{p}</span>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="col-md-9">
+                  <label className="form-label">Reason for Transfer</label>
+                  <div className="d-flex gap-4 flex-wrap mb-2">
+                    {transferReasonsList.map(r => (
+                      <div className="form-check" key={r.id}>
+                        <label className="form-check-label">
+                          <input
+                            className="form-check-input"
+                            type="radio"
+                            name="reason"
+                            value={r.reason}
+                            checked={requestForm.reason === r.reason}
+                            onChange={handleRequestFormChange}
+                          />
+                          <span>{r.reason}</span>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                  {requestForm.reason === "Other" && (
+                    <input
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="Please specify..."
+                      name="otherReason"
+                      value={requestForm.otherReason}
+                      onChange={handleRequestFormChange}
+                    />
+                  )}
+                </div>
+
+                <div className="col-md-6">
+                  <label className="form-label">Clinical Notes</label>
+                  <textarea
                     className="form-control form-control-sm"
-                    placeholder="Please specify..."
-                    name="otherReason"
-                    value={requestForm.otherReason}
+                    rows={2}
+                    placeholder="Add any clinical notes or remarks..."
+                    name="clinicalNotes"
+                    value={requestForm.clinicalNotes}
                     onChange={handleRequestFormChange}
                   />
-                )}
-              </div>
+                </div>
 
-              <div className="col-12">
-                <label className="form-label small fw-bold">Clinical Notes</label>
-                <textarea
-                  className="form-control form-control-sm"
-                  rows={2}
-                  placeholder="Add any clinical notes or remarks..."
-                  name="clinicalNotes"
-                  value={requestForm.clinicalNotes}
-                  onChange={handleRequestFormChange}
-                />
-              </div>
+                <div className="d-flex justify-content-end">
+                  <button className="btn btn-secondary btn-sm me-2" onClick={() => setRequestForm({ targetWardId: "", targetBed: "", departmentId: "", doctorInCharge: "", reason: "", otherReason: "", priority: "Normal", clinicalNotes: "" })}>
+                    Clear
+                  </button>
+                  <button className="btn btn-primary btn-sm " onClick={handleSubmitRequest}>Submit Request</button>
 
-              <div className="col-12">
-                <button className="btn btn-primary btn-sm me-2" onClick={handleSubmitRequest}>
-                  Submit Request
-                </button>
-                <button className="btn btn-secondary btn-sm" onClick={() => setRequestForm({ targetWardId: "", targetBed: "", departmentId: "", doctorInCharge: "", reason: "", otherReason: "", priority: "Normal", clinicalNotes: "" })}>
-                  Clear
-                </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
         </div>
       )}
 

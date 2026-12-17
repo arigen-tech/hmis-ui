@@ -4,25 +4,25 @@ const SignOutViewTab = () => {
             <div className='subTitle'>
                 <h4>Surgery Finalization & Sign Out</h4>
             </div>
-            <div class="checklist mb-4" style={{gridTemplateColumns:"1fr"}}>
-                <div class="checklistItem">
-                    <span class="checkIcon">✓</span>
+            <div className="checklist mb-4" style={{gridTemplateColumns:"1fr"}}>
+                <div className="checklistItem">
+                    <span className="checkIcon">✓</span>
                     <span>Procedure performed confirmed</span>
                 </div>
-                <div class="checklistItem">
-                    <span class="checkIcon">✓</span>
+                <div className="checklistItem">
+                    <span className="checkIcon">✓</span>
                     <span>Instrument, sponge and needle counts verified</span>
                 </div>
-                <div class="checklistItem">
-                    <span class="checkIcon">✓</span>
+                <div className="checklistItem">
+                    <span className="checkIcon">✓</span>
                     <span>Specimen labelling verified - Not Applicable</span>
                 </div>
-                <div class="checklistItem">
-                    <span class="checkIcon">✓</span>
+                <div className="checklistItem">
+                    <span className="checkIcon">✓</span>
                     <span>Equipment issues reviewed</span>
                 </div>
-                <div class="checklistItem">
-                    <span class="checkIcon">✓</span>
+                <div className="checklistItem">
+                    <span className="checkIcon">✓</span>
                     <span>Post-operative concerns discussed</span>
                 </div>
             </div>

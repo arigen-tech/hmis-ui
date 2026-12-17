@@ -66,21 +66,21 @@ const SummaryViewTab = () => {
       <div className="subTitle">
         <h4>Pre-Operative Details</h4>
       </div>
-      <div class="checklist mb-4">
-        <div class="checklistItem">
-          <span class="checkIcon">✓</span>
+      <div className="checklist mb-4">
+        <div className="checklistItem">
+          <span className="checkIcon">✓</span>
           <span>PAC Assessment</span>
         </div>
-        <div class="checklistItem">
-          <span class="checkIcon">✓</span>
+        <div className="checklistItem">
+          <span className="checkIcon">✓</span>
           <span>Patient Consent</span>
         </div>
-        <div class="checklistItem">
-          <span class="checkIcon">✓</span>
+        <div className="checklistItem">
+          <span className="checkIcon">✓</span>
           <span>Ward Preparation</span>
         </div>
-        <div class="checklistItem">
-          <span class="checkIcon">✓</span>
+        <div className="checklistItem">
+          <span className="checkIcon">✓</span>
           <span>Pre-Operative Checklist</span>
         </div>
       </div>
@@ -90,7 +90,7 @@ const SummaryViewTab = () => {
       </div>
       <div className='row'>
         <div className="col-md-6">
-          <textarea className="form-control" readOnly>Continue monitoring as per the treating surgeon's documented instructions.</textarea>
+          <textarea className="form-control" readOnly placeholder="Continue monitoring as per the treating surgeon's documented instructions."></textarea>
         </div>
       </div>
 
