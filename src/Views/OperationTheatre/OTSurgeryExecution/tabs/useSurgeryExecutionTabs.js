@@ -8,6 +8,8 @@ import {
   MAS_ANAESTHESIA_TYPE,
   MAS_ASA_GRADE,
   MAS_OT_CHECKLIST,
+  MAS_SURGERY_BY_SURGERY_TYPE,
+  MAS_SURGERY_TYPE_GET_ALL,
   OT_TEAM_MEMBER,
   PAC_ASSESSMENT_BY_BOOKING,
   SURGERY_ANAESTHESIA,
@@ -174,8 +176,186 @@ const useSurgeryExecutionTabs = ({
     fetchAnaesthesiaTypes();
     fetchAsaGrades();
     fetchSignOutChecklistItems();
+    fetchAdditionalSurgeryTypes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Post-Op Sign-Out: Additional Surgery master states
+  const [additionalSurgeryTypes, setAdditionalSurgeryTypes] = useState([]);
+  const [loadingAdditionalSurgeryTypes, setLoadingAdditionalSurgeryTypes] = useState(false);
+  const [additionalSurgeryOptions, setAdditionalSurgeryOptions] = useState([]);
+  const [loadingAdditionalSurgeries, setLoadingAdditionalSurgeries] = useState(false);
+  const [selectedAdditionalSurgeryTypeId, setSelectedAdditionalSurgeryTypeId] = useState("");
+  const [selectedAdditionalSurgeryId, setSelectedAdditionalSurgeryId] = useState("");
+  const [additionalSurgeries, setAdditionalSurgeries] = useState([]);
+
+  const fetchAdditionalSurgeryTypes = async () => {
+    setLoadingAdditionalSurgeryTypes(true);
+    try {
+      const res = await getRequest(MAS_SURGERY_TYPE_GET_ALL);
+      const rawList = Array.isArray(res?.response)
+        ? res.response
+        : Array.isArray(res?.response?.content)
+          ? res.response.content
+          : [];
+      const activeTypes = rawList.filter(
+        (item) => String(item.status || "Y").toUpperCase() === "Y"
+      );
+      setAdditionalSurgeryTypes(activeTypes);
+    } catch (error) {
+      console.error("Error fetching surgery types:", error);
+      setAdditionalSurgeryTypes([]);
+    } finally {
+      setLoadingAdditionalSurgeryTypes(false);
+    }
+  };
+
+  const handleAdditionalSurgeryTypeChange = async (surgeryTypeId) => {
+    setSelectedAdditionalSurgeryTypeId(surgeryTypeId);
+    setSelectedAdditionalSurgeryId("");
+    if (!surgeryTypeId) {
+      setAdditionalSurgeryOptions([]);
+      return;
+    }
+
+    setLoadingAdditionalSurgeries(true);
+    try {
+      const res = await getRequest(`${MAS_SURGERY_BY_SURGERY_TYPE}/${surgeryTypeId}`);
+      const rawList = Array.isArray(res?.response)
+        ? res.response
+        : Array.isArray(res?.response?.content)
+          ? res.response.content
+          : [];
+      const activeSurgeries = rawList.filter(
+        (item) => String(item.status || "Y").toUpperCase() === "Y"
+      );
+      setAdditionalSurgeryOptions(activeSurgeries);
+    } catch (error) {
+      console.error("Error fetching surgeries by surgery type:", error);
+      setAdditionalSurgeryOptions([]);
+    } finally {
+      setLoadingAdditionalSurgeries(false);
+    }
+  };
+
+  const handleAdditionalSurgeryChange = (surgeryId) => {
+    setSelectedAdditionalSurgeryId(surgeryId);
+  };
+
+  const handleAddAdditionalSurgery = () => {
+    if (isSelectedPatientPacPending) {
+      showPopup("PAC Clearance is pending for this patient. Cannot add surgery.", "warning");
+      return;
+    }
+    if (String(signOutMeta?.checklistStatus || "").toUpperCase() === "S") {
+      showPopup("Surgical Sign-Out is already finalized and cannot be modified.", "warning");
+      return;
+    }
+    if (!selectedAdditionalSurgeryTypeId || !selectedAdditionalSurgeryId) {
+      showPopup("Please select both Surgery Type and Surgery.", "warning");
+      return;
+    }
+
+    const selectedSurgery = additionalSurgeryOptions.find(
+      (item) => String(item.surgeryId) === String(selectedAdditionalSurgeryId)
+    );
+    if (!selectedSurgery) {
+      showPopup("Selected surgery not found.", "error");
+      return;
+    }
+
+    if (
+      selectedSurgery.amount === null ||
+      selectedSurgery.amount === undefined ||
+      selectedSurgery.amount === "" ||
+      Number.isNaN(Number(selectedSurgery.amount))
+    ) {
+      showPopup(
+        `Please add billing for "${selectedSurgery.surgeryName}" first before adding it.`,
+        "warning"
+      );
+      return;
+    }
+
+    const alreadyInAdditional = additionalSurgeries.some(
+      (item) => String(item.surgeryId) === String(selectedSurgery.surgeryId)
+    );
+    if (alreadyInAdditional) {
+      showPopup(`"${selectedSurgery.surgeryName}" is already added.`, "warning");
+      return;
+    }
+
+    const alreadyInPlanned =
+      Array.isArray(selectedPatient?.surgeries) &&
+      selectedPatient.surgeries.some(
+        (item) => String(item.surgeryId) === String(selectedSurgery.surgeryId)
+      );
+    if (alreadyInPlanned) {
+      showPopup(
+        `"${selectedSurgery.surgeryName}" is already included in the planned surgeries.`,
+        "warning"
+      );
+      return;
+    }
+
+    const addedBy =
+      (getLoggedInUserName && getLoggedInUserName()) ||
+      sessionStorage.getItem("loggedInUserName") ||
+      localStorage.getItem("loggedInUserName") ||
+      sessionStorage.getItem("userName") ||
+      localStorage.getItem("userName") ||
+      sessionStorage.getItem("username") ||
+      localStorage.getItem("username") ||
+      "User";
+    const remarkLine = `Additional surgery - ${selectedSurgery.surgeryName || "-"} (${selectedSurgery.surgeryId}) added by ${addedBy}`;
+
+    setAdditionalSurgeries((prev) => [
+      ...prev,
+      {
+        surgeryId: selectedSurgery.surgeryId,
+        surgeryCode: selectedSurgery.surgeryCode || "",
+        surgeryName: selectedSurgery.surgeryName || "-",
+        surgeryTypeId: selectedSurgery.surgeryTypeId || Number(selectedAdditionalSurgeryTypeId),
+        surgeryTypeName:
+          selectedSurgery.surgeryTypeName ||
+          additionalSurgeryTypes.find(
+            (st) => String(st.surgeryTypeId) === String(selectedAdditionalSurgeryTypeId)
+          )?.surgeryTypeName ||
+          "-",
+        surgeryLevel: selectedSurgery.surgeryLevel || "-",
+        amount: Number(selectedSurgery.amount),
+      },
+    ]);
+    setSignOut((prev) => {
+      const existing = (prev.additionalSurgeryRemark || "").trim();
+      return {
+        ...prev,
+        additionalSurgeryRemark: existing ? `${existing}\n${remarkLine}` : remarkLine,
+      };
+    });
+    setSelectedAdditionalSurgeryId("");
+  };
+
+  const handleRemoveAdditionalSurgery = (surgeryId) => {
+    const removedItem = additionalSurgeries.find(
+      (item) => String(item.surgeryId) === String(surgeryId)
+    );
+    setAdditionalSurgeries((prev) =>
+      prev.filter((item) => String(item.surgeryId) !== String(surgeryId))
+    );
+    if (removedItem) {
+      const targetToken = `(${removedItem.surgeryId}) added by `;
+      setSignOut((prev) => {
+        const remainingLines = String(prev.additionalSurgeryRemark || "")
+          .split("\n")
+          .filter((line) => !line.includes(targetToken));
+        return {
+          ...prev,
+          additionalSurgeryRemark: remainingLines.join("\n").trim(),
+        };
+      });
+    }
+  };
 
   // ==================== EXECUTION VIEW: TAB STATE ====================
 
@@ -1642,6 +1822,7 @@ const useSurgeryExecutionTabs = ({
     recoveryConcernsReviewed: "No",
     keyConcernsForRecovery: "",
     signoutRemarks: "",
+    additionalSurgeryRemark: "",
   });
   const [signOutMeta, setSignOutMeta] = useState({
     checklistStatus: "",
@@ -1677,7 +1858,27 @@ const useSurgeryExecutionTabs = ({
     setSignOut((prev) => ({
       ...prev,
       signoutRemarks: signoutData.signoutRemarks ?? prev.signoutRemarks ?? "",
+      additionalSurgeryRemark:
+        signoutData.additionalSurgeryRemark ?? prev.additionalSurgeryRemark ?? "",
     }));
+    const savedAdditionalList = Array.isArray(signoutData.additionalSurgeries)
+      ? signoutData.additionalSurgeries
+      : Array.isArray(signoutData.additionalSurgeryDetails)
+        ? signoutData.additionalSurgeryDetails
+        : null;
+    if (savedAdditionalList && replaceAll) {
+      setAdditionalSurgeries(
+        savedAdditionalList.map((item) => ({
+          surgeryId: item.surgeryId,
+          surgeryCode: item.surgeryCode || "",
+          surgeryName: item.surgeryName || "-",
+          surgeryTypeId: item.surgeryTypeId ?? null,
+          surgeryTypeName: item.surgeryTypeName || "-",
+          surgeryLevel: item.surgeryLevel || "-",
+          amount: Number(item.amount ?? item.surgeryPrice ?? 0) || 0,
+        }))
+      );
+    }
     setSignOutMeta({
       checklistStatus: signoutData.checklistStatus || "",
       signoutVerifiedBy: signoutData.signoutVerifiedBy || null,
@@ -2348,6 +2549,7 @@ const useSurgeryExecutionTabs = ({
         recoveryConcernsReviewed: "No",
         keyConcernsForRecovery: "",
         signoutRemarks: "",
+        additionalSurgeryRemark: "",
       });
       setSignOutMeta({
         checklistStatus: "",
@@ -2359,6 +2561,10 @@ const useSurgeryExecutionTabs = ({
       });
       setSignOutChecklistAnswers({});
       setInitialSignOutChecklistAnswers({});
+      setSelectedAdditionalSurgeryTypeId("");
+      setSelectedAdditionalSurgeryId("");
+      setAdditionalSurgeryOptions([]);
+      setAdditionalSurgeries([]);
       setDrugRows([createEmptyDrugRow(1)]);
       setSavedDrugsList([]);
       setSavedDrugsPage(1);
@@ -2833,6 +3039,10 @@ const useSurgeryExecutionTabs = ({
         verificationStatus: signOutChecklistAnswers[item.checklistId],
       }));
 
+    const additionalSurgeryIds = additionalSurgeries
+      .map((item) => Number(item.surgeryId))
+      .filter((id) => id > 0);
+
     const hasAnyAnswer = signOutChecklistItems.some((item) =>
       Boolean(signOutChecklistAnswers[item.checklistId])
     );
@@ -2850,10 +3060,12 @@ const useSurgeryExecutionTabs = ({
       }
     } else if (
       !hasAnyAnswer &&
-      !(signOut?.signoutRemarks && signOut.signoutRemarks.trim())
+      additionalSurgeryIds.length === 0 &&
+      !(signOut?.signoutRemarks && signOut.signoutRemarks.trim()) &&
+      !(signOut?.additionalSurgeryRemark && signOut.additionalSurgeryRemark.trim())
     ) {
       showPopup(
-        "Please select at least one checklist item or enter Sign Out Remarks before saving draft.",
+        "Please select at least one checklist item, add an additional surgery, or enter remarks before saving draft.",
         "warning"
       );
       return;
@@ -2865,6 +3077,10 @@ const useSurgeryExecutionTabs = ({
         otBookingId: bookingId,
         checklistStatus: isDraft ? "D" : "S",
         signoutRemarks: signOut?.signoutRemarks ? signOut.signoutRemarks.trim() : "",
+        additionalSurgeryRemark: signOut?.additionalSurgeryRemark
+          ? signOut.additionalSurgeryRemark.trim()
+          : "",
+        additionalSurgeryId: additionalSurgeryIds,
         items: itemsToSubmit,
       };
 
@@ -2972,6 +3188,9 @@ const useSurgeryExecutionTabs = ({
     return {
       activeConsumableDropdownRowId,
       activeDrugDropdownRowId,
+      additionalSurgeries,
+      additionalSurgeryOptions,
+      additionalSurgeryTypes,
       anaesthesia,
       anaesthesiaErrors,
       anaesthesiaTypes,
@@ -3009,6 +3228,9 @@ const useSurgeryExecutionTabs = ({
       handleAddSpecimenRow,
       handleAddTemplateConsumableRow,
       handleAddTemplateDrugRow,
+      handleAddAdditionalSurgery,
+      handleAdditionalSurgeryChange,
+      handleAdditionalSurgeryTypeChange,
       handleAnaesthesiaBlur,
       handleAnaesthesiaChange,
       handleApplyConsumableTemplate,
@@ -3037,6 +3259,7 @@ const useSurgeryExecutionTabs = ({
       handleRemoveSpecimenRow,
       handleRemoveTemplateConsumableRow,
       handleRemoveTemplateDrugRow,
+      handleRemoveAdditionalSurgery,
       handleSaveAnaesthesia,
       handleSaveConsumableTemplate,
       handleSaveConsumables,
@@ -3064,6 +3287,8 @@ const useSurgeryExecutionTabs = ({
       isSelectedPatientAnesthesiaRequired,
       isSelectedPatientExecutionCompleted,
       isSelectedPatientPacPending,
+      loadingAdditionalSurgeries,
+      loadingAdditionalSurgeryTypes,
       loadingAnaesthesiaTypes,
       loadingAsaGrades,
       loadingConsumableDropdown,
@@ -3088,6 +3313,8 @@ const useSurgeryExecutionTabs = ({
       savingConsumableTemplate,
       savingDrugTemplate,
       savingTab,
+      selectedAdditionalSurgeryId,
+      selectedAdditionalSurgeryTypeId,
       setAnaesthesia,
       setAnaesthesiaErrors,
       setConsumableErrors,

@@ -8,15 +8,26 @@ const formatCurrency = (amount, minFractionDigits = 0) =>
     });
 
 const SignOutTab = ({
+    additionalSurgeries = [],
+    additionalSurgeryOptions = [],
+    additionalSurgeryTypes = [],
     anaesthesia = {},
     getLoggedInUserName,
+    handleAddAdditionalSurgery,
+    handleAdditionalSurgeryChange,
+    handleAdditionalSurgeryTypeChange,
+    handleRemoveAdditionalSurgery,
     handleSaveSignOut,
     handleSignOutChange,
     handleSignOutChecklistAnswerChange,
     isSelectedPatientAnesthesiaRequired = true,
     isSelectedPatientPacPending = false,
+    loadingAdditionalSurgeries = false,
+    loadingAdditionalSurgeryTypes = false,
     loadingSignOutChecklist = false,
     savingTab = null,
+    selectedAdditionalSurgeryId = "",
+    selectedAdditionalSurgeryTypeId = "",
     selectedPatient = null,
     signOut = {},
     signOutChecklistAnswers = {},
@@ -63,12 +74,22 @@ const SignOutTab = ({
     const otCharges = Number(selectedPatient?.otTypePrice) || 0;
     const assistantSurgeonCharges = 0;
 
-    const chargeRows = [
+    const baseChargeRows = [
         { sNo: 1, serviceName: "Surgery Charges", qty: 1, rate: surgeryCharges },
         { sNo: 2, serviceName: "Anaesthesia Charges", qty: 1, rate: anaesthesiaCharges },
         { sNo: 3, serviceName: "OT Charges", qty: 1, rate: otCharges },
         { sNo: 4, serviceName: "Assistant Surgeon Charges", qty: 1, rate: assistantSurgeonCharges },
-    ].map((row) => ({ ...row, amount: row.qty * row.rate }));
+    ];
+    const additionalChargeRows = additionalSurgeries.map((item, idx) => ({
+        sNo: baseChargeRows.length + idx + 1,
+        serviceName: `Additional Surgery - ${item.surgeryName}`,
+        qty: 1,
+        rate: Number(item.amount) || 0,
+    }));
+    const chargeRows = [...baseChargeRows, ...additionalChargeRows].map((row) => ({
+        ...row,
+        amount: row.qty * row.rate,
+    }));
 
     const totalSurgeryCharges = chargeRows.reduce((sum, row) => sum + row.amount, 0);
 
@@ -171,6 +192,127 @@ const SignOutTab = ({
                     </div>
                 </div>
 
+            </div>
+
+            <div className="card mb-4">
+                <div className="subTitle mb-0">
+                    <h4>Additional Surgery</h4>
+                </div>
+                <div className="card-body">
+                    <div className="row align-items-end g-3">
+                        <div className="col-md-4">
+                            <label className="form-label fw-bold">Surgery Type</label>
+                            <select
+                                className="form-select"
+                                value={selectedAdditionalSurgeryTypeId}
+                                onChange={(e) => handleAdditionalSurgeryTypeChange?.(e.target.value)}
+                                disabled={isChecklistDisabled || Boolean(savingTab) || loadingAdditionalSurgeryTypes}
+                            >
+                                <option value="">
+                                    {loadingAdditionalSurgeryTypes ? "Loading surgery types..." : "Select Surgery Type"}
+                                </option>
+                                {additionalSurgeryTypes.map((st) => (
+                                    <option key={st.surgeryTypeId} value={st.surgeryTypeId}>
+                                        {st.surgeryTypeName}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="col-md-4">
+                            <label className="form-label fw-bold">Surgery</label>
+                            <select
+                                className="form-select"
+                                value={selectedAdditionalSurgeryId}
+                                onChange={(e) => handleAdditionalSurgeryChange?.(e.target.value)}
+                                disabled={
+                                    isChecklistDisabled ||
+                                    Boolean(savingTab) ||
+                                    !selectedAdditionalSurgeryTypeId ||
+                                    loadingAdditionalSurgeries
+                                }
+                            >
+                                <option value="">
+                                    {loadingAdditionalSurgeries ? "Loading surgeries..." : "Select Surgery"}
+                                </option>
+                                {additionalSurgeryOptions.map((s) => (
+                                    <option key={s.surgeryId} value={s.surgeryId}>
+                                        {s.surgeryName}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="col-md-auto">
+                            <button
+                                type="button"
+                                className="btn btn-success"
+                                onClick={handleAddAdditionalSurgery}
+                                disabled={
+                                    isChecklistDisabled ||
+                                    Boolean(savingTab) ||
+                                    !selectedAdditionalSurgeryTypeId ||
+                                    !selectedAdditionalSurgeryId
+                                }
+                            >
+                                <i className="fa fa-plus me-1"></i> Add
+                            </button>
+                        </div>
+                    </div>
+
+                    {additionalSurgeries.length > 0 && (
+                        <div className="table-responsive mt-3">
+                            <table className="table table-bordered table-sm align-middle mb-0">
+                                <thead className="table-light">
+                                    <tr>
+                                        <th className="text-center" style={{ width: "60px" }}>S.No.</th>
+                                        <th>Surgery Type</th>
+                                        <th>Surgery Name</th>
+                                        <th className="text-center">Level</th>
+                                        <th className="text-end">Amount (₹)</th>
+                                        <th className="text-center" style={{ width: "70px" }}>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {additionalSurgeries.map((item, idx) => (
+                                        <tr key={item.surgeryId}>
+                                            <td className="text-center">{idx + 1}</td>
+                                            <td>{item.surgeryTypeName}</td>
+                                            <td>{item.surgeryName}</td>
+                                            <td className="text-center">{item.surgeryLevel}</td>
+                                            <td className="text-end">{formatCurrency(item.amount, 2)}</td>
+                                            <td className="text-center">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-danger btnDel"
+                                                    title="Remove"
+                                                    onClick={() => handleRemoveAdditionalSurgery?.(item.surgeryId)}
+                                                    disabled={isChecklistDisabled || Boolean(savingTab)}
+                                                >
+                                                    <i className="icofont-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    <div className="row mt-3">
+                        <div className="col-md-6">
+                            <label className="form-label fw-bold">Additional Surgery Remark</label>
+                            <textarea
+                                className="form-control"
+                                rows="3"
+                                placeholder="Enter additional surgery remark"
+                                value={signOut?.additionalSurgeryRemark ?? ""}
+                                onChange={(e) =>
+                                    handleSignOutChange?.("additionalSurgeryRemark", e.target.value)
+                                }
+                                disabled={isChecklistDisabled || Boolean(savingTab)}
+                            />
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div className="card mb-4">
