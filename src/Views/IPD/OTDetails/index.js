@@ -13,7 +13,8 @@ import {
 } from "../../../config/apiConfig"
 import SurgeryRequestTrackingTab from "./tabs/SurgeryRequestTrackingTab"
 import PendingforReceivingTab from "./tabs/PendingforReceivingTab"
-import SurgeryHistoryTab from "./tabs/SurgeryHistoryTab"
+import SurgeryHistory from "../../OperationTheatre/SurgeryHistory"
+
 
 // ─── STATUS FLOW ─────────────────────────────────────────────
 // Scheduled → Sent to OT → Received in OT → In Recovery / PACU → Sent to Ward/ICU → Reported to Ward
@@ -1067,7 +1068,7 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
       case "currentOt": return renderOTDetailsTab();
       case "requestTracking": return <SurgeryRequestTrackingTab />;
       case "otPending": return <PendingforReceivingTab />;
-      case "otHistory": return <SurgeryHistoryTab />;
+      case "otHistory": return <SurgeryHistory />;
       default: return null;
     }
   };

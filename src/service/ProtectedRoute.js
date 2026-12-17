@@ -297,6 +297,7 @@ const validRoutes = [
   "/opd-patient-queue",
   "/patient-consent",
   "/post-operative-recovery",
+  "/surgery-history",
 ];
 
 // Routes that should bypass authorization
