@@ -555,7 +555,7 @@ const OTSurgeryExecution = () => {
                 </td>
                 <td className="text-center">
                   <button className="btn btn-outline-danger btnDel" title="Delete" onClick={() => handleRemoveSpecimenRow(row.id)}
-                    disabled={specimenRows.length === 1}><i class="icofont-trash"></i></button>
+                    disabled={specimenRows.length === 1}><i className="icofont-trash"></i></button>
                 </td>
               </tr>
             ))}

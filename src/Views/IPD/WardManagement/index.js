@@ -733,7 +733,7 @@ const WardManagement = () => {
                               <span style={{ fontSize: '0.8rem' }}>{formatDateForDisplay(selectedPatient.admissionDate)} {selectedPatient.admissionTime}</span>
                             </div>
                             <div>
-                              <i class="icofont-wall-clock"></i>
+                              <i className="icofont-wall-clock"></i>
                               <span style={{ fontSize: '0.8rem' }}>DAY {selectedPatient.currentDay}</span>
                             </div>
                             <div>

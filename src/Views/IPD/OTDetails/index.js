@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import Swal from "sweetalert2"
 import { formatDateForDisplay, formatDateTimeForDisplay } from "../../../utils/dateUtils"
 import { getRequest, putRequest } from "../../../service/apiService"
+
 import {
   MAS_ANAESTHESIA_TYPE,
   MAS_ASA_GRADE,
@@ -10,6 +11,9 @@ import {
   SENT_TO_OT,
   SURGERY_ANAESTHESIA,
 } from "../../../config/apiConfig"
+import SurgeryRequestTrackingTab from "./tabs/SurgeryRequestTrackingTab"
+import PendingforReceivingTab from "./tabs/PendingforReceivingTab"
+import SurgeryHistoryTab from "./tabs/SurgeryHistoryTab"
 
 // ─── STATUS FLOW ─────────────────────────────────────────────
 // Scheduled → Sent to OT → Received in OT → In Recovery / PACU → Sent to Ward/ICU → Reported to Ward
@@ -23,6 +27,13 @@ const OT_STATUS = {
   REPORTED_TO_WARD: "Reported to Ward"
 }
 
+const TABS = [
+  { key: "currentOt", label: "Current OT Request" },
+  { key: "requestTracking", label: "Surgery Request Tracking" },
+  { key: "otPending", label: "Pending for Receiving" },
+  { key: "otHistory", label: "Surgery History" },
+];
+
 const OTDetails = ({ selectedPatient, selectedWard }) => {
   // ─── OT BOOKING DATA (Dynamic API) ───────────────────────
   const [bookingData, setBookingData] = useState(null)
@@ -35,6 +46,8 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
   const [teamMembers, setTeamMembers] = useState([])
   const [anaesthesiaTypes, setAnaesthesiaTypes] = useState([])
   const [asaGrades, setAsaGrades] = useState([])
+  const [activeTab, setActiveTab] = useState("currentOt");
+  const [raiseOtRequest, setRaiseOtRequest] = useState(false);
 
   useEffect(() => {
     const fetchMasters = async () => {
@@ -213,10 +226,10 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
 
   const anaesthesiaTypeName = anaesthesiaInfo?.anaesthesiaTypeId
     ? anaesthesiaTypes.find(
-        (t) => Number(t.anaesthesiaTypeId) === Number(anaesthesiaInfo.anaesthesiaTypeId)
-      )?.anaesthesiaTypeName ||
-      anaesthesiaInfo.anaesthesiaTypeName ||
-      `Type #${anaesthesiaInfo.anaesthesiaTypeId}`
+      (t) => Number(t.anaesthesiaTypeId) === Number(anaesthesiaInfo.anaesthesiaTypeId)
+    )?.anaesthesiaTypeName ||
+    anaesthesiaInfo.anaesthesiaTypeName ||
+    `Type #${anaesthesiaInfo.anaesthesiaTypeId}`
     : "-"
 
   const matchedAsaGrade = anaesthesiaInfo?.asaGradeId
@@ -233,7 +246,7 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
     : "-"
   const assistantAnaesthetistName = anaesthesiaInfo?.assistantAnaesthetistId
     ? anaesthesiaInfo.assistantAnaesthetistName ||
-      resolveTeamMemberName(anaesthesiaInfo.assistantAnaesthetistId)
+    resolveTeamMemberName(anaesthesiaInfo.assistantAnaesthetistId)
     : "-"
 
   // Only enabled when OT Status is Scheduled
@@ -388,21 +401,22 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
       Rejected: "danger"
     }
     return map[status] || "secondary"
-  }
+  };
 
-  return (
+
+  const renderOTDetailsTab = () => (
     <>
       <div>
         {/* ─── SURGERY / BOOKING (read-only) ─── */}
         <div className="mb-4">
-
-          <div className="patient-header d-flex justify-content-between align-items-center">
+          <div className="patient-header mb-0 d-flex justify-content-between align-items-center" style={{ borderBottom: "0" }}>
             <div className="h4Title">
               <h4>Surgery / Booking</h4>
               {bookingData?.bookingNo && (
                 <p>Booking No: <strong> {bookingData.bookingNo}</strong></p>
               )}
             </div>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => setRaiseOtRequest(true)}>+ Raise OT Request</button>
           </div>
 
 
@@ -583,11 +597,10 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                   <span className="detail-value">
                     {executionInfo?.executionStatus ? (
                       <span
-                        className={`badgeCustom badge bg-${
-                          String(executionInfo.executionStatus).toUpperCase() === "COMPLETED"
-                            ? "success"
-                            : "primary"
-                        }`}
+                        className={`badgeCustom badge bg-${String(executionInfo.executionStatus).toUpperCase() === "COMPLETED"
+                          ? "success"
+                          : "primary"
+                          }`}
                       >
                         {executionInfo.executionStatus}
                       </span>
@@ -645,7 +658,7 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                   <span className="detail-label">Pre-Induction Pulse</span>
                   <span className="detail-value">
                     {anaesthesiaInfo.preInductionPulse !== null &&
-                    anaesthesiaInfo.preInductionPulse !== undefined
+                      anaesthesiaInfo.preInductionPulse !== undefined
                       ? `${anaesthesiaInfo.preInductionPulse} /min`
                       : "-"}
                   </span>
@@ -655,7 +668,7 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                   <span className="detail-label">Pre-Induction SpO2</span>
                   <span className="detail-value">
                     {anaesthesiaInfo.preInductionSpo2 !== null &&
-                    anaesthesiaInfo.preInductionSpo2 !== undefined
+                      anaesthesiaInfo.preInductionSpo2 !== undefined
                       ? `${anaesthesiaInfo.preInductionSpo2}%`
                       : "-"}
                   </span>
@@ -672,152 +685,144 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
         </div>
 
         {/* ─── OT PREPARATION (editable) ─── */}
-        <div className="mb-4">
-          <div className="mb-3 d-flex justify-content-start">
-            <button
-              type="button"
-              className="btn btn-warning btn-sm fw-semibold"
-              disabled={!isScheduled || isSendingToOT}
-              onClick={handleSendToOT}
-              title={
-                !isScheduled
-                  ? "Available only when OT Status is Scheduled"
-                  : "Send patient to OT"
-              }
-            >
-              {isSendingToOT ? (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm me-1"
-                    role="status"
-                  />
-                  Sending to OT...
-                </>
-              ) : (
-                <>
-                  <i className="fa fa-paper-plane me-1" />
-                  Send to OT
-                </>
-              )}
-            </button>
+        <div className="card">
+          <div className="subTitle mb-0">
+            <h4>OT Preparation</h4>
           </div>
-
-          <div className="patient-header mb-3">
-            <div className="h4Title">
-              <h4 className="mb-0">OT Preparation</h4>
-            </div>
-          </div>
-
-          <div className="row g-3">
-            <div className="col-md-3">
-              <label className="form-label small fw-bold">
-                NPO Since Date <span className="text-danger">*</span>
-              </label>
-              <input
-                type="date"
-                className="form-control form-control-sm"
-                value={preparation.npoSinceDate}
-                onChange={(e) =>
-                  handlePreparationChange("npoSinceDate", e.target.value)
-                }
-                disabled={preparationSaved}
-              />
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-bold">
-                NPO Since Time <span className="text-danger">*</span>
-              </label>
-              <input
-                type="time"
-                className="form-control form-control-sm"
-                value={preparation.npoSinceTime}
-                onChange={(e) =>
-                  handlePreparationChange("npoSinceTime", e.target.value)
-                }
-                disabled={preparationSaved}
-              />
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-bold">
-                Consent Available <span className="text-danger">*</span>
-              </label>
-              <select
-                className="form-select form-select-sm"
-                value={preparation.consentAvailable}
-                onChange={(e) =>
-                  handlePreparationChange("consentAvailable", e.target.value)
-                }
-                disabled={preparationSaved}
-              >
-                <option value="">Select</option>
-                <option value="Yes">Yes</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-bold">
-                Patient Prepared <span className="text-danger">*</span>
-              </label>
-              <select
-                className="form-select form-select-sm"
-                value={preparation.patientPrepared}
-                onChange={(e) =>
-                  handlePreparationChange("patientPrepared", e.target.value)
-                }
-                disabled={preparationSaved}
-              >
-                <option value="">Select</option>
-                <option value="Yes">Yes</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-            <div className="col-md-3">
-              <label className="form-label small fw-bold">
-                Pre-Op Medication <span className="text-danger">*</span>
-              </label>
-              <select
-                className="form-select form-select-sm"
-                value={preparation.preOpMedication}
-                onChange={(e) =>
-                  handlePreparationChange("preOpMedication", e.target.value)
-                }
-                disabled={preparationSaved}
-              >
-                <option value="">Select</option>
-                <option value="Given">Given</option>
-                <option value="Not Given">Not Given</option>
-                <option value="N/A">N/A</option>
-              </select>
-            </div>
-            <div className="col-md-9">
-              <label className="form-label small fw-bold">Remarks</label>
-              <input
-                type="text"
-                className="form-control form-control-sm"
-                placeholder="Optional remarks"
-                value={preparation.remarks}
-                onChange={(e) =>
-                  handlePreparationChange("remarks", e.target.value)
-                }
-                disabled={preparationSaved}
-              />
-            </div>
-            <div className="col-12">
-              <button
-                className="btn btn-primary btn-sm"
-                onClick={handleSavePreparation}
-                disabled={preparationSaved}
-              >
-                {preparationSaved ? "Preparation Saved" : "Save Preparation"}
-              </button>
+          <div className="card-body">
+            <div className="row g-3">
+              <div className="col-md-3">
+                <label className="form-label">
+                  NPO Since Date <span className="text-danger">*</span>
+                </label>
+                <input
+                  type="date"
+                  className="form-control form-control-sm"
+                  value={preparation.npoSinceDate}
+                  onChange={(e) =>
+                    handlePreparationChange("npoSinceDate", e.target.value)
+                  }
+                  disabled={preparationSaved}
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label">
+                  NPO Since Time <span className="text-danger">*</span>
+                </label>
+                <input
+                  type="time"
+                  className="form-control form-control-sm"
+                  value={preparation.npoSinceTime}
+                  onChange={(e) =>
+                    handlePreparationChange("npoSinceTime", e.target.value)
+                  }
+                  disabled={preparationSaved}
+                />
+              </div>
+              <div className="col-md-3">
+                <label className="form-label">
+                  Consent Available <span className="text-danger">*</span>
+                </label>
+                <select
+                  className="form-select form-select-sm"
+                  value={preparation.consentAvailable}
+                  onChange={(e) =>
+                    handlePreparationChange("consentAvailable", e.target.value)
+                  }
+                  disabled={preparationSaved}
+                >
+                  <option value="">Select</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+              <div className="col-md-3">
+                <label className="form-label">
+                  Patient Prepared <span className="text-danger">*</span>
+                </label>
+                <select
+                  className="form-select form-select-sm"
+                  value={preparation.patientPrepared}
+                  onChange={(e) =>
+                    handlePreparationChange("patientPrepared", e.target.value)
+                  }
+                  disabled={preparationSaved}
+                >
+                  <option value="">Select</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+              <div className="col-md-3">
+                <label className="form-label">
+                  Pre-Op Medication <span className="text-danger">*</span>
+                </label>
+                <select
+                  className="form-select form-select-sm"
+                  value={preparation.preOpMedication}
+                  onChange={(e) =>
+                    handlePreparationChange("preOpMedication", e.target.value)
+                  }
+                  disabled={preparationSaved}
+                >
+                  <option value="">Select</option>
+                  <option value="Given">Given</option>
+                  <option value="Not Given">Not Given</option>
+                  <option value="N/A">N/A</option>
+                </select>
+              </div>
+              <div className="col-md-9">
+                <label className="form-label">Remarks</label>
+                <input
+                  type="text"
+                  className="form-control form-control-sm"
+                  placeholder="Optional remarks"
+                  value={preparation.remarks}
+                  onChange={(e) =>
+                    handlePreparationChange("remarks", e.target.value)
+                  }
+                  disabled={preparationSaved}
+                />
+              </div>
+              <div className="d-flex justify-content-end align-items-center gap-2">
+                <button className="btn btn-success" onClick={handleSavePreparation} disabled={preparationSaved}>
+                  {preparationSaved ? "Preparation Saved" : "Save Preparation"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary fw-semibold"
+                  disabled={!isScheduled || isSendingToOT}
+                  onClick={handleSendToOT}
+                  title={
+                    !isScheduled
+                      ? "Available only when OT Status is Scheduled"
+                      : "Send patient to OT"
+                  }
+                >
+                  {isSendingToOT ? (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm me-1"
+                        role="status"
+                      />
+                      Sending to OT...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fa fa-paper-plane-o me-1"></i>
+                      Send to OT
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         {/* ─── EMERGENCY OVERRIDE ─── */}
-        <div className="mb-4">
-          {isEmergency && (
-            <div className="mt-2">
+        {isEmergency && (
+          <div className="row mb-4">
+            <div className="col-md-6">
               <label className="form-label small fw-bold">
                 Override Reason <span className="text-danger">*</span>
               </label>
@@ -829,8 +834,8 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                 onChange={(e) => setOverrideReason(e.target.value)}
               />
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* ─── MOVEMENT / AUDIT TRAIL ─── */}
         {movementHistory.length > 0 && (
@@ -867,6 +872,156 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
         )}
       </div>
 
+      {/* ============================= */}
+      {/* Raise OT Request Modal */}
+      {raiseOtRequest && (
+        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}>
+          <div className="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" style={{ maxWidth: "992px" }}>
+            <div className="modal-content">
+              <div className="modal-header">
+                <h4 className="modal-title">OT Request</h4>
+                <button type="button" className="btn-close" onClick={() => setRaiseOtRequest(false)}></button>
+              </div>
+              <div className="modal-body">
+
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Patient Details</h4>
+                  </div>
+                  <div className="card-body">
+                    <div className="row mb-2">
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">UHID</label>
+                        <input type="text" className="form-control" placeholder="8882839119T2" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Patient Name</label>
+                        <input type="text" className="form-control" placeholder="Ajit  Kumar Pandey" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Age / Gender</label>
+                        <input type="text" className="form-control" placeholder="30Y 7M 8D / Male" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Mobile No.</label>
+                        <input type="text" className="form-control" placeholder="8882839119" minLength={10} maxLength={10} />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Admission No.</label>
+                        <input type="text" className="form-control" placeholder="ADM/26-27/33" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Ward / Bed</label>
+                        <input type="text" className="form-control" placeholder="Gastroenterology / GT01-05" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Consultant</label>
+                        <input type="text" className="form-control" placeholder="Pratap Kumar Singh" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Surgery Details</h4>
+                  </div>
+                  <div className="card-body">
+                    <div className="row mb-2-">
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Surgery Type <span className="text-danger">*</span></label>
+                        <select className="form-select">
+                          <option value="0">Select Surgery Type</option>
+                          <option value="1"></option>
+                        </select>
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Surgery <span className="text-danger">*</span></label>
+                        <select className="form-select">
+                          <option value="0">Select Surgery</option>
+                          <option value="1"></option>
+                        </select>
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Major / Minor</label>
+                        <input type="text" className="form-control" placeholder="" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Diagnosis <span className="text-danger">*</span></label>
+                        <input type="text" className="form-control" placeholder="" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Department  <span className="text-danger">*</span></label>
+                        <select className="form-select">
+                          <option value="0">Select Department</option>
+                          <option value="1"></option>
+                        </select>
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Primary Surgeon <span className="text-danger">*</span></label>
+                        <select className="form-select">
+                          <option value="0">Select Surgeon</option>
+                          <option value="1"></option>
+                        </select>
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Priority <span className="text-danger">*</span></label>
+                        <select className="form-select">
+                          <option value="0">Select</option>
+                          <option value="1"></option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Preferred OT Schedule & Remarks</h4>
+                  </div>
+                  <div className="card-body">
+                    <div className="row mb-2-">
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Preferred Date <span className="text-danger">*</span></label>
+                        <input type="date" className="form-control" placeholder="" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Preferred OT <span className="text-danger">*</span></label>
+                        <select className="form-select">
+                          <option value="0">Select OP</option>
+                          <option value="1"></option>
+                        </select>
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Preferred Start <span className="text-danger">*</span></label>
+                        <input type="time" className="form-control" placeholder="" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Preferred End <span className="text-danger">*</span></label>
+                        <input type="date" className="form-control" placeholder="" />
+                      </div>
+                      <div className="col-md-3 mb-3">
+                        <label className="form-label">Duration (m) <span className="text-danger">*</span></label>
+                        <input type="text" className="form-control" placeholder="" />
+                      </div>
+                      <div className="col-md-9">
+                        <label className="form-label">Special Instructions / Remarks</label>
+                        <textarea className="form-control" placeholder="Any special instructions for the OT team..."></textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+              <div className="modal-footer justify-content-end gap-2">
+                <button type="button" className="btn btn-secondary" onClick={() => setRaiseOtRequest(false)}>Cancel</button>
+                <button type="button" className="btn btn-primary">Submit OT Request</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <style>
         {`
           .badgeCustom {
@@ -900,7 +1055,41 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
           }
         `}
       </style>
+    </>
+  );
 
+
+  // ============================================================
+  // RENDER: TAB CONTENT
+  // ============================================================
+  const renderTabOtSurgery = () => {
+    switch (activeTab) {
+      case "currentOt": return renderOTDetailsTab();
+      case "requestTracking": return <SurgeryRequestTrackingTab />;
+      case "otPending": return <PendingforReceivingTab />;
+      case "otHistory": return <SurgeryHistoryTab />;
+      default: return null;
+    }
+  };
+
+  return (
+    <>
+      <div className="tab-container">
+        {/* Tab Navigation */}
+        <ul className="nav nav-tabs">
+          {TABS.map((tab) => {
+            return (
+              <li className="nav-item" key={tab.key}>
+                <button type="button" className={`nav-link ${activeTab === tab.key ? "active" : ""}`} onClick={() => setActiveTab(tab.key)}>
+                  {tab.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {/* Tab Content */}
+        <div className="tab-content-panel" >{renderTabOtSurgery()}</div>
+      </div>
     </>
   )
 }

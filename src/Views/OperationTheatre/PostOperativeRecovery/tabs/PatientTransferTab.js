@@ -90,7 +90,7 @@ const PatientTransferTab = ({setOperativeRecovery}) => {
 
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transfer Mode</label>
-                            <select class="form-select">
+                            <select className="form-select">
                                 <option placeholder="">Stretcher</option>
                                 <option placeholder=""></option>
                             </select>
@@ -111,7 +111,7 @@ const PatientTransferTab = ({setOperativeRecovery}) => {
                 </div>
             </div>
             <div className="d-flex justify-content-between align-items-center">
-                <button class="btn btnOutline" onClick={() => setOperativeRecovery(false)}><i class="icofont-arrow-left"></i> <span>Back to List</span></button>
+                <button className="btn btnOutline" onClick={() => setOperativeRecovery(false)}><i className="icofont-arrow-left"></i> <span>Back to List</span></button>
                 <button type="button" className="btn btn-primary">Confirm Patient Transfer</button>
             </div>
         </>

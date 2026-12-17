@@ -26,9 +26,9 @@ const PostOperativeRecovery = () => {
                 <div className="content-wrapper">
                     <div className="card">
                         <div className="card-header">
-                            <div class="d-flex align-items-center gap-2">
-                                <button class="btn-back" title="Back" onClick={() => setOperativeRecovery(false)}><i class="icofont-arrow-left"></i></button>
-                                <h4 class="card-title p-2 mb-0 ps-0">Post-Operative Recovery & Patient Transfer</h4>
+                            <div className="d-flex align-items-center gap-2">
+                                <button className="btn-back" title="Back" onClick={() => setOperativeRecovery(false)}><i className="icofont-arrow-left"></i></button>
+                                <h4 className="card-title p-2 mb-0 ps-0">Post-Operative Recovery & Patient Transfer</h4>
                             </div>
                         </div>
                         <div className="card-body">
@@ -114,7 +114,7 @@ const PostOperativeRecovery = () => {
             <div className="content-wrapper">
                 <div className="card">
                     <div className="card-header">
-                        <h4 class="card-title p-1 mb-0 ps-0">Post-Operative Recovery & Patient Transfer</h4>
+                        <h4 className="card-title p-1 mb-0 ps-0">Post-Operative Recovery & Patient Transfer</h4>
                     </div>
                     <div className="card-body">
 
