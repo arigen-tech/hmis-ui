@@ -24,10 +24,13 @@ const getLoggedInUserName = () => {
   const storage = getActiveStorage ? getActiveStorage() : sessionStorage;
   return (
     (storage && storage.getItem("loggedInUserName")) ||
+    (storage && storage.getItem("userName")) ||
     (storage && storage.getItem("username")) ||
     localStorage.getItem("loggedInUserName") ||
+    localStorage.getItem("userName") ||
     localStorage.getItem("username") ||
     sessionStorage.getItem("loggedInUserName") ||
+    sessionStorage.getItem("userName") ||
     sessionStorage.getItem("username") ||
     ""
   );
@@ -96,14 +99,14 @@ const getChecklistBadge = (item) => {
   return <span className={`badge ${badgeClass}`}>{checklistText}</span>;
 };
 
-const getExecutionStatusBadge = (status) => {
+const getExecutionStatusBadge = (status, badgeStyle) => {
   const s = String(status || "").toLowerCase().replace(/_/g, " ");
   let badgeClass = "bg-secondary";
-  if (s === "completed" || s === "done" || s === "ready" || s.includes("completed")) badgeClass = "bg-success";
+  if (s === "completed" || s === "done" || s === "ready" || s.includes("completed") || s.includes("submitted")) badgeClass = "bg-success";
   else if (s === "in progress" || s.includes("progress")) badgeClass = "bg-primary";
   else if (s === "pending") badgeClass = "bg-warning text-dark";
   else if (s === "cancelled" || s === "rejected") badgeClass = "bg-danger";
-  return <span className={`badge ${badgeClass}`}>{status}</span>;
+  return <span className={`badge ${badgeClass}`} style={badgeStyle}>{status}</span>;
 };
 
 // Helper to determine if anesthesia is required for a patient / booking
@@ -667,9 +670,21 @@ const OTSurgeryExecution = () => {
       case "specimen": return renderSpecimenTab();
       case "complications": return renderComplicationsTab();
       case "finalization":
-        return <FinalizationTab {...executionTabs} />;
+        return (
+          <FinalizationTab
+            {...executionTabs}
+            selectedPatient={selectedPatient}
+            getExecutionStatusBadge={getExecutionStatusBadge}
+          />
+        );
       case "signout":
-        return <SignOutTab {...executionTabs} />;
+        return (
+          <SignOutTab
+            {...executionTabs}
+            selectedPatient={selectedPatient}
+            getLoggedInUserName={getLoggedInUserName}
+          />
+        );
       default: return null;
     }
   };

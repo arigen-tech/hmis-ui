@@ -7,6 +7,7 @@ import {
   GET_MEDICAL_CONSUMABLE_ITEMS,
   MAS_ANAESTHESIA_TYPE,
   MAS_ASA_GRADE,
+  MAS_OT_CHECKLIST,
   OT_TEAM_MEMBER,
   PAC_ASSESSMENT_BY_BOOKING,
   SURGERY_ANAESTHESIA,
@@ -14,6 +15,7 @@ import {
   SURGERY_DETAIL,
   SURGERY_DRUG,
   SURGERY_DRUG_CONSUMABLE_TEMPLATE,
+  SURGERY_SIGNOUT,
 } from "../../../../config/apiConfig";
 
 // Helper to safely convert datetime to ISO string or null
@@ -126,9 +128,52 @@ const useSurgeryExecutionTabs = ({
     }
   };
 
+  // Post-Op Sign-Out Checklist master states
+  const [signOutChecklistItems, setSignOutChecklistItems] = useState([]);
+  const [loadingSignOutChecklist, setLoadingSignOutChecklist] = useState(false);
+  const [signOutChecklistAnswers, setSignOutChecklistAnswers] = useState({});
+
+  const fetchSignOutChecklistItems = async () => {
+    setLoadingSignOutChecklist(true);
+    try {
+      const res = await getRequest(`${MAS_OT_CHECKLIST}/getAll/1?checklistStage=POST_OP`);
+      const rawList = Array.isArray(res?.response)
+        ? res.response
+        : Array.isArray(res?.response?.content)
+          ? res.response.content
+          : [];
+      const normalized = rawList
+        .filter((item) => String(item.status || "Y").toUpperCase() === "Y")
+        .map((item) => ({
+          checklistId: item.checklistId,
+          checklistCode: item.checklistCode || "",
+          checklistStage: item.checklistStage || "POST_OP",
+          checklistName: item.checklistName || "-",
+          isMandatory: String(item.isMandatory || "N").toUpperCase() === "Y",
+          allowNa: String(item.allowNa || "N").toUpperCase() === "Y",
+          displayOrder:
+            item.displayOrder !== null && item.displayOrder !== undefined
+              ? Number(item.displayOrder)
+              : Number.MAX_SAFE_INTEGER,
+        }))
+        .sort((a, b) =>
+          a.displayOrder !== b.displayOrder
+            ? a.displayOrder - b.displayOrder
+            : (a.checklistId ?? 0) - (b.checklistId ?? 0)
+        );
+      setSignOutChecklistItems(normalized);
+    } catch (error) {
+      console.error("Error fetching post-op sign-out checklist items:", error);
+      setSignOutChecklistItems([]);
+    } finally {
+      setLoadingSignOutChecklist(false);
+    }
+  };
+
   useEffect(() => {
     fetchAnaesthesiaTypes();
     fetchAsaGrades();
+    fetchSignOutChecklistItems();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -138,6 +183,7 @@ const useSurgeryExecutionTabs = ({
   const [anaesthesia, setAnaesthesia] = useState({
     anaesthesiaTypeId: "",
     anaesthesiaType: "",
+    anaesthesiaTypePrice: 0,
     anaesthetist: "",
     anaesthetistId: null,
     assistantAnaesthetist: "",
@@ -156,6 +202,8 @@ const useSurgeryExecutionTabs = ({
   });
 
   const [savingAnaesthesia, setSavingAnaesthesia] = useState(false);
+  const [isAnaesthesiaSaved, setIsAnaesthesiaSaved] = useState(false);
+  const [isOperativeSaved, setIsOperativeSaved] = useState(false);
   const [savingDrugTemplate, setSavingDrugTemplate] = useState(false);
   const [savingConsumableTemplate, setSavingConsumableTemplate] = useState(false);
   const [savingTab, setSavingTab] = useState(null);
@@ -1593,10 +1641,62 @@ const useSurgeryExecutionTabs = ({
     equipmentIssuesNotes: "",
     recoveryConcernsReviewed: "No",
     keyConcernsForRecovery: "",
+    signoutRemarks: "",
   });
+  const [signOutMeta, setSignOutMeta] = useState({
+    checklistStatus: "",
+    signoutVerifiedBy: null,
+    signoutVerifiedDatetime: null,
+    finalizedBy: null,
+    finalizedDatetime: null,
+    status: "",
+  });
+  const [initialSignOutChecklistAnswers, setInitialSignOutChecklistAnswers] = useState({});
+
+  const applySignOutResponse = (signoutData, { replaceAll = true } = {}) => {
+    if (!signoutData || typeof signoutData !== "object") return;
+    if (Array.isArray(signoutData.items)) {
+      const answersMap = {};
+      signoutData.items.forEach((item) => {
+        if (
+          item?.checklistId !== undefined &&
+          item?.checklistId !== null &&
+          item?.verificationStatus
+        ) {
+          answersMap[item.checklistId] = String(item.verificationStatus).toUpperCase();
+        }
+      });
+      if (replaceAll) {
+        setSignOutChecklistAnswers(answersMap);
+        setInitialSignOutChecklistAnswers(answersMap);
+      } else {
+        setSignOutChecklistAnswers((prev) => ({ ...prev, ...answersMap }));
+        setInitialSignOutChecklistAnswers((prev) => ({ ...prev, ...answersMap }));
+      }
+    }
+    setSignOut((prev) => ({
+      ...prev,
+      signoutRemarks: signoutData.signoutRemarks ?? prev.signoutRemarks ?? "",
+    }));
+    setSignOutMeta({
+      checklistStatus: signoutData.checklistStatus || "",
+      signoutVerifiedBy: signoutData.signoutVerifiedBy || null,
+      signoutVerifiedDatetime: signoutData.signoutVerifiedDatetime || null,
+      finalizedBy: signoutData.finalizedBy || null,
+      finalizedDatetime: signoutData.finalizedDatetime || null,
+      status: signoutData.status || "",
+    });
+  };
 
   const handleSignOutChange = (field, value) => {
     setSignOut((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSignOutChecklistAnswerChange = (checklistId, value) => {
+    setSignOutChecklistAnswers((prev) => ({
+      ...prev,
+      [checklistId]: value,
+    }));
   };
 
   // ==================== VIEW SWITCHING ====================
@@ -1760,13 +1860,19 @@ const useSurgeryExecutionTabs = ({
 
     if (setLoading) setLoading(true);
     try {
-      const [teamResult, surgeryAnaesthesiaResult, surgeryDetailResult, pacResult] =
-        await Promise.allSettled([
-          getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`),
-          getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`),
-          getRequest(`${SURGERY_DETAIL}/${otBookingId}`),
-          getRequest(`${PAC_ASSESSMENT_BY_BOOKING}/${otBookingId}`),
-        ]);
+      const [
+        teamResult,
+        surgeryAnaesthesiaResult,
+        surgeryDetailResult,
+        pacResult,
+        surgerySignOutResult,
+      ] = await Promise.allSettled([
+        getRequest(`${OT_TEAM_MEMBER}?otBookingId=${otBookingId}`),
+        getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`),
+        getRequest(`${SURGERY_DETAIL}/${otBookingId}`),
+        getRequest(`${PAC_ASSESSMENT_BY_BOOKING}/${otBookingId}`),
+        getRequest(`${SURGERY_SIGNOUT}/${otBookingId}`),
+      ]);
 
       if (activeExecutionRequestRef.current !== requestId) return;
 
@@ -1814,6 +1920,19 @@ const useSurgeryExecutionTabs = ({
         console.error("Error fetching PAC assessment for booking:", pacResult.reason);
       }
 
+      let savedSignOut = null;
+      if (
+        surgerySignOutResult.status === "fulfilled" &&
+        surgerySignOutResult.value?.response
+      ) {
+        savedSignOut = surgerySignOutResult.value.response;
+      } else if (
+        surgerySignOutResult.status === "rejected" &&
+        surgerySignOutResult.reason?.status !== 404
+      ) {
+        console.error("Error fetching surgery signout:", surgerySignOutResult.reason);
+      }
+
       if ((savedExecution && typeof savedExecution === "object") || (savedDetail && typeof savedDetail === "object")) {
         const execId = savedExecution?.otSurgeryExecutionId ?? savedDetail?.otSurgeryExecutionId;
         const execStatus = isExecutionCompletedOrSubmitted(savedDetail?.executionStatus)
@@ -1857,7 +1976,13 @@ const useSurgeryExecutionTabs = ({
             : prev.recoveryConcernsReviewed,
           equipmentIssuesNotes:
             savedExecution.signoutRemarks ?? prev.equipmentIssuesNotes,
+          signoutRemarks:
+            savedExecution.signoutRemarks ?? prev.signoutRemarks ?? "",
         }));
+      }
+
+      if (savedSignOut) {
+        applySignOutResponse(savedSignOut);
       }
 
       setOperativeDetails((prev) =>
@@ -1868,8 +1993,24 @@ const useSurgeryExecutionTabs = ({
           resetAssistant: true,
         })
       );
+      if (
+        savedDetail &&
+        typeof savedDetail === "object" &&
+        (savedDetail.otSurgeryDetailId ||
+          savedDetail.procedurePerformed ||
+          savedDetail.primarySurgeonId)
+      ) {
+        setIsOperativeSaved(true);
+      }
 
       if (savedAnaesthesia && typeof savedAnaesthesia === "object") {
+        if (
+          savedAnaesthesia.otSurgeryAnaesthesiaId ||
+          savedAnaesthesia.anaesthesiaTypeId ||
+          savedAnaesthesia.anaesthetistId
+        ) {
+          setIsAnaesthesiaSaved(true);
+        }
         const typeIdStr =
           savedAnaesthesia.anaesthesiaTypeId !== undefined &&
             savedAnaesthesia.anaesthesiaTypeId !== null
@@ -1915,6 +2056,16 @@ const useSurgeryExecutionTabs = ({
             matchedType?.anaesthesiaTypeName ||
             savedAnaesthesia.anaesthesiaTypeName ||
             "",
+          anaesthesiaTypePrice:
+            savedAnaesthesia.anaesthesiaTypePrice !== undefined &&
+            savedAnaesthesia.anaesthesiaTypePrice !== null
+              ? Number(savedAnaesthesia.anaesthesiaTypePrice) || 0
+              : Number(
+                  matchedType?.anaesthesiaTypePrice ??
+                    matchedType?.price ??
+                    matchedType?.charge ??
+                    0
+                ) || 0,
           anaesthetist: resolvedAnaesthetistName,
           anaesthetistId: resolvedAnaesthetistId,
           assistantAnaesthetist: resolvedAssistantName,
@@ -2164,6 +2315,7 @@ const useSurgeryExecutionTabs = ({
       setAnaesthesia({
         anaesthesiaTypeId: "",
         anaesthesiaType: "",
+        anaesthesiaTypePrice: 0,
         anaesthetist: "",
         anaesthetistId: null,
         assistantAnaesthetist: "",
@@ -2184,6 +2336,8 @@ const useSurgeryExecutionTabs = ({
       setOperativeErrors({});
       setDrugErrors({});
       setConsumableErrors({});
+      setIsAnaesthesiaSaved(false);
+      setIsOperativeSaved(false);
       setSignOut({
         procedureConfirmed: "Yes",
         instrumentCountConfirmed: "Yes",
@@ -2193,7 +2347,18 @@ const useSurgeryExecutionTabs = ({
         equipmentIssuesNotes: "",
         recoveryConcernsReviewed: "No",
         keyConcernsForRecovery: "",
+        signoutRemarks: "",
       });
+      setSignOutMeta({
+        checklistStatus: "",
+        signoutVerifiedBy: null,
+        signoutVerifiedDatetime: null,
+        finalizedBy: null,
+        finalizedDatetime: null,
+        status: "",
+      });
+      setSignOutChecklistAnswers({});
+      setInitialSignOutChecklistAnswers({});
       setDrugRows([createEmptyDrugRow(1)]);
       setSavedDrugsList([]);
       setSavedDrugsPage(1);
@@ -2313,6 +2478,17 @@ const useSurgeryExecutionTabs = ({
         };
 
         const res = await postRequest(SURGERY_ANAESTHESIA, payload);
+        setIsAnaesthesiaSaved(true);
+
+        const savedAnaesthesiaPrice =
+          res?.response?.anaesthesia?.anaesthesiaTypePrice ??
+          res?.response?.anaesthesiaTypePrice;
+        if (savedAnaesthesiaPrice !== undefined && savedAnaesthesiaPrice !== null) {
+          setAnaesthesia((prev) => ({
+            ...prev,
+            anaesthesiaTypePrice: Number(savedAnaesthesiaPrice) || 0,
+          }));
+        }
 
         const successMsg =
           res?.message ||
@@ -2572,6 +2748,7 @@ const useSurgeryExecutionTabs = ({
       };
 
       const res = await postRequest(SURGERY_DETAIL, payload);
+      setIsOperativeSaved(true);
       showPopup(
         res?.message ||
           (isDraft
@@ -2615,6 +2792,122 @@ const useSurgeryExecutionTabs = ({
         error?.message ||
         error?.response?.message ||
         "Failed to save Operative details. Please try again.";
+      showPopup(errorMsg, "error");
+    } finally {
+      setSavingTab(null);
+    }
+  };
+
+  const handleSaveSignOut = async (isDraft = false) => {
+    if (isSelectedPatientPacPending) {
+      showPopup(
+        "PAC Clearance is pending for this patient. Data cannot be saved.",
+        "warning"
+      );
+      return;
+    }
+
+    if (String(signOutMeta?.checklistStatus || "").toUpperCase() === "S") {
+      showPopup(
+        "Surgical Sign-Out is already finalized and cannot be modified.",
+        "warning"
+      );
+      return;
+    }
+
+    const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+    if (!bookingId || bookingId <= 0) {
+      showPopup("Valid OT Booking ID is required.", "error");
+      return;
+    }
+
+    // Send only changed checklist items; unchanged saved items are preserved by the API.
+    const itemsToSubmit = signOutChecklistItems
+      .filter((item) => {
+        const initialStatus = initialSignOutChecklistAnswers[item.checklistId] ?? null;
+        const currentStatus = signOutChecklistAnswers[item.checklistId] ?? null;
+        return currentStatus !== null && currentStatus !== initialStatus;
+      })
+      .map((item) => ({
+        checklistId: item.checklistId,
+        verificationStatus: signOutChecklistAnswers[item.checklistId],
+      }));
+
+    const hasAnyAnswer = signOutChecklistItems.some((item) =>
+      Boolean(signOutChecklistAnswers[item.checklistId])
+    );
+
+    if (!isDraft) {
+      const missingMandatory = signOutChecklistItems.some(
+        (item) => item.isMandatory && !signOutChecklistAnswers[item.checklistId]
+      );
+      if (missingMandatory) {
+        showPopup(
+          "Please verify all mandatory (*) checklist items before finalizing surgery.",
+          "error"
+        );
+        return;
+      }
+    } else if (
+      !hasAnyAnswer &&
+      !(signOut?.signoutRemarks && signOut.signoutRemarks.trim())
+    ) {
+      showPopup(
+        "Please select at least one checklist item or enter Sign Out Remarks before saving draft.",
+        "warning"
+      );
+      return;
+    }
+
+    setSavingTab(isDraft ? "signoutDraft" : "signout");
+    try {
+      const payload = {
+        otBookingId: bookingId,
+        checklistStatus: isDraft ? "D" : "S",
+        signoutRemarks: signOut?.signoutRemarks ? signOut.signoutRemarks.trim() : "",
+        items: itemsToSubmit,
+      };
+
+      const res = await postRequest(SURGERY_SIGNOUT, payload);
+      setInitialSignOutChecklistAnswers((prev) => {
+        const next = { ...prev };
+        itemsToSubmit.forEach((item) => {
+          next[item.checklistId] = item.verificationStatus;
+        });
+        return next;
+      });
+      const savedSignOut = res?.response;
+      if (savedSignOut && typeof savedSignOut === "object") {
+        applySignOutResponse(savedSignOut, { replaceAll: false });
+        if (savedSignOut.executionStatus) {
+          setSelectedPatient((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  otSurgeryExecutionId:
+                    savedSignOut.otSurgeryExecutionId ?? prev.otSurgeryExecutionId,
+                  executionStatus: savedSignOut.executionStatus,
+                  status: savedSignOut.executionStatus,
+                }
+              : prev
+          );
+        }
+      }
+
+      showPopup(
+        res?.message ||
+          (isDraft
+            ? "Surgical Sign-Out saved as draft!"
+            : "Surgery finalized and charges posted successfully!"),
+        "success"
+      );
+      fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
+    } catch (error) {
+      console.error("Error saving surgical sign-out:", error);
+      const errorMsg =
+        error?.message ||
+        error?.response?.message ||
+        "Failed to save Surgical Sign-Out. Please try again.";
       showPopup(errorMsg, "error");
     } finally {
       setSavingTab(null);
@@ -2750,6 +3043,7 @@ const useSurgeryExecutionTabs = ({
       handleSaveDrugTemplate,
       handleSaveDrugs,
       handleSaveOperative,
+      handleSaveSignOut,
       handleSaveTab,
       handleSavedConsumablesPageChange,
       handleSavedDrugsPageChange,
@@ -2758,12 +3052,15 @@ const useSurgeryExecutionTabs = ({
       handleSelectTemplateConsumable,
       handleSelectTemplateDrug,
       handleSignOutChange,
+      handleSignOutChecklistAnswerChange,
       handleSpecimenRowChange,
       handleTemplateConsumableInputChange,
       handleTemplateConsumableRowChange,
       handleTemplateDrugInputChange,
       handleTemplateDrugRowChange,
       implantRows,
+      isAnaesthesiaSaved,
+      isOperativeSaved,
       isSelectedPatientAnesthesiaRequired,
       isSelectedPatientExecutionCompleted,
       isSelectedPatientPacPending,
@@ -2775,6 +3072,7 @@ const useSurgeryExecutionTabs = ({
       loadingDrugTemplates,
       loadingSavedConsumables,
       loadingSavedDrugs,
+      loadingSignOutChecklist,
       openConsumableTemplateModal,
       openDrugTemplateModal,
       openExecution,
@@ -2821,6 +3119,9 @@ const useSurgeryExecutionTabs = ({
       showTemplateConsumableDropdown,
       showTemplateDrugDropdown,
       signOut,
+      signOutChecklistAnswers,
+      signOutChecklistItems,
+      signOutMeta,
       specimenRows,
       templateConsumableDropdownRect,
       templateConsumableInputRefs,
