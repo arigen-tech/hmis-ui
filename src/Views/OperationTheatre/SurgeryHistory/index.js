@@ -1,13 +1,14 @@
 import { useState } from "react";
-import SummaryViewTab from "../historyTabs/SummaryViewTab";
-import AnaesthesiaViewTab from "../historyTabs/AnaesthesiaViewTab";
-import DrugsViewTab from "../historyTabs/DrugsViewTab";
-import ConsumablesViewTab from "../historyTabs/ConsumablesViewTab";
-import ImplantsViewTab from "../historyTabs/ImplantsViewTab";
-import OperativeDetailsViewTab from "../historyTabs/OperativeDetailsViewTab";
-import SignOutViewTab from "../historyTabs/SignOutViewTab";
-import RecoveryViewTab from "../historyTabs/RecoveryViewTab";
-import TransferDetailsViewTab from "../historyTabs/TransferDetailsViewTab";
+import SummaryViewTab from "./tabs/SummaryViewTab";
+import AnaesthesiaViewTab from "./tabs/AnaesthesiaViewTab";
+import DrugsViewTab from "./tabs/DrugsViewTab";
+import ConsumablesViewTab from "./tabs/ConsumablesViewTab";
+import ImplantsViewTab from "./tabs/ImplantsViewTab";
+import OperativeDetailsViewTab from "./tabs/OperativeDetailsViewTab";
+import SignOutViewTab from "./tabs/SignOutViewTab";
+import RecoveryViewTab from "./tabs/RecoveryViewTab";
+import TransferDetailsViewTab from "./tabs/TransferDetailsViewTab";
+import { useLocation } from "react-router-dom";
 
 const tabsHistory = [
     { key: "summary", label: "Summary" },
@@ -22,9 +23,10 @@ const tabsHistory = [
 ];
 
 
-const SurgeryHistoryTab = () => {
+const SurgeryHistory = () => {
     const [isViewDetails, setIsViewDetails] = useState(false);
     const [activeTab, setActiveTab] = useState("summary");
+    const location = useLocation();
 
 
 
@@ -43,18 +45,18 @@ const SurgeryHistoryTab = () => {
         }
     };
 
-
+   
     if (isViewDetails) {
         return (
-            <>
-                <div className="">
-                    <div className="subTitle">
+            <div className="content-wrapper">
+                <div className={location.pathname === "/WardManagement" ? "" : "card"}>
+                    <div className={location.pathname === "/WardManagement" ? "subTitle" : "card-header mb-0"}>
                         <div className="d-flex align-items-center gap-2">
-                            <button className="btn btn-sm btn-outline-primary btnBack" title="Back" onClick={() => setIsViewDetails(false)}><i className="icofont-arrow-left"></i></button>
-                            <h4 className="card-title p-2 mb-0 ps-0">Surgery History - View Details</h4>
+                            <button className={location.pathname === "/WardManagement" ? "btn btn-sm btn-outline-primary btnBack" : "btn-back"} title="Back" onClick={() => setIsViewDetails(false)}><i className="icofont-arrow-left"></i></button>
+                            <h4 className={location.pathname === "/WardManagement" ? "" : "p-1 mb-0 ps-0"}>Surgery History - View Details</h4>
                         </div>
                     </div>
-                    <div className="">
+                    <div className={location.pathname === "/WardManagement" ? "" : "card-body"}>
                         <section className="patient-card ">
                             <div className="details-grid grid-col-3">
                                 <div className="detail-item">
@@ -113,19 +115,18 @@ const SurgeryHistoryTab = () => {
 
                     </div>
                 </div>
-            </>
+            </div>
         )
     }
 
 
-
     return (
-        <>
-            <div className="">
-                <div className="subTitle">
-                    <h4>Surgery History</h4>
+        <div className="content-wrapper">
+            <div className={location.pathname === "/WardManagement" ? "" : "card"} >
+                <div className={location.pathname === "/WardManagement" ? "subTitle" : "card-header mb-0"}>
+                    <h4 className={location.pathname === "/WardManagement" ? "" : "p-1 mb-0 ps-0"}>Surgery History</h4>
                 </div>
-                <div className="">
+                <div className={location.pathname === "/WardManagement" ? "" : "card-body"}>
                     <div className="row align-items-end mb-2">
                         <div className="col-md-3 mb-3">
                             <label className="form-label">From Date</label>
@@ -198,8 +199,8 @@ const SurgeryHistoryTab = () => {
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     )
 }
 
-export default SurgeryHistoryTab;
+export default SurgeryHistory;
