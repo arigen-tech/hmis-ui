@@ -198,7 +198,7 @@ const PatientListForAdmission = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title p-2 mb-0">Patient List for Admission</h4>
+                            <h4 className="card-title p-2 mb-0 ps-0">Patient List for Admission</h4>
 
                         </div>
 
@@ -244,9 +244,6 @@ const PatientListForAdmission = () => {
                                             />
                                         </div>
 
-
-
-
                                         <div className="col-md-3 d-flex align-items-end gap-2">
                                             <button
                                                 type="submit"
@@ -262,7 +259,7 @@ const PatientListForAdmission = () => {
                                                 Reset
                                             </button>
                                         </div>
-                                        <div className="col-md-3 d-flex align-items-center gap-2">
+                                        <div className="col-md-3 d-flex align-items-center justify-content-end gap-2">
                                             <button
                                                 className="btn"
                                                 onClick={handleNewAdmission}
@@ -321,9 +318,9 @@ const PatientListForAdmission = () => {
                                                     <th>Department</th>
                                                     <th>Ward</th>
                                                     <th>Admission Type</th>
-                                                    <th>Admission Source</th>
+                                                    <th className="text-center">Admission Source</th>
                                                     <th>Care Level</th>
-                                                    <th>Actions</th>
+                                                    <th className="text-center">Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -358,7 +355,7 @@ const PatientListForAdmission = () => {
                                                                 ''
                                                             )}
                                                         </td>
-                                                        <td>
+                                                        <td className="text-center">
                                                             <span className="badge bg-info">
                                                                 {patient.admissionSource || '-'}
                                                             </span>

@@ -3,8 +3,8 @@ import { getRequest, fetchPdfReportForViewAndPrint } from "../../../service/apiS
 import LoadingScreen from "../../../Components/Loading"
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination"
 import { formatDateTimeForDisplay } from "../../../utils/dateUtils"
-import { 
-  INVENTORY, 
+import {
+  INVENTORY,
   INDENT_TRACKING_STATUS_MAP,
   INDENT_TRACKING,
   INDENT_TRACKING_SEARCH,
@@ -72,13 +72,13 @@ const TrackIndent = () => {
   const [userSessionData, setUserSessionData] = useState(null)
   const [statusMap, setStatusMap] = useState(null)
   const [isInitialLoadDone, setIsInitialLoadDone] = useState(false)
-  
+
   // State for PDF viewer
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfFileName, setPdfFileName] = useState("");
   // Track which specific report button is loading by indentId and report type
   const [reportLoading, setReportLoading] = useState({});
-  
+
   // Popup state
   const [popupMessage, setPopupMessage] = useState(null);
 
@@ -169,7 +169,7 @@ const TrackIndent = () => {
       } else {
         setStatusMap({})
       }
-      
+
     } catch (error) {
       console.error("Error fetching status:", error)
       setStatusMap({})
@@ -294,23 +294,23 @@ const TrackIndent = () => {
   }
 
   // Check if search button should be enabled
-const isSearchEnabled = () => {
-  // For admin users (departmentId === 1), require department selection
-  if (userSessionData?.departmentId === 1) {
-    // Admin must select a department OR provide at least one date
-    const hasDepartment = selectedDepartment && selectedDepartment.deptId;
+  const isSearchEnabled = () => {
+    // For admin users (departmentId === 1), require department selection
+    if (userSessionData?.departmentId === 1) {
+      // Admin must select a department OR provide at least one date
+      const hasDepartment = selectedDepartment && selectedDepartment.deptId;
+      const hasFromDate = fromDate !== "";
+      const hasToDate = toDate !== "";
+
+      return hasDepartment || hasFromDate || hasToDate;
+    }
+
+    // For non-admin users, department is always present, so just check dates
     const hasFromDate = fromDate !== "";
     const hasToDate = toDate !== "";
-    
-    return hasDepartment || hasFromDate || hasToDate;
+
+    return hasFromDate || hasToDate;
   }
-  
-  // For non-admin users, department is always present, so just check dates
-  const hasFromDate = fromDate !== "";
-  const hasToDate = toDate !== "";
-  
-  return hasFromDate || hasToDate;
-}
 
   // Helper function to map API data - UPDATED to include isReturn field
   const mapApiData = (apiData) => {
@@ -538,7 +538,7 @@ const isSearchEnabled = () => {
     try {
       setReportLoading(prev => ({ ...prev, [buttonId]: true }));
       const reportUrl = `${INDENT_REPORT_URL}?${REQUERST_PARAM_INDENT_M_ID}=${indentMId}`
-      
+
       const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
       const fileURL = window.URL.createObjectURL(blob);
       setPdfUrl(fileURL);
@@ -561,7 +561,7 @@ const isSearchEnabled = () => {
       if (issueMId) {
         console.log("Issue MId received:", issueMId)
         const reportUrl = `${ISSUE_REPORT_URL}?${REQUEST_PARAM_ISSUE_M_ID}=${issueMId}`
-        
+
         const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
         const fileURL = window.URL.createObjectURL(blob);
         setPdfUrl(fileURL);
@@ -584,20 +584,20 @@ const isSearchEnabled = () => {
     try {
       setReportLoading(prev => ({ ...prev, [buttonId]: true }));
       let reportUrl;
-      
+
       // If status is RC, use the direct indentReceiving endpoint
-      
-        // For other statuses, try to get receiveMId
-        const receiveMId = await fetchReceiveMId(indentMId)
-        if (receiveMId) {
-          console.log("Receive MId received:", receiveMId)
-          reportUrl = `${RECEIVING_REPORT_URL}?${REQUEST_PARAM_RECEIVED_M_ID}=${receiveMId}`;
-        } else {
-          showPopup(TRACK_INDENT_RECEIVING_REPORT_NOT_AVAILABLE, "info");
-          setReportLoading(prev => ({ ...prev, [buttonId]: false }));
-          return;
-        }
-      
+
+      // For other statuses, try to get receiveMId
+      const receiveMId = await fetchReceiveMId(indentMId)
+      if (receiveMId) {
+        console.log("Receive MId received:", receiveMId)
+        reportUrl = `${RECEIVING_REPORT_URL}?${REQUEST_PARAM_RECEIVED_M_ID}=${receiveMId}`;
+      } else {
+        showPopup(TRACK_INDENT_RECEIVING_REPORT_NOT_AVAILABLE, "info");
+        setReportLoading(prev => ({ ...prev, [buttonId]: false }));
+        return;
+      }
+
       const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
       const fileURL = window.URL.createObjectURL(blob);
       setPdfUrl(fileURL);
@@ -620,7 +620,7 @@ const isSearchEnabled = () => {
       if (returnMId) {
         console.log("Return MId received:", returnMId)
         const reportUrl = `${RETURN_REPORT_URL}?${REQUEST_PARAM_RETURN_M_ID}=${returnMId}`
-        
+
         const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
         const fileURL = window.URL.createObjectURL(blob);
         setPdfUrl(fileURL);
@@ -642,7 +642,7 @@ const isSearchEnabled = () => {
     try {
       setReportLoading(prev => ({ ...prev, detailIndent: true }));
       const reportUrl = `${INDENT_REPORT_URL}?${REQUERST_PARAM_INDENT_M_ID}=${indentMId}`
-      
+
       const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
       const fileURL = window.URL.createObjectURL(blob);
       setPdfUrl(fileURL);
@@ -663,7 +663,7 @@ const isSearchEnabled = () => {
       if (issueMId) {
         console.log("Issue MId received:", issueMId)
         const reportUrl = `${ISSUE_REPORT_URL}?${REQUEST_PARAM_ISSUE_M_ID}=${issueMId}`
-        
+
         const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
         const fileURL = window.URL.createObjectURL(blob);
         setPdfUrl(fileURL);
@@ -684,17 +684,17 @@ const isSearchEnabled = () => {
     try {
       setReportLoading(prev => ({ ...prev, detailReceiving: true }));
       let reportUrl;
-      
-        const receiveMId = await fetchReceiveMId(indentMId)
-        if (receiveMId) {
-          console.log("Receive MId received:", receiveMId)
-          reportUrl = `${RECEIVING_REPORT_URL}?${REQUEST_PARAM_RECEIVED_M_ID}=${receiveMId}`;
-        } else {
-          showPopup(TRACK_INDENT_RECEIVING_REPORT_NOT_AVAILABLE, "info");
-          setReportLoading(prev => ({ ...prev, detailReceiving: false }));
-          return;
-        }
-      
+
+      const receiveMId = await fetchReceiveMId(indentMId)
+      if (receiveMId) {
+        console.log("Receive MId received:", receiveMId)
+        reportUrl = `${RECEIVING_REPORT_URL}?${REQUEST_PARAM_RECEIVED_M_ID}=${receiveMId}`;
+      } else {
+        showPopup(TRACK_INDENT_RECEIVING_REPORT_NOT_AVAILABLE, "info");
+        setReportLoading(prev => ({ ...prev, detailReceiving: false }));
+        return;
+      }
+
       const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
       const fileURL = window.URL.createObjectURL(blob);
       setPdfUrl(fileURL);
@@ -715,7 +715,7 @@ const isSearchEnabled = () => {
       if (returnMId) {
         console.log("Return MId received:", returnMId)
         const reportUrl = `${RETURN_REPORT_URL}?${REQUEST_PARAM_RETURN_M_ID}=${returnMId}`
-        
+
         const blob = await fetchPdfReportForViewAndPrint(reportUrl, STATUS_D);
         const fileURL = window.URL.createObjectURL(blob);
         setPdfUrl(fileURL);
@@ -741,10 +741,10 @@ const isSearchEnabled = () => {
   }
 
   // Check if report buttons should be enabled
-  const canShowIssueReport = (indent) => indent.statusCode === "FI" ||canShowReceivingReport(indent) || canShowReturnReport(indent);
+  const canShowIssueReport = (indent) => indent.statusCode === "FI" || canShowReceivingReport(indent) || canShowReturnReport(indent);
   // Updated condition for receiving report - show when status is RC
   const canShowReceivingReport = (indent) => {
-    return indent.statusCode === 'RC' ;
+    return indent.statusCode === 'RC';
   }
   // UPDATED condition for return report - show when isReturn is "N"
   const canShowReturnReport = (indent) => {
@@ -771,9 +771,9 @@ const isSearchEnabled = () => {
             onClose={popupMessage.onClose}
           />
         )}
-        
+
         {loading && <LoadingScreen />}
-        
+
         {/* Add PdfViewer component at the top level */}
         {pdfUrl && (
           <PdfViewer
@@ -782,25 +782,27 @@ const isSearchEnabled = () => {
             onClose={handleClosePdfViewer}
           />
         )}
-        
+
         <div className="row">
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">INDENT DETAILS</h4>
-                <button type="button" className="btn btn-secondary" onClick={handleBackToList}>
-                  Back to List
-                </button>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Indent Details</h4>
+                </div>
+
               </div>
               <div className="card-body">
                 {/* Detail view content */}
-                <div className="row mb-4">
+                <div className="row mb-3">
                   <div className="col-md-3">
                     <label className="form-label fw-bold">Indent No/Indent Type</label>
                     <input
                       type="text"
                       className="form-control"
-                      value={selectedIndent?.indentNo }
+                      value={selectedIndent?.indentNo}
                       readOnly
                     />
                   </div>
@@ -942,10 +944,11 @@ const isSearchEnabled = () => {
                   </table>
                 </div>
 
-                <div className="d-flex justify-content-end gap-2 mt-4">
-                  <button 
-                    type="button" 
-                    className="btn btn-primary" 
+                <div className="d-flex justify-content-end gap-2">
+                  <button type="button" className="btn btn-secondary" onClick={handleBackToList}>Close</button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
                     onClick={() => handleDetailIndentReport(selectedIndent?.indentId)}
                     disabled={reportLoading.detailIndent}
                   >
@@ -957,9 +960,9 @@ const isSearchEnabled = () => {
                     ) : "Indent Report"}
                   </button>
                   {canShowIssueReport(selectedIndent) && (
-                    <button 
-                      type="button" 
-                      className="btn btn-primary flex-shrink-0" 
+                    <button
+                      type="button"
+                      className="btn btn-primary flex-shrink-0"
                       onClick={() => handleDetailIssueReport(selectedIndent?.indentId)}
                       disabled={reportLoading.detailIssue}
                     >
@@ -972,9 +975,9 @@ const isSearchEnabled = () => {
                     </button>
                   )}
                   {canShowReceivingReport(selectedIndent) && (
-                    <button 
-                      type="button" 
-                      className="btn btn-primary" 
+                    <button
+                      type="button"
+                      className="btn btn-primary"
                       onClick={() => handleDetailReceivingReport(selectedIndent?.indentId, selectedIndent?.statusCode)}
                       disabled={reportLoading.detailReceiving}
                     >
@@ -987,9 +990,9 @@ const isSearchEnabled = () => {
                     </button>
                   )}
                   {canShowReturnReport(selectedIndent) && (
-                    <button 
-                      type="button" 
-                      className="btn btn-primary" 
+                    <button
+                      type="button"
+                      className="btn btn-primary"
                       onClick={() => handleDetailReturnReport(selectedIndent?.indentId)}
                       disabled={reportLoading.detailReturn}
                     >
@@ -1001,9 +1004,6 @@ const isSearchEnabled = () => {
                       ) : "Return Report"}
                     </button>
                   )}
-                  <button type="button" className="btn btn-danger" onClick={handleBackToList}>
-                    Close
-                  </button>
                 </div>
               </div>
             </div>
@@ -1113,9 +1113,9 @@ const isSearchEnabled = () => {
           onClose={popupMessage.onClose}
         />
       )}
-      
+
       {!isInitialLoadDone && <LoadingScreen />}
-      
+
       {/* Add PdfViewer component at the top level */}
       {pdfUrl && (
         <PdfViewer
@@ -1125,220 +1125,216 @@ const isSearchEnabled = () => {
         />
       )}
 
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header">
-              <h4 className="card-title p-2 mb-0">INDENT TRACKING LIST</h4>
+      <div className="card form-card">
+        <div className="card-header">
+          <h4 className="card-title p-1 mb-0 ps-0">Indent Tracking List</h4>
+        </div>
+        <div className="card-body">
+          {/* Search Filters */}
+          <div className="row mb-4">
+            {/* Department Field */}
+            <div className="col-md-3">
+              <label className="form-label fw-bold">Department</label>
+              {userSessionData && userSessionData.departmentId === 1 ? (
+                // Admin users (departmentId = 1) see dropdown with all departments
+                <select
+                  className="form-select text-center"
+                  value={selectedDepartment ? selectedDepartment.deptId : ""}
+                  onChange={(e) => handleDepartmentChange(e.target.value)}
+                  disabled={!departments.length}
+                >
+                  <option value="">---- Select Departments-----</option>
+                  {departments.map((dept, index) => (
+                    <option key={index} value={dept.deptId}>{dept.deptName}</option>
+                  ))}
+                </select>
+              ) : (
+                // Non-admin users see their department as read-only
+                <input
+                  type="text"
+                  className="form-control"
+                  value={userSessionData?.departmentName || "Loading..."}
+                  readOnly
+                />
+              )}
             </div>
-            <div className="card-body">
-              {/* Search Filters */}
-              <div className="row mb-4">
-                {/* Department Field */}
-                <div className="col-md-3">
-                  <label className="form-label fw-bold">Department</label>
-                  {userSessionData && userSessionData.departmentId === 1 ? (
-                    // Admin users (departmentId = 1) see dropdown with all departments
-                    <select
-                      className="form-select text-center"
-                      value={selectedDepartment ? selectedDepartment.deptId : ""}
-                      onChange={(e) => handleDepartmentChange(e.target.value)}
-                      disabled={!departments.length}
-                    >
-                      <option value="">---- Select Departments-----</option>
-                      {departments.map((dept, index) => (
-                        <option key={index} value={dept.deptId}>{dept.deptName}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    // Non-admin users see their department as read-only
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={userSessionData?.departmentName || "Loading..."}
-                      readOnly
-                    />
-                  )}
-                </div>
 
-                {/* From Date */}
-                <div className="col-md-2">
-                  <label className="form-label fw-bold">From Date</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    max={new Date().toISOString().split('T')[0]}
-                  />
-                </div>
-
-                {/* To Date */}
-                <div className="col-md-2">
-                  <label className="form-label fw-bold">To Date</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    max={new Date().toISOString().split('T')[0]}
-                  />
-                </div>
-
-                {/* Search and Show All Buttons */}
-                <div className="col-md-2 d-flex align-items-end">
-                  <button
-                    type="button"
-                    className="btn btn-primary me-2"
-                    onClick={handleSearch}
-                    disabled={isSearching || !isSearchEnabled()}
-                  >
-                    {isSearching ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" />
-                        Searching...
-                      </>
-                    ) : "Search"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary flex-shrink-0"
-                    onClick={handleShowAll}
-                    disabled={loading}
-                  >
-                    Show All
-                  </button>
-                </div>
-
-               
-              </div>
-
-              {/* Table */}
-              <div className="table-responsive">
-                <table className="table table-bordered table-hover align-middle">
-                  <thead>
-                    <tr>
-                      <th>Indent Date</th>
-                      <th>Indent No/Indent Type</th>
-                      <th>From Department</th>
-                      <th>To Department</th>
-                      <th>Approved Date</th>
-                      <th>Issued Date</th>
-                      <th>Status</th>
-                      <th>Indent Report</th>
-                      <th>Issue Report</th>
-                      <th>Receiving Report</th>
-                      <th>Return Report</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {indentData.length === 0 && !loading && !isSearching ? (
-                      <tr>
-                        <td colSpan={11} className="text-center">
-                          No records found.
-                        </td>
-                      </tr>
-                    ) : (
-                      indentData.map((item) => (
-                        <tr key={item.indentId}>
-                          <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
-                            {formatDate(item.indentDate)}
-                          </td>
-                          <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
-                            {item.indentNo} / {item.indentType}
-                          </td>
-                          <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
-                            {item.department}
-                          </td>
-                          <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
-                            {item.toDepartment}
-                          </td>
-                          <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
-                            {formatDate(item.approvedDate)}
-                          </td>
-                          <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
-                            {formatDate(item.issuedDate)}
-                          </td>
-                          <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
-                            {item.status}
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="btn btn-success btn-sm text-nowrap"
-                              onClick={() => handleIndentReport(item.indentId)}
-                              disabled={reportLoading[`indent-${item.indentId}`]}
-                            >
-                              {reportLoading[`indent-${item.indentId}`] ? (
-                                <span className="spinner-border spinner-border-sm" />
-                              ) : "Report"}
-                            </button>
-                          </td>
-                          <td>
-                            {canShowIssueReport(item) ? (
-                              <button
-                                type="button"
-                                className="btn btn-success btn-sm text-nowrap"
-                                onClick={() => handleIssueReport(item.indentId)}
-                                disabled={reportLoading[`issue-${item.indentId}`]}
-                              >
-                                {reportLoading[`issue-${item.indentId}`] ? (
-                                  <span className="spinner-border spinner-border-sm" />
-                                ) : "Report"}
-                              </button>
-                            ) : (
-                              <span className="text-muted">N/A</span>
-                            )}
-                          </td>
-                          <td>
-                            {canShowReceivingReport(item) ? (
-                              <button
-                                type="button"
-                                className="btn btn-success btn-sm text-nowrap"
-                                onClick={() => handleReceivingReport(item.indentId, item.statusCode)}
-                                disabled={reportLoading[`receiving-${item.indentId}`]}
-                              >
-                                {reportLoading[`receiving-${item.indentId}`] ? (
-                                  <span className="spinner-border spinner-border-sm" />
-                                ) : "Report"}
-                              </button>
-                            ) : (
-                              <span className="text-muted">N/A</span>
-                            )}
-                          </td>
-                          <td>
-                            {canShowReturnReport(item) ? (
-                              <button
-                                type="button"
-                                className="btn btn-success btn-sm text-nowrap"
-                                onClick={() => handleReturnReport(item.indentId)}
-                                disabled={reportLoading[`return-${item.indentId}`]}
-                              >
-                                {reportLoading[`return-${item.indentId}`] ? (
-                                  <span className="spinner-border spinner-border-sm" />
-                                ) : "Report"}
-                              </button>
-                            ) : (
-                              <span className="text-muted">N/A</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Pagination */}
-              <Pagination
-                totalItems={totalElements}
-                itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                currentPage={currentPage + 1}
-                onPageChange={handlePageChange}
-                totalPages={totalPages}
+            {/* From Date */}
+            <div className="col-md-2">
+              <label className="form-label fw-bold">From Date</label>
+              <input
+                type="date"
+                className="form-control"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                max={new Date().toISOString().split('T')[0]}
               />
             </div>
+
+            {/* To Date */}
+            <div className="col-md-2">
+              <label className="form-label fw-bold">To Date</label>
+              <input
+                type="date"
+                className="form-control"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                max={new Date().toISOString().split('T')[0]}
+              />
+            </div>
+
+            {/* Search and Show All Buttons */}
+            <div className="col-md-2 d-flex align-items-end">
+              <button
+                type="button"
+                className="btn btn-primary me-2"
+                onClick={handleSearch}
+                disabled={isSearching || !isSearchEnabled()}
+              >
+                {isSearching ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" />
+                    Searching...
+                  </>
+                ) : "Search"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary flex-shrink-0"
+                onClick={handleShowAll}
+                disabled={loading}
+              >
+                Show All
+              </button>
+            </div>
+
+
           </div>
+
+          {/* Table */}
+          <div className="table-responsive">
+            <table className="table table-bordered table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Indent Date</th>
+                  <th>Indent No/Indent Type</th>
+                  <th>From Department</th>
+                  <th>To Department</th>
+                  <th>Approved Date</th>
+                  <th>Issued Date</th>
+                  <th>Status</th>
+                  <th>Indent Report</th>
+                  <th>Issue Report</th>
+                  <th>Receiving Report</th>
+                  <th>Return Report</th>
+                </tr>
+              </thead>
+              <tbody>
+                {indentData.length === 0 && !loading && !isSearching ? (
+                  <tr>
+                    <td colSpan={11} className="text-center">
+                      No records found.
+                    </td>
+                  </tr>
+                ) : (
+                  indentData.map((item) => (
+                    <tr key={item.indentId}>
+                      <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
+                        {formatDate(item.indentDate)}
+                      </td>
+                      <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
+                        {item.indentNo} / {item.indentType}
+                      </td>
+                      <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
+                        {item.department}
+                      </td>
+                      <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
+                        {item.toDepartment}
+                      </td>
+                      <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
+                        {formatDate(item.approvedDate)}
+                      </td>
+                      <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
+                        {formatDate(item.issuedDate)}
+                      </td>
+                      <td onClick={(e) => handleRowClick(item, e)} style={{ cursor: 'pointer' }}>
+                        {item.status}
+                      </td>
+                      <td className="text-center">
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm text-nowrap"
+                          onClick={() => handleIndentReport(item.indentId)}
+                          disabled={reportLoading[`indent-${item.indentId}`]}
+                        >
+                          {reportLoading[`indent-${item.indentId}`] ? (
+                            <span className="spinner-border spinner-border-sm" />
+                          ) : "Report"}
+                        </button>
+                      </td>
+                      <td>
+                        {canShowIssueReport(item) ? (
+                          <button
+                            type="button"
+                            className="btn btn-success btn-sm text-nowrap"
+                            onClick={() => handleIssueReport(item.indentId)}
+                            disabled={reportLoading[`issue-${item.indentId}`]}
+                          >
+                            {reportLoading[`issue-${item.indentId}`] ? (
+                              <span className="spinner-border spinner-border-sm" />
+                            ) : "Report"}
+                          </button>
+                        ) : (
+                          <span className="text-muted">N/A</span>
+                        )}
+                      </td>
+                      <td>
+                        {canShowReceivingReport(item) ? (
+                          <button
+                            type="button"
+                            className="btn btn-success btn-sm text-nowrap"
+                            onClick={() => handleReceivingReport(item.indentId, item.statusCode)}
+                            disabled={reportLoading[`receiving-${item.indentId}`]}
+                          >
+                            {reportLoading[`receiving-${item.indentId}`] ? (
+                              <span className="spinner-border spinner-border-sm" />
+                            ) : "Report"}
+                          </button>
+                        ) : (
+                          <span className="text-muted">N/A</span>
+                        )}
+                      </td>
+                      <td>
+                        {canShowReturnReport(item) ? (
+                          <button
+                            type="button"
+                            className="btn btn-success btn-sm text-nowrap"
+                            onClick={() => handleReturnReport(item.indentId)}
+                            disabled={reportLoading[`return-${item.indentId}`]}
+                          >
+                            {reportLoading[`return-${item.indentId}`] ? (
+                              <span className="spinner-border spinner-border-sm" />
+                            ) : "Report"}
+                          </button>
+                        ) : (
+                          <span className="text-muted">N/A</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          <Pagination
+            totalItems={totalElements}
+            itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+            currentPage={currentPage + 1}
+            onPageChange={handlePageChange}
+            totalPages={totalPages}
+          />
         </div>
       </div>
     </div>

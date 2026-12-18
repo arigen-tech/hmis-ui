@@ -1,25 +1,30 @@
 import { useState, useEffect, useRef } from "react"
 import { useNavigate } from 'react-router-dom'
 import { getRequest, putRequest } from "../../../service/apiService"
-import {  PENDING_SAMPLE_HEADERS_FOR_RESULT_VALIDATION_END_URL, 
-  REQUEST_PARAM_HOSPITAL_ID, 
-  PENDING_SUB_INVESTIGATIONS_FOR_RESULT_VALIDATION_END_URL, 
-  REQUEST_PARAM_RESULT_ENTRY_DT_ID, 
-  REQUEST_PARAM_INVESTIGATION_ID, 
-  FIXED_VALUE_DROPDOWNS_END_URL, 
-  REQUEST_PARAM_SUB_INVESTIGATION_ID, 
-  RESULT_VALIDATE_END_URL, 
-  REQUEST_PARAM_RESULT_ENTRY_HD_ID, 
-  PENDING_INVESTIGATIONS_FOR_RESULT_VALIDATION_END_URL, 
-  REQUEST_PARAM_PAGE, 
+import {
+  PENDING_SAMPLE_HEADERS_FOR_RESULT_VALIDATION_END_URL,
+  REQUEST_PARAM_HOSPITAL_ID,
+  PENDING_SUB_INVESTIGATIONS_FOR_RESULT_VALIDATION_END_URL,
+  REQUEST_PARAM_RESULT_ENTRY_DT_ID,
+  REQUEST_PARAM_INVESTIGATION_ID,
+  FIXED_VALUE_DROPDOWNS_END_URL,
+  REQUEST_PARAM_SUB_INVESTIGATION_ID,
+  RESULT_VALIDATE_END_URL,
+  REQUEST_PARAM_RESULT_ENTRY_HD_ID,
+  PENDING_INVESTIGATIONS_FOR_RESULT_VALIDATION_END_URL,
+  REQUEST_PARAM_PAGE,
   REQUEST_PARAM_SIZE,
   RESULT_FLAG_DROPDOWN_END_URL,
   DETECT_RESULT_FLAG_END_URL,
   RESULT_FLAG_DETECT_DEBOUNCE_MS,
   REQUEST_PARAM_RESULT,
-  REQUEST_PARAM_NORMAL_RANGE } from "../../../config/apiConfig"
+  REQUEST_PARAM_NORMAL_RANGE,
+  LAB_REPORT_URL_WRT_ORDER_HD,
+  REQUEST_PARAM_ORDER_HD_ID,
+} from "../../../config/apiConfig"
 import LoadingScreen from "../../../Components/Loading"
 import Popup from "../../../Components/popup"
+import ConfirmationPopup from "../../../Components/ConfirmationPopup"
 import { FETCH_RESULT_ENTRY_ERR_MSG, INVALID_PAGE_NO_WARN_MSG, RESULT_ENTRY_WARN_MSG, RESULT_SELECT_WARN_MSG, RESULT_VALIDATE_ERR_MSG, RESULT_VALIDATE_SUCC_MSG, RESULT_VALIDATE_WARN_MSG } from "../../../config/constants"
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { checkInRange, getResultTextStyle } from "../../../utils/rangeCheckService";
@@ -29,6 +34,7 @@ const ResultValidation = () => {
   const [resultList, setResultList] = useState([])
   const [loading, setLoading] = useState(true)
   const [isSearching, setIsSearching] = useState(false)
+  const [isValidating, setIsValidating] = useState(false)
   const [isShowingAll, setIsShowingAll] = useState(true)
   const [searchData, setSearchData] = useState({
     barCodeSearch: "",
@@ -36,7 +42,15 @@ const ResultValidation = () => {
     mobileNo: "",
   })
   const [popupMessage, setPopupMessage] = useState(null)
-  const [confirmationPopup, setConfirmationPopup] = useState(null);
+  const [confirmationPopup, setConfirmationPopup] = useState({
+    show: false,
+    message: "",
+    type: "success",
+    onConfirm: null,
+    onCancel: null,
+    confirmText: "Yes",
+    cancelText: "No",
+  });
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedResult, setSelectedResult] = useState(null)
   const [showDetailView, setShowDetailView] = useState(false)
@@ -272,10 +286,16 @@ const ResultValidation = () => {
       clinical_notes: "",
       validated_by: item.validatedBy || '',
       result_entered_by: item.resultEnteredBy || '',
-      patientId: 0,
+      patientId: item.patientId || 0,
       mobile_no: item.patientPhnNum || '',
       orderHdId: item.orderHdId || 0,
       orderNo: item.orderNo || '',
+      // ---- Fields required to build the ABHA payload for ViewDownloadReportWithAbhaLink ----
+      birthYear: item.birthYear || '',
+      isAbhaLinked: item.isAbhaLinked === true,
+      patientAbhaNum: item.patientAbhaNum || '',
+      patientAbhaAddress: item.patientAbhaAddress || '',
+      // ------------------------------------------------------------------------------------
       investigations: []
     }))
   }
@@ -308,6 +328,7 @@ const ResultValidation = () => {
     }
   }
 
+  // ─── Popup (for every API except the validation PUT) ───
   const showPopup = (message, type = "info") => {
     setPopupMessage({
       message,
@@ -317,6 +338,44 @@ const ResultValidation = () => {
       },
     })
   }
+
+  // ─── ConfirmationPopup (exclusively for the validation PUT flow) ───
+  const showConfirmationPopup = (
+    message,
+    type = "success",
+    onConfirm = null,
+    onCancel = null,
+    confirmText = "Yes",
+    cancelText = "No"
+  ) => {
+    setConfirmationPopup({
+      show: true,
+      message,
+      type,
+      onConfirm,
+      onCancel,
+      confirmText,
+      cancelText,
+    });
+  };
+
+  const handleConfirmPopupClose = (confirmed) => {
+    const { onConfirm, onCancel } = confirmationPopup;
+
+    // Run the callback FIRST (navigate), THEN reset the popup state — same as OPD
+    if (confirmed && onConfirm) onConfirm();
+    else if (!confirmed && onCancel) onCancel();
+
+    setConfirmationPopup({
+      show: false,
+      message: "",
+      type: "success",
+      onConfirm: null,
+      onCancel: null,
+      confirmText: "Yes",
+      cancelText: "No",
+    });
+  };
 
   const handleResultChange = (investigationId, value, selectedFixedId = null) => {
     setSelectedResult((prevResult) => {
@@ -873,7 +932,8 @@ const ResultValidation = () => {
       return;
     }
 
-    setLoading(true);
+    // Button-scoped spinner — NOT the global LoadingScreen
+    setIsValidating(true);
 
     try {
       const validationList = [];
@@ -910,7 +970,6 @@ const ResultValidation = () => {
 
       if (validationList.length === 0) {
         showPopup(RESULT_SELECT_WARN_MSG, "warning");
-        setLoading(false);
         return;
       }
 
@@ -922,27 +981,91 @@ const ResultValidation = () => {
       console.log("Submitting validation request:", requestPayload);
 
       const response = await putRequest(`${RESULT_VALIDATE_END_URL}`, requestPayload);
+      console.log("Validation API raw response:", response);
 
-      if (response.status === 200) {
-        setConfirmationPopup({
-          message: RESULT_VALIDATE_SUCC_MSG,
-          onConfirm: onConfirmPrint,
-          onCancel: () => {
-            setConfirmationPopup(null);
-            handleValidationSuccess();
-          },
-          confirmText: "Yes",
-          cancelText: "No",
-          type: "success"
-        });
-      } else {
+      // Defensive extraction of the validation response payload
+      const apiBody =
+        (response && response.response) ||
+        (response && response.data && response.data.response) ||
+        (response && response.data) ||
+        response ||
+        {};
+
+      console.log("Validation extracted apiBody:", apiBody);
+
+      const isSuccess =
+        response?.status === 200 ||
+        response?.success === true ||
+        response?.data?.status === 200;
+
+      if (!isSuccess) {
+        // Only non-success → Popup
         showPopup(RESULT_VALIDATE_ERR_MSG, "error");
+        return;
       }
+
+      // ✅ Success → ALWAYS ConfirmationPopup (never Popup)
+      showConfirmationPopup(
+        RESULT_VALIDATE_SUCC_MSG,
+        "success",
+        () => {
+          // onConfirm → navigate FIRST (OPD pattern), then reset state
+          const dgOrderHdId = apiBody?.dgOrderHdId;
+          const flagValue = String(apiBody?.dgOrderResultStatus ?? "").trim().toLowerCase();
+
+          // If there is no order ID, nothing to navigate to → just refresh
+          if (!dgOrderHdId) {
+            handleValidationSuccess();
+            return;
+          }
+
+          const patient = {
+            patientId: selectedResult.patientId,
+            patientName: selectedResult.patient_name,
+            gender: selectedResult.gender,
+            birthYear: selectedResult.birthYear,
+            abhaNumber: selectedResult.patientAbhaNum,
+            abhaAddress: selectedResult.patientAbhaAddress,
+          };
+
+          // ABHA link allowed ONLY if header says linked AND validation response says result is ready
+          const isAbhaLinked =
+            selectedResult.isAbhaLinked === true && flagValue === 'y';
+
+          navigate('/ViewDownloadReportWithAbhaLink', {
+            state: {
+              reportUrl: `${LAB_REPORT_URL_WRT_ORDER_HD}?${REQUEST_PARAM_ORDER_HD_ID}=${dgOrderHdId}`,
+              returnPath: window.location.pathname,
+              title: 'Lab Report',
+              fileName: 'LabReport',
+              patient,
+              isAbhaLinked,
+              source: apiBody?.source,           // "LAB"
+              sourceId: dgOrderHdId,             // dgOrderHdId
+              orderDate: apiBody?.orderDate,
+            }
+          });
+
+          // Reset state AFTER navigate
+          setShowDetailView(false);
+          setSelectedResult(null);
+          setMasterValidate(false);
+          setMasterReject(false);
+        },
+        () => {
+          // onCancel → refresh the list
+          handleValidationSuccess();
+        },
+        "View Report",
+        "Back to List"
+      );
     } catch (error) {
       console.error("Error submitting validation:", error);
+      // Exception → Popup (not ConfirmationPopup)
       showPopup(RESULT_VALIDATE_ERR_MSG, "error");
     } finally {
-      setLoading(false);
+      // Stop the button spinner as soon as the popup opens / error is shown
+      setIsValidating(false);
     }
   };
 
@@ -952,18 +1075,6 @@ const ResultValidation = () => {
     setSelectedResult(null);
     setMasterValidate(false);
     setMasterReject(false);
-  };
-
-  const onConfirmPrint = () => {
-    // Navigate to ViewDownload page with the selected result data
-    navigate('/ViewDownwload', {
-      state: {
-        resultData: selectedResult,
-        orderHdId: selectedResult.orderHdId
-      }
-    });
-    setConfirmationPopup(null);
-    handleValidationSuccess(); // This will refresh the list
   };
 
   const getPriorityColor = (priority) => {
@@ -987,6 +1098,7 @@ const ResultValidation = () => {
   if (showDetailView && selectedResult) {
     return (
       <div className="content-wrapper">
+        {/* Popup — for every API except the validation PUT */}
         {popupMessage && (
           <Popup
             message={popupMessage.message}
@@ -995,59 +1107,16 @@ const ResultValidation = () => {
           />
         )}
 
-        {confirmationPopup && (
-          <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-            <div className="modal-dialog modal-dialog-centered">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title">
-                    {confirmationPopup.type === 'success' ? 'Success' : 'Confirmation'}
-                  </h5>
-                  <button
-                    type="button"
-                    className="btn-close"
-                    onClick={confirmationPopup.onCancel}
-                  ></button>
-                </div>
-                <div className="modal-body">
-                  <div className="d-flex align-items-center">
-                    <div className="me-3">
-                      {confirmationPopup.type === 'success' ? (
-                        <i className="mdi mdi-check-circle-outline text-success" style={{ fontSize: '24px' }}></i>
-                      ) : (
-                        <i className="mdi mdi-alert-circle-outline text-warning" style={{ fontSize: '24px' }}></i>
-                      )}
-                    </div>
-                    <div>
-                      <p className="mb-0">{confirmationPopup.message}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="modal-footer justify-content-center">
-                  {confirmationPopup.cancelText && (
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={confirmationPopup.onCancel}
-                    >
-                      {confirmationPopup.cancelText}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={`btn ${confirmationPopup.type === 'success' ? 'btn-success' :
-                        confirmationPopup.type === 'warning' ? 'btn-warning' :
-                          confirmationPopup.type === 'danger' ? 'btn-danger' : 'btn-primary'
-                      }`}
-                    onClick={() => { if (confirmationPopup.onConfirm) confirmationPopup.onConfirm(); }}
-                  >
-                    {confirmationPopup.confirmText || "Yes"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* ConfirmationPopup — only for the validation PUT flow */}
+        <ConfirmationPopup
+          show={confirmationPopup.show}
+          message={confirmationPopup.message}
+          type={confirmationPopup.type}
+          onConfirm={() => handleConfirmPopupClose(true)}
+          onCancel={() => handleConfirmPopupClose(false)}
+          confirmText={confirmationPopup.confirmText}
+          cancelText={confirmationPopup.cancelText}
+        />
 
         {loading && <LoadingScreen />}
 
@@ -1080,111 +1149,105 @@ const ResultValidation = () => {
             <div className="card form-card">
               <div className="card-header">
                 <div className="d-flex justify-content-between align-items-center">
-                  <h4 className="card-title p-2">RESULT VALIDATION</h4>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> Back to List
-                  </button>
+                  <div class="d-flex align-items-center gap-1">
+                    <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                    <h4 class="card-title p-2 mb-0">Result Validation</h4>
+                  </div>
                 </div>
               </div>
 
               <div className="card-body">
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">PATIENT DETAILS</h5>
+                <div className="mb-3">
+                  <div className="subTitle">
+                    <h4 className="mb-0">PATIENT DETAILS</h4>
                   </div>
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Patient Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.patient_name}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Mobile No.</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.mobile_no}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Relation</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.relation}
-                          readOnly
-                        />
-                      </div>
+                  <div className="row">
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Patient Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.patient_name}
+                        readOnly
+                      />
                     </div>
-                    <div className="row mt-3">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Age</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.age}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Gender</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.gender}
-                          readOnly
-                        />
-                      </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Mobile No.</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.mobile_no}
+                        readOnly
+                      />
                     </div>
-                    <div className="row mt-3">
-                      <div className="col-12">
-                        <label className="form-label fw-bold">Clinical Notes</label>
-                        <textarea
-                          className="form-control"
-                          rows="2"
-                          value={selectedResult.clinical_notes}
-                          readOnly
-                        ></textarea>
-                      </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Relation</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.relation}
+                        readOnly
+                      />
+                    </div>
+
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Age</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.age}
+                        readOnly
+                      />
+                    </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Gender</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.gender}
+                        readOnly
+                      />
+                    </div>
+
+                    <div className="col-9 mb-3">
+                      <label className="form-label fw-bold">Clinical Notes</label>
+                      <textarea
+                        className="form-control"
+                        rows="2"
+                        value={selectedResult.clinical_notes}
+                        readOnly
+                      ></textarea>
                     </div>
                   </div>
                 </div>
 
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">RESULT ENTRY DETAILS</h5>
+                <div className=" mb-4">
+                  <div className="subTitle">
+                    <h4 className="mb-0">Result Entry Details</h4>
                   </div>
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Result Entry Date/Time</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={`${selectedResult.result_date} - ${selectedResult.result_time}`}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Result Entered By</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.result_entered_by}
-                          readOnly
-                        />
-                      </div>
+                  <div className="row">
+                    <div className="col-md-3">
+                      <label className="form-label fw-bold">Result Entry Date/Time</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={`${selectedResult.result_date} - ${selectedResult.result_time}`}
+                        readOnly
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label fw-bold">Result Entered By</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.result_entered_by}
+                        readOnly
+                      />
                     </div>
                   </div>
                 </div>
 
-                <h5 className="mb-3">INVESTIGATIONS</h5>
+                <h4 className="fw-semibold mb-2">Investigations</h4>
 
                 <div className="table-responsive">
                   <table className="table table-bordered table-hover" style={{ minWidth: "1300px" }}>
@@ -1423,12 +1486,19 @@ const ResultValidation = () => {
                   </table>
                 </div>
 
-                <div className="text-end mt-4">
-                  <button className="btn btn-success me-3" onClick={handleSubmit} disabled={loading}>
-                    {loading ? (
+                <div className="d-flex justify-content-between mt-2">
+               
+                <button class="btn btnOutline" onClick={handleBackToList}><i class="icofont-arrow-left"></i> <span>Back to List</span></button>
+               
+                  <button
+                    className="btn btn-success"
+                    onClick={handleSubmit}
+                    disabled={isValidating}
+                  >
+                    {isValidating ? (
                       <>
                         <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        Processing...
+                        Validating...
                       </>
                     ) : (
                       <>
@@ -1436,9 +1506,7 @@ const ResultValidation = () => {
                       </>
                     )}
                   </button>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> BACK TO LIST
-                  </button>
+                  
                 </div>
               </div>
             </div>
@@ -1450,29 +1518,32 @@ const ResultValidation = () => {
 
   // List View
   return (
-    <div className="content-wrapper">
-      {popupMessage && (
-        <Popup
-          message={popupMessage.message}
-          type={popupMessage.type}
-          onClose={popupMessage.onClose}
-        />
-      )}
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">RESULT VALIDATION</h4>
-            </div>
+    <>
+      <div className="content-wrapper">
+        {/* Popup — for every API except the validation PUT */}
+        {popupMessage && (
+          <Popup
+            message={popupMessage.message}
+            type={popupMessage.type}
+            onClose={popupMessage.onClose}
+          />
+        )}
 
-            <div className="card-body">
-              {loading ? (
-                <LoadingScreen />
-              ) : (
-                <>
-                  <div className="card-body">
+        <div className="row">
+          <div className="col-12 grid-margin stretch-card">
+            <div className="card form-card">
+              <div className="card-header d-flex justify-content-between align-items-center">
+                <h4 className="card-title p-2 mb-0 ps-0">Result Validation</h4>
+              </div>
+
+              <div className="card-body">
+                {loading ? (
+                  <LoadingScreen />
+                ) : (
+                  <>
+
                     <form>
-                      <div className="row g-4 align-items-end">
+                      <div className="row g-4 align-items-end mb-3">
                         <div className="col-md-3">
                           <label className="form-label">Bar Code Search</label>
                           <input
@@ -1544,75 +1615,86 @@ const ResultValidation = () => {
                         </div>
                       </div>
                     </form>
-                  </div>
 
-                  <div className="d-flex mb-3">
-                    <span className="badge bg-danger me-2">Priority-1</span>
-                    <span className="badge bg-warning text-dark me-2">Priority-2</span>
-                    <span className="badge bg-success">Priority-3</span>
-                  </div>
 
-                  <div className="table-responsive packagelist">
-                    <table className="table table-bordered table-hover align-middle">
-                      <thead className="table-light">
-                        <tr>
-                          <th>Result Date/Time</th>
-                          <th>Patient Name</th>
-                          <th>Age/Gender</th>
-                          <th>Mobile No</th>
-                          <th>Department Name</th>
-                          <th>Doctor Name</th>
-                          <th>Modality</th>
-                          <th>Priority</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {resultList.length > 0 ? (
-                          resultList.map((item) => (
-                            <tr
-                              key={item.id}
-                              onClick={() => handleRowClick(item)}
-                              style={{ cursor: "pointer" }}
-                              className="table-row-hover"
-                            >
-                              <td>{`${item.result_date} - ${item.result_time}`}</td>
-                              <td>{item.patient_name}</td>
-                              <td>{`${item.age} / ${item.gender}`}</td>
-                              <td>{item.mobile_no}</td>
-                              <td>{item.department}</td>
-                              <td>{item.doctor_name}</td>
-                              <td>{item.modality}</td>
-                              <td>
-                                <span className={`badge ${getPriorityColor(item.priority)}`}>{item.priority}</span>
+                    <div className="badgeStyle d-flex mb-3">
+                      <span className="badge bg-danger me-2">Priority-1</span>
+                      <span className="badge bg-warning text-dark me-2">Priority-2</span>
+                      <span className="badge bg-success">Priority-3</span>
+                    </div>
+
+                    <div className="table-responsive packagelist">
+                      <table className="table table-bordered table-hover align-middle">
+                        <thead className="table-light">
+                          <tr>
+                            <th>Result Date/Time</th>
+                            <th>Patient Name</th>
+                            <th>Age/Gender</th>
+                            <th>Mobile No</th>
+                            <th>Department Name</th>
+                            <th>Doctor Name</th>
+                            <th>Modality</th>
+                            <th>Priority</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {resultList.length > 0 ? (
+                            resultList.map((item) => (
+                              <tr
+                                key={item.id}
+                                onClick={() => handleRowClick(item)}
+                                style={{ cursor: "pointer" }}
+                                className="table-row-hover"
+                              >
+                                <td>{`${item.result_date} - ${item.result_time}`}</td>
+                                <td>{item.patient_name}</td>
+                                <td>{`${item.age} / ${item.gender}`}</td>
+                                <td>{item.mobile_no}</td>
+                                <td>{item.department}</td>
+                                <td>{item.doctor_name}</td>
+                                <td>{item.modality}</td>
+                                <td>
+                                  <span className={`badge ${getPriorityColor(item.priority)}`}>{item.priority}</span>
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan="8" className="text-center py-4">
+                                No results pending validation found
                               </td>
                             </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan="8" className="text-center py-4">
-                              No results pending validation found
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
 
-                  {totalPages > 0 && (
-                    <Pagination
-                      totalItems={totalElements}
-                      itemsPerPage={itemsPerPage}
-                      currentPage={currentPage}
-                      onPageChange={handlePageChange}
-                    />
-                  )}
-                </>
-              )}
+                    {totalPages > 0 && (
+                      <Pagination
+                        totalItems={totalElements}
+                        itemsPerPage={itemsPerPage}
+                        currentPage={currentPage}
+                        onPageChange={handlePageChange}
+                      />
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      <style>
+        {`
+          .badgeStyle .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 30px;
+          }
+        `}
+      </style>
+    </>
   )
 }
 

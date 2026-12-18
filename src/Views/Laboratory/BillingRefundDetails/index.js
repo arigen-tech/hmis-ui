@@ -440,13 +440,13 @@ const BillingRefundDetails = () => {
             }}
           >
             <div className="modal-content">
-              <div className="modal-header bg-primary text-white">
-                <h5 className="modal-title">
+              <div className="modal-header">
+                <h5 className="modal-title mb-0">
                   {isGatewayOnly ? "Gateway Refund Details" : "Refund Details"}
                 </h5>
                 <button
                   type="button"
-                  className="btn-close btn-close-white"
+                  className="btn-close"
                   onClick={() => {
                     setShowViewPopup(false);
                     setViewData(null);
@@ -478,33 +478,33 @@ const BillingRefundDetails = () => {
                       </div>
                     ) : (
                       <div className="border rounded overflow-hidden">
-                        <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
                           <span className="text-muted">Refund Status</span>
                           <span
                             className={`badge ${getRefundBadgeClass(
                               selectedRefundDetail?.refundStatus ??
-                                viewData.refundStatus,
+                              viewData.refundStatus,
                             )}`}
                           >
                             {normalizeRefundStatus(
                               selectedRefundDetail?.refundStatus ??
-                                viewData.refundStatus,
+                              viewData.refundStatus,
                             ) || "-"}
                           </span>
                         </div>
-                        <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
                           <span className="text-muted">Refund Amount</span>
                           <span className="fw-semibold">
                             {formatCurrency(selectedRefundDetail?.refundAmount)}
                           </span>
                         </div>
-                        <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
                           <span className="text-muted">Refund Mode</span>
                           <span className="fw-semibold">
                             {selectedRefundDetail?.refundMode || "-"}
                           </span>
                         </div>
-                        <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
                           <span className="text-muted">
                             Transaction / Reference No.
                           </span>
@@ -512,16 +512,16 @@ const BillingRefundDetails = () => {
                             {selectedRefundDetail?.transactionNumber || "-"}
                           </span>
                         </div>
-                        <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
                           <span className="text-muted">Refund Date</span>
                           <span className="fw-semibold">
                             {formatDateTimeWithSecondsForDisplay(
                               selectedRefundDetail?.refundDate ??
-                                viewData.refundDate,
+                              viewData.refundDate,
                             )}
                           </span>
                         </div>
-                        <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3">
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2">
                           <span className="text-muted">Processed By</span>
                           <span className="fw-semibold">
                             {selectedRefundDetail?.processedBy || "-"}
@@ -546,80 +546,79 @@ const BillingRefundDetails = () => {
                     )}
 
                     {!gatewayDetailLoading && gatewayDetailData && (
-  <div className="border rounded overflow-hidden">
-    <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
-      <span className="text-muted">Gateway Refund ID</span>
-      <span className="fw-semibold">
-        {gatewayDetailData.gatewayRefundId || "-"}
-      </span>
-    </div>
-    {/* ❌ Removed: Refund Number row */}
-    <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
-      <span className="text-muted">Refund Amount</span>
-      <span className="fw-semibold">
-        {formatCurrency(gatewayDetailData.refundAmount)}
-      </span>
-    </div>
-    <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
-      <span className="text-muted">Refund Reason</span>
-      <span className="fw-semibold">
-        {gatewayDetailData.refundReason || "-"}
-      </span>
-    </div>
-    <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
-      <span className="text-muted">Payment Amount</span>
-      <span className="fw-semibold">
-        {formatCurrency(gatewayDetailData.paymentAmount)}
-      </span>
-    </div>
-    <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
-      <span className="text-muted">Initiated On</span>
-      <span className="fw-semibold">
-        {formatDateTimeWithSecondsForDisplay(
-          gatewayDetailData.initiatedOn,
-        )}
-      </span>
-    </div>
-    <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
-      <span className="text-muted">Gateway Payment ID</span>
-      <span className="fw-semibold">
-        {gatewayDetailData.gatewayPaymentId || "-"}
-      </span>
-    </div>
-    <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
-      <span className="text-muted">Payment Mode</span>
-      <span className="fw-semibold">
-        {gatewayDetailData.paymentMode || "-"}
-      </span>
-    </div>
-    <div
-      className={`detail-row d-flex justify-content-between align-items-center px-3 py-3 ${
-        gatewayDetailData.gatewayReferenceType &&
-        gatewayDetailData.gatewayReferenceNo
-          ? "border-bottom"
-          : ""
-      }`}
-    >
-      <span className="text-muted">Payment Via</span>
-      <span className="fw-semibold">
-        {gatewayDetailData.paymentVia || "-"}
-      </span>
-    </div>
+                      <div className="border rounded overflow-hidden">
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
+                          <span className="text-muted">Gateway Refund ID</span>
+                          <span className="fw-semibold">
+                            {gatewayDetailData.gatewayRefundId || "-"}
+                          </span>
+                        </div>
+                        {/* ❌ Removed: Refund Number row */}
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
+                          <span className="text-muted">Refund Amount</span>
+                          <span className="fw-semibold">
+                            {formatCurrency(gatewayDetailData.refundAmount)}
+                          </span>
+                        </div>
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
+                          <span className="text-muted">Refund Reason</span>
+                          <span className="fw-semibold">
+                            {gatewayDetailData.refundReason || "-"}
+                          </span>
+                        </div>
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
+                          <span className="text-muted">Payment Amount</span>
+                          <span className="fw-semibold">
+                            {formatCurrency(gatewayDetailData.paymentAmount)}
+                          </span>
+                        </div>
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
+                          <span className="text-muted">Initiated On</span>
+                          <span className="fw-semibold">
+                            {formatDateTimeWithSecondsForDisplay(
+                              gatewayDetailData.initiatedOn,
+                            )}
+                          </span>
+                        </div>
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
+                          <span className="text-muted">Gateway Payment ID</span>
+                          <span className="fw-semibold">
+                            {gatewayDetailData.gatewayPaymentId || "-"}
+                          </span>
+                        </div>
+                        <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2 border-bottom">
+                          <span className="text-muted">Payment Mode</span>
+                          <span className="fw-semibold">
+                            {gatewayDetailData.paymentMode || "-"}
+                          </span>
+                        </div>
+                        <div
+                          className={`detail-row d-flex justify-content-between align-items-center px-2 py-2 ${gatewayDetailData.gatewayReferenceType &&
+                            gatewayDetailData.gatewayReferenceNo
+                            ? "border-bottom"
+                            : ""
+                            }`}
+                        >
+                          <span className="text-muted">Payment Via</span>
+                          <span className="fw-semibold">
+                            {gatewayDetailData.paymentVia || "-"}
+                          </span>
+                        </div>
 
-    {/* ✅ New: Only render when both values are present */}
-    {gatewayDetailData.gatewayReferenceType &&
-      gatewayDetailData.gatewayReferenceNo && (
-        <div className="detail-row d-flex justify-content-between align-items-center px-3 py-3">
-          <span className="text-muted">
-            {gatewayDetailData.gatewayReferenceType}
-          </span>
-          <span className="fw-semibold">
-            {gatewayDetailData.gatewayReferenceNo}
-          </span>
-        </div>
-      )}
-  </div>
-)}
+                        {/* ✅ New: Only render when both values are present */}
+                        {gatewayDetailData.gatewayReferenceType &&
+                          gatewayDetailData.gatewayReferenceNo && (
+                            <div className="detail-row d-flex justify-content-between align-items-center px-2 py-2">
+                              <span className="text-muted">
+                                {gatewayDetailData.gatewayReferenceType}
+                              </span>
+                              <span className="fw-semibold">
+                                {gatewayDetailData.gatewayReferenceNo}
+                              </span>
+                            </div>
+                          )}
+                      </div>
+                    )}
 
                     {!gatewayDetailLoading && !gatewayDetailData && (
                       <div className="text-center text-muted py-3">
@@ -658,7 +657,7 @@ const BillingRefundDetails = () => {
         >
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
-              <div className="modal-header bg-warning">
+              <div className="modal-header">
                 <h5 className="modal-title">Process Refund</h5>
                 <button
                   type="button"
@@ -670,21 +669,30 @@ const BillingRefundDetails = () => {
                 />
               </div>
               <div className="modal-body">
-                <p className="mb-2">
-                  <strong>Patient:</strong> {processRefundData.patientName}
-                </p>
-                <p className="mb-2">
-                  <strong>Billing Amount:</strong>{" "}
-                  {formatCurrency(processRefundData.billingAmount)}
-                </p>
-                <p className="mb-2">
-                  <strong>Payment Mode:</strong>{" "}
-                  {processRefundData.paymentModeName || "-"}
-                </p>
-                <p className="text-muted mb-0">
-                  Process Refund flow will be implemented here.
-                </p>
+                <section className="patient-card mb-0">
+                  <div className="details-grid">
+                    <div className="detail-item">
+                      <span className="detail-label">Patient:</span>
+                      <span className="detail-value">{processRefundData.patientName}</span>
+                    </div>
+
+                    <div className="detail-item">
+                      <span className="detail-label">Billing Amount:</span>
+                      <span className="detail-value">{formatCurrency(processRefundData.billingAmount)}</span>
+                    </div>
+
+                    <div className="detail-item">
+                      <span className="detail-label">Payment Mode:</span>
+                      <span className="detail-value">{processRefundData.paymentModeName || "-"}</span>
+                    </div>
+                    <div className="detail-item">
+                      <span className="detail-label">Process Refund flow will be implemented here.</span>
+                      {/* <span className="detail-value"></span> */}
+                    </div>
+                  </div>
+                </section>
               </div>
+
               <div className="modal-footer">
                 <button
                   type="button"
@@ -704,13 +712,13 @@ const BillingRefundDetails = () => {
 
       <div className="card form-card">
         <div className="card-header d-flex justify-content-between align-items-center">
-          <h4 className="card-title">Billing Refund Details</h4>
+          <h4 className="card-title mb-0 ps-0">Billing Refund Details</h4>
         </div>
 
         <div className="card-body">
-          <div className="mb-3">
-            <div className="row g-3 align-items-end">
-              <div className="col-md-2">
+          <div className="mb-2">
+            <div className="row g-3 align-items-end mb-4">
+              <div className="col-md-3">
                 <div className="form-group mb-0">
                   <label className="form-label fw-bold mb-1">
                     Patient Name
@@ -725,7 +733,7 @@ const BillingRefundDetails = () => {
                 </div>
               </div>
 
-              <div className="col-md-2">
+              <div className="col-md-3">
                 <div className="form-group mb-0">
                   <label className="form-label fw-bold mb-1">
                     Patient Mobile No.
@@ -740,7 +748,7 @@ const BillingRefundDetails = () => {
                 </div>
               </div>
 
-              <div className="col-md-2">
+              <div className="col-md-3">
                 <div className="form-group mb-0">
                   <label className="form-label fw-bold mb-1">
                     Billing Service
@@ -759,7 +767,7 @@ const BillingRefundDetails = () => {
                 </div>
               </div>
 
-              <div className="col-md-2">
+              <div className="col-md-3">
                 <div className="form-group mb-0">
                   <label className="form-label fw-bold mb-1">
                     Payment Mode
@@ -782,7 +790,7 @@ const BillingRefundDetails = () => {
                 </div>
               </div>
 
-              <div className="col-md-2">
+              <div className="col-md-3">
                 <div className="form-group mb-0">
                   <label className="form-label fw-bold mb-1">From Date</label>
                   <input
@@ -794,7 +802,7 @@ const BillingRefundDetails = () => {
                 </div>
               </div>
 
-              <div className="col-md-2">
+              <div className="col-md-3">
                 <div className="form-group mb-0">
                   <label className="form-label fw-bold mb-1">To Date</label>
                   <input
@@ -806,7 +814,7 @@ const BillingRefundDetails = () => {
                 </div>
               </div>
 
-              <div className="col-md-2">
+              <div className="col-md-3">
                 <div className="form-group mb-0">
                   <label className="form-label fw-bold mb-1">
                     Refund Status
@@ -826,13 +834,10 @@ const BillingRefundDetails = () => {
                   </select>
                 </div>
               </div>
-            </div>
-
-            <div className="row mt-3">
-              <div className="col-md-12 d-flex justify-content-end gap-2">
+              <div className="col-md-3">
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary me-2"
                   onClick={handleSearch}
                   disabled={searchLoading}
                 >
@@ -870,18 +875,15 @@ const BillingRefundDetails = () => {
                     </>
                   )}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-info"
-                  onClick={handleExport}
-                >
-                  <i className="me-1"></i> Export Refund Register
-                </button>
               </div>
             </div>
+
+            <div className="d-flex justify-content-end gap-2 mt-3">
+                <button type="button" className="btn btn-info btn-sm" onClick={handleExport}><i className="me-1"></i> Export Refund Register</button>
+              </div>
           </div>
 
-          <div className="table-responsive packagelist position-relative">
+          <div className="table-responsive packagelist position-relative mb-3">
             {tableLoading && refundRows.length > 0 && (
               <div
                 className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
@@ -908,8 +910,8 @@ const BillingRefundDetails = () => {
                   <th>Billing Date</th>
                   <th>Cancelled Date</th>
                   <th>Refund Process Date</th>
-                  <th>Refund Status</th>
-                  <th>Action</th>
+                  <th className="text-center">Refund Status</th>
+                  <th className="text-center">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -947,7 +949,7 @@ const BillingRefundDetails = () => {
                         <td>
                           {formatDateTimeWithSecondsForDisplay(item.refundDate)}
                         </td>
-                        <td>
+                        <td className="text-center">
                           <span
                             className={`badge ${getRefundBadgeClass(
                               item.refundStatus,
@@ -956,12 +958,13 @@ const BillingRefundDetails = () => {
                             {normalizedStatus}
                           </span>
                         </td>
-                        <td>
+                        <td className="text-center">
                           {isPending ? (
                             <button
                               type="button"
                               className="btn btn-sm btn-outline-warning"
                               onClick={() => handleProcessRefund(item)}
+                              style={{ width: "114px" }}
                             >
                               Process Refund
                             </button>

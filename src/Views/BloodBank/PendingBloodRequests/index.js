@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Popup from "../../../Components/popup";
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { getRequest, postRequest } from "../../../service/apiService";
@@ -21,6 +22,7 @@ const PendingBloodRequests = () => {
   const [showUnitSelection, setShowUnitSelection] = useState(false);
   const [selectedComponent, setSelectedComponent] = useState(null);
   const [selectedUnits, setSelectedUnits] = useState([]);
+  const [failedInventoryIds, setFailedInventoryIds] = useState([]); // Track failed units for the current modal
   const [modalLoading, setModalLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -387,6 +389,9 @@ const PendingBloodRequests = () => {
     // Pre-populate if this component was already allocated
     const previouslyAllocated = allocatedComponents[component.id] || [];
     setSelectedUnits(previouslyAllocated);
+
+    // Reset failed units for this screen session
+    setFailedInventoryIds([]);
     setShowUnitSelection(true);
 
     const cached = componentAvailability[component.id];
@@ -439,6 +444,12 @@ const PendingBloodRequests = () => {
 
   const handleUnitSelection = (unit) => {
     const unitKey = unit.inventoryId || unit.id;
+
+    // Prevent selection if unit is in failed list
+    if (failedInventoryIds.includes(unitKey)) {
+      return;
+    }
+
     const maxUnits = getPendingUnits(selectedComponent) || Number(selectedComponent?.units || 0);
     setSelectedUnits(prev => {
       const isSelected = prev.some(u => (u.inventoryId || u.id) === unitKey);
@@ -455,7 +466,9 @@ const PendingBloodRequests = () => {
     });
   };
 
-  const handleConfirmAllocation = () => {
+  const handleConfirmAllocation = async () => {
+    if (isSubmitting) return;
+
     const maxUnits = getPendingUnits(selectedComponent) || Number(selectedComponent?.units || 0);
     if (selectedUnits.length === 0) {
       showPopup("Please select at least one unit", "warning");
@@ -466,13 +479,58 @@ const PendingBloodRequests = () => {
       return;
     }
 
-    setAllocatedComponents(prev => ({
-      ...prev,
-      [selectedComponent.id]: selectedUnits
-    }));
+    setIsSubmitting(true);
+    try {
+      const patientId = selectedRequest?.patientId;
+      if (!patientId) {
+        showPopup("Patient ID is missing, cannot validate cross-match.", "error");
+        setIsSubmitting(false);
+        return;
+      }
 
-    showPopup(`${selectedUnits.length} unit(s) allocated successfully for ${selectedComponent.componentType}!`, "success");
-    setShowUnitSelection(false);
+      // Loop through selected units to validate cross-match
+      for (const unit of selectedUnits) {
+        const inventoryId = unit.inventoryId || unit.id;
+        const res = await getRequest(`/bloodBank/validate/cross-match/${patientId}/${inventoryId}`);
+
+        if (res?.status !== 200) {
+          showPopup(res?.message || "Failed to validate cross-match", "error");
+          setIsSubmitting(false);
+          return; // stay on screen
+        }
+
+        if (res?.response === true) {
+          // Add to failed list
+          setFailedInventoryIds(prev => [...prev, inventoryId]);
+          // Remove from selected units so it's unchecked
+          setSelectedUnits(prev => prev.filter(u => (u.inventoryId || u.id) !== inventoryId));
+
+          showPopup(
+            "This unit has previously failed a cross-match for this patient. Please choose a different unit.",
+            "warning"
+          );
+          setIsSubmitting(false);
+          return; // stay on screen
+        }
+      }
+
+      // If all validations pass (response === false for all)
+      setAllocatedComponents(prev => ({
+        ...prev,
+        [selectedComponent.id]: selectedUnits
+      }));
+
+      showPopup(`${selectedUnits.length} unit(s) allocated successfully for ${selectedComponent.componentType}!`, "success");
+      setShowUnitSelection(false);
+    } catch (error) {
+      console.error("Error validating cross-match:", error);
+      showPopup(
+        error?.response?.data?.message || error?.message || "An error occurred during cross-match validation",
+        "error"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const totalAllocatedUnits = Object.values(allocatedComponents).reduce(
@@ -605,8 +663,6 @@ const PendingBloodRequests = () => {
     }
   };
 
-
-
   const getCompatibilityBadge = (compatibility) => {
     if (compatibility === "Compatible") {
       return <span className="badge bg-success">Compatible</span>;
@@ -617,28 +673,32 @@ const PendingBloodRequests = () => {
     }
   };
 
-
-
   // Detail View (Review Screen) with Unit Selection
   if (currentView === "detail" && selectedRequest) {
     return (
-      <div className="content-wrapper">
-        {popupMessage && (
-          <Popup
-            message={popupMessage.message}
-            type={popupMessage.type}
-            onClose={popupMessage.onClose}
-          />
-        )}
+      <>
+        <div className="content-wrapper">
+        {/* RENDER POPUP VIA PORTAL SO IT APPEARS ABOVE THE MODAL */}
+        {popupMessage &&
+          createPortal(
+            <div style={{ position: "relative", zIndex: 99999 }}>
+              <Popup
+                message={popupMessage.message}
+                type={popupMessage.type}
+                onClose={popupMessage.onClose}
+              />
+            </div>,
+            document.body
+          )}
 
-        {/* Unit Selection Modal - Fixed positioning from GeneralMedicineWaitingList */}
+        {/* Unit Selection Modal - Lowered zIndex to 1050 so Popup can sit on top */}
         {showUnitSelection && selectedComponent && (
           <div
             className="modal fade show"
             style={{
               display: "block",
               backgroundColor: "rgba(0,0,0,0.5)",
-              zIndex: 9999,
+              zIndex: 1050,
               position: 'fixed',
               top: 0,
               left: 0,
@@ -647,8 +707,10 @@ const PendingBloodRequests = () => {
             }}
             tabIndex="-1"
             onClick={() => {
-              setShowUnitSelection(false);
-              setSelectedUnits([]);
+              if (!isSubmitting) {
+                setShowUnitSelection(false);
+                setSelectedUnits([]);
+              }
             }}
           >
             <div
@@ -675,6 +737,7 @@ const PendingBloodRequests = () => {
                       setShowUnitSelection(false);
                       setSelectedUnits([]);
                     }}
+                    disabled={isSubmitting}
                   ></button>
                 </div>
                 <div
@@ -720,7 +783,6 @@ const PendingBloodRequests = () => {
                           <th>Volume (ml)</th>
                           <th>Expiry Date</th>
                           <th>Compatibility</th>
-                          {/* <th>Status</th> */}
                           <th>Preference</th>
                         </tr>
                       </thead>
@@ -742,6 +804,7 @@ const PendingBloodRequests = () => {
                         ) : (
                           availableUnits.map((unit) => {
                             const unitKey = unit.inventoryId || unit.id;
+                            const isFailed = failedInventoryIds.includes(unitKey);
                             const isSelected = selectedUnits.some((u) => (u.inventoryId || u.id) === unitKey);
                             const bgName =
                               bloodGroupMap[unit.bloodGroupId] ||
@@ -751,7 +814,7 @@ const PendingBloodRequests = () => {
                             const isAvailable = (unit.status || "").toLowerCase() === "available";
 
                             return (
-                              <tr key={unitKey} className={isSelected ? "table-success" : ""}>
+                              <tr key={unitKey} className={isSelected ? "table-success" : isFailed ? "table-danger" : ""}>
                                 <td className="text-center">
                                   <input
                                     type="checkbox"
@@ -760,6 +823,7 @@ const PendingBloodRequests = () => {
                                     onChange={() => handleUnitSelection(unit)}
                                     disabled={
                                       !isAvailable ||
+                                      isFailed ||
                                       (!isSelected && selectedUnits.length >= (getPendingUnits(selectedComponent) || selectedComponent.units))
                                     }
                                   />
@@ -770,8 +834,13 @@ const PendingBloodRequests = () => {
                                 </td>
                                 <td>{unit.volumeMl ?? unit.volume ?? "N/A"}</td>
                                 <td>{formatDate(unit.expiryDate)}</td>
-                                <td>{getCompatibilityBadge(unit.compatibility)}</td>
-                                {/* <td>{getStatusBadge(unit.status)}</td> */}
+                                <td>
+                                  {isFailed ? (
+                                    <span className="badge bg-danger">Cross-match Failed</span>
+                                  ) : (
+                                    getCompatibilityBadge(unit.compatibility)
+                                  )}
+                                </td>
                                 <td>
                                   {unit.preferred ? (
                                     <span className="badge bg-success">
@@ -797,6 +866,7 @@ const PendingBloodRequests = () => {
                       setShowUnitSelection(false);
                       setSelectedUnits([]);
                     }}
+                    disabled={isSubmitting}
                   >
                     Cancel
                   </button>
@@ -804,9 +874,16 @@ const PendingBloodRequests = () => {
                     type="button"
                     className="btn btn-primary"
                     onClick={handleConfirmAllocation}
-                    disabled={selectedUnits.length === 0 || selectedUnits.length > (getPendingUnits(selectedComponent) || selectedComponent.units)}
+                    disabled={selectedUnits.length === 0 || selectedUnits.length > (getPendingUnits(selectedComponent) || selectedComponent.units) || isSubmitting}
                   >
-                    Allocate Selected Units ({selectedUnits.length})
+                    {isSubmitting ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Validating...
+                      </>
+                    ) : (
+                      `Allocate Selected Units (${selectedUnits.length})`
+                    )}
                   </button>
                 </div>
               </div>
@@ -819,26 +896,22 @@ const PendingBloodRequests = () => {
             <div className="card form-card">
               {/* Header Section */}
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">
-                  Blood Request Review
-                </h4>
-                <button type="button" className="btn btn-secondary" onClick={handleBackToList}>
-                  Back to List
-                </button>
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Blood Request Review</h4>
+                </div>
               </div>
 
               <div className="card-body">
                 {/* HEADER SECTION - Read-only as requested */}
-                <div className="card shadow mb-4">
-                  <div className="card-header py-3 border-bottom-1" style={{ backgroundColor: "#f8f9fa" }}>
-                    <h6 className="mb-0 fw-bold">
-                      Request Details
-                    </h6>
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Request Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row g-3">
                       {/* Request No */}
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label  mb-1">Request No</label>
                         <input
                           type="text"
@@ -850,7 +923,7 @@ const PendingBloodRequests = () => {
                       </div>
 
                       {/* Patient Details (combined) */}
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label  mb-1">Patient Details</label>
                         <input
                           type="text"
@@ -862,7 +935,7 @@ const PendingBloodRequests = () => {
                       </div>
 
                       {/* Blood Group */}
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label  mb-1">Blood Group</label>
                         <input
                           type="text"
@@ -878,7 +951,7 @@ const PendingBloodRequests = () => {
                       </div>
 
                       {/* Ward */}
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label mb-1">Ward</label>
                         <input
                           type="text"
@@ -887,18 +960,10 @@ const PendingBloodRequests = () => {
                           readOnly
                           style={{ backgroundColor: "#e9ecef", fontWeight: "500" }}
                         />
-                      </div>
-
-                      {/* Urgency */}
-                      <div className="col-md-4">
-                        <label className="form-label  mb-1">Urgency</label>
-                        <div>
-                          {getUrgencyBadge(selectedRequest.headerInfo.urgency)}
-                        </div>
-                      </div>
+                      </div>                    
 
                       {/* Requested Date */}
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label  mb-1">Requested Date</label>
                         <input
                           type="text"
@@ -908,27 +973,32 @@ const PendingBloodRequests = () => {
                           style={{ backgroundColor: "#e9ecef", fontWeight: "500" }}
                         />
                       </div>
+                      {/* Urgency */}
+                      <div className="col-md-3">
+                        <label className="form-label  mb-1">Urgency</label>
+                        <div className="urgencyStatus">
+                          {getUrgencyBadge(selectedRequest.headerInfo.urgency)}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 {/* COMPONENT SECTION - From details table */}
-                <div className="card shadow mb-4">
-                  <div className="card-header py-3 border-bottom-1" style={{ backgroundColor: "#f8f9fa" }}>
-                    <h6 className="mb-0 fw-bold">
-                      Component Requests
-                    </h6>
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Component Requests</h4>
                   </div>
                   <div className="card-body">
                     <div className="table-responsive">
-                      <table className="table table-bordered table-hover align-middle">
+                      <table className="table table-bordered table-hover align-middle mb-2">
                         <thead className="table-light">
                           <tr>
                             <th>Component</th>
                             <th className="text-center">Units Required</th>
                             <th>Required By</th>
-                            <th>Stock Status</th>
-                            <th>Action</th>
+                            <th className="text-center">Stock Status</th>
+                            <th className="text-center">Action</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -942,7 +1012,7 @@ const PendingBloodRequests = () => {
                                 <td className="fw-bold">{component.componentType}</td>
                                 <td className="text-center fw-bold">{component.units}</td>
                                 <td>{formatDateTime(component.requiredDateTime)}</td>
-                                <td>
+                                <td className="text-center">
                                   {isLoading ? (
                                     <span className="badge bg-light text-secondary">
                                       <span
@@ -973,7 +1043,7 @@ const PendingBloodRequests = () => {
                                     <span className="badge bg-secondary">Pending Check</span>
                                   )}
                                 </td>
-                                <td>
+                                <td className="text-center">
                                   {isLoading ? (
                                     <button
                                       type="button"
@@ -1103,7 +1173,7 @@ const PendingBloodRequests = () => {
                 )}
 
                 {/* ACTION BUTTONS BAR */}
-                <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <div className="d-flex justify-content-end gap-2">
                   <button
                     type="button"
                     className="btn btn-secondary px-4"
@@ -1140,6 +1210,18 @@ const PendingBloodRequests = () => {
           </div>
         </div>
       </div>
+      
+      <style>
+        {`
+          .urgencyStatus .badge {
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-size:12px
+
+          }
+        `}
+      </style>
+      </>
     );
   }
 
@@ -1158,95 +1240,86 @@ const PendingBloodRequests = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">
-                PENDING BLOOD REQUESTS
-              </h4>
-
+              <h4 className="card-title p-2 mb-0 ps-0">Pending Blood Requests</h4>
             </div>
 
             <div className="card-body">
               {/* Search Section */}
-              <div className="row mb-4">
-                <div className="col-md-12">
-                  <div className="card-body">
-                    <div className="row g-3 align-items-end">
-                      <div className="col-md-4">
-                        <label className="form-label fw-semibold">Patient Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          name="patientName"
-                          placeholder="Enter patient name"
-                          value={searchFilters.patientName}
-                          onChange={handleSearchChange}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              handleSearch(e);
-                            }
-                          }}
-                          disabled={isSearching || isResetting || isTableLoading}
+              <div className="row g-3 align-items-end mb-4">
+                <div className="col-md-4">
+                  <label className="form-label fw-semibold">Patient Name</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    name="patientName"
+                    placeholder="Enter patient name"
+                    value={searchFilters.patientName}
+                    onChange={handleSearchChange}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSearch(e);
+                      }
+                    }}
+                    disabled={isSearching || isResetting || isTableLoading}
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label fw-semibold">Ward</label>
+                  <select
+                    className="form-select"
+                    name="wardId"
+                    value={searchFilters.wardId}
+                    onChange={handleSearchChange}
+                    disabled={isSearching || isResetting || isTableLoading}
+                  >
+                    <option value="">All Wards</option>
+                    {allWardOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>{opt.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="col-md-4 d-flex align-items-end gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-primary d-inline-flex align-items-center justify-content-center"
+                    onClick={handleSearch}
+                    disabled={isSearching || isResetting || isTableLoading}
+                    style={{ minWidth: "110px" }}
+                  >
+                    {isSearching ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                          role="status"
+                          aria-hidden="true"
                         />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-semibold">Ward</label>
-                        <select
-                          className="form-select"
-                          name="wardId"
-                          value={searchFilters.wardId}
-                          onChange={handleSearchChange}
-                          disabled={isSearching || isResetting || isTableLoading}
-                        >
-                          <option value="">All Wards</option>
-                          {allWardOptions.map((opt) => (
-                            <option key={opt.id} value={opt.id}>{opt.name}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="col-md-4 d-flex align-items-end gap-2">
-                        <button
-                          type="button"
-                          className="btn btn-primary d-inline-flex align-items-center justify-content-center"
-                          onClick={handleSearch}
-                          disabled={isSearching || isResetting || isTableLoading}
-                          style={{ minWidth: "110px" }}
-                        >
-                          {isSearching ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                                aria-hidden="true"
-                              />
-                              Searching...
-                            </>
-                          ) : (
-                            "Search"
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-secondary d-inline-flex align-items-center justify-content-center"
-                          onClick={handleReset}
-                          disabled={isSearching || isResetting || isTableLoading}
-                          style={{ minWidth: "100px" }}
-                        >
-                          {isResetting ? (
-                            <>
-                              <span
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                                aria-hidden="true"
-                              />
-                              Resetting...
-                            </>
-                          ) : (
-                            "Reset"
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                        Searching...
+                      </>
+                    ) : (
+                      "Search"
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary d-inline-flex align-items-center justify-content-center"
+                    onClick={handleReset}
+                    disabled={isSearching || isResetting || isTableLoading}
+                    style={{ minWidth: "100px" }}
+                  >
+                    {isResetting ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                          role="status"
+                          aria-hidden="true"
+                        />
+                        Resetting...
+                      </>
+                    ) : (
+                      "Reset"
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -1262,7 +1335,7 @@ const PendingBloodRequests = () => {
                       <th>Component</th>
                       <th>Units</th>
                       <th>Ward</th>
-                      <th>Urgency</th>
+                      <th className="text-center">Urgency</th>
                       <th>Requested Date & Time</th>
                       <th>Requested By (Due Date/Time)</th>
                     </tr>
@@ -1307,7 +1380,7 @@ const PendingBloodRequests = () => {
                           <td>{request.componentType}</td>
                           <td className="text-center fw-bold">{request.units}</td>
                           <td>{request.ward}</td>
-                          <td>{getUrgencyBadge(request.urgency)}</td>
+                          <td className="text-center">{getUrgencyBadge(request.urgency)}</td>
                           <td>{formatDateTime(request.requestDate)}</td>
                           <td>{formatDateTime(request.requiredDateTime)}</td>
                         </tr>

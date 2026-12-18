@@ -22,7 +22,7 @@ const ReceivingReport = () => {
     const [reportRange, setReportRange] = useState("");
     const [pdfUrl, setPdfUrl] = useState(null);
     const [showPdfViewer, setShowPdfViewer] = useState(false);
-    
+
     // Item Type state
     const [itemType, setItemType] = useState("");
     const itemTypeOptions = ["Drug", "Non Drug"];
@@ -34,7 +34,7 @@ const ReceivingReport = () => {
     const [itemLastPage, setItemLastPage] = useState(true);
     const [showItemDropdown, setShowItemDropdown] = useState(false);
     const [isItemLoading, setIsItemLoading] = useState(false);
-    
+
     // Refs for debounce and dropdown
     const debounceItemRef = useRef(null);
     const dropdownItemRef = useRef(null);
@@ -103,7 +103,7 @@ const ReceivingReport = () => {
 
             if (itemType === "Drug") {
                 params.append([REQUEST_PARAM_SECTION_CODE], SECTION_CODE_FOR_DRUGS);
-            } 
+            }
 
             params.append([REQUEST_PARAM_KEYWORD], searchText);
             params.append([REQUEST_PARAM_PAGE], page);
@@ -134,7 +134,7 @@ const ReceivingReport = () => {
         try {
             const url = `${INVENTORY}/item/${itemId}?hospitalId=${hospitalId}`;
             const response = await getRequest(url);
-            
+
             if (response.status === 200 && response.response) {
                 return response.response;
             }
@@ -143,7 +143,7 @@ const ReceivingReport = () => {
             console.error("Error fetching item details:", error);
             showPopup("Failed to fetch item details", "error");
             return null;
-        } 
+        }
     };
 
     // Handle item search with debounce - Same as IndentCreation
@@ -156,7 +156,7 @@ const ReceivingReport = () => {
 
         setItemSearch(value);
         setItemName(value);
-        
+
         // Clear selections when user types
         if (!value.trim() || (selectedItem && !value.includes(selectedItem.nomenclature))) {
             setSelectedItem(null);
@@ -204,7 +204,7 @@ const ReceivingReport = () => {
     const handleItemSelect = async (item) => {
         // Fetch complete item details
         const itemDetails = await fetchItemDetails(item.itemId);
-        
+
         if (itemDetails) {
             setItemName(itemDetails.nomenclature || "");
             setSelectedItem(itemDetails);
@@ -286,13 +286,13 @@ const ReceivingReport = () => {
             if (!fromDate || !toDate) {
                 return false;
             }
-            
+
             // Validate dates are not in the future
             const today = getTodayDate();
             if (fromDate > today || toDate > today) {
                 return false;
             }
-            
+
             // Validate fromDate is not later than toDate
             if (fromDate > toDate) {
                 return false;
@@ -349,7 +349,7 @@ const ReceivingReport = () => {
         } else {
             setIsPrinting(true);
         }
-        
+
         setPdfUrl(null);
         setShowPdfViewer(false);
 
@@ -466,7 +466,7 @@ const ReceivingReport = () => {
         const today = getTodayDate();
         const defaultFromDate = new Date();
         defaultFromDate.setDate(defaultFromDate.getDate() - 30);
-        
+
         // Set default dates only for date-wise report initially
         // For item-wise, keep them empty
         if (reportType === "datewise") {
@@ -476,7 +476,7 @@ const ReceivingReport = () => {
             setFromDate("");
             setToDate("");
         }
-        
+
         // Cleanup timeout
         return () => {
             if (debounceItemRef.current) {
@@ -497,7 +497,7 @@ const ReceivingReport = () => {
             setItemSearch("");
             setItemDropdown([]);
             setShowItemDropdown(false);
-            
+
             // Set default dates for date-wise report
             const today = getTodayDate();
             const defaultFromDate = new Date();
@@ -539,42 +539,39 @@ const ReceivingReport = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header">
-                            <h4 className="card-title p-2 mb-0">ITEM RECEIVING REPORT AGAINST INDENT</h4>
+                            <h4 className="card-title p-1 mb-0 ps-0">Item Receiving Report Against Indent</h4>
                         </div>
                         <div className="card-body">
-                            <div className="row mb-4">
-                                {/* Report Type Selection */}
-                                <div className="col-md-12 mb-3">
-                                    <div className="form-check form-check-inline">
-                                        <input
-                                            className="form-check-input"
-                                            type="radio"
-                                            name="reportType"
-                                            id="itemwise"
-                                            value="itemwise"
-                                            checked={reportType === "itemwise"}
-                                            onChange={(e) => setReportType(e.target.value)}
-                                        />
-                                        <label className="form-check-label fw-bold" htmlFor="itemwise">
-                                            ITEM-WISE RECEIVING REPORT
-                                        </label>
-                                    </div>
-                                    <div className="form-check form-check-inline">
-                                        <input
-                                            className="form-check-input"
-                                            type="radio"
-                                            name="reportType"
-                                            id="datewise"
-                                            value="datewise"
-                                            checked={reportType === "datewise"}
-                                            onChange={(e) => setReportType(e.target.value)}
-                                        />
-                                        <label className="form-check-label fw-bold" htmlFor="datewise">
-                                            DATE-WISE RECEIVING REPORT
-                                        </label>
-                                    </div>
-                                </div>
 
+                            {/* Report Type Selection */}
+                            <div className="d-flex align-items-center gap-3 mb-3">
+                                <div className="form-check form-check-inline">
+                                    <input
+                                        className="form-check-input"
+                                        type="radio"
+                                        name="reportType"
+                                        id="itemwise"
+                                        value="itemwise"
+                                        checked={reportType === "itemwise"}
+                                        onChange={(e) => setReportType(e.target.value)}
+                                    />
+                                    <label className="form-check-label fw-semibold" htmlFor="itemwise">Item-Wise Receiving Report </label>
+                                </div>
+                                <div className="form-check form-check-inline">
+                                    <input
+                                        className="form-check-input"
+                                        type="radio"
+                                        name="reportType"
+                                        id="datewise"
+                                        value="datewise"
+                                        checked={reportType === "datewise"}
+                                        onChange={(e) => setReportType(e.target.value)}
+                                    />
+                                    <label className="form-check-label fw-semibold" htmlFor="datewise">Date-Wise Receiving Report</label>
+                                </div>
+                            </div>
+
+                            <div className="row align-items-end mb-4">
                                 {/* Item Type - Mandatory for both report types */}
                                 <div className="col-md-3">
                                     <label className="form-label fw-bold">
@@ -597,7 +594,7 @@ const ReceivingReport = () => {
 
                                 {/* Item Name (Autocomplete) - Only for item-wise */}
                                 {reportType === "itemwise" && (
-                                    <div className="col-md-5 position-relative" ref={dropdownItemRef}>
+                                    <div className="col-md-3 position-relative" ref={dropdownItemRef}>
                                         <label className="form-label fw-bold">
                                             Item Name <span className="text-danger">*</span>
                                         </label>
@@ -629,10 +626,10 @@ const ReceivingReport = () => {
                                                 </button>
                                             )}
                                         </div>
-                                        
+
                                         {/* Search Dropdown - Same as IndentCreation */}
                                         {showItemDropdown && itemType && (
-                                            <div 
+                                            <div
                                                 className="border rounded mt-1 bg-white position-absolute w-100"
                                                 style={{ maxHeight: "250px", zIndex: 1000, overflowY: "auto" }}
                                                 onScroll={(e) => {
@@ -658,7 +655,7 @@ const ReceivingReport = () => {
                                                                     e.preventDefault();
                                                                     handleItemSelect(item);
                                                                 }}
-                                                                style={{ 
+                                                                style={{
                                                                     cursor: 'pointer',
                                                                     borderBottom: '1px solid #f0f0f0'
                                                                 }}
@@ -669,7 +666,7 @@ const ReceivingReport = () => {
                                                                 </div>
                                                             </div>
                                                         ))}
-                                                        
+
                                                         {!itemLastPage && (
                                                             <div className="text-center p-2 text-primary small">
                                                                 {isItemLoading ? 'Loading...' : 'Scroll to load more...'}
@@ -681,10 +678,10 @@ const ReceivingReport = () => {
                                                 )}
                                             </div>
                                         )}
-                                        
+
                                         {/* Selected Item Tooltip - Floating info that doesn't affect layout */}
                                         {selectedItem && (
-                                            <div 
+                                            <div
                                                 style={{
                                                     position: "absolute",
                                                     bottom: "-28px",
@@ -733,15 +730,23 @@ const ReceivingReport = () => {
                                         required={reportType === "datewise"}
                                     />
                                 </div>
+                                <div className="col-md-2">
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={handleReset}
+                                        disabled={isGenerating || isPrinting}
+                                    >Reset</button>
+                                </div>
                             </div>
 
                             {/* Action Buttons */}
                             <div className="row">
-                                <div className="col-12 d-flex justify-content-between gap-2">
+                                <div className="d-flex justify-content-end gap-2">
                                     <div className="d-flex gap-2">
                                         <button
                                             type="button"
-                                            className="btn btn-success"
+                                            className="btn btn-info"
                                             onClick={handleViewReport}
                                             disabled={!areMandatoryFieldsFilled() || isGenerating || isPrinting}
                                         >
@@ -753,7 +758,7 @@ const ReceivingReport = () => {
                                             ) : (
                                                 <>
                                                     <i className="fa fa-eye me-2"></i>
-                                                    VIEW / DOWNLOAD
+                                                    View / Download
                                                 </>
                                             )}
                                         </button>
@@ -772,19 +777,12 @@ const ReceivingReport = () => {
                                             ) : (
                                                 <>
                                                     <i className="fa fa-print me-2"></i>
-                                                    PRINT
+                                                    Print
                                                 </>
                                             )}
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            className="btn btn-secondary"
-                                            onClick={handleReset}
-                                            disabled={isGenerating || isPrinting}
-                                        >
-                                            Reset
-                                        </button>
+
                                     </div>
                                 </div>
                             </div>
@@ -795,7 +793,7 @@ const ReceivingReport = () => {
                                     <p className="mt-2 text-success">Generating report, please wait...</p>
                                 </div>
                             )}
-                            
+
 
                         </div>
                     </div>

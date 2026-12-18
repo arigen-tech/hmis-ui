@@ -294,10 +294,10 @@ const DatePicker = ({
           style={{
             backgroundColor: readOnly ? '#f5f5f5' : 'white',
             paddingRight: '2rem',
-            padding: compact ? '0.25rem 0.5rem' : '0.3rem 0.5rem',
+            // padding: compact ? '0.25rem 0.5rem' : '0.3rem 0.5rem',
             fontSize: compact ? '0.8rem' : '0.85rem',
-            height: compact ? 'calc(1.5em + 0.5rem)' : 'calc(1.5em + 0.75rem)',
-            borderRadius: '0.2rem'
+            // height: compact ? 'calc(1.5em + 0.5rem)' : 'calc(1.5em + 0.75rem)',
+            // borderRadius: '0.2rem'
           }}
         />
         

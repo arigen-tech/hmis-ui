@@ -372,7 +372,7 @@ const PhysicalStockAdjustmentApproval = () => {
           <div className="card form-card">
             {/* Header Section */}
             <div className="card-header" >
-              <h4 className="card-title p-2 mb-0">Physical Stock Taking/Stock Adjustment Approval</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Physical Stock Taking/Stock Adjustment Approval</h4>
             </div>
             {popupMessage && (
               <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />

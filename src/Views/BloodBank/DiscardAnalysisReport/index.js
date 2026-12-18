@@ -58,7 +58,7 @@ const DiscardAnalysisReport = () => {
   // UI-only handlers
   const handleSearch = () => {
     setIsGenerating(true);
-    
+
     // Simulate search
     setTimeout(() => {
       setIsGenerating(false);
@@ -214,184 +214,177 @@ const DiscardAnalysisReport = () => {
         />
       )}
 
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header">
-              <h4 className="card-title p-2 mb-0">DISCARD ANALYSIS REPORT</h4>
+      <div className="card form-card">
+        <div className="card-header">
+          <h4 className="card-title p-1 mb-0 ps-0">Discard Analysis Report</h4>
+        </div>
+        <div className="card-body">
+          {/* Search Parameters Section */}
+          <div className="row align-items-end">
+            {/* Discard From Date */}
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Discard From Date</label>
+              <input
+                type="date"
+                className="form-control"
+                defaultValue=""
+                max={getTodayDate()}
+              />
             </div>
-            <div className="card-body">
-              {/* Search Parameters Section */}
-              <div className="row mb-4">
-                {/* Discard From Date */}
-                <div className="col-md-2">
-                  <label className="form-label fw-bold">Discard From Date</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    defaultValue=""
-                    max={getTodayDate()}
-                  />
-                </div>
 
-                {/* Discard To Date */}
-                <div className="col-md-2">
-                  <label className="form-label fw-bold">Discard To Date</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    defaultValue=""
-                    max={getTodayDate()}
-                  />
-                </div>
+            {/* Discard To Date */}
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Discard To Date</label>
+              <input
+                type="date"
+                className="form-control"
+                defaultValue=""
+                max={getTodayDate()}
+              />
+            </div>
 
-                {/* Component Dropdown */}
-                <div className="col-md-2">
-                  <label className="form-label fw-bold">Component</label>
-                  <select
-                    className="form-select"
-                    defaultValue=""
-                  >
-                    <option value="">All Components</option>
-                    {COMPONENTS.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </div>
+            {/* Component Dropdown */}
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Component</label>
+              <select
+                className="form-select"
+                defaultValue=""
+              >
+                <option value="">All Components</option>
+                {COMPONENTS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
 
-                {/* Discard Reason Dropdown */}
-                <div className="col-md-3">
-                  <label className="form-label fw-bold">Discard Reason</label>
-                  <select
-                    className="form-select"
-                    defaultValue=""
-                  >
-                    <option value="">All Reasons</option>
-                    {DISCARD_REASONS.map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
-                </div>
+            {/* Discard Reason Dropdown */}
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Discard Reason</label>
+              <select
+                className="form-select"
+                defaultValue=""
+              >
+                <option value="">All Reasons</option>
+                {DISCARD_REASONS.map((r) => (
+                  <option key={r} value={r}>{r}</option>
+                ))}
+              </select>
+            </div>
 
-                {/* Donation Type Dropdown */}
-                <div className="col-md-3">
-                  <label className="form-label fw-bold">Donation Type</label>
-                  <select
-                    className="form-select"
-                    defaultValue=""
-                  >
-                    <option value="">All Types</option>
-                    {DONATION_TYPES.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Buttons Row */}
-              <div className="row mb-4">
-                <div className="col-12 d-flex justify-content-end gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleSearch}
-                    disabled={isGenerating}
-                  >
-                    {isGenerating ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        Searching...
-                      </>
-                    ) : (
-                      "Search"
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handlereset}
-                  >
-                    Reset
-                  </button>
-                </div>
-              </div>
-
-              {/* Loading State */}
-              {isGenerating && (
-                <div className="text-center py-4">
-                  <LoadingScreen />
-                </div>
-              )}
-
-              {!isGenerating && showReport && (
-                <>
-                  <div className="d-flex justify-content-between align-items-center mb-3">
-                    <span className="fw-bold">{discardData.length} records found</span>
-                  </div>
-
-                  <div className="table-responsive">
-                    <table className="table table-bordered align-middle">
-                      <thead style={{ backgroundColor: "#9db4c0", color: "black" }}>
-                        <tr>
-                          <th>Unit No</th>
-                          <th>Component</th>
-                          <th>Blood Group</th>
-                          <th>Discard Reason</th>
-                          <th>Discard Date</th>
-                          <th>Donation Type</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {currentItems.length > 0 ? (
-                          currentItems.map((item) => (
-                            <tr key={item.id}>
-                              <td className="fw-bold">{item.unitNo}</td>
-                              <td>{item.component}</td>
-                              <td>{item.bloodGroup}</td>
-                              <td>
-                                <span className="badge bg-danger">
-                                  {item.discardReason}
-                                </span>
-                              </td>
-                              <td>{formatDateForDisplay(item.discardDate)}</td>
-                              <td>
-                                <span className={`badge ${
-                                  item.donationType === "Voluntary" ? "bg-success" :
-                                  item.donationType === "Replacement" ? "bg-info" :
-                                  item.donationType === "Apheresis" ? "bg-primary" :
-                                  "bg-secondary"
-                                }`}>
-                                  {item.donationType}
-                                </span>
-                              </td>
-                            </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan="6" className="text-center py-4">
-                              No Record Found
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Pagination */}
-                  {discardData.length > DEFAULT_ITEMS_PER_PAGE && (
-                    <Pagination
-                      totalItems={discardData.length}
-                      itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                      currentPage={currentPage}
-                      onPageChange={setCurrentPage}
-                    />
-                  )}
-                </>
-              )}
-
-             
+            {/* Donation Type Dropdown */}
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Donation Type</label>
+              <select
+                className="form-select"
+                defaultValue=""
+              >
+                <option value="">All Types</option>
+                {DONATION_TYPES.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3 mb-3">
+              <button
+                type="button"
+                className="btn btn-primary me-2"
+                onClick={handleSearch}
+                disabled={isGenerating}
+              >
+                {isGenerating ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Searching...
+                  </>
+                ) : (
+                  "Search"
+                )}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handlereset}
+              >
+                Reset
+              </button>
             </div>
           </div>
+
+        
+
+          {/* Loading State */}
+          {isGenerating && (
+            <div className="text-center py-4">
+              <LoadingScreen />
+            </div>
+          )}
+
+          {!isGenerating && showReport && (
+            <>
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <span className="fw-bold">{discardData.length} records found</span>
+              </div>
+
+              <div className="table-responsive">
+                <table className="table table-bordered align-middle">
+                  <thead style={{ backgroundColor: "#9db4c0", color: "black" }}>
+                    <tr>
+                      <th>Unit No</th>
+                      <th>Component</th>
+                      <th>Blood Group</th>
+                      <th>Discard Reason</th>
+                      <th>Discard Date</th>
+                      <th>Donation Type</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentItems.length > 0 ? (
+                      currentItems.map((item) => (
+                        <tr key={item.id}>
+                          <td className="fw-bold">{item.unitNo}</td>
+                          <td>{item.component}</td>
+                          <td>{item.bloodGroup}</td>
+                          <td>
+                            <span className="badge bg-danger">
+                              {item.discardReason}
+                            </span>
+                          </td>
+                          <td>{formatDateForDisplay(item.discardDate)}</td>
+                          <td>
+                            <span className={`badge ${item.donationType === "Voluntary" ? "bg-success" :
+                                item.donationType === "Replacement" ? "bg-info" :
+                                  item.donationType === "Apheresis" ? "bg-primary" :
+                                    "bg-secondary"
+                              }`}>
+                              {item.donationType}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="6" className="text-center py-4">
+                          No Record Found
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination */}
+              {discardData.length > DEFAULT_ITEMS_PER_PAGE && (
+                <Pagination
+                  totalItems={discardData.length}
+                  itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+                  currentPage={currentPage}
+                  onPageChange={setCurrentPage}
+                />
+              )}
+            </>
+          )}
+
+
         </div>
       </div>
     </div>

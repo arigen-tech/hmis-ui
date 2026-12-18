@@ -191,12 +191,10 @@ const CreatePreauthRequest = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">
-                Create Preauth Request
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Create Preauth Request</h4>
             </div>
 
-            <div className="card-body p-2 pb-0">
+            <div className="card-body">
               {loading && (
                 <div className="alert alert-info d-flex align-items-center gap-2 py-2 mb-3">
                   <span
@@ -211,426 +209,378 @@ const CreatePreauthRequest = () => {
               <form onSubmit={handleSubmit} className="forms row">
                 <fieldset>
                   {/* ============ SEARCH PATIENT ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Search Patient
-                          </h6>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Search Patient</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3 align-items-end">
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            UHID / Mobile Number
+                          </label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Enter UHID or Mobile Number"
+                            value={searchValue}
+                            onChange={(e) =>
+                              setSearchValue(e.target.value)
+                            }
+                          />
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3 align-items-end">
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                UHID / Mobile Number
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                placeholder="Enter UHID or Mobile Number"
-                                value={searchValue}
-                                onChange={(e) =>
-                                  setSearchValue(e.target.value)
-                                }
-                              />
+                        <div className="col-md-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary w-100"
+                            onClick={handleSearch}
+                          >
+                            Search
+                          </button>
+                        </div>
+                        <div className="col-md-7">
+                          {searchMessage && (
+                            <div className="alert alert-warning py-1 mb-0">
+                              {searchMessage}
                             </div>
-                            <div className="col-md-2">
-                              <button
-                                type="button"
-                                className="btn btn-primary w-100"
-                                onClick={handleSearch}
-                              >
-                                Search
-                              </button>
-                            </div>
-                            <div className="col-md-6">
-                              {searchMessage && (
-                                <div className="alert alert-warning py-1 mb-0">
-                                  {searchMessage}
-                                </div>
-                              )}
-                            </div>
-                          </div>
+                          )}
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* ============ PATIENT INFO (AUTO-FETCH) ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Patient Info
-                          
-                          </h6>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Patient Info</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3 mb-2">
+                        <div className="col-md-4">
+                          <label className="form-label">Name</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={patientInfo.name}
+                            readOnly
+                            disabled
+                          />
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="col-md-4">
-                              <label className="form-label">Name</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={patientInfo.name}
-                                readOnly
-                                disabled
-                              />
-                            </div>
-                            <div className="col-md-4">
-                              <label className="form-label">UHID</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={patientInfo.uhid}
-                                readOnly
-                                disabled
-                              />
-                            </div>
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Age / Gender
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={patientInfo.ageGender}
-                                readOnly
-                                disabled
-                              />
-                            </div>
-                          </div>
+                        <div className="col-md-4">
+                          <label className="form-label">UHID</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={patientInfo.uhid}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Age / Gender
+                          </label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={patientInfo.ageGender}
+                            readOnly
+                            disabled
+                          />
                         </div>
                       </div>
                     </div>
                   </div>
 
+
                   {/* ============ ADMISSION DETAILS (AUTO-DETECTED) ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Admission Details
-                         
-                          </h6>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Admission Details</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3 mb-2">
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Admission No
+                          </label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={admissionInfo.admissionNo}
+                            readOnly
+                            disabled
+                          />
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Admission No
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={admissionInfo.admissionNo}
-                                readOnly
-                                disabled
-                              />
-                            </div>
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Admission Date
-                              </label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={admissionInfo.admissionDate}
-                                readOnly
-                                disabled
-                              />
-                            </div>
-                            <div className="col-md-4">
-                              <label className="form-label">Ward</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={admissionInfo.ward}
-                                readOnly
-                                disabled
-                              />
-                            </div>
-                          </div>
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Admission Date
+                          </label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={admissionInfo.admissionDate}
+                            readOnly
+                            disabled
+                          />
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">Ward</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={admissionInfo.ward}
+                            readOnly
+                            disabled
+                          />
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* ============ INSURANCE DETAILS ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Insurance Details
-                            <span className="badge bg-info text-dark ms-2">
-                               
-                            </span>
-                          </h6>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Insurance Details</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3 mb-2">
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            Insurance Company *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            className={`form-control ${hasError("insuranceCompany")}`}
+                            id="insuranceCompany"
+                            placeholder="Insurance Company"
+                            value={insurance.insuranceCompany}
+                            onChange={handleInsuranceChange}
+                          />
+                          {getErrorMessage("insuranceCompany") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage("insuranceCompany")}
+                            </div>
+                          )}
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="col-md-3">
-                              <label className="form-label">
-                                Insurance Company *
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                className={`form-control ${hasError("insuranceCompany")}`}
-                                id="insuranceCompany"
-                                placeholder="Insurance Company"
-                                value={insurance.insuranceCompany}
-                                onChange={handleInsuranceChange}
-                              />
-                              {getErrorMessage("insuranceCompany") && (
-                                <div className="invalid-feedback">
-                                  {getErrorMessage("insuranceCompany")}
-                                </div>
-                              )}
+                        <div className="col-md-3">
+                          <label className="form-label">TPA *</label>
+                          <input
+                            type="text"
+                            required
+                            className={`form-control ${hasError("tpa")}`}
+                            id="tpa"
+                            placeholder="TPA"
+                            value={insurance.tpa}
+                            onChange={handleInsuranceChange}
+                          />
+                          {getErrorMessage("tpa") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage("tpa")}
                             </div>
-                            <div className="col-md-3">
-                              <label className="form-label">TPA *</label>
-                              <input
-                                type="text"
-                                required
-                                className={`form-control ${hasError("tpa")}`}
-                                id="tpa"
-                                placeholder="TPA"
-                                value={insurance.tpa}
-                                onChange={handleInsuranceChange}
-                              />
-                              {getErrorMessage("tpa") && (
-                                <div className="invalid-feedback">
-                                  {getErrorMessage("tpa")}
-                                </div>
-                              )}
+                          )}
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            Policy No *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            className={`form-control ${hasError("policyNo")}`}
+                            id="policyNo"
+                            placeholder="Policy No"
+                            value={insurance.policyNo}
+                            onChange={handleInsuranceChange}
+                          />
+                          {getErrorMessage("policyNo") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage("policyNo")}
                             </div>
-                            <div className="col-md-3">
-                              <label className="form-label">
-                                Policy No *
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                className={`form-control ${hasError("policyNo")}`}
-                                id="policyNo"
-                                placeholder="Policy No"
-                                value={insurance.policyNo}
-                                onChange={handleInsuranceChange}
-                              />
-                              {getErrorMessage("policyNo") && (
-                                <div className="invalid-feedback">
-                                  {getErrorMessage("policyNo")}
-                                </div>
-                              )}
-                            </div>
-                            <div className="col-md-3">
-                              <label className="form-label">
-                                Sum Insured *
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  required
-                                  inputMode="numeric"
-                                  className={`form-control ${hasError("sumInsured")}`}
-                                  id="sumInsured"
-                                  placeholder="0.00"
-                                  value={insurance.sumInsured}
-                                  onChange={handleInsuranceChange}
-                                />
-                              </div>
-                              {getErrorMessage("sumInsured") && (
-                                <div className="invalid-feedback d-block">
-                                  {getErrorMessage("sumInsured")}
-                                </div>
-                              )}
-                            </div>
+                          )}
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            Sum Insured *
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              required
+                              inputMode="numeric"
+                              className={`form-control ${hasError("sumInsured")}`}
+                              id="sumInsured"
+                              placeholder="0.00"
+                              value={insurance.sumInsured}
+                              onChange={handleInsuranceChange}
+                            />
                           </div>
+                          {getErrorMessage("sumInsured") && (
+                            <div className="invalid-feedback d-block">
+                              {getErrorMessage("sumInsured")}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* ============ CLINICAL DETAILS ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Clinical Details
-                            <span className="badge bg-info text-dark ms-2">
-                               
-                            </span>
-                          </h6>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Clinical Details</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3 mb-2">
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Diagnosis *
+                          </label>
+                          <textarea
+                            required
+                            id="diagnosis"
+                            className={`form-control ${hasError("diagnosis")}`}
+                            placeholder="Diagnosis"
+                            value={clinical.diagnosis}
+                            onChange={handleClinicalChange}
+                            rows={3}
+                          ></textarea>
+                          {getErrorMessage("diagnosis") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage("diagnosis")}
+                            </div>
+                          )}
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Diagnosis *
-                              </label>
-                              <textarea
-                                required
-                                id="diagnosis"
-                                className={`form-control ${hasError("diagnosis")}`}
-                                placeholder="Diagnosis"
-                                value={clinical.diagnosis}
-                                onChange={handleClinicalChange}
-                                rows={3}
-                              ></textarea>
-                              {getErrorMessage("diagnosis") && (
-                                <div className="invalid-feedback">
-                                  {getErrorMessage("diagnosis")}
-                                </div>
-                              )}
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Provisional Diagnosis *
+                          </label>
+                          <textarea
+                            required
+                            id="provisionalDiagnosis"
+                            className={`form-control ${hasError("provisionalDiagnosis")}`}
+                            placeholder="Provisional Diagnosis"
+                            value={clinical.provisionalDiagnosis}
+                            onChange={handleClinicalChange}
+                            rows={3}
+                          ></textarea>
+                          {getErrorMessage("provisionalDiagnosis") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage("provisionalDiagnosis")}
                             </div>
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Provisional Diagnosis *
-                              </label>
-                              <textarea
-                                required
-                                id="provisionalDiagnosis"
-                                className={`form-control ${hasError("provisionalDiagnosis")}`}
-                                placeholder="Provisional Diagnosis"
-                                value={clinical.provisionalDiagnosis}
-                                onChange={handleClinicalChange}
-                                rows={3}
-                              ></textarea>
-                              {getErrorMessage("provisionalDiagnosis") && (
-                                <div className="invalid-feedback">
-                                  {getErrorMessage("provisionalDiagnosis")}
-                                </div>
-                              )}
+                          )}
+                        </div>
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            Treatment Plan *
+                          </label>
+                          <textarea
+                            required
+                            id="treatmentPlan"
+                            className={`form-control ${hasError("treatmentPlan")}`}
+                            placeholder="Treatment Plan"
+                            value={clinical.treatmentPlan}
+                            onChange={handleClinicalChange}
+                            rows={3}
+                          ></textarea>
+                          {getErrorMessage("treatmentPlan") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage("treatmentPlan")}
                             </div>
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Treatment Plan *
-                              </label>
-                              <textarea
-                                required
-                                id="treatmentPlan"
-                                className={`form-control ${hasError("treatmentPlan")}`}
-                                placeholder="Treatment Plan"
-                                value={clinical.treatmentPlan}
-                                onChange={handleClinicalChange}
-                                rows={3}
-                              ></textarea>
-                              {getErrorMessage("treatmentPlan") && (
-                                <div className="invalid-feedback">
-                                  {getErrorMessage("treatmentPlan")}
-                                </div>
-                              )}
-                            </div>
-                          </div>
+                          )}
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* ============ ESTIMATED COSTING ============ */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Estimated Costing
-                            <span className="badge bg-info text-dark ms-2">
-                               
-                            </span>
-                          </h6>
-                        </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="col-md-3">
-                              <label className="form-label">
-                                Room Charges Estimate
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  className="form-control"
-                                  id="roomChargesEstimate"
-                                  placeholder="0.00"
-                                  value={costing.roomChargesEstimate}
-                                  onChange={handleCostingChange}
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-3">
-                              <label className="form-label">
-                                Procedure Estimate
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  className="form-control"
-                                  id="procedureEstimate"
-                                  placeholder="0.00"
-                                  value={costing.procedureEstimate}
-                                  onChange={handleCostingChange}
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-3">
-                              <label className="form-label">
-                                Medicine Estimate
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  className="form-control"
-                                  id="medicineEstimate"
-                                  placeholder="0.00"
-                                  value={costing.medicineEstimate}
-                                  onChange={handleCostingChange}
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-3">
-                              <label className="form-label">
-                                Other Charges
-                              </label>
-                              <div className="input-group">
-                                <span className="input-group-text">₹</span>
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  className="form-control"
-                                  id="otherCharges"
-                                  placeholder="0.00"
-                                  value={costing.otherCharges}
-                                  onChange={handleCostingChange}
-                                />
-                              </div>
-                            </div>
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Estimated Costing</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3 mb-2">
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            Room Charges Estimate
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className="form-control"
+                              id="roomChargesEstimate"
+                              placeholder="0.00"
+                              value={costing.roomChargesEstimate}
+                              onChange={handleCostingChange}
+                            />
                           </div>
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            Procedure Estimate
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className="form-control"
+                              id="procedureEstimate"
+                              placeholder="0.00"
+                              value={costing.procedureEstimate}
+                              onChange={handleCostingChange}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            Medicine Estimate
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className="form-control"
+                              id="medicineEstimate"
+                              placeholder="0.00"
+                              value={costing.medicineEstimate}
+                              onChange={handleCostingChange}
+                            />
+                          </div>
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label">
+                            Other Charges
+                          </label>
+                          <div className="input-group">
+                            <span className="input-group-text">₹</span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className="form-control"
+                              id="otherCharges"
+                              placeholder="0.00"
+                              value={costing.otherCharges}
+                              onChange={handleCostingChange}
+                            />
+                          </div>
+                        </div>
+                      </div>
 
-                          <hr className="my-3" />
+                      <hr className="my-3" />
 
-                          <div className="row">
-                            <div className="col-md-4 offset-md-8">
-                              <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                                <span className="fw-bold">
-                                  Total Estimate
-                                </span>
-                                <span className="fw-bold fs-5 text-success">
-                                  ₹{totalEstimate.toFixed(2)}
-                                </span>
-                              </div>
-                            </div>
+                      <div className="row">
+                        <div className="col-md-3 offset-md-9">
+                          <div className="d-flex justify-content-between align-items-center bg-light rounded">
+                            <span className="fw-bold">Total Estimate</span>
+                            <span className="fw-bold fs-5 text-success">
+                              ₹{totalEstimate.toFixed(2)}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -638,17 +588,9 @@ const CreatePreauthRequest = () => {
                   </div>
 
                   {/* ============ ACTION BUTTONS ============ */}
-                  <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                    <button type="submit" className="btn btn-primary me-2">
-                      Submit Preauth Request
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={resetForm}
-                    >
-                      Cancel
-                    </button>
+                  <div className="d-flex justify-content-end mt-2">
+                    <button type="button" className="btn btn-secondary me-2" onClick={resetForm}>Cancel</button>
+                    <button type="submit" className="btn btn-primary">Submit Preauth Request</button>                    
                   </div>
                 </fieldset>
               </form>

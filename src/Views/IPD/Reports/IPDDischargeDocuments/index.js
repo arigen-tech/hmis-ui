@@ -504,12 +504,12 @@ const IPDDischargeRecords = () => {
         setReportPdfUrl(fileURL);
       } catch (error) {
         console.error("Error generating report:", error);
-        showConfirmationPopup("Failed to generate report", "error", () => {}, null, "OK", "");
+        showConfirmationPopup("Failed to generate report", "error", () => { }, null, "OK", "");
       } finally {
         setGeneratingReportType(null);
       }
     } else {
-      showConfirmationPopup("Receipt ID not found", "error", () => {}, null, "OK", "");
+      showConfirmationPopup("Receipt ID not found", "error", () => { }, null, "OK", "");
     }
   };
 
@@ -765,18 +765,13 @@ const IPDDischargeRecords = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">
-                {showDetails ? "Discharge Records Details" : "Patient Discharge Records"}
-              </h4>
-              {showDetails && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  Back to list
-                </button>
-              )}
+
+              <div class="d-flex align-items-center gap-2">
+                {showDetails && (
+                  <button class="btn-back" title="Back to list" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                )}
+                <h4 class="card-title p-2 mb-0 ps-0">{showDetails ? "Discharge Records Details" : "Patient Discharge Records"}</h4>
+              </div>
             </div>
 
             <div className="card-body">
@@ -785,36 +780,34 @@ const IPDDischargeRecords = () => {
                 <>
                   {/* Search Section - only mobile no */}
                   <div className="mb-4">
-                    <div className="card-body">
-                      <div className="row g-3 align-items-end">
-                        <div className="col-md-4">
-                          <label className="form-label fw-semibold">Mobile No</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter mobile number"
-                            value={searchMobileNo}
-                            onChange={(e) => setSearchMobileNo(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <div className="d-flex gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-primary"
-                              onClick={handleSearch}
-                            >
-                              <i className="mdi mdi-magnify"></i> Search
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary"
-                              onClick={handleClear}
-                            >
-                              Clear
-                            </button>
-                          </div>
+                    <div className="row g-3 align-items-end">
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">Mobile No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter mobile number"
+                          value={searchMobileNo}
+                          onChange={(e) => setSearchMobileNo(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <div className="d-flex gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={handleSearch}
+                          >
+                            <i className="mdi mdi-magnify"></i> Search
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={handleClear}
+                          >
+                            Clear
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -833,7 +826,7 @@ const IPDDischargeRecords = () => {
                           <th>Ward/Room/Bed</th>
                           <th>Admission Date</th>
                           <th>Discharge Date</th>
-                          <th>Billing Type</th>
+                          <th className="text-center">Billing Type</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -870,7 +863,7 @@ const IPDDischargeRecords = () => {
                               <td>{item.ward}/{item.room}/{item.bed}</td>
                               <td>{formatDate(item.admissionDateTime)}</td>
                               <td>{formatDate(item.dischargeDate)}</td>
-                              <td>
+                              <td className="text-center">
                                 <span className="badge bg-info">{item.billingType}</span>
                               </td>
                             </tr>
@@ -897,524 +890,519 @@ const IPDDischargeRecords = () => {
               {showDetails && selectedAdmission && (
                 <>
                   {/* Admission Details */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header py-3 border-bottom-1">
-                          <h6 className="mb-0 fw-bold">Admission Details</h6>
+
+                  <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                      <h4>Admission Details</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="form-group col-md-3">
+                          <label>Admission No</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedAdmission.admissionNo || ""}
+                            readOnly
+                          />
                         </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="form-group col-md-4">
-                              <label>Admission No</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.admissionNo || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Patient Name</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.patientName || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>UHID</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.uhid || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Age / Gender</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={`${selectedAdmission.age || ""} / ${selectedAdmission.gender || ""}`}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Mobile No</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.mobileNo || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Admission Date</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={formatDate(selectedAdmission.admissionDateTime)}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Discharge Date</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={formatDate(selectedAdmission.dischargeDate)}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Ward / Room / Bed</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={`${selectedAdmission.ward || "N/A"} / ${selectedAdmission.room || "N/A"} / ${selectedAdmission.bed || "N/A"}`}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Attending Doctor</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.doctorName || "N/A"}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Billing Type</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.billingType || ""}
-                                readOnly
-                              />
-                            </div>
-                          </div>
+                        <div className="form-group col-md-3">
+                          <label>Patient Name</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedAdmission.patientName || ""}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>UHID</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedAdmission.uhid || ""}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>Age / Gender</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={`${selectedAdmission.age || ""} / ${selectedAdmission.gender || ""}`}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>Mobile No</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedAdmission.mobileNo || ""}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>Admission Date</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={formatDate(selectedAdmission.admissionDateTime)}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>Discharge Date</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={formatDate(selectedAdmission.dischargeDate)}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>Ward / Room / Bed</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={`${selectedAdmission.ward || "N/A"} / ${selectedAdmission.room || "N/A"} / ${selectedAdmission.bed || "N/A"}`}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>Attending Doctor</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedAdmission.doctorName || "N/A"}
+                            readOnly
+                          />
+                        </div>
+                        <div className="form-group col-md-3">
+                          <label>Billing Type</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedAdmission.billingType || ""}
+                            readOnly
+                          />
                         </div>
                       </div>
                     </div>
                   </div>
 
+
+
                   {/* Reports Section */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow">
-                        <div className="card-header py-3 border-bottom-1">
-                          <h6 className="mb-0 fw-bold">Reports</h6>
+                  <div className="subTitle">
+                    <h4>Reports</h4>
+                  </div>
+                  <div className="">
+                    {/* Main report tabs */}
+                    <ul className="nav nav-tabs gap-1 customTabs">
+                      <li className="nav-item">
+                        <button
+                          className={`nav-link ${activeReportTab === "admission" ? "active" : ""}`}
+                          onClick={() => setActiveReportTab("admission")}
+                        >
+                          Admission & Internal Assessment
+                        </button>
+                      </li>
+                      <li className="nav-item">
+                        <button
+                          className={`nav-link ${activeReportTab === "clinicalNursing" ? "active" : ""}`}
+                          onClick={() => setActiveReportTab("clinicalNursing")}
+                        >
+                          Clinical Nursing
+                        </button>
+                      </li>
+                      <li className="nav-item">
+                        <button
+                          className={`nav-link ${activeReportTab === "investigation" ? "active" : ""}`}
+                          onClick={() => setActiveReportTab("investigation")}
+                        >
+                          Investigation
+                        </button>
+                      </li>
+                      <li className="nav-item">
+                        <button
+                          className={`nav-link ${activeReportTab === "discharge" ? "active" : ""}`}
+                          onClick={() => setActiveReportTab("discharge")}
+                        >
+                          Discharge
+                        </button>
+                      </li>
+                      <li className="nav-item">
+                        <button
+                          className={`nav-link ${activeReportTab === "billing" ? "active" : ""}`}
+                          onClick={() => setActiveReportTab("billing")}
+                        >
+                          Billing
+                        </button>
+                      </li>
+                    </ul>
+
+                    <div className="card card-body customCard">
+
+                      {/* Admission & Internal Assessment – buttons only */}
+                      {activeReportTab === "admission" && (
+                        <div className="d-flex flex-wrap gap-2">
+                          <button type="button" className="btn btn-outline-primary btn-sm">Admission Slip</button>
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={handleInternalMedicalAssessmentClick}
+                            disabled={generatingReportType !== null}
+                          >
+                            {generatingReportType === "internal_medical_assessment" ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                Generating...
+                              </>
+                            ) : (
+                              "Internal Medical Assessment"
+                            )}
+                          </button>
+                          <button type="button" className="btn btn-outline-primary btn-sm">Consent Form</button>
+                          <button type="button" className="btn btn-outline-primary btn-sm">Patient Labels / Wristband</button>
                         </div>
+                      )}
 
-                        <div className="card-body">
-                          {/* Main report tabs */}
-                          <ul className="nav nav-tabs mb-3">
-                            <li className="nav-item">
-                              <button
-                                className={`nav-link ${activeReportTab === "admission" ? "active" : ""}`}
-                                onClick={() => setActiveReportTab("admission")}
-                              >
-                                Admission & Internal Assessment
-                              </button>
-                            </li>
-                            <li className="nav-item">
-                              <button
-                                className={`nav-link ${activeReportTab === "clinicalNursing" ? "active" : ""}`}
-                                onClick={() => setActiveReportTab("clinicalNursing")}
-                              >
-                                Clinical Nursing
-                              </button>
-                            </li>
-                            <li className="nav-item">
-                              <button
-                                className={`nav-link ${activeReportTab === "investigation" ? "active" : ""}`}
-                                onClick={() => setActiveReportTab("investigation")}
-                              >
-                                Investigation
-                              </button>
-                            </li>
-                            <li className="nav-item">
-                              <button
-                                className={`nav-link ${activeReportTab === "discharge" ? "active" : ""}`}
-                                onClick={() => setActiveReportTab("discharge")}
-                              >
-                                Discharge
-                              </button>
-                            </li>
-                            <li className="nav-item">
-                              <button
-                                className={`nav-link ${activeReportTab === "billing" ? "active" : ""}`}
-                                onClick={() => setActiveReportTab("billing")}
-                              >
-                                Billing
-                              </button>
-                            </li>
-                          </ul>
+                      {/* Clinical Nursing – buttons only */}
+                      {activeReportTab === "clinicalNursing" && (
+                        <div className="d-flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={handleIpdCaseSheetClick}
+                            disabled={generatingReportType !== null}
+                          >
+                            {generatingReportType === "ipd_case_sheet" ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                Generating...
+                              </>
+                            ) : (
+                              "IPD Case Sheet"
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={handleVitalsReportClick}
+                            disabled={generatingReportType !== null}
+                          >
+                            {generatingReportType === "vitals" ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                Generating...
+                              </>
+                            ) : (
+                              "Vital Chart"
+                            )}
+                          </button>
+                          <button type="button" className="btn btn-outline-primary btn-sm">Intake / Outtake</button>
+                        </div>
+                      )}
 
-                          {/* Admission & Internal Assessment – buttons only */}
-                          {activeReportTab === "admission" && (
-                            <div className="d-flex flex-wrap gap-2">
-                              <button type="button" className="btn btn-outline-primary">Admission Slip</button>
-                              <button
-                                type="button"
-                                className="btn btn-outline-primary"
-                                onClick={handleInternalMedicalAssessmentClick}
-                                disabled={generatingReportType !== null}
-                              >
-                                {generatingReportType === "internal_medical_assessment" ? (
-                                  <>
-                                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                    Generating...
-                                  </>
-                                ) : (
-                                  "Internal Medical Assessment"
-                                )}
-                              </button>
-                              <button type="button" className="btn btn-outline-primary">Consent Form</button>
-                              <button type="button" className="btn btn-outline-primary">Patient Labels / Wristband</button>
+                      {/* Investigation – tracking component */}
+                      {activeReportTab === "investigation" && (
+                        <div className="">
+                          <div className="d-flex align-items-center justify-content-between mb-2">
+                            <h6 className="fw-bold mb-0">Order Tracking</h6>
+                            <div className="d-flex align-items-center">
+                              <label className="me-3 mb-0">
+                                <input
+                                  type="radio"
+                                  name="trackingType"
+                                  value="lab"
+                                  checked={trackingType === "lab"}
+                                  onChange={() => handleTrackingTypeChange("lab")}
+                                  className="me-1"
+                                />
+                                Lab Orders
+                              </label>
+                              <label className="mb-0">
+                                <input
+                                  type="radio"
+                                  name="trackingType"
+                                  value="radiology"
+                                  checked={trackingType === "radiology"}
+                                  onChange={() => handleTrackingTypeChange("radiology")}
+                                  className="me-1"
+                                />
+                                Radiology Orders
+                              </label>
                             </div>
-                          )}
+                          </div>
 
-                          {/* Clinical Nursing – buttons only */}
-                          {activeReportTab === "clinicalNursing" && (
-                            <div className="d-flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                className="btn btn-outline-primary"
-                                onClick={handleIpdCaseSheetClick}
-                                disabled={generatingReportType !== null}
-                              >
-                                {generatingReportType === "ipd_case_sheet" ? (
-                                  <>
-                                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                    Generating...
-                                  </>
+                          <div className="table-responsive">
+                            <table className="table table-bordered table-hover mb-0">
+                              <thead style={{ backgroundColor: "#9db4c0", color: "black" }}>
+                                {trackingType === "lab" ? (
+                                  <tr>
+                                    <th>Order No</th>
+                                    <th>Order Date</th>
+                                    <th>Sample ID</th>
+                                    <th>Investigation Name</th>
+                                    <th>Investigation Status</th>
+                                    <th>Report</th>
+                                  </tr>
                                 ) : (
-                                  "IPD Case Sheet"
+                                  <tr>
+                                    <th>Accession NO</th>
+                                    <th>Order Date/Time</th>
+                                    <th>Study Date/Time</th>
+                                    <th>Modality Name</th>
+                                    <th>Investigation name</th>
+                                    <th>Study Status</th>
+                                    <th>Report Status</th>
+                                    <th>Report</th>
+                                    <th>DICOM</th>
+                                  </tr>
                                 )}
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-outline-primary"
-                                onClick={handleVitalsReportClick}
-                                disabled={generatingReportType !== null}
-                              >
-                                {generatingReportType === "vitals" ? (
-                                  <>
-                                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                    Generating...
-                                  </>
+                              </thead>
+                              <tbody>
+                                {trackingLoading ? (
+                                  <tr>
+                                    <td colSpan={trackingType === "lab" ? "6" : "9"} className="text-center py-4">
+                                      Loading...
+                                    </td>
+                                  </tr>
+                                ) : trackingData.length > 0 ? (
+                                  trackingData.map((row, index) => (
+                                    <tr key={index}>
+                                      {trackingType === "lab" ? (
+                                        <>
+                                          <td>{row.orderNo}</td>
+                                          <td>{row.orderDate}</td>
+                                          <td>{row.sampleId}</td>
+                                          <td>{row.investigationName}</td>
+                                          <td>{row.investigationStatus}</td>
+                                          <td>
+                                            {row.report === "View / Download" ? (
+                                              <button
+                                                type="button"
+                                                className="btn btn-primary btn-sm"
+                                                onClick={() => handleViewReport(row)}
+                                                disabled={isGeneratingPdf(row.dgOrderHdId)}
+                                              >
+                                                {isGeneratingPdf(row.dgOrderHdId) ? (
+                                                  <>
+                                                    <span
+                                                      className="spinner-border spinner-border-sm me-1"
+                                                      role="status"
+                                                      aria-hidden="true"
+                                                    ></span>
+                                                    Generating...
+                                                  </>
+                                                ) : (
+                                                  "View"
+                                                )}
+                                              </button>
+                                            ) : (
+                                              <span>{row.report}</span>
+                                            )}
+                                          </td>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <td>{row.accessionNo}</td>
+                                          <td>{row.orderDate}</td>
+                                          <td>{row.studyDate}</td>
+                                          <td>{row.modalityName}</td>
+                                          <td>{row.investigationName}</td>
+                                          <td>
+                                            <span className={getStatusBadgeClass(row.studyStatus)}>
+                                              {getStatusText(row.studyStatus)}
+                                            </span>
+                                          </td>
+                                          <td>
+                                            <span className={getStatusBadgeClass(row.reportStatus)}>
+                                              {getStatusText(row.reportStatus)}
+                                            </span>
+                                          </td>
+                                          <td className="text-center">
+                                            {row.reportStatus?.toLowerCase() === `${STATUS_Y}`.toLowerCase() && (
+                                              <button
+                                                type="button"
+                                                className="btn btn-sm btn-success"
+                                                onClick={() => handleRadiologyViewReport(row.id)}
+                                                disabled={isViewLoading && selectedReportId === row.id}
+                                              >
+                                                {isViewLoading && selectedReportId === row.id ? (
+                                                  <>
+                                                    <span className="spinner-border spinner-border-sm me-1" />
+                                                    Generating...
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                    <i className="fa fa-eye me-1"></i>
+                                                    View
+                                                  </>
+                                                )}
+                                              </button>
+                                            )}
+                                          </td>
+                                          <td className="text-center">
+                                            <button
+                                              type="button"
+                                              className="btn btn-sm btn-success"
+                                              onClick={() => handleDicomView(row)}
+                                              disabled={isDicomLoading && selectedDicomRow === row.id}
+                                            >
+                                              {isDicomLoading && selectedDicomRow === row.id ? (
+                                                <>
+                                                  <span className="spinner-border spinner-border-sm me-1" />
+                                                </>
+                                              ) : (
+                                                <i className="fa fa-eye"></i>
+                                              )}
+                                            </button>
+                                          </td>
+                                        </>
+                                      )}
+                                    </tr>
+                                  ))
                                 ) : (
-                                  "Vital Chart"
+                                  <tr>
+                                    <td colSpan={trackingType === "lab" ? "6" : "9"} className="text-center py-4">
+                                      No records found
+                                    </td>
+                                  </tr>
                                 )}
-                              </button>
-                              <button type="button" className="btn btn-outline-primary">Intake / Outtake</button>
-                            </div>
+                              </tbody>
+                            </table>
+                          </div>
+                          {/* Pagination */}
+                          {trackingTotalElements > 0 && (
+                            <Pagination
+                              totalItems={trackingTotalElements}
+                              itemsPerPage={trackingItemsPerPage}
+                              currentPage={trackingCurrentPage}
+                              onPageChange={(page) => setTrackingCurrentPage(page)}
+                            />
                           )}
+                        </div>
+                      )}
 
-                          {/* Investigation – tracking component */}
-                          {activeReportTab === "investigation" && (
-                            <div className="border p-3">
-                              <div className="d-flex align-items-center justify-content-between mb-3">
-                                <h6 className="fw-bold mb-0">Order Tracking</h6>
-                                <div className="d-flex align-items-center">
-                                  <label className="me-3 mb-0">
-                                    <input
-                                      type="radio"
-                                      name="trackingType"
-                                      value="lab"
-                                      checked={trackingType === "lab"}
-                                      onChange={() => handleTrackingTypeChange("lab")}
-                                      className="me-1"
-                                    />
-                                    Lab Orders
-                                  </label>
-                                  <label className="mb-0">
-                                    <input
-                                      type="radio"
-                                      name="trackingType"
-                                      value="radiology"
-                                      checked={trackingType === "radiology"}
-                                      onChange={() => handleTrackingTypeChange("radiology")}
-                                      className="me-1"
-                                    />
-                                    Radiology Orders
-                                  </label>
+                      {/* Discharge – buttons only */}
+                      {activeReportTab === "discharge" && (
+                        <div className="d-flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm"
+                            onClick={handleDischargeSummaryClick}
+                            disabled={generatingReportType !== null}
+                          >
+                            {generatingReportType === "discharge_summary" ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                Generating...
+                              </>
+                            ) : (
+                              "Discharge Summary"
+                            )}
+                          </button>
+                          <button type="button" className="btn btn-outline-primary btn-sm">Discharge Slip</button>
+                        </div>
+                      )}
+
+                      {/* Billing – buttons only */}
+                      {activeReportTab === "billing" && (
+                        <div className="d-flex flex-column">
+                          <div className="d-flex flex-wrap gap-2 mb-3">
+                            <button
+                              type="button"
+                              className="btn btn-outline-primary btn-sm"
+                              onClick={handleReportSummaryClick}
+                              disabled={generatingReportType !== null}
+                            >
+                              {generatingReportType === "summary" ? (
+                                <>
+                                  <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                  Generating...
+                                </>
+                              ) : (
+                                "Bill Summary"
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-outline-primary btn-sm"
+                              onClick={handleDetailedReportClick}
+                              disabled={generatingReportType !== null}
+                            >
+                              {generatingReportType === "detailed" ? (
+                                <>
+                                  <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                  Generating...
+                                </>
+                              ) : (
+                                "Detailed Billing Report"
+                              )}
+                            </button>
+                          </div>
+
+                          <div className="subTitle">
+                            <h4>Payment History</h4>
+                          </div>
+
+                          <div className="">
+                            {historyLoading ? (
+                              <div className="text-center py-3">
+                                <div className="spinner-border spinner-border-sm text-primary" role="status">
+                                  <span className="visually-hidden">Loading...</span>
                                 </div>
+                                <span className="ms-2">Loading payment history...</span>
                               </div>
-
+                            ) : paymentHistory.length === 0 ? (
+                              <div className="text-muted text-center">No payment history found for this admission.</div>
+                            ) : (
                               <div className="table-responsive">
-                                <table className="table table-bordered table-hover">
-                                  <thead style={{ backgroundColor: "#9db4c0", color: "black" }}>
-                                    {trackingType === "lab" ? (
-                                      <tr>
-                                        <th>Order No</th>
-                                        <th>Order Date</th>
-                                        <th>Sample ID</th>
-                                        <th>Investigation Name</th>
-                                        <th>Investigation Status</th>
-                                        <th>Report</th>
-                                      </tr>
-                                    ) : (
-                                      <tr>
-                                        <th>Accession NO</th>
-                                        <th>Order Date/Time</th>
-                                        <th>Study Date/Time</th>
-                                        <th>Modality Name</th>
-                                        <th>Investigation name</th>
-                                        <th>Study Status</th>
-                                        <th>Report Status</th>
-                                        <th>Report</th>
-                                        <th>DICOM</th>
-                                      </tr>
-                                    )}
+                                <table className="table table-bordered table-hover align-middle mb-0">
+                                  <thead className="table-light">
+                                    <tr>
+                                      <th>Date</th>
+                                      <th>Payment Type</th>
+                                      <th>Payment Mode</th>
+                                      <th className="text-end">Amount</th>
+                                      <th className="text-center" style={{ width: "100px" }}>Action</th>
+                                    </tr>
                                   </thead>
                                   <tbody>
-                                    {trackingLoading ? (
-                                      <tr>
-                                        <td colSpan={trackingType === "lab" ? "6" : "9"} className="text-center py-4">
-                                          Loading...
+                                    {paymentHistory.map((item) => (
+                                      <tr key={item.id}>
+                                        <td>{formatDate(item.date)}</td>
+                                        <td>{item.paymentType}</td>
+                                        <td>{item.paymentMode}</td>
+                                        <td className="text-end">₹{Number(item.amount).toFixed(2)}</td>
+                                        <td className="text-center">
+                                          <button
+                                            className="btn btn-sm btn-outline-info"
+                                            onClick={() => handleAdvanceReceiptReport(item)}
+                                            title="View Report"
+                                            disabled={generatingReportType !== null}
+                                          >
+                                            {generatingReportType === "advance_receipt" ? (
+                                              <span className="spinner-border spinner-border-sm" />
+                                            ) : (
+                                              <>
+                                                <i className="mdi mdi-file-document"></i> Report
+                                              </>
+                                            )}
+                                          </button>
                                         </td>
                                       </tr>
-                                    ) : trackingData.length > 0 ? (
-                                      trackingData.map((row, index) => (
-                                        <tr key={index}>
-                                          {trackingType === "lab" ? (
-                                            <>
-                                              <td>{row.orderNo}</td>
-                                              <td>{row.orderDate}</td>
-                                              <td>{row.sampleId}</td>
-                                              <td>{row.investigationName}</td>
-                                              <td>{row.investigationStatus}</td>
-                                              <td>
-                                                {row.report === "View / Download" ? (
-                                                  <button
-                                                    type="button"
-                                                    className="btn btn-primary btn-sm"
-                                                    onClick={() => handleViewReport(row)}
-                                                    disabled={isGeneratingPdf(row.dgOrderHdId)}
-                                                  >
-                                                    {isGeneratingPdf(row.dgOrderHdId) ? (
-                                                      <>
-                                                        <span
-                                                          className="spinner-border spinner-border-sm me-1"
-                                                          role="status"
-                                                          aria-hidden="true"
-                                                        ></span>
-                                                        Generating...
-                                                      </>
-                                                    ) : (
-                                                      "View"
-                                                    )}
-                                                  </button>
-                                                ) : (
-                                                  <span>{row.report}</span>
-                                                )}
-                                              </td>
-                                            </>
-                                          ) : (
-                                            <>
-                                              <td>{row.accessionNo}</td>
-                                              <td>{row.orderDate}</td>
-                                              <td>{row.studyDate}</td>
-                                              <td>{row.modalityName}</td>
-                                              <td>{row.investigationName}</td>
-                                              <td>
-                                                <span className={getStatusBadgeClass(row.studyStatus)}>
-                                                  {getStatusText(row.studyStatus)}
-                                                </span>
-                                              </td>
-                                              <td>
-                                                <span className={getStatusBadgeClass(row.reportStatus)}>
-                                                  {getStatusText(row.reportStatus)}
-                                                </span>
-                                              </td>
-                                              <td className="text-center">
-                                                {row.reportStatus?.toLowerCase() === `${STATUS_Y}`.toLowerCase() && (
-                                                  <button
-                                                    type="button"
-                                                    className="btn btn-sm btn-success"
-                                                    onClick={() => handleRadiologyViewReport(row.id)}
-                                                    disabled={isViewLoading && selectedReportId === row.id}
-                                                  >
-                                                    {isViewLoading && selectedReportId === row.id ? (
-                                                      <>
-                                                        <span className="spinner-border spinner-border-sm me-1" />
-                                                        Generating...
-                                                      </>
-                                                    ) : (
-                                                      <>
-                                                        <i className="fa fa-eye me-1"></i>
-                                                        View
-                                                      </>
-                                                    )}
-                                                  </button>
-                                                )}
-                                              </td>
-                                              <td className="text-center">
-                                                <button
-                                                  type="button"
-                                                  className="btn btn-sm btn-success"
-                                                  onClick={() => handleDicomView(row)}
-                                                  disabled={isDicomLoading && selectedDicomRow === row.id}
-                                                >
-                                                  {isDicomLoading && selectedDicomRow === row.id ? (
-                                                    <>
-                                                      <span className="spinner-border spinner-border-sm me-1" />
-                                                    </>
-                                                  ) : (
-                                                    <i className="fa fa-eye"></i>
-                                                  )}
-                                                </button>
-                                              </td>
-                                            </>
-                                          )}
-                                        </tr>
-                                      ))
-                                    ) : (
-                                      <tr>
-                                        <td colSpan={trackingType === "lab" ? "6" : "9"} className="text-center py-4">
-                                          No records found
-                                        </td>
-                                      </tr>
-                                    )}
+                                    ))}
                                   </tbody>
                                 </table>
                               </div>
-                              {/* Pagination */}
-                              {trackingTotalElements > 0 && (
-                                <Pagination
-                                  totalItems={trackingTotalElements}
-                                  itemsPerPage={trackingItemsPerPage}
-                                  currentPage={trackingCurrentPage}
-                                  onPageChange={(page) => setTrackingCurrentPage(page)}
-                                />
-                              )}
-                            </div>
-                          )}
+                            )}
+                          </div>
 
-                          {/* Discharge – buttons only */}
-                          {activeReportTab === "discharge" && (
-                            <div className="d-flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                className="btn btn-outline-primary"
-                                onClick={handleDischargeSummaryClick}
-                                disabled={generatingReportType !== null}
-                              >
-                                {generatingReportType === "discharge_summary" ? (
-                                  <>
-                                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                    Generating...
-                                  </>
-                                ) : (
-                                  "Discharge Summary"
-                                )}
-                              </button>
-                              <button type="button" className="btn btn-outline-primary">Discharge Slip</button>
-                            </div>
-                          )}
-
-                          {/* Billing – buttons only */}
-                          {activeReportTab === "billing" && (
-                            <div className="d-flex flex-column gap-3">
-                              <div className="d-flex flex-wrap gap-2">
-                                <button
-                                  type="button"
-                                  className="btn btn-outline-primary"
-                                  onClick={handleReportSummaryClick}
-                                  disabled={generatingReportType !== null}
-                                >
-                                  {generatingReportType === "summary" ? (
-                                    <>
-                                      <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                      Generating...
-                                    </>
-                                  ) : (
-                                    "Bill Summary"
-                                  )}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-outline-primary"
-                                  onClick={handleDetailedReportClick}
-                                  disabled={generatingReportType !== null}
-                                >
-                                  {generatingReportType === "detailed" ? (
-                                    <>
-                                      <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                                      Generating...
-                                    </>
-                                  ) : (
-                                    "Detailed Billing Report"
-                                  )}
-                                </button>
-                              </div>
-
-                              <div className="card shadow-sm mt-2">
-                                <div className="card-header py-2 border-bottom-1 d-flex justify-content-between align-items-center">
-                                  <h6 className="mb-0 fw-bold">Payment History</h6>
-                                </div>
-                                <div className="card-body">
-                                  {historyLoading ? (
-                                    <div className="text-center py-3">
-                                      <div className="spinner-border spinner-border-sm text-primary" role="status">
-                                        <span className="visually-hidden">Loading...</span>
-                                      </div>
-                                      <span className="ms-2">Loading payment history...</span>
-                                    </div>
-                                  ) : paymentHistory.length === 0 ? (
-                                    <div className="text-muted text-center py-3">No payment history found for this admission.</div>
-                                  ) : (
-                                    <div className="table-responsive">
-                                      <table className="table table-bordered table-hover align-middle mb-0">
-                                        <thead className="table-light">
-                                          <tr>
-                                            <th>Date</th>
-                                            <th>Payment Type</th>
-                                            <th>Payment Mode</th>
-                                            <th className="text-end">Amount</th>
-                                            <th style={{ width: "100px" }}>Action</th>
-                                          </tr>
-                                        </thead>
-                                        <tbody>
-                                          {paymentHistory.map((item) => (
-                                            <tr key={item.id}>
-                                              <td>{formatDate(item.date)}</td>
-                                              <td>{item.paymentType}</td>
-                                              <td>{item.paymentMode}</td>
-                                              <td className="text-end">₹{Number(item.amount).toFixed(2)}</td>
-                                              <td className="text-center">
-                                                <button
-                                                  className="btn btn-sm btn-outline-info"
-                                                  onClick={() => handleAdvanceReceiptReport(item)}
-                                                  title="View Report"
-                                                  disabled={generatingReportType !== null}
-                                                >
-                                                  {generatingReportType === "advance_receipt" ? (
-                                                    <span className="spinner-border spinner-border-sm" />
-                                                  ) : (
-                                                    <>
-                                                      <i className="mdi mdi-file-document"></i> Report
-                                                    </>
-                                                  )}
-                                                </button>
-                                              </td>
-                                            </tr>
-                                          ))}
-                                        </tbody>
-                                      </table>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          )}
                         </div>
-                      </div>
+                      )}
                     </div>
                   </div>
                 </>
@@ -1423,6 +1411,29 @@ const IPDDischargeRecords = () => {
           </div>
         </div>
       </div>
+
+      <style>
+        {`
+          .customCard {
+            border-top: 0;
+            border-radius: 0px 0px 8px 8px;
+          }
+          
+          .customTabs .nav-item .nav-link{
+            background: rgb(0 0 0/0.05);
+            font-size: 12px;
+          }
+          .customTabs .nav-item .nav-link:hover{
+          background: #fff;
+          }
+          .customTabs .nav-item .active{
+          background: #fff;
+            color: #6366F1;
+            font-weight: 600;
+          }
+        `}
+      </style>
+
     </div>
   );
 };

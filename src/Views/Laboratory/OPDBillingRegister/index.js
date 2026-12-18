@@ -252,7 +252,7 @@ const OPDBillingRegister = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header">
-                            <h4 className="card-title p-2 mb-0">OPD BILLING REGISTER</h4>
+                            <h4 className="card-title p-2 mb-0 ps-0">OPD Billing Register</h4>
                         </div>
                         <div className="card-body">
                             <div className="row mb-4">

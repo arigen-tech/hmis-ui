@@ -343,16 +343,16 @@ const OPDBillingDetails = () => {
         prev.map((appt, idx) =>
           idx === appointmentIndex
             ? {
-                ...appt,
-                policyInfo: {
-                  policyName: "Error Loading Policy",
-                  policyType: "N/A",
-                  eligibility: "N/A",
-                  discountApplied: "0%",
-                  remarks: "Failed to load policy data",
-                },
-                isPolicyLoading: false,
-              }
+              ...appt,
+              policyInfo: {
+                policyName: "Error Loading Policy",
+                policyType: "N/A",
+                eligibility: "N/A",
+                discountApplied: "0%",
+                remarks: "Failed to load policy data",
+              },
+              isPolicyLoading: false,
+            }
             : appt,
         ),
       );
@@ -370,8 +370,8 @@ const OPDBillingDetails = () => {
       const taxFromDetail = appt.rawDetail?.taxAmount;
       const gstAmount =
         taxFromDetail !== undefined &&
-        taxFromDetail !== null &&
-        taxFromDetail > 0
+          taxFromDetail !== null &&
+          taxFromDetail > 0
           ? Number(taxFromDetail)
           : 0;
       const reg = Number(appt.registrationCost || 0);
@@ -646,21 +646,18 @@ const OPDBillingDetails = () => {
   }
 
   return (
-    <div className="content-wrapper">
+    <>
+      <div className="content-wrapper">
       <div className="row">
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">OPD Billing</h4>
+              <div class="d-flex align-items-center gap-1">
               {showPatientDetails && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  <i className="icofont-arrow-left me-1"></i> Back to List
-                </button>
-              )}
+                <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+              )}                
+                <h4 class="card-title p-2 mb-0">OPD Billing</h4>
+              </div>              
             </div>
 
             <div className="card-body">
@@ -668,7 +665,6 @@ const OPDBillingDetails = () => {
               {!showPatientDetails && (
                 <>
                   <div className="mb-4">
-                    <div className="card-body">
                       <div className="row g-4 align-items-end">
                         <div className="col-md-3">
                           <label className="form-label fw-semibold">
@@ -742,7 +738,6 @@ const OPDBillingDetails = () => {
                           </div>
                         </div>
                       </div>
-                    </div>
                   </div>
 
                   {/* Pending List Table */}
@@ -805,9 +800,6 @@ const OPDBillingDetails = () => {
                                   style={{
                                     cursor: "pointer",
                                     border: "none",
-                                    background: "transparent",
-                                    color: "#ff6b35",
-                                    textDecoration: "underline",
                                   }}
                                   aria-label={`Open ${item.patientName} billing details`}
                                 >
@@ -842,16 +834,16 @@ const OPDBillingDetails = () => {
               {showPatientDetails && selectedPatient && (
                 <form className="forms row" onSubmit={handleSave}>
                   {/* Patient Details */}
-                  <div className="col-12 mt-4">
+                  <div className="col-12 mt-1">
                     <div className="card">
-                      <div className="card-header">
-                        <h5 className="mb-0">
+                      <div className="subTitle mb-0">
+                        <h4 className="mb-0">
                           <i className="mdi mdi-account"></i> Patient Details
-                        </h5>
+                        </h4>
                       </div>
                       <div className="card-body">
                         <div className="row">
-                          <div className="form-group col-md-4 mt-3">
+                          <div className="form-group col-md-3 mb-3">
                             <label>
                               Patient Name{" "}
                               <span className="text-danger">*</span>
@@ -864,7 +856,7 @@ const OPDBillingDetails = () => {
                               readOnly
                             />
                           </div>
-                          <div className="form-group col-md-4 mt-3">
+                          <div className="form-group col-md-3 mb-3">
                             <label>
                               Mobile No. <span className="text-danger">*</span>
                             </label>
@@ -876,7 +868,7 @@ const OPDBillingDetails = () => {
                               readOnly
                             />
                           </div>
-                          <div className="form-group col-md-4 mt-3">
+                          <div className="form-group col-md-3 mb-3">
                             <label>Age</label>
                             <input
                               type="text"
@@ -886,7 +878,7 @@ const OPDBillingDetails = () => {
                               readOnly
                             />
                           </div>
-                          <div className="form-group col-md-4 mt-3">
+                          <div className="form-group col-md-3 mb-3">
                             <label>Sex</label>
                             <input
                               type="text"
@@ -896,7 +888,7 @@ const OPDBillingDetails = () => {
                               readOnly
                             />
                           </div>
-                          <div className="form-group col-md-4 mt-3">
+                          <div className="form-group col-md-3 mb-3">
                             <label>Relation</label>
                             <input
                               type="text"
@@ -906,7 +898,7 @@ const OPDBillingDetails = () => {
                               readOnly
                             />
                           </div>
-                          <div className="form-group col-md-4 mt-3">
+                          <div className="form-group col-md-3 mb-3">
                             <label>Patient ID</label>
                             <input
                               type="text"
@@ -916,7 +908,7 @@ const OPDBillingDetails = () => {
                               readOnly
                             />
                           </div>
-                          <div className="form-group col-md-12 mt-3">
+                          <div className="form-group col-md-6 mb-2">
                             <label>Address</label>
                             <textarea
                               className="form-control"
@@ -937,20 +929,19 @@ const OPDBillingDetails = () => {
                       className="col-12 mt-4"
                       key={appointment.visitId || index}
                     >
-                      <div className="card">
-                        <div className="card-header d-flex justify-content-between align-items-center">
-                          <h5 className="mb-0">
-                            <i className="mdi mdi-hospital-building"></i> OPD
-                            Visit
+                      <div className="card mb-4">
+                        <div className="subTitle mb-0">
+                          <h4 className="mb-0">
+                            <i className="mdi mdi-hospital-building"></i> OPD Visit
                             {appointments.length > 1 ? ` ${index + 1}` : ""}
                             <span className="badge bg-primary ms-2">
                               {appointment.visitType}
                             </span>
-                          </h5>
+                          </h4>
                         </div>
                         <div className="card-body">
                           <div className="row">
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>Visit Date</label>
                               <input
                                 type="text"
@@ -961,7 +952,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>Doctor Name</label>
                               <input
                                 type="text"
@@ -970,7 +961,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>Department</label>
                               <input
                                 type="text"
@@ -979,7 +970,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>OPD Session</label>
                               <input
                                 type="text"
@@ -988,7 +979,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>Visit Type</label>
                               <input
                                 type="text"
@@ -997,7 +988,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>Token No</label>
                               <input
                                 type="text"
@@ -1006,7 +997,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>Room</label>
                               <input
                                 type="text"
@@ -1015,7 +1006,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-3 mt-3">
+                            <div className="form-group col-md-3 mb-3">
                               <label>Tariff Plan</label>
                               <input
                                 type="text"
@@ -1029,12 +1020,11 @@ const OPDBillingDetails = () => {
                       </div>
 
                       {/* Billing for this appointment */}
-                      <div className="card mt-2">
-                        <div className="card-header">
-                          <h5 className="mb-0">
-                            <i className="mdi mdi-currency-inr"></i> Billing
-                            Policies and Details
-                          </h5>
+                      <div className="card mb-4">
+                        <div className="subTitle mb-0">
+                          <h4 className="mb-0">
+                            <i className="mdi mdi-currency-inr"></i> Billing Policies and Details
+                          </h4>
                         </div>
                         <div className="card-body">
                           {appointment.isPolicyLoading ? (
@@ -1052,7 +1042,7 @@ const OPDBillingDetails = () => {
                           ) : appointment.policyInfo ? (
                             <>
                               <div className="row">
-                                <div className="form-group col-md-4 mt-3">
+                                <div className="form-group col-md-4 mb-3">
                                   <label>Policy Name</label>
                                   <input
                                     type="text"
@@ -1061,7 +1051,7 @@ const OPDBillingDetails = () => {
                                     readOnly
                                   />
                                 </div>
-                                <div className="form-group col-md-4 mt-3">
+                                <div className="form-group col-md-4 mb-3">
                                   <label>Policy Type</label>
                                   <input
                                     type="text"
@@ -1070,7 +1060,7 @@ const OPDBillingDetails = () => {
                                     readOnly
                                   />
                                 </div>
-                                <div className="form-group col-md-4 mt-3">
+                                <div className="form-group col-md-4 mb-3">
                                   <label>Eligibility</label>
                                   <input
                                     type="text"
@@ -1081,7 +1071,7 @@ const OPDBillingDetails = () => {
                                     readOnly
                                   />
                                 </div>
-                                <div className="form-group col-md-4 mt-3">
+                                <div className="form-group col-md-4 mb-3">
                                   <label>Discount Applied</label>
                                   <input
                                     type="text"
@@ -1092,7 +1082,7 @@ const OPDBillingDetails = () => {
                                     readOnly
                                   />
                                 </div>
-                                <div className="form-group col-md-8 mt-3">
+                                <div className="form-group col-md-8 mb-3">
                                   <label>Remarks</label>
                                   <input
                                     type="text"
@@ -1110,7 +1100,7 @@ const OPDBillingDetails = () => {
                             </div>
                           )}
                           <div className="row">
-                            <div className="form-group col-md-2 mt-3">
+                            <div className="form-group col-md-2 mb-3">
                               <label>Base Price</label>
                               <input
                                 type="number"
@@ -1119,7 +1109,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-2 mt-3">
+                            <div className="form-group col-md-2 mb-3">
                               <label>Discount</label>
                               <input
                                 type="number"
@@ -1128,7 +1118,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-2 mt-3">
+                            <div className="form-group col-md-2 mb-3">
                               <label>GST ({appointment.taxPercent}%)</label>
                               <input
                                 type="number"
@@ -1137,7 +1127,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-2 mt-3">
+                            <div className="form-group col-md-2 mb-3">
                               <label>Total (Base-Disc+GST)</label>
                               <input
                                 type="number"
@@ -1146,7 +1136,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-2 mt-3">
+                            <div className="form-group col-md-2 mb-3">
                               <label>Registration</label>
                               <input
                                 type="number"
@@ -1155,7 +1145,7 @@ const OPDBillingDetails = () => {
                                 readOnly
                               />
                             </div>
-                            <div className="form-group col-md-2 mt-3">
+                            <div className="form-group col-md-2 mb-3">
                               <label>
                                 <strong>Net Amount</strong>
                               </label>
@@ -1173,15 +1163,15 @@ const OPDBillingDetails = () => {
                   ))}
 
                   {/* Grand Total Summary */}
-                  <div className="col-12 mt-4">
+                  <div className="col-12">
                     <div className="card border-primary">
-                      <div className="card-header bg-primary text-white">
+                      <div className="card-header bg-primary text-white cBg">
                         <h5 className="mb-0">
                           <i className="mdi mdi-calculator"></i> Grand Total
                           Summary
                         </h5>
                       </div>
-                      <div className="card-body">
+                      <div className="card-body forText">
                         <div className="row">
                           <div className="col-md-2">
                             <strong>Total Base:</strong>
@@ -1219,7 +1209,14 @@ const OPDBillingDetails = () => {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="form-group col-md-12 d-flex justify-content-end mt-4">
+                  <div className="d-flex justify-content-end mt-3">
+                   <button
+                      type="button"
+                      className="btn btn-secondary me-2"
+                      onClick={handleBackToList}
+                    >
+                      <i className="mdi mdi-close"></i> Cancel
+                    </button>
                     {grandTotal === 0 ? (
                       <button
                         type="button"
@@ -1245,7 +1242,7 @@ const OPDBillingDetails = () => {
                     ) : (
                       <button
                         type="button"
-                        className="btn btn-primary me-2"
+                        className="btn btn-primary"
                         onClick={handleSave}
                         disabled={!isFormValid}
                         style={{ minWidth: "200px" }}
@@ -1254,13 +1251,7 @@ const OPDBillingDetails = () => {
                         {grandTotal.toFixed(2)}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={handleBackToList}
-                    >
-                      <i className="mdi mdi-close"></i> Cancel
-                    </button>
+                   
                   </div>
                 </form>
               )}
@@ -1269,6 +1260,18 @@ const OPDBillingDetails = () => {
         </div>
       </div>
     </div>
+
+    <style>
+        {`
+          .card .cBg {
+            background-color: #0D6EFD !important;
+          }
+          .forText p{
+            font-size: 14px;
+          }
+        `}
+      </style>
+    </>
   );
 };
 

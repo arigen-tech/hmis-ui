@@ -943,125 +943,121 @@ const PendingForResultEntry = () => {
             <div className="card form-card">
               <div className="card-header">
                 <div className="d-flex justify-content-between align-items-center">
-                  <h4 className="card-title p-2">RESULT ENTRY</h4>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> Back to List
-                  </button>
+                  <div class="d-flex align-items-center gap-1">
+                    <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                    <h4 class="card-title p-2 mb-0">Result Entry</h4>
+                  </div>
+
                 </div>
               </div>
 
               <div className="card-body">
                 {/* Patient Details */}
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">PATIENT DETAILS</h5>
+                <div className="mb-3">
+                  <div className="subTitle">
+                    <h4 className="mb-0">Patient Details</h4>
                   </div>
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Patient Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.patient_name}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Mobile No</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.mobile_no}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Relation</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.relation}
-                          readOnly
-                        />
-                      </div>
-
-                      <div className="col-md-4 mt-3">
-                        <label className="form-label fw-bold">Age</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.age}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-4 mt-3">
-                        <label className="form-label fw-bold">Gender</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.gender}
-                          readOnly
-                        />
-                      </div>
+                  <div className="row">
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Patient Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.patient_name}
+                        readOnly
+                      />
                     </div>
-                    <div className="row mt-3">
-                      <div className="col-12">
-                        <label className="form-label fw-bold">Clinical Notes</label>
-                        <textarea
-                          className="form-control"
-                          rows="2"
-                          value={selectedResult.clinical_notes}
-                          readOnly
-                        ></textarea>
-                      </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Mobile No</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.mobile_no}
+                        readOnly
+                      />
+                    </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Relation</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.relation}
+                        readOnly
+                      />
+                    </div>
+
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Age</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.age}
+                        readOnly
+                      />
+                    </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Gender</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.gender}
+                        readOnly
+                      />
+                    </div>
+
+                    <div className="col-9 mb-3">
+                      <label className="form-label fw-bold">Clinical Notes</label>
+                      <textarea
+                        className="form-control"
+                        rows="2"
+                        value={selectedResult.clinical_notes}
+                        readOnly
+                      ></textarea>
                     </div>
                   </div>
                 </div>
 
                 {/* Sample Collection Details */}
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">SAMPLE COLLECTION DETAILS</h5>
+                <div className="mb-4">
+                  <div className="subTitle">
+                    <h4 className="mb-0">Sample Collection Details</h4>
                   </div>
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Collection Date/Time</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={`${selectedResult.collection_date} - ${selectedResult.collection_time}`}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Collected By</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.collected_by}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Validate Date/Time</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={`${selectedResult.validated_date} - ${selectedResult.validated_time}`}
-                          readOnly
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Validated By</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedResult.validated_by}
-                          readOnly
-                        />
-                      </div>
+                  <div className="row">
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Collection Date/Time</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={`${selectedResult.collection_date} - ${selectedResult.collection_time}`}
+                        readOnly
+                      />
+                    </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Collected By</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.collected_by}
+                        readOnly
+                      />
+                    </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Validate Date/Time</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={`${selectedResult.validated_date} - ${selectedResult.validated_time}`}
+                        readOnly
+                      />
+                    </div>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label fw-bold">Validated By</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedResult.validated_by}
+                        readOnly
+                      />
                     </div>
                   </div>
                 </div>
@@ -1276,24 +1272,27 @@ const PendingForResultEntry = () => {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="text-end mt-4">
-                  <button
-                    className="btn btn-primary me-3"
-                    onClick={handleSubmit}
-                    disabled={loading}
-                  >
-                    <i className="mdi mdi-content-save"></i> SUBMIT
-                  </button>
-                  <button
-                    className="btn btn-secondary me-3"
+                <div className="d-flex justify-content-between mt-1">
+                <div className="">
+                  <button class="btn btnOutline" onClick={handleBackToList}><i class="icofont-arrow-left"></i> <span>Back</span></button>
+                </div>
+                <div className="d-flex gap-2">
+                <button
+                    className="btn btn-secondary"
                     onClick={handleReset}
                     disabled={loading}
                   >
-                    <i className="mdi mdi-refresh"></i> RESET
+                    <i className="mdi mdi-refresh"></i> Reset
                   </button>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> BACK
-                  </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={handleSubmit}
+                    disabled={loading}
+                  >
+                    <i className="mdi mdi-content-save"></i> Submit
+                  </button>                  
+                </div>                 
+
                 </div>
               </div>
             </div>
@@ -1305,29 +1304,29 @@ const PendingForResultEntry = () => {
 
   // ================= LIST VIEW =================
   return (
-    <div className="content-wrapper">
-      {popupMessage && (
-        <Popup
-          message={popupMessage.message}
-          type={popupMessage.type}
-          onClose={popupMessage.onClose}
-        />
-      )}
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">PENDING FOR RESULT ENTRY</h4>
-            </div>
+    <>
+      <div className="content-wrapper">
+        {popupMessage && (
+          <Popup
+            message={popupMessage.message}
+            type={popupMessage.type}
+            onClose={popupMessage.onClose}
+          />
+        )}
+        <div className="row">
+          <div className="col-12 grid-margin stretch-card">
+            <div className="card form-card">
+              <div className="card-header d-flex justify-content-between align-items-center">
+                <h4 className="card-title p-2 mb-0 ps-0">Pending for Result Entry</h4>
+              </div>
 
-            <div className="card-body">
-              {loading ? (
-                <LoadingScreen />
-              ) : (
-                <>
-                  <div className="card-body">
+              <div className="card-body">
+                {loading ? (
+                  <LoadingScreen />
+                ) : (
+                  <>
                     <form>
-                      <div className="row g-4 align-items-end">
+                      <div className="row g-4 align-items-end mb-3">
                         <div className="col-md-3">
                           <label className="form-label">Bar Code Search</label>
                           <input
@@ -1398,79 +1397,90 @@ const PendingForResultEntry = () => {
                         </div>
                       </div>
                     </form>
-                  </div>
 
-                  <div className="d-flex mb-3">
-                    <span className="badge bg-danger me-2">Priority-1</span>
-                    <span className="badge bg-warning text-dark me-2">Priority-2</span>
-                    <span className="badge bg-success">Priority-3</span>
-                  </div>
+                    <div className="badgeStyle d-flex mb-3">
+                      <span className="badge bg-danger me-2">Priority-1</span>
+                      <span className="badge bg-warning text-dark me-2">Priority-2</span>
+                      <span className="badge bg-success">Priority-3</span>
+                    </div>
 
-                  <div className="table-responsive packagelist">
-                    <table className="table table-bordered table-hover align-middle">
-                      <thead className="table-light">
-                        <tr>
-                          <th>Order Date/Time</th>
-                          <th>Order No.</th>
-                          <th>Collection Date/Time</th>
-                          <th>Patient Name</th>
-                          <th>Age/Gender</th>
-                          <th>Mobile No</th>
-                          <th>Department Name</th>
-                          <th>Modality</th>
-                          <th>Priority</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {resultList.length > 0 ? (
-                          resultList.map((item) => (
-                            <tr
-                              key={item.id}
-                              onClick={() => handleRowClick(item)}
-                              style={{ cursor: "pointer" }}
-                              className="table-row-hover"
-                            >
-                              <td>{`${item.order_date} - ${item.order_time}`}</td>
-                              <td>{item.order_no}</td>
-                              <td>{`${item.collection_date} - ${item.collection_time}`}</td>
-                              <td>{item.patient_name}</td>
-                              <td>{`${item.age}/${item.gender}`}</td>
-                              <td>{item.mobile_no}</td>
-                              <td>{item.department}</td>
-                              <td>{item.modality}</td>
-                              <td>
-                                <span className={`badge ${getPriorityColor(item.priority)}`}>
-                                  {item.priority}
-                                </span>
+                    <div className="table-responsive packagelist">
+                      <table className="table table-bordered table-hover align-middle">
+                        <thead className="table-light">
+                          <tr>
+                            <th>Order Date/Time</th>
+                            <th>Order No.</th>
+                            <th>Collection Date/Time</th>
+                            <th>Patient Name</th>
+                            <th>Age/Gender</th>
+                            <th>Mobile No</th>
+                            <th>Department Name</th>
+                            <th>Modality</th>
+                            <th>Priority</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {resultList.length > 0 ? (
+                            resultList.map((item) => (
+                              <tr
+                                key={item.id}
+                                onClick={() => handleRowClick(item)}
+                                style={{ cursor: "pointer" }}
+                                className="table-row-hover"
+                              >
+                                <td>{`${item.order_date} - ${item.order_time}`}</td>
+                                <td>{item.order_no}</td>
+                                <td>{`${item.collection_date} - ${item.collection_time}`}</td>
+                                <td>{item.patient_name}</td>
+                                <td>{`${item.age}/${item.gender}`}</td>
+                                <td>{item.mobile_no}</td>
+                                <td>{item.department}</td>
+                                <td>{item.modality}</td>
+                                <td>
+                                  <span className={`badge ${getPriorityColor(item.priority)}`}>
+                                    {item.priority}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan="9" className="text-center py-4">
+                                No pending result entries found
                               </td>
                             </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan="9" className="text-center py-4">
-                              No pending result entries found
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
 
-                  {totalPages > 0 && (
-                    <Pagination
-                      totalItems={totalElements}
-                      itemsPerPage={itemsPerPage}
-                      currentPage={currentPage}
-                      onPageChange={handlePageChange}
-                    />
-                  )}
-                </>
-              )}
+                    {totalPages > 0 && (
+                      <Pagination
+                        totalItems={totalElements}
+                        itemsPerPage={itemsPerPage}
+                        currentPage={currentPage}
+                        onPageChange={handlePageChange}
+                      />
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+
+      <style>
+        {`
+          .badgeStyle .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 30px;
+          }
+        `}
+      </style>
+    </>
   )
 }
 
