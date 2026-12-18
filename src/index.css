@@ -26205,6 +26205,17 @@ table td .status {
   -moz-appearance: textfield;
 }
 
+.searchinput input {
+  border: 0;
+  border-right: solid 1px rgb(0 0 0/0.20) !important;
+  height: 31px;
+}
+
+.searchinput span:hover {
+  background-color: #ececec;
+  cursor: pointer;
+}
+
 /* ------------------- */
 
 .radio-options {

@@ -421,8 +421,8 @@ const Createusermaster = () => {
                         <div className="card form-card">
                             <div className="card-header d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center gap-1">
-                                    {showForm ? (<button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>) : <></> }
-                                    <h4 class="card-title p-2 mb-0">User Management</h4>
+                                    {showForm ? (<button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>) : <></>}
+                                    <h4 class="card-title p-1 mb-0 ps-0">User Management</h4>
                                 </div>
 
                                 <div className="d-flex justify-content-between align-items-center">
@@ -451,21 +451,17 @@ const Createusermaster = () => {
                                             <>
                                                 <button
                                                     type="button"
-                                                    className="btn btn-success me-2"
+                                                    className="btn btn-success btn-sm me-2"
                                                     onClick={handleSearch}
                                                 >
-                                                    <i className="mdi mdi-magnify"></i> Search
+                                                    <i class="icofont-search me-1"></i> <span>Search</span>
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    className="btn btn-success me-2 flex-shrink-0"
+                                                    className="btn btn-success btn-sm me-2"
                                                     onClick={handleRefresh}
-                                                >
-                                                    <i className="mdi mdi-refresh"></i> Show All
-                                                </button>
-                                                <button type="button" className="btn btn-success d-flex align-items-center">
-                                                    <i className="mdi mdi-file-export d-sm-inlined-sm-inline ms-1"></i> Generate Report
-                                                </button>
+                                                >Show All</button>
+                                                <button type="button" className="btn btn-success btn-sm">Generate Report</button>
                                             </>
                                         ) : (
                                             <></>
@@ -541,7 +537,7 @@ const Createusermaster = () => {
                                         </div>
 
                                         {filteredUsers.length > 0 && (
-                                            <nav className="d-flex justify-content-between align-items-center mt-3">
+                                            <nav className="d-flex justify-content-between align-items-center">
                                                 <div>
                                                     <span>
                                                         Page {currentPage} of {filteredTotalPages} | Total Records: {filteredUsers.length}
@@ -746,7 +742,7 @@ const Createusermaster = () => {
                                             </div>
 
                                             <div className="d-flex justify-content-end mt-4">
-                                                
+
                                                 <button
                                                     type="button"
                                                     className="btn btn-secondary me-2"
@@ -765,7 +761,7 @@ const Createusermaster = () => {
                                                 >
                                                     Cancel
                                                 </button>
-                                                <button onClick={handleSave} className="btn btn-sm- btn-primary">Update</button>
+                                                <button onClick={handleSave} className="btn btn-sm- btn-success">Update</button>
                                             </div>
                                         </div>
                                     </form>
@@ -780,19 +776,17 @@ const Createusermaster = () => {
                                 )}
 
                                 {confirmDialog.isOpen && (
-                                    <div className="modal d-block" tabIndex="-1" role="dialog">
-                                        <div className="modal-dialog" role="document">
+                                    <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}>
+                                        <div className="modal-dialog modal-dialog-centered" role="document">
                                             <div className="modal-content">
                                                 <div className="modal-header">
-                                                    <h5 className="modal-title">
+                                                    <h4 className="modal-title">
                                                         {confirmDialog.action === "status" ? "Confirm Status Change" : "Confirm Action"}
-                                                    </h5>
-                                                    <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                                                        <span>&times;</span>
-                                                    </button>
+                                                    </h4>
+                                                    <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                                                 </div>
                                                 <div className="modal-body">
-                                                    <p>
+                                                    <p className="mt-2" style={{ fontSize: "14px" }}>
                                                         {confirmDialog.action === "status" ? (
                                                             <>
                                                                 Are you sure you want to{" "}

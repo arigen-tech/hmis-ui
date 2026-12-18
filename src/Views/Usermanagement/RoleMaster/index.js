@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import Popup from "../../../Components/popup";
 import axios from "axios";
-import { API_HOST,MAS_ROLES } from "../../../config/apiConfig";
+import { API_HOST, MAS_ROLES } from "../../../config/apiConfig";
 import LoadingScreen from "../../../Components/Loading";
-import { postRequest,putRequest,getRequest } from "../../../service/apiService";
+import { postRequest, putRequest, getRequest } from "../../../service/apiService";
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 
 const Rolemaster = () => {
@@ -36,7 +36,7 @@ const Rolemaster = () => {
         try {
             const response = await getRequest(`${MAS_ROLES}/getAll/${flag}`);
             console.log("API Response:", response);
-    
+
             if (response && response.response) {
                 const mappedRoles = response.response.map(role => ({
                     id: role.id,
@@ -55,7 +55,7 @@ const Rolemaster = () => {
             setLoading(false);
         }
     };
-    
+
 
 
     const showPopup = (message, type = 'info', onCloseCallback) => {
@@ -106,23 +106,23 @@ const Rolemaster = () => {
     const handleRoleSave = async (e) => {
         e.preventDefault();
         if (!isFormValid) return;
-    
+
         try {
             setLoading(true);
-    
+
             // Check for duplicates excluding the current editing role
             const isDuplicate = roleData.some(
                 (role) =>
                     (editingRole ? role.id !== editingRole.id : true) &&
                     (role.roleCode === formData.roleCode || role.roleDesc === formData.roleDesc)
             );
-    
+
             if (isDuplicate) {
                 showPopup("Role with the same code or description already exists!", "error");
                 setLoading(false);
                 return;
             }
-    
+
             if (editingRole) {
                 // Update existing role
                 const response = await putRequest(`${MAS_ROLES}/updateById/${editingRole.id}`, {
@@ -130,25 +130,25 @@ const Rolemaster = () => {
                     roleDesc: formData.roleDesc,
                     status: editingRole.isActive,
                 });
-    
+
                 console.log("Update Response:", response);
-    
+
                 if (response && (response.status === 200 || response.status === 201)) {
                     const updatedRole = response.data?.response || {};
-    
+
                     setRoleData((prevData) =>
                         prevData.map((role) =>
                             role.id === editingRole.id
                                 ? {
-                                      ...role,
-                                      roleCode: updatedRole.roleCode || formData.roleCode,
-                                      roleDesc: updatedRole.roleDesc || formData.roleDesc,
-                                      isActive: (updatedRole.status || role.isActive)?.toLowerCase(),
-                                  }
+                                    ...role,
+                                    roleCode: updatedRole.roleCode || formData.roleCode,
+                                    roleDesc: updatedRole.roleDesc || formData.roleDesc,
+                                    isActive: (updatedRole.status || role.isActive)?.toLowerCase(),
+                                }
                                 : role
                         )
                     );
-    
+
                     showPopup("Role updated successfully!", "success", () => {
                         setShowForm(false);
                     });
@@ -162,12 +162,12 @@ const Rolemaster = () => {
                     roleDesc: formData.roleDesc,
                     status: "y",
                 });
-    
+
                 console.log("Create Response:", response);
-    
+
                 if (response && response.response) {
                     const newRole = response.response;
-    
+
                     setRoleData((prevData) => [
                         ...prevData,
                         {
@@ -177,7 +177,7 @@ const Rolemaster = () => {
                             isActive: newRole.status || "n",
                         },
                     ]);
-    
+
                     showPopup("Role added successfully!", "success", () => {
                         setShowForm(false);
                     });
@@ -185,7 +185,7 @@ const Rolemaster = () => {
                     throw new Error("Invalid response from server");
                 }
             }
-    
+
             setFormData({ roleCode: "", roleDesc: "" });
             setEditingRole(null);
         } catch (error) {
@@ -195,13 +195,13 @@ const Rolemaster = () => {
             setLoading(false);
         }
     };
-    
+
 
 
     const handleSwitchChange = (id, currentStatus) => {
-        
+
         const newStatus = (currentStatus?.toLowerCase() === "y") ? "n" : "y";
-        
+
         setConfirmDialog({
             isOpen: true,
             roleId: id,
@@ -213,11 +213,11 @@ const Rolemaster = () => {
         if (confirmed && confirmDialog.roleId !== null) {
             try {
                 setLoading(true);
-                
+
                 const response = await putRequest(
                     `${MAS_ROLES}/status/${confirmDialog.roleId}?status=${confirmDialog.newStatus}`
                 );
-                
+
                 if (response && response.status === 200) {
                     showPopup(
                         `Role ${confirmDialog.newStatus === "y" ? "activated" : "deactivated"} successfully!`,
@@ -248,230 +248,223 @@ const Rolemaster = () => {
     const indexOfLast = currentPage * DEFAULT_ITEMS_PER_PAGE;
     const indexOfFirst = indexOfLast - DEFAULT_ITEMS_PER_PAGE;
     const currentItems = filteredRoleData.slice(indexOfFirst, indexOfLast);
-  
-    
 
-   
+
+
+
 
     return (
         <div className="content-wrapper">
-            <div className="row">
-                <div className="col-12 grid-margin stretch-card">
-                    <div className="card form-card">
-                        <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title p-2">Role Master</h4>
-                            <div className="d-flex justify-content-between align-items-center">
-                                <form className="d-inline-block searchform me-4" role="search">
-                                    <div className="input-group searchinput">
-                                        <input
-                                            type="search"
-                                            className="form-control"
-                                            placeholder="Search"
-                                            aria-label="Search"
-                                            value={searchQuery}
-                                            onChange={handleSearchChange}
-                                        />
-                                        <span className="input-group-text" id="search-icon">
-                                            <i className="fa fa-search"></i>
-                                        </span>
-                                    </div>
-                                </form>
+            <div className="card">
+                <div className="card-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        {showForm ? (<button class="btn-back" title="Back" onClick={() => {
+                            setShowForm(false);
+                            setEditingRole(null);
+                        }}><i class="icofont-arrow-left"></i></button>) : ""}
 
-                                <div className="d-flex align-items-center">
-                                    {!showForm ? (
-                                        <>
-                                            <button
-                                                type="button"
-                                                className="btn btn-success me-2"
-                                                onClick={() => {
-                                                    setShowForm(true);
-                                                    setFormData({ roleCode: "", roleDesc: "" });
-                                                    setEditingRole(null);
-                                                    setIsFormValid(false);
-                                                }}
-                                            >
-                                                <i className="mdi mdi-plus"></i> Add
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="btn btn-success me-2"
-                                                onClick={() => fetchRoles(0)}
-                                            >
-                                                <i className="mdi mdi-refresh"></i> Show All
-                                            </button>
-                                        </>
-                                    ) : (
+                        <h4 class="card-title p-2 mb-0 ps-0">Role Master</h4>
+                    </div>
+
+                    <div className="d-flex justify-content-between align-items-center">
+                        <form className="d-inline-block searchform" role="search">
+                            <div className="input-group searchinput">
+                                <input
+                                    type="search"
+                                    className="form-control"
+                                    placeholder="Search"
+                                    aria-label="Search"
+                                    value={searchQuery}
+                                    onChange={handleSearchChange}
+                                />
+                                <span className="input-group-text" id="search-icon">
+                                    <i className="fa fa-search"></i>
+                                </span>
+                            </div>
+                        </form>
+
+                        <div className="d-flex align-items-center">
+                            {!showForm ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        className="btn btn-success btn-sm me-2 ms-2"
+                                        onClick={() => {
+                                            setShowForm(true);
+                                            setFormData({ roleCode: "", roleDesc: "" });
+                                            setEditingRole(null);
+                                            setIsFormValid(false);
+                                        }}
+                                    >
+                                        <i className="mdi mdi-plus"></i> Add
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-success btn-sm"
+                                        onClick={() => fetchRoles(0)}
+                                    >
+                                        <i className="mdi mdi-refresh"></i> Show All
+                                    </button>
+                                </>
+                            ) : ""}
+                        </div>
+                    </div>
+                </div>
+                <div className="card-body">
+                    {loading ? (
+                        <LoadingScreen />
+                    ) : !showForm ? (
+                        <div className="table-responsive packagelist">
+                            {roleData.length === 0 ? (
+                                <div className="alert alert-info text-center">
+                                    No roles found.
+                                </div>
+                            ) : (
+                                <table className="table table-bordered table-hover align-middle">
+                                    <thead className="table-light">
+                                        <tr>
+                                            <th>Role Code</th>
+                                            <th>Role Description</th>
+                                            <th>Status</th>
+                                            <th className="text-center">Edit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {currentItems.map((role) => (
+                                            <tr key={role.id}>
+                                                <td>{role.roleCode || "No Code"}</td>
+                                                <td>{role.roleDesc || "No Description"}</td>
+                                                <td>
+                                                    <div className="form-check form-switch gap-0">
+                                                        <input
+                                                            className="form-check-input"
+                                                            type="checkbox"
+                                                            checked={role.isActive?.toLowerCase() === "y"}
+                                                            onChange={() => handleSwitchChange(role.id, role.isActive)}
+                                                            id={`switch-${role.id}`}
+                                                        />
+                                                        <label
+                                                            className="form-check-label px-0"
+                                                            htmlFor={`switch-${role.id}`}
+                                                        >
+                                                            {role.isActive?.toLowerCase() === "y" ? 'Active' : 'Deactivated'}
+                                                        </label>
+                                                    </div>
+                                                </td>
+                                                <td className="text-center">
+                                                    <button
+                                                        className="btn btn-sm btn-success"
+                                                        onClick={() => handleRoleEdit(role)}
+                                                        disabled={role.isActive?.toLowerCase() !== "y"}
+                                                    >
+                                                        <i className="fa fa-pencil"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+
+                            {filteredRoleData.length > 0 && (
+                                <Pagination
+                                    totalItems={filteredRoleData.length}
+                                    itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+                                    currentPage={currentPage}
+                                    onPageChange={setCurrentPage}
+                                />
+                            )}
+                        </div>
+                    ) : (
+                        <form onSubmit={handleRoleSave}>
+                            <div className="row align-items-end">
+                                <div className="col-md-3 mb-3">
+                                    <label className="form-label">Role Code <span className="text-danger">*</span></label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="roleCode"
+                                        name="roleCode"
+                                        placeholder="Role Code"
+                                        value={formData.roleCode}
+                                        onChange={handleInputChange}
+                                        maxLength={ROLE_CODE_MAX_LENGTH}
+                                        required
+                                    />
+                                </div>
+                                <div className="col-md-3 mb-3">
+                                    <label className="form-label">Role Description <span className="text-danger">*</span></label>
+                                    <input
+                                        type="text"
+                                        className="form-control "
+                                        id="roleDesc"
+                                        name="roleDesc"
+                                        placeholder="Role Description"
+                                        value={formData.roleDesc}
+                                        onChange={handleInputChange}
+                                        maxLength={ROLE_NAME_MAX_LENGTH}
+                                        required
+                                    />
+                                </div>
+                                <div className="col-md-3 mb-3">
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary me-2"
+                                        disabled={!isFormValid}
+                                    >
+                                        {editingRole ? 'Update' : 'Save'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        onClick={() => {
+                                            setShowForm(false);
+                                            setEditingRole(null);
+                                            setFormData({ roleCode: "", roleDesc: "" });
+                                        }}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    )}
+
+                    {/* Popup Component */}
+                    {popupMessage && (
+                        <Popup
+                            message={popupMessage.message}
+                            type={popupMessage.type}
+                            onClose={popupMessage.onClose}
+                        />
+                    )}
+
+                    {/* Confirmation Dialog */}
+                    {confirmDialog.isOpen && (
+                        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}>
+                            <div className="modal-dialog modal-dialog-centered" role="document">
+                                <div className="modal-content">
+                                    <div className="modal-header">
+                                        <h5 className="modal-title">Confirm Status Change</h5>
                                         <button
                                             type="button"
-                                            className="btn btn-secondary"
-                                            onClick={() => {
-                                                setShowForm(false);
-                                                setEditingRole(null);
-                                            }}
-                                        >
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+                                            className="btn-close"
+                                            onClick={() => handleConfirm(false)}
+                                        ></button>
+                                    </div>
+                                    <div className="modal-body">
+                                        <p className="mt-2" style={{ fontSize: "14px" }}>
+                                            Are you sure you want to {confirmDialog.newStatus === "y" ? 'activate' : 'deactivate'} <strong>{roleData.find(role => role.id === confirmDialog.roleId)?.roleDesc}</strong>?
+                                        </p>
+                                    </div>
+                                    <div className="modal-footer">
+                                        <button type="button" className="btn btn-secondary" onClick={() => handleConfirm(false)}>No</button>
+                                        <button type="button" className="btn btn-primary" onClick={() => handleConfirm(true)}>Yes</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div className="card-body">
-                            {loading ? (
-                                <LoadingScreen />
-                            ) : !showForm ? (
-                                <div className="table-responsive packagelist">
-                                    {roleData.length === 0 ? (
-                                        <div className="alert alert-info text-center">
-                                            No roles found.
-                                        </div>
-                                    ) : (
-                                        <table className="table table-bordered table-hover align-middle">
-                                            <thead className="table-light">
-                                                <tr>
-                                                    <th>Role Code</th>
-                                                    <th>Role Description</th>
-                                                    <th>Status</th>
-                                                    <th>Edit</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {currentItems.map((role) => (
-                                                    <tr key={role.id}>
-                                                        <td>{role.roleCode || "No Code"}</td>
-                                                        <td>{role.roleDesc || "No Description"}</td>
-                                                        <td>
-                                                            <div className="form-check form-switch">
-                                                                <input
-                                                                    className="form-check-input"
-                                                                    type="checkbox"
-                                                                    checked={role.isActive?.toLowerCase() === "y"}
-                                                                    onChange={() => handleSwitchChange(role.id, role.isActive)}
-                                                                    id={`switch-${role.id}`}
-                                                                />
-                                                                <label
-                                                                    className="form-check-label px-0"
-                                                                    htmlFor={`switch-${role.id}`}
-                                                                >
-                                                                    {role.isActive?.toLowerCase() === "y" ? 'Active' : 'Deactivated'}
-                                                                </label>
-                                                            </div>
-                                                        </td>
-                                                        <td>
-                                                            <button
-                                                                className="btn btn-sm btn-success me-2"
-                                                                onClick={() => handleRoleEdit(role)}
-                                                                disabled={role.isActive?.toLowerCase() !== "y"}
-                                                            >
-                                                                <i className="fa fa-pencil"></i>
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    )}
-
-                                    {filteredRoleData.length > 0 && (
-                                        <Pagination
-                                        totalItems={filteredRoleData.length}
-                                        itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                                        currentPage={currentPage}
-                                        onPageChange={setCurrentPage}
-                                      />
-                                    )}
-                                </div>
-                            ) : (
-                                <form className="forms row" onSubmit={handleRoleSave}>
-                                    <div className="form-group col-md-4">
-                                        <label>Role Code <span className="text-danger">*</span></label>
-                                        <input
-                                            type="text"
-                                            className="form-control  mt-1"
-                                            id="roleCode"
-                                            name="roleCode"
-                                            placeholder="Role Code"
-                                            value={formData.roleCode}
-                                            onChange={handleInputChange}
-                                            maxLength={ROLE_CODE_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-4">
-                                        <label>Role Description <span className="text-danger">*</span></label>
-                                        <input
-                                            type="text"
-                                            className="form-control  mt-1"
-                                            id="roleDesc"
-                                            name="roleDesc"
-                                            placeholder="Role Description"
-                                            value={formData.roleDesc}
-                                            onChange={handleInputChange}
-                                            maxLength={ROLE_NAME_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                                        <button
-                                            type="submit"
-                                            className="btn btn-primary me-2"
-                                            disabled={!isFormValid}
-                                        >
-                                            {editingRole ? 'Update' : 'Save'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="btn btn-danger"
-                                            onClick={() => {
-                                                setShowForm(false);
-                                                setEditingRole(null);
-                                                setFormData({ roleCode: "", roleDesc: "" });
-                                            }}
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-                                </form>
-                            )}
-
-                            {/* Popup Component */}
-                            {popupMessage && (
-                                <Popup
-                                    message={popupMessage.message}
-                                    type={popupMessage.type}
-                                    onClose={popupMessage.onClose}
-                                />
-                            )}
-
-                            {/* Confirmation Dialog */}
-                            {confirmDialog.isOpen && (
-                                <div className="modal d-block" tabIndex="-1" role="dialog">
-                                    <div className="modal-dialog" role="document">
-                                        <div className="modal-content">
-                                            <div className="modal-header">
-                                                <h5 className="modal-title">Confirm Status Change</h5>
-                                                <button
-                                                    type="button"
-                                                    className="close"
-                                                    onClick={() => handleConfirm(false)}
-                                                >
-                                                    <span>&times;</span>
-                                                </button>
-                                            </div>
-                                            <div className="modal-body">
-                                                <p>
-                                                    Are you sure you want to {confirmDialog.newStatus === "y" ? 'activate' : 'deactivate'} <strong>{roleData.find(role => role.id === confirmDialog.roleId)?.roleDesc}</strong>?
-                                                </p>
-                                            </div>
-                                            <div className="modal-footer">
-                                                <button type="button" className="btn btn-secondary" onClick={() => handleConfirm(false)}>No</button>
-                                                <button type="button" className="btn btn-primary" onClick={() => handleConfirm(true)}>Yes</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </div>

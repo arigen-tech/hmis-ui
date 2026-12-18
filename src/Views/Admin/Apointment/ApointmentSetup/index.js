@@ -551,7 +551,7 @@ const AppointmentSetup = () => {
       if (response.status === 200) {
         showPopup(
           response.response?.msg ||
-            `Appointment ${appointmentData ? "updated" : "created"} successfully!`,
+          `Appointment ${appointmentData ? "updated" : "created"} successfully!`,
           "success",
           () => {
             // Mirror DoctorRoaster behavior: run the follow-up work only after OK.
@@ -591,8 +591,8 @@ const AppointmentSetup = () => {
 
   return (
     <>
-      <div className="body d-flex py-3">
-        <div className="container-fluid">
+      <div className="content-wrapper">
+        <div className="card">
           {popupMessage && (
             <Popup
               message={popupMessage.message}
@@ -603,80 +603,73 @@ const AppointmentSetup = () => {
 
           {loading && <LoadingScreen />}
 
-          <div className="row align-items-center">
-            <div className="border-0 mb-4">
-              <div className="card-header py-3 bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-                <h3 className="fw-bold mb-0">Appointment Setup</h3>
-              </div>
-            </div>
+          <div className="card-header">
+            <h4 class="card-title p-1 mb-0 ps-0">Appointment Setup</h4>
           </div>
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-body">
-                  <form onSubmit={handleSubmit}>
-                    <div className="row g-3">
-                      <div className="col-md-3">
-                        <label className="form-label">Department *</label>
-                        <select
-                          className="form-select"
-                          value={department}
-                          onChange={(e) =>
-                            handleDepartmentChange(
-                              e.target.value ? parseInt(e.target.value, 10) : "",
-                            )
-                          }
-                          required
-                        >
-                          <option value="" disabled>
-                            Select
-                          </option>
-                          {filterDepartment.map((dept) => (
-                            <option key={dept.id} value={dept.id}>
-                              {dept.departmentName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
 
-                      <div className="col-md-3">
-                        <label className="form-label">Doctor List *</label>
-                        <select
-                          className="form-select"
-                          value={doctor}
-                          onChange={(e) => setDoctor(parseInt(e.target.value))}
-                          required
-                          disabled={!department}
-                        >
-                          <option value="">Select Doctor</option>
-                          {doctorData.map((doc) => (
-                            <option key={doc.userId} value={doc.userId}>
-                              {doc.firstName} {doc.lastName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+          <div className="card-body">
+            <form onSubmit={handleSubmit}>
+              <div className="row g-3 mb-4">
+                <div className="col-md-3">
+                  <label className="form-label">Department *</label>
+                  <select
+                    className="form-select"
+                    value={department}
+                    onChange={(e) =>
+                      handleDepartmentChange(
+                        e.target.value ? parseInt(e.target.value, 10) : "",
+                      )
+                    }
+                    required
+                  >
+                    <option value="" disabled>
+                      Select
+                    </option>
+                    {filterDepartment.map((dept) => (
+                      <option key={dept.id} value={dept.id}>
+                        {dept.departmentName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                      <div className="col-md-3">
-                        <label className="form-label">Session *</label>
-                        <select
-                          className="form-select"
-                          value={session}
-                          onChange={(e) => setSession(parseInt(e.target.value))}
-                          required
-                        >
-                          <option value="" disabled>
-                            Select
-                          </option>
-                          {sessionData.map((sess) => (
-                            <option key={sess.id} value={sess.id}>
-                              {sess.sessionName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                <div className="col-md-3">
+                  <label className="form-label">Doctor List *</label>
+                  <select
+                    className="form-select"
+                    value={doctor}
+                    onChange={(e) => setDoctor(parseInt(e.target.value))}
+                    required
+                    disabled={!department}
+                  >
+                    <option value="">Select Doctor</option>
+                    {doctorData.map((doc) => (
+                      <option key={doc.userId} value={doc.userId}>
+                        {doc.firstName} {doc.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                      {/* <div className="col-md-4">
+                <div className="col-md-3">
+                  <label className="form-label">Session *</label>
+                  <select
+                    className="form-select"
+                    value={session}
+                    onChange={(e) => setSession(parseInt(e.target.value))}
+                    required
+                  >
+                    <option value="" disabled>
+                      Select
+                    </option>
+                    {sessionData.map((sess) => (
+                      <option key={sess.id} value={sess.id}>
+                        {sess.sessionName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {/* <div className="col-md-4">
                         <label className="form-label">Start Time *</label>
                         <input
                           type="time"
@@ -687,7 +680,7 @@ const AppointmentSetup = () => {
                         />
                       </div> */}
 
-                      {/* <div className="col-md-4">
+                {/* <div className="col-md-4">
                         <label className="form-label">End Time *</label>
                         <input
                           type="time"
@@ -698,379 +691,382 @@ const AppointmentSetup = () => {
                         />
                       </div> */}
 
-                      <div className="col-md-3">
-                        <label className="form-label">
-                          Time Taken (minutes) *
-                        </label>
-                        <input
-                          type="number"
-                          className="form-control"
-                          value={timeTaken}
-                          min={0}
-                          onKeyDown={(e) => {
-                            if (e.key === "-" || e.key === "e") {
-                              e.preventDefault();
-                            }
-                          }}
-                          onChange={(e) =>
-                            setTimeTaken(
-                              e.target.value ? parseInt(e.target.value) : "",
-                            )
-                          }
-                          required
-                        />
-                      </div>
-
-                      {setupLoading ? (
-                        <div className="col-12 mt-4">
-                          <div className="card shadow">
-                            <div className="card-body text-center p-5">
-                              <div className="spinner-border text-primary" role="status">
-                                <span className="visually-hidden">Loading...</span>
-                              </div>
-                              <div className="mt-2 text-muted fw-bold">Loading Setup Data...</div>
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                      <div className="col-md-12">
-                        <table className="table table-bordered">
-                          <thead>
-                            <tr>
-                              <th>Days</th>
-                              <th>Start Time</th>
-                              <th>End Time</th>
-                              <th>Token Start No.</th>
-                              <th>Token Interval</th>
-                              <th>Total Token</th>
-                              <th>Total Online Token</th>
-                              <th>Max No. of Days</th>
-                              <th>Min No. of Days</th>
-                              <th>Opd Location</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {daysOfWeek.map((day) => (
-                            <tr
-                                key={day}
-                                style={{
-                                  border:
-                                    isRowInvalid(day) || isInvalidTimeRange(day)
-                                    ? "2px solid red"
-                                    : "",
-                                }}
-                              >
-                                <td>{day}</td>
-                                <td>
-                                  <input
-                                    type="time"
-                                    className="form-control"
-                                    style={{
-                                      backgroundColor: isFieldModified(
-                                        day,
-                                        "startTime",
-                                      )
-                                        ? "#ffd24d"
-                                        : isInvalidTimeRange(day)
-                                          ? "#ffcccc"
-                                        : "",
-                                    }}
-                                    value={daysConfig[day].startTime}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "startTime",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="time"
-                                    className="form-control"
-                                    style={{
-                                      backgroundColor: isFieldModified(
-                                        day,
-                                        "endTime",
-                                      )
-                                        ? "#ffd24d"
-                                        : isInvalidTimeRange(day)
-                                          ? "#ffcccc"
-                                        : "",
-                                    }}
-                                    value={daysConfig[day].endTime}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "endTime",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="number"
-                                    className="form-control"
-                                    min={0}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "-" || e.key === "e") {
-                                        e.preventDefault();
-                                      }
-                                    }}
-                                    disabled={!isTimeFilled(day)}
-                                    style={{
-                                      backgroundColor: isFieldInvalid(
-                                        day,
-                                        "startToken",
-                                      )
-                                        ? "#ffcccc"
-                                        : isFieldModified(day, "startToken")
-                                          ? "#ffd24d"
-                                          : "",
-                                    }}
-                                    value={daysConfig[day].startToken}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "startToken",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="number"
-                                    className="form-control"
-                                    min={0}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "-" || e.key === "e") {
-                                        e.preventDefault();
-                                      }
-                                    }}
-                                    disabled={!isTimeFilled(day)}
-                                    style={{
-                                      backgroundColor: isFieldInvalid(
-                                        day,
-                                        "totalInterval",
-                                      )
-                                        ? "#ffcccc"
-                                        : isFieldModified(day, "totalInterval")
-                                          ? "#ffd24d"
-                                          : "",
-                                    }}
-                                    value={daysConfig[day].totalInterval}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "totalInterval",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="number"
-                                    className="form-control"
-                                    min={0}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "-" || e.key === "e") {
-                                        e.preventDefault();
-                                      }
-                                    }}
-                                    disabled={!isTimeFilled(day)}
-                                    style={{
-                                      backgroundColor: isFieldInvalid(
-                                        day,
-                                        "totalToken",
-                                      )
-                                        ? "#ffcccc"
-                                        : isFieldModified(day, "totalToken")
-                                          ? "#ffd24d"
-                                          : "",
-                                    }}
-                                    value={daysConfig[day].totalToken}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "totalToken",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="number"
-                                    className="form-control"
-                                    min={0}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "-" || e.key === "e") {
-                                        e.preventDefault();
-                                      }
-                                    }}
-                                    disabled={!isTimeFilled(day)}
-                                    style={{
-                                      backgroundColor: isFieldInvalid(
-                                        day,
-                                        "totalOnlineToken",
-                                      )
-                                        ? "#ffcccc"
-                                        : isFieldModified(
-                                              day,
-                                              "totalOnlineToken",
-                                            )
-                                          ? "#ffd24d"
-                                          : "",
-                                    }}
-                                    value={daysConfig[day].totalOnlineToken}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "totalOnlineToken",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="number"
-                                    className="form-control"
-                                    min={0}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "-" || e.key === "e") {
-                                        e.preventDefault();
-                                      }
-                                    }}
-                                    disabled={!isTimeFilled(day)}
-                                    style={{
-                                      backgroundColor: isFieldInvalid(
-                                        day,
-                                        "maxNoOfDays",
-                                      )
-                                        ? "#ffcccc"
-                                        : isFieldModified(day, "maxNoOfDays")
-                                          ? "#ffd24d"
-                                          : "",
-                                    }}
-                                    value={daysConfig[day].maxNoOfDays}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "maxNoOfDays",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="number"
-                                    className="form-control"
-                                    min={0}
-                                    onKeyDown={(e) => {
-                                      if (e.key === "-" || e.key === "e") {
-                                        e.preventDefault();
-                                      }
-                                    }}
-                                    disabled={!isTimeFilled(day)}
-                                    style={{
-                                      backgroundColor: isFieldInvalid(
-                                        day,
-                                        "minNoOfDays",
-                                      )
-                                        ? "#ffcccc"
-                                        : isFieldModified(day, "minNoOfDays")
-                                          ? "#ffd24d"
-                                          : "",
-                                    }}
-                                    value={daysConfig[day].minNoOfDays}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "minNoOfDays",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="text"
-                                    className="form-control"
-                                    disabled={!isTimeFilled(day)}
-                                    style={{
-                                      backgroundColor: isFieldInvalid(
-                                        day,
-                                        "opdLocation",
-                                      )
-                                        ? "#ffcccc"
-                                        : isFieldModified(day, "opdLocation")
-                                          ? "#ffd24d"
-                                          : "",
-                                    }}
-                                    value={daysConfig[day].opdLocation}
-                                    onChange={(e) =>
-                                      handleDayConfigChange(
-                                        day,
-                                        "opdLocation",
-                                        e.target.value,
-                                      )
-                                    }
-                                    placeholder="OPD Location"
-                                  />
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                      )}
-                    </div>
-                    <div className="mt-2">
-                      <div className="d-flex align-items-center mb-2">
-                        <div
-                          style={{
-                            width: "20px",
-                            height: "20px",
-                            backgroundColor: "#ffd24d",
-                            marginRight: "10px",
-                          }}
-                        ></div>
-                        <span>Modified database data</span>
-                      </div>
-                    </div>
-                    <div className="mt-4">
-                      <button
-                        type="submit"
-                        className="btn btn-primary me-2"
-                        disabled={loading}
-                      >
-                        {loading
-                          ? "Processing..."
-                          : appointmentData
-                            ? "Update Appointment"
-                            : "Create Appointment"}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={handleReset}
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </form>
+                <div className="col-md-3">
+                  <label className="form-label">
+                    Time Taken (minutes) *
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    value={timeTaken}
+                    min={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "-" || e.key === "e") {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) =>
+                      setTimeTaken(
+                        e.target.value ? parseInt(e.target.value) : "",
+                      )
+                    }
+                    required
+                  />
                 </div>
               </div>
-            </div>
+
+              {setupLoading ? (
+                <div className="card-body text-center p-5">
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                  <div className="mt-2 text-muted fw-bold">Loading Setup Data...</div>
+                </div>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Days</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Token Start No.</th>
+                        <th>Token Interval</th>
+                        <th>Total Token</th>
+                        <th>Total Online Token</th>
+                        <th>Max No. of Days</th>
+                        <th>Min No. of Days</th>
+                        <th>Opd Location</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {daysOfWeek.map((day) => (
+                        <tr
+                          key={day}
+                          style={{
+                            border:
+                              isRowInvalid(day) || isInvalidTimeRange(day)
+                                ? "2px solid red"
+                                : "",
+                          }}
+                        >
+                          <td>{day}</td>
+                          <td>
+                            <input
+                              type="time"
+                              className="form-control"
+                              style={{
+                                backgroundColor: isFieldModified(
+                                  day,
+                                  "startTime",
+                                )
+                                  ? "#ffd24d"
+                                  : isInvalidTimeRange(day)
+                                    ? "#ffcccc"
+                                    : "",
+                              }}
+                              value={daysConfig[day].startTime}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "startTime",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="time"
+                              className="form-control"
+                              style={{
+                                backgroundColor: isFieldModified(
+                                  day,
+                                  "endTime",
+                                )
+                                  ? "#ffd24d"
+                                  : isInvalidTimeRange(day)
+                                    ? "#ffcccc"
+                                    : "",
+                              }}
+                              value={daysConfig[day].endTime}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "endTime",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              className="form-control"
+                              min={0}
+                              onKeyDown={(e) => {
+                                if (e.key === "-" || e.key === "e") {
+                                  e.preventDefault();
+                                }
+                              }}
+                              disabled={!isTimeFilled(day)}
+                              style={{
+                                backgroundColor: isFieldInvalid(
+                                  day,
+                                  "startToken",
+                                )
+                                  ? "#ffcccc"
+                                  : isFieldModified(day, "startToken")
+                                    ? "#ffd24d"
+                                    : "",
+                              }}
+                              value={daysConfig[day].startToken}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "startToken",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              className="form-control"
+                              min={0}
+                              onKeyDown={(e) => {
+                                if (e.key === "-" || e.key === "e") {
+                                  e.preventDefault();
+                                }
+                              }}
+                              disabled={!isTimeFilled(day)}
+                              style={{
+                                backgroundColor: isFieldInvalid(
+                                  day,
+                                  "totalInterval",
+                                )
+                                  ? "#ffcccc"
+                                  : isFieldModified(day, "totalInterval")
+                                    ? "#ffd24d"
+                                    : "",
+                              }}
+                              value={daysConfig[day].totalInterval}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "totalInterval",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              className="form-control"
+                              min={0}
+                              onKeyDown={(e) => {
+                                if (e.key === "-" || e.key === "e") {
+                                  e.preventDefault();
+                                }
+                              }}
+                              disabled={!isTimeFilled(day)}
+                              style={{
+                                backgroundColor: isFieldInvalid(
+                                  day,
+                                  "totalToken",
+                                )
+                                  ? "#ffcccc"
+                                  : isFieldModified(day, "totalToken")
+                                    ? "#ffd24d"
+                                    : "",
+                              }}
+                              value={daysConfig[day].totalToken}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "totalToken",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              className="form-control"
+                              min={0}
+                              onKeyDown={(e) => {
+                                if (e.key === "-" || e.key === "e") {
+                                  e.preventDefault();
+                                }
+                              }}
+                              disabled={!isTimeFilled(day)}
+                              style={{
+                                backgroundColor: isFieldInvalid(
+                                  day,
+                                  "totalOnlineToken",
+                                )
+                                  ? "#ffcccc"
+                                  : isFieldModified(
+                                    day,
+                                    "totalOnlineToken",
+                                  )
+                                    ? "#ffd24d"
+                                    : "",
+                              }}
+                              value={daysConfig[day].totalOnlineToken}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "totalOnlineToken",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              className="form-control"
+                              min={0}
+                              onKeyDown={(e) => {
+                                if (e.key === "-" || e.key === "e") {
+                                  e.preventDefault();
+                                }
+                              }}
+                              disabled={!isTimeFilled(day)}
+                              style={{
+                                backgroundColor: isFieldInvalid(
+                                  day,
+                                  "maxNoOfDays",
+                                )
+                                  ? "#ffcccc"
+                                  : isFieldModified(day, "maxNoOfDays")
+                                    ? "#ffd24d"
+                                    : "",
+                              }}
+                              value={daysConfig[day].maxNoOfDays}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "maxNoOfDays",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              className="form-control"
+                              min={0}
+                              onKeyDown={(e) => {
+                                if (e.key === "-" || e.key === "e") {
+                                  e.preventDefault();
+                                }
+                              }}
+                              disabled={!isTimeFilled(day)}
+                              style={{
+                                backgroundColor: isFieldInvalid(
+                                  day,
+                                  "minNoOfDays",
+                                )
+                                  ? "#ffcccc"
+                                  : isFieldModified(day, "minNoOfDays")
+                                    ? "#ffd24d"
+                                    : "",
+                              }}
+                              value={daysConfig[day].minNoOfDays}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "minNoOfDays",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="text"
+                              className="form-control"
+                              disabled={!isTimeFilled(day)}
+                              style={{
+                                backgroundColor: isFieldInvalid(
+                                  day,
+                                  "opdLocation",
+                                )
+                                  ? "#ffcccc"
+                                  : isFieldModified(day, "opdLocation")
+                                    ? "#ffd24d"
+                                    : "",
+                              }}
+                              value={daysConfig[day].opdLocation}
+                              onChange={(e) =>
+                                handleDayConfigChange(
+                                  day,
+                                  "opdLocation",
+                                  e.target.value,
+                                )
+                              }
+                              placeholder="OPD Location"
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <div className="d-flex justify-content-between align-items-center mt-1">
+                <div className="d-flex">
+                  <div className="legendWp">
+                    <div style={{ backgroundColor: "#ffd24d" }}></div>
+                    <span>Modified database data</span>
+                  </div>
+                </div>
+
+                <div className="">
+                  <button type="button" className="btn btn-secondary me-2" onClick={handleReset}>Reset</button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={loading}
+                  >
+                    {loading
+                      ? "Processing..."
+                      : appointmentData
+                        ? "Update Appointment"
+                        : "Create Appointment"}
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>
+      <style>
+        {`
+          .legendWp {
+            display: flex;
+            align-items: center;
+          }
+          .legendWp > div{
+            width: 16px;
+            height: 16px;
+            margin-right: 6px;
+            border-radius: 30px;
+          }
+          .legendWp span{
+            font-weight:600;
+            color: rgb(0 0 0/ 0.80);
+          }
+
+        `}
+      </style>
     </>
   );
 };
