@@ -1,5 +1,9 @@
 
-const PatientTransferTab = ({setOperativeRecovery}) => {
+const PatientTransferTab = ({
+    recoveryStatusBadge = null,
+    selectedPatient = null,
+    setOperativeRecovery,
+}) => {
   return (
     <>
             <div className="card mb-3">
@@ -17,28 +21,32 @@ const PatientTransferTab = ({setOperativeRecovery}) => {
 
                             <div className="detail-item">
                                 <span className="detail-label">Recovery Bed</span>
-                                <span className="detail-value">REC-01</span>
+                                <span className="detail-value">
+                                    {selectedPatient?.recoveryBed || selectedPatient?.recoveryBedNo || "--"}
+                                </span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Recovery Duration</span>
-                                <span className="detail-value">2 Hours 30 Minutes</span>
+                                <span className="detail-value">-</span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Original Ward</span>
-                                <span className="detail-value">ENT Ward</span>
+                                <span className="detail-value">{selectedPatient?.wardName || "-"}</span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Original Bed</span>
-                                <span className="detail-value">ENT-05</span>
+                                <span className="detail-value">{selectedPatient?.bedNumber || "-"}</span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Transfer Clearance</span>
                                 <span className="detail-value">
-                                    <span className="badge bg-warning text-dark" style={{ fontSize: "12px" }}>Pending</span>
+                                    {recoveryStatusBadge || (
+                                        <span className="badge bg-warning text-dark" style={{ fontSize: "12px" }}>Pending</span>
+                                    )}
                                 </span>
                             </div>
                         </div>
