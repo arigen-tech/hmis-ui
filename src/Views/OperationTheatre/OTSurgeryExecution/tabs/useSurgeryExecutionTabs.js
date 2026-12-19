@@ -3,6 +3,7 @@ import { DEFAULT_ITEMS_PER_PAGE } from "../../../../Components/Pagination";
 import { getActiveStorage, getRequest, postRequest } from "../../../../service/apiService";
 import {
   GET_ALL_DRUGS_BY_SECTION,
+  GET_BED_DETAILS_BY_WARD,
   GET_ITEM_BATCHES,
   GET_MEDICAL_CONSUMABLE_ITEMS,
   MAS_ANAESTHESIA_TYPE,
@@ -12,6 +13,7 @@ import {
   MAS_SURGERY_TYPE_GET_ALL,
   OT_TEAM_MEMBER,
   PAC_ASSESSMENT_BY_BOOKING,
+  POST_RECOVERY_BED_TRANSFER,
   SURGERY_ANAESTHESIA,
   SURGERY_CONSUMABLE,
   SURGERY_DETAIL,
@@ -19,6 +21,7 @@ import {
   SURGERY_DRUG_CONSUMABLE_TEMPLATE,
   SURGERY_SIGNOUT,
 } from "../../../../config/apiConfig";
+import { OT_RECOVERY_WARD_ID } from "../../../../config/constants";
 
 // Helper to safely convert datetime to ISO string or null
 const toIsoStringOrNull = (val) => {
@@ -177,8 +180,105 @@ const useSurgeryExecutionTabs = ({
     fetchAsaGrades();
     fetchSignOutChecklistItems();
     fetchAdditionalSurgeryTypes();
+    fetchRecoveryWardBeds();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Post-Op Sign-Out: Patient Transfer to Post-Operative Recovery Ward
+  const [recoveryWardBeds, setRecoveryWardBeds] = useState([]);
+  const [loadingRecoveryWardBeds, setLoadingRecoveryWardBeds] = useState(false);
+  const [selectedRecoveryBedId, setSelectedRecoveryBedId] = useState("");
+  const [transferringToRecovery, setTransferringToRecovery] = useState(false);
+
+  const fetchRecoveryWardBeds = async () => {
+    setLoadingRecoveryWardBeds(true);
+    try {
+      const res = await getRequest(`${GET_BED_DETAILS_BY_WARD}/${OT_RECOVERY_WARD_ID}`);
+      const rawBeds = Array.isArray(res?.response)
+        ? res.response
+        : Array.isArray(res)
+          ? res
+          : [];
+      setRecoveryWardBeds(rawBeds);
+      if (rawBeds.length > 0) {
+        setSelectedRecoveryBedId((prev) => {
+          const stillValid = rawBeds.some(
+            (bed) => String(bed.bedId) === String(prev)
+          );
+          return stillValid ? prev : String(rawBeds[0].bedId);
+        });
+      } else {
+        setSelectedRecoveryBedId("");
+      }
+    } catch (error) {
+      console.error("Error fetching post-operative recovery ward beds:", error);
+      setRecoveryWardBeds([]);
+    } finally {
+      setLoadingRecoveryWardBeds(false);
+    }
+  };
+
+  const handleTransferToRecoveryWard = async () => {
+    if (isSelectedPatientPacPending) {
+      showPopup("PAC Clearance is pending for this patient. Cannot transfer.", "warning");
+      return;
+    }
+
+    const hasAssignedBed =
+      selectedPatient?.bedId !== null &&
+      selectedPatient?.bedId !== undefined &&
+      selectedPatient?.bedId !== "";
+    if (hasAssignedBed) {
+      showPopup("Patient is already transferred to a recovery bed.", "warning");
+      return;
+    }
+
+    if (String(selectedPatient?.worklistStatus || "").trim().toUpperCase() !== "Y") {
+      showPopup(
+        "Patient transfer is enabled only when surgery status is active (Y) and bed is not assigned.",
+        "warning"
+      );
+      return;
+    }
+
+    const bookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+    if (!bookingId || bookingId <= 0) {
+      showPopup("Valid OT Booking ID is required.", "error");
+      return;
+    }
+
+    const bedId = Number(selectedRecoveryBedId) || 0;
+    if (!bedId || bedId <= 0) {
+      showPopup("Please select a bed in Post-Operative Recovery ward.", "warning");
+      return;
+    }
+
+    setTransferringToRecovery(true);
+    try {
+      const res = await postRequest(POST_RECOVERY_BED_TRANSFER, {
+        otBookingId: bookingId,
+        bedId,
+      });
+      showPopup(
+        res?.message || "Patient transferred to Post-Operative Recovery ward successfully!",
+        "success"
+      );
+      setSelectedPatient((prev) => (prev ? { ...prev, bedId } : prev));
+      setSelectedRecoveryBedId("");
+      fetchRecoveryWardBeds();
+      fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
+    } catch (error) {
+      console.error("Error transferring patient to post-operative ward:", error);
+      showPopup(
+        error?.message ||
+          error?.response?.message ||
+          "Failed to transfer patient to Post-Operative Recovery ward.",
+        "error"
+      );
+    } finally {
+      setTransferringToRecovery(false);
+    }
+  };
 
   // Post-Op Sign-Out: Additional Surgery master states
   const [additionalSurgeryTypes, setAdditionalSurgeryTypes] = useState([]);
@@ -2151,6 +2251,8 @@ const useSurgeryExecutionTabs = ({
                     savedExecution?.otBookingRequestDtId || prev.otBookingRequestDtId,
                   executionStatus: execStatus || prev.executionStatus,
                   status: execStatus || prev.status,
+                  worklistStatus: prev.worklistStatus ?? savedExecution?.status ?? null,
+                  bedId: prev.bedId ?? savedExecution?.bedId ?? null,
                 }
               : prev
           );
@@ -2565,6 +2667,8 @@ const useSurgeryExecutionTabs = ({
       setSelectedAdditionalSurgeryId("");
       setAdditionalSurgeryOptions([]);
       setAdditionalSurgeries([]);
+      setSelectedRecoveryBedId("");
+      fetchRecoveryWardBeds();
       setDrugRows([createEmptyDrugRow(1)]);
       setSavedDrugsList([]);
       setSavedDrugsPage(1);
@@ -2986,6 +3090,10 @@ const useSurgeryExecutionTabs = ({
                 otSurgeryExecutionId: updatedExecId ?? prev.otSurgeryExecutionId,
                 executionStatus: updatedExecStatus || prev.executionStatus,
                 status: updatedExecStatus || prev.status,
+                worklistStatus:
+                  savedDetail?.execution?.status ??
+                  savedDetail?.status ??
+                  (!isDraft ? "Y" : prev.worklistStatus),
               }
             : prev
         );
@@ -3047,6 +3155,13 @@ const useSurgeryExecutionTabs = ({
       Boolean(signOutChecklistAnswers[item.checklistId])
     );
 
+    const hasAssignedBed =
+      selectedPatient?.bedId !== null &&
+      selectedPatient?.bedId !== undefined &&
+      selectedPatient?.bedId !== "";
+    const transferBedId = Number(selectedRecoveryBedId) || 0;
+    const shouldTransferOnFinalize = !isDraft && !hasAssignedBed;
+
     if (!isDraft) {
       const missingMandatory = signOutChecklistItems.some(
         (item) => item.isMandatory && !signOutChecklistAnswers[item.checklistId]
@@ -3055,6 +3170,13 @@ const useSurgeryExecutionTabs = ({
         showPopup(
           "Please verify all mandatory (*) checklist items before finalizing surgery.",
           "error"
+        );
+        return;
+      }
+      if (shouldTransferOnFinalize && (!transferBedId || transferBedId <= 0)) {
+        showPopup(
+          "Please select a bed in Post-Operative Recovery ward before finalizing surgery.",
+          "warning"
         );
         return;
       }
@@ -3095,28 +3217,67 @@ const useSurgeryExecutionTabs = ({
       const savedSignOut = res?.response;
       if (savedSignOut && typeof savedSignOut === "object") {
         applySignOutResponse(savedSignOut, { replaceAll: false });
-        if (savedSignOut.executionStatus) {
+        setSelectedPatient((prev) =>
+          prev
+            ? {
+                ...prev,
+                otSurgeryExecutionId:
+                  savedSignOut.otSurgeryExecutionId ?? prev.otSurgeryExecutionId,
+                executionStatus:
+                  savedSignOut.executionStatus || prev.executionStatus,
+                status: savedSignOut.executionStatus || prev.status,
+                worklistStatus:
+                  savedSignOut?.status === "Y" || !isDraft
+                    ? "Y"
+                    : prev.worklistStatus,
+              }
+            : prev
+        );
+      }
+
+      let transferRes = null;
+      if (shouldTransferOnFinalize) {
+        try {
+          transferRes = await postRequest(POST_RECOVERY_BED_TRANSFER, {
+            otBookingId: bookingId,
+            bedId: transferBedId,
+          });
           setSelectedPatient((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  otSurgeryExecutionId:
-                    savedSignOut.otSurgeryExecutionId ?? prev.otSurgeryExecutionId,
-                  executionStatus: savedSignOut.executionStatus,
-                  status: savedSignOut.executionStatus,
-                }
-              : prev
+            prev ? { ...prev, bedId: transferBedId } : prev
           );
+          setSelectedRecoveryBedId("");
+          fetchRecoveryWardBeds();
+        } catch (transferError) {
+          console.error(
+            "Error transferring patient after finalizing surgery:",
+            transferError
+          );
+          fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
+          showPopup(
+            transferError?.message ||
+              transferError?.response?.message ||
+              "Surgery finalized, but failed to transfer patient to Post-Operative Recovery ward.",
+            "error"
+          );
+          return;
         }
       }
 
-      showPopup(
-        res?.message ||
-          (isDraft
-            ? "Surgical Sign-Out saved as draft!"
-            : "Surgery finalized and charges posted successfully!"),
-        "success"
-      );
+      const defaultSuccessMsg = isDraft
+        ? "Surgical Sign-Out saved as draft!"
+        : shouldTransferOnFinalize
+          ? "Surgery finalized and patient transferred to Post-Operative Recovery ward successfully!"
+          : "Surgery finalized and charges posted successfully!";
+      const apiMsg =
+        (transferRes?.message &&
+        transferRes.message.toLowerCase() !== "success"
+          ? transferRes.message
+          : null) ||
+        (res?.message && res.message.toLowerCase() !== "success"
+          ? res.message
+          : null);
+
+      showPopup(apiMsg || defaultSuccessMsg, "success");
       fetchPatientSurgeryWorklist(currentPage - 1, appliedFilters.search);
     } catch (error) {
       console.error("Error saving surgical sign-out:", error);
@@ -3277,6 +3438,7 @@ const useSurgeryExecutionTabs = ({
       handleSignOutChange,
       handleSignOutChecklistAnswerChange,
       handleSpecimenRowChange,
+      handleTransferToRecoveryWard,
       handleTemplateConsumableInputChange,
       handleTemplateConsumableRowChange,
       handleTemplateDrugInputChange,
@@ -3295,6 +3457,7 @@ const useSurgeryExecutionTabs = ({
       loadingConsumableTemplates,
       loadingDrugDropdown,
       loadingDrugTemplates,
+      loadingRecoveryWardBeds,
       loadingSavedConsumables,
       loadingSavedDrugs,
       loadingSignOutChecklist,
@@ -3303,6 +3466,7 @@ const useSurgeryExecutionTabs = ({
       openExecution,
       operativeDetails,
       operativeErrors,
+      recoveryWardBeds,
       savedConsumablesList,
       savedConsumablesPage,
       savedConsumablesTotalItems,
@@ -3315,6 +3479,7 @@ const useSurgeryExecutionTabs = ({
       savingTab,
       selectedAdditionalSurgeryId,
       selectedAdditionalSurgeryTypeId,
+      selectedRecoveryBedId,
       setAnaesthesia,
       setAnaesthesiaErrors,
       setConsumableErrors,
@@ -3329,6 +3494,7 @@ const useSurgeryExecutionTabs = ({
       setDrugTemplateView,
       setExpandedConsumableTemplateId,
       setExpandedDrugTemplateId,
+      setSelectedRecoveryBedId,
       setShowConsumableDropdown,
       setShowConsumableTemplateModal,
       setShowDrugDropdown,
@@ -3356,6 +3522,7 @@ const useSurgeryExecutionTabs = ({
       templateDrugDropdownRect,
       templateDrugInputRefs,
       templateDrugSearchActiveIdx,
+      transferringToRecovery,
     };
   };
 

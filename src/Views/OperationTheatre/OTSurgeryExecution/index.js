@@ -248,6 +248,8 @@ const OTSurgeryExecution = () => {
             isAnesthesiaRequired,
             preOpChecklist,
             status,
+            worklistStatus: item.status ?? null,
+            bedId: item.bedId ?? null,
             executionStatus: item.executionStatus,
           };
         });

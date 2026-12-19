@@ -16,13 +16,15 @@ const PatientTransferTab = ({
                         <div className="details-grid grid-col-3">
                             <div className="detail-item">
                                 <span className="detail-label">Current Location</span>
-                                <span className="detail-value">Recovery Room 1</span>
+                                <span className="detail-value">
+                                    {selectedPatient?.wardName || selectedPatient?.roomName || "-"}
+                                </span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Recovery Bed</span>
                                 <span className="detail-value">
-                                    {selectedPatient?.recoveryBed || selectedPatient?.recoveryBedNo || "--"}
+                                    {selectedPatient?.bedNumber || selectedPatient?.recoveryBed || selectedPatient?.recoveryBedNo || "--"}
                                 </span>
                             </div>
 

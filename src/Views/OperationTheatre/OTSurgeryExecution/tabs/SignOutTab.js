@@ -1,5 +1,6 @@
 
 import { formatDateTimeForDisplay } from "../../../../utils/dateUtils";
+import { OT_RECOVERY_WARD_NAME } from "../../../../config/constants";
 
 const formatCurrency = (amount, minFractionDigits = 0) =>
     Number(amount || 0).toLocaleString("en-IN", {
@@ -20,19 +21,25 @@ const SignOutTab = ({
     handleSaveSignOut,
     handleSignOutChange,
     handleSignOutChecklistAnswerChange,
+    handleTransferToRecoveryWard,
     isSelectedPatientAnesthesiaRequired = true,
     isSelectedPatientPacPending = false,
     loadingAdditionalSurgeries = false,
     loadingAdditionalSurgeryTypes = false,
+    loadingRecoveryWardBeds = false,
     loadingSignOutChecklist = false,
+    recoveryWardBeds = [],
     savingTab = null,
     selectedAdditionalSurgeryId = "",
     selectedAdditionalSurgeryTypeId = "",
     selectedPatient = null,
+    selectedRecoveryBedId = "",
+    setSelectedRecoveryBedId,
     signOut = {},
     signOutChecklistAnswers = {},
     signOutChecklistItems = [],
     signOutMeta = {},
+    transferringToRecovery = false,
 }) => {
     const resolvedUserName =
         (getLoggedInUserName && getLoggedInUserName()) ||
@@ -60,13 +67,19 @@ const SignOutTab = ({
     const isSignOutFinalized =
         String(signOutMeta?.checklistStatus || "").toUpperCase() === "S";
     const isChecklistDisabled = isSelectedPatientPacPending || isSignOutFinalized;
+    const hasRecoveryBedAssigned =
+        selectedPatient?.bedId !== null &&
+        selectedPatient?.bedId !== undefined &&
+        selectedPatient?.bedId !== "";
+    const isTransferStatusActive =
+        String(selectedPatient?.worklistStatus ?? "").trim().toUpperCase() === "Y";
 
     const surgeryCharges =
         Array.isArray(selectedPatient?.surgeries) && selectedPatient.surgeries.length > 0
             ? selectedPatient.surgeries.reduce(
-                  (sum, s) => sum + (Number(s?.surgeryPrice) || 0),
-                  0
-              )
+                (sum, s) => sum + (Number(s?.surgeryPrice) || 0),
+                0
+            )
             : Number(selectedPatient?.surgeryPrice) || 0;
     const anaesthesiaCharges = isSelectedPatientAnesthesiaRequired
         ? Number(anaesthesia?.anaesthesiaTypePrice) || 0
@@ -354,9 +367,92 @@ const SignOutTab = ({
                             </tbody>
                         </table>
                     </div>
-                    <p className="text-muted mb-0" style={{fontSize:"12px"}}>Charges are populated from the applicable surgery pricing and package configuration.</p>
+                    <p className="text-muted mb-0" style={{ fontSize: "12px" }}>Charges are populated from the applicable surgery pricing and package configuration.</p>
                 </div>
             </div>
+
+            {!hasRecoveryBedAssigned && (
+                <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                        <h4>Patient Transfer in Post Operative Ward</h4>
+                    </div>
+                    <div className="card-body">
+                        <div className="row align-items-end g-3">
+                            <div className="col-md-4">
+                                <label className="form-label fw-bold">Ward Name</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={OT_RECOVERY_WARD_NAME}
+                                    readOnly
+                                />
+                            </div>
+                            <div className="col-md-4">
+                                <label className="form-label fw-bold">
+                                    Bed Selection <span className="text-danger">*</span>
+                                </label>
+                                <select
+                                    className="form-select"
+                                    value={selectedRecoveryBedId}
+                                    onChange={(e) => setSelectedRecoveryBedId?.(e.target.value)}
+                                    disabled={
+                                        isSelectedPatientPacPending ||
+                                        transferringToRecovery ||
+                                        loadingRecoveryWardBeds ||
+                                        Boolean(savingTab)
+                                    }
+                                >
+                                    {(loadingRecoveryWardBeds || recoveryWardBeds.length === 0) && (
+                                        <option value="">
+                                            {loadingRecoveryWardBeds ? "Loading beds..." : "No beds available"}
+                                        </option>
+                                    )}
+                                    {recoveryWardBeds.map((bed) => (
+                                        <option key={bed.bedId} value={bed.bedId}>
+                                            {bed.bedNo}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            {isTransferStatusActive && (
+                                <div className="col-md-auto">
+                                    <button
+                                        type="button"
+                                        className="btn btn-primary"
+                                        onClick={handleTransferToRecoveryWard}
+                                        disabled={
+                                            isSelectedPatientPacPending ||
+                                            transferringToRecovery ||
+                                            Boolean(savingTab) ||
+                                            !selectedRecoveryBedId
+                                        }
+                                        title={
+                                            isSelectedPatientPacPending
+                                                ? "PAC Clearance is pending. Cannot transfer."
+                                                : ""
+                                        }
+                                    >
+                                        {transferringToRecovery ? (
+                                            <>
+                                                <span
+                                                    className="spinner-border spinner-border-sm me-2"
+                                                    role="status"
+                                                    aria-hidden="true"
+                                                ></span>
+                                                Transferring...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i className="fa fa-exchange me-1"></i> Transfer
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <div className="card mb-3">
                 <div className="subTitle mb-0">
@@ -365,87 +461,87 @@ const SignOutTab = ({
 
                 <div className="card-body">
                     <div className="row">
-                    <div className="col-md-3 mb-2">
-                        <label className="form-label fw-bold">Sign Out Verified By <span className="text-danger">*</span></label>
-                        <input type="text" className="form-control" value={signOutVerifiedByDisplay} readOnly />
+                        <div className="col-md-3 mb-2">
+                            <label className="form-label fw-bold">Sign Out Verified By <span className="text-danger">*</span></label>
+                            <input type="text" className="form-control" value={signOutVerifiedByDisplay} readOnly />
+                        </div>
+                        <div className="col-md-3 mb-2">
+                            <label className="form-label fw-bold">Sign Out Date & Time <span className="text-danger">*</span></label>
+                            <input type="text" className="form-control" value={signOutVerifiedDateDisplay} readOnly />
+                        </div>
+                        <div className="col-md-3 mb-2">
+                            <label className="form-label fw-bold">Finalized By</label>
+                            <input type="text" className="form-control" value={finalizedByDisplay} readOnly />
+                        </div>
+                        <div className="col-md-3 mb-2">
+                            <label className="form-label fw-bold">Finalization Date & Time</label>
+                            <input type="text" className="form-control" value={finalizedDateDisplay} readOnly />
+                        </div>
                     </div>
-                    <div className="col-md-3 mb-2">
-                        <label className="form-label fw-bold">Sign Out Date & Time <span className="text-danger">*</span></label>
-                        <input type="text" className="form-control" value={signOutVerifiedDateDisplay} readOnly />
-                    </div>
-                    <div className="col-md-3 mb-2">
-                        <label className="form-label fw-bold">Finalized By</label>
-                        <input type="text" className="form-control" value={finalizedByDisplay} readOnly />
-                    </div>
-                    <div className="col-md-3 mb-2">
-                        <label className="form-label fw-bold">Finalization Date & Time</label>
-                        <input type="text" className="form-control" value={finalizedDateDisplay} readOnly />
-                    </div>
-                </div>
                 </div>
             </div>
 
             <div className="d-flex justify-content-between align-items-center">
-                    <div className="verifyText"><span>{verifiedChecklistCount} of {totalChecklistCount} checklist items verified</span></div>
-                    <div className="d-flex gap-2">
-                        <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={() => handleSaveSignOut?.(true)}
-                            disabled={isChecklistDisabled || Boolean(savingTab)}
-                            title={
-                                isSelectedPatientPacPending
-                                    ? "PAC Clearance is pending. Cannot save data."
-                                    : isSignOutFinalized
-                                      ? "Surgical Sign-Out is already finalized."
-                                      : ""
-                            }
-                        >
-                            {savingTab === "signoutDraft" ? (
-                                <>
-                                    <span
-                                        className="spinner-border spinner-border-sm me-2"
-                                        role="status"
-                                        aria-hidden="true"
-                                    ></span>
-                                    Saving Draft...
-                                </>
-                            ) : (
-                                <>
-                                    <i className="fa fa-save me-1"></i> Save Draft
-                                </>
-                            )}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={() => handleSaveSignOut?.(false)}
-                            disabled={isChecklistDisabled || Boolean(savingTab)}
-                            title={
-                                isSelectedPatientPacPending
-                                    ? "PAC Clearance is pending. Cannot finalize surgery."
-                                    : isSignOutFinalized
-                                      ? "Surgical Sign-Out is already finalized."
-                                      : ""
-                            }
-                        >
-                            {savingTab === "signout" ? (
-                                <>
-                                    <span
-                                        className="spinner-border spinner-border-sm me-2"
-                                        role="status"
-                                        aria-hidden="true"
-                                    ></span>
-                                    Finalizing...
-                                </>
-                            ) : (
-                                <>
-                                    <i className="fa fa-check-circle me-1"></i> Finalize Surgery & Post Charges
-                                </>
-                            )}
-                        </button>
-                    </div>
+                <div className="verifyText"><span>{verifiedChecklistCount} of {totalChecklistCount} checklist items verified</span></div>
+                <div className="d-flex gap-2">
+                    <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => handleSaveSignOut?.(true)}
+                        disabled={isChecklistDisabled || Boolean(savingTab)}
+                        title={
+                            isSelectedPatientPacPending
+                                ? "PAC Clearance is pending. Cannot save data."
+                                : isSignOutFinalized
+                                    ? "Surgical Sign-Out is already finalized."
+                                    : ""
+                        }
+                    >
+                        {savingTab === "signoutDraft" ? (
+                            <>
+                                <span
+                                    className="spinner-border spinner-border-sm me-2"
+                                    role="status"
+                                    aria-hidden="true"
+                                ></span>
+                                Saving Draft...
+                            </>
+                        ) : (
+                            <>
+                                <i className="fa fa-save me-1"></i> Save Draft
+                            </>
+                        )}
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => handleSaveSignOut?.(false)}
+                        disabled={isChecklistDisabled || Boolean(savingTab)}
+                        title={
+                            isSelectedPatientPacPending
+                                ? "PAC Clearance is pending. Cannot finalize surgery."
+                                : isSignOutFinalized
+                                    ? "Surgical Sign-Out is already finalized."
+                                    : ""
+                        }
+                    >
+                        {savingTab === "signout" ? (
+                            <>
+                                <span
+                                    className="spinner-border spinner-border-sm me-2"
+                                    role="status"
+                                    aria-hidden="true"
+                                ></span>
+                                Finalizing...
+                            </>
+                        ) : (
+                            <>
+                                <i className="fa fa-check-circle me-1"></i> Finalize Surgery & Post Charges
+                            </>
+                        )}
+                    </button>
                 </div>
+            </div>
 
 
             <style>

@@ -75,8 +75,8 @@ const PostOperativeRecovery = () => {
                 const content = Array.isArray(res.response.content)
                     ? res.response.content
                     : Array.isArray(res.response)
-                      ? res.response
-                      : [];
+                        ? res.response
+                        : [];
                 setPatients(content);
                 setTotalItems(
                     res.response.totalElements !== undefined
@@ -151,6 +151,13 @@ const PostOperativeRecovery = () => {
                     <PostOperativeRecoveryTab
                         setOperativeRecovery={setOperativeRecoveryCompat}
                         selectedPatient={selectedPatient}
+                        showPopup={showPopup}
+                        onRecoverySaved={(nextStatus) => {
+                            setSelectedPatient((prev) =>
+                                prev ? { ...prev, recoveryStatus: nextStatus } : prev
+                            );
+                            fetchPostOperativeList(currentPage - 1, appliedFilters);
+                        }}
                     />
                 );
             case "transfer":
@@ -381,7 +388,6 @@ const PostOperativeRecovery = () => {
                                         <th>Patient Name</th>
                                         <th>Surgery</th>
                                         <th>Allocated Ward</th>
-                                        <th>Ward Bed</th>
                                         <th>Recovery Bed</th>
                                         <th className="text-center">Status</th>
                                         <th className="text-center">Action</th>
@@ -403,9 +409,9 @@ const PostOperativeRecovery = () => {
                                                 <td>{item.patientName || "-"}</td>
                                                 <td>{item.surgeryName || "-"}</td>
                                                 <td>{item.wardName || "-"}</td>
-                                                <td>{item.bedNumber || "-"}</td>
                                                 <td>
-                                                    {item.recoveryBed ||
+                                                    {item.bedNumber ||
+                                                        item.recoveryBed ||
                                                         item.recoveryBedNo ||
                                                         "--"}
                                                 </td>
@@ -428,7 +434,7 @@ const PostOperativeRecovery = () => {
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan="8" className="text-center py-3 text-muted">
+                                            <td colSpan="7" className="text-center py-3 text-muted">
                                                 {loading
                                                     ? "Loading patients..."
                                                     : "No patients found."}

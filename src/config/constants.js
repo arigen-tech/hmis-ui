@@ -1597,3 +1597,7 @@ export const SAVE_PAC_ASSESSMENT_SUCCESS = "PAC Assessment saved successfully!";
 export const SAVE_PAC_DRAFT_SUCCESS = "PAC Assessment draft saved successfully!";
 export const SAVE_PAC_ASSESSMENT_ERROR = "Failed to save PAC Assessment. Please try again.";
 
+// -------------------- OT Post-Operative Recovery Ward --------------------
+export const OT_RECOVERY_WARD_ID = 33;
+export const OT_RECOVERY_WARD_NAME = "Post-Operative Recovery";
+
