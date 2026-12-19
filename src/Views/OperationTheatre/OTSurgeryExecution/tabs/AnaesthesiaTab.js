@@ -41,6 +41,11 @@ const AnaesthesiaTab = ({
                   ...prev,
                   anaesthesiaTypeId: selectedId,
                   anaesthesiaType: selectedItem?.anaesthesiaTypeName || "",
+                  anaesthesiaTypePrice:
+                    selectedItem?.anaesthesiaTypePrice !== undefined &&
+                    selectedItem?.anaesthesiaTypePrice !== null
+                      ? Number(selectedItem.anaesthesiaTypePrice) || 0
+                      : Number(selectedItem?.price ?? selectedItem?.charge ?? 0) || 0,
                 }));
                 if (anaesthesiaErrors.anaesthesiaTypeId) {
                   setAnaesthesiaErrors((prev) => ({ ...prev, anaesthesiaTypeId: "" }));

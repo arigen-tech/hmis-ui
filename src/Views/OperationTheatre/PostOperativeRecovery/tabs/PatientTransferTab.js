@@ -1,7 +1,171 @@
 
-const PatientTransferTab = ({setOperativeRecovery}) => {
-  return (
-    <>
+import { useEffect, useState } from "react";
+import { getActiveStorage, getRequest } from "../../../../service/apiService";
+import {
+    GET_BED_DETAILS_BY_WARD,
+    MAS_WARDS_GET_BY_ID,
+    MAS_WARD_GET_ALL_ACTIVE,
+} from "../../../../config/apiConfig";
+
+const getLoggedInUserName = () => {
+    const storage = getActiveStorage ? getActiveStorage() : sessionStorage;
+    return (
+        (storage && storage.getItem("loggedInUserName")) ||
+        (storage && storage.getItem("userName")) ||
+        (storage && storage.getItem("username")) ||
+        localStorage.getItem("loggedInUserName") ||
+        localStorage.getItem("userName") ||
+        localStorage.getItem("username") ||
+        sessionStorage.getItem("loggedInUserName") ||
+        sessionStorage.getItem("userName") ||
+        sessionStorage.getItem("username") ||
+        ""
+    );
+};
+
+const getCurrentDateValue = () => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+};
+
+const getCurrentTimeValue = () => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+};
+
+const TRANSFER_DESTINATION_OPTIONS = [
+    { value: "ANOTHER_WARD", label: "Another Ward" },
+    { value: "ICU", label: "ICU" },
+];
+
+const TRANSFER_MODE_OPTIONS = ["Stretcher", "Wheelchair", "Hospital Bed"];
+
+const PatientTransferTab = ({
+    recoveryStatusBadge = null,
+    selectedPatient = null,
+    setOperativeRecovery,
+}) => {
+    const [transferType, setTransferType] = useState("ANOTHER_WARD");
+    const [wards, setWards] = useState([]);
+    const [loadingWards, setLoadingWards] = useState(false);
+    const [beds, setBeds] = useState([]);
+    const [loadingBeds, setLoadingBeds] = useState(false);
+
+    const [transferForm, setTransferForm] = useState(() => ({
+        destinationWardId: "",
+        destinationBedId: "",
+        transferDate: getCurrentDateValue(),
+        transferTime: getCurrentTimeValue(),
+        transferredBy: getLoggedInUserName() || "-",
+        accompaniedBy: "",
+        transferMode: "Stretcher",
+        reasonForTransfer: "",
+        handoverRemarks: "",
+    }));
+
+    useEffect(() => {
+        let isMounted = true;
+        const fetchWards = async () => {
+            setLoadingWards(true);
+            setWards([]);
+            try {
+                const endpoint =
+                    transferType === "ICU"
+                        ? `${MAS_WARDS_GET_BY_ID}/status/Y?categoryName=ICU`
+                        : MAS_WARD_GET_ALL_ACTIVE;
+                const res = await getRequest(endpoint);
+                const list = Array.isArray(res?.response)
+                    ? res.response
+                    : Array.isArray(res?.response?.content)
+                      ? res.response.content
+                      : [];
+                const activeWards = list.filter(
+                    (w) => !w.status || String(w.status).trim().toUpperCase() === "Y"
+                );
+                if (isMounted) {
+                    setWards(activeWards);
+                }
+            } catch (error) {
+                console.error("Error fetching destination wards:", error);
+                if (isMounted) {
+                    setWards([]);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoadingWards(false);
+                }
+            }
+        };
+
+        fetchWards();
+        return () => {
+            isMounted = false;
+        };
+    }, [transferType]);
+
+    useEffect(() => {
+        let isMounted = true;
+        const fetchBeds = async () => {
+            if (!transferForm.destinationWardId) {
+                setBeds([]);
+                return;
+            }
+            setLoadingBeds(true);
+            try {
+                const res = await getRequest(
+                    `${GET_BED_DETAILS_BY_WARD}/${transferForm.destinationWardId}`
+                );
+                const list = Array.isArray(res?.response)
+                    ? res.response
+                    : Array.isArray(res)
+                      ? res
+                      : [];
+                if (isMounted) {
+                    setBeds(list);
+                }
+            } catch (error) {
+                console.error("Error fetching destination ward beds:", error);
+                if (isMounted) {
+                    setBeds([]);
+                }
+            } finally {
+                if (isMounted) {
+                    setLoadingBeds(false);
+                }
+            }
+        };
+
+        fetchBeds();
+        return () => {
+            isMounted = false;
+        };
+    }, [transferForm.destinationWardId]);
+
+    const handleTransferTypeChange = (nextType) => {
+        setTransferType(nextType);
+        setBeds([]);
+        setTransferForm((prev) => ({
+            ...prev,
+            destinationWardId: "",
+            destinationBedId: "",
+        }));
+    };
+
+    const handleFormChange = (field, value) => {
+        setTransferForm((prev) => ({
+            ...prev,
+            [field]: value,
+            ...(field === "destinationWardId" ? { destinationBedId: "" } : {}),
+        }));
+    };
+
+    return (
+        <>
             <div className="card mb-3">
                 <div className="subTitle mb-0">
                     <h4>Patient Transfer Details</h4>
@@ -12,33 +176,39 @@ const PatientTransferTab = ({setOperativeRecovery}) => {
                         <div className="details-grid grid-col-3">
                             <div className="detail-item">
                                 <span className="detail-label">Current Location</span>
-                                <span className="detail-value">Recovery Room 1</span>
+                                <span className="detail-value">
+                                    {selectedPatient?.wardName || selectedPatient?.roomName || "-"}
+                                </span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Recovery Bed</span>
-                                <span className="detail-value">REC-01</span>
+                                <span className="detail-value">
+                                    {selectedPatient?.bedNumber || selectedPatient?.recoveryBed || selectedPatient?.recoveryBedNo || "--"}
+                                </span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Recovery Duration</span>
-                                <span className="detail-value">2 Hours 30 Minutes</span>
+                                <span className="detail-value">-</span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Original Ward</span>
-                                <span className="detail-value">ENT Ward</span>
+                                <span className="detail-value">{selectedPatient?.wardName || "-"}</span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Original Bed</span>
-                                <span className="detail-value">ENT-05</span>
+                                <span className="detail-value">{selectedPatient?.bedNumber || "-"}</span>
                             </div>
 
                             <div className="detail-item">
                                 <span className="detail-label">Transfer Clearance</span>
                                 <span className="detail-value">
-                                    <span className="badge bg-warning text-dark" style={{ fontSize: "12px" }}>Pending</span>
+                                    {recoveryStatusBadge || (
+                                        <span className="badge bg-warning text-dark" style={{ fontSize: "12px" }}>Pending</span>
+                                    )}
                                 </span>
                             </div>
                         </div>
@@ -47,63 +217,135 @@ const PatientTransferTab = ({setOperativeRecovery}) => {
                     <div className="mb-4">
                         <label className="form-label">Transfer Destination <span className="text-danger">*</span></label>
                         <div className="radio-options d-flex gap-4">
-                            <label className="radioLabel">
-                                <input type="radio" name="transferType" placeholder="" />
-                                <span>Same Ward</span>
-                            </label>
-                            <label className="radioLabel">
-                                <input type="radio" name="transferType" placeholder="" />
-                                <span >Another Ward</span>
-                            </label>
-                            <label className="radioLabel">
-                                <input type="radio" name="transferType" placeholder="" />
-                                <span >ICU</span>
-                            </label>
+                            {TRANSFER_DESTINATION_OPTIONS.map((opt) => (
+                                <label className="radioLabel" key={opt.value}>
+                                    <input
+                                        type="radio"
+                                        name="transferType"
+                                        value={opt.value}
+                                        checked={transferType === opt.value}
+                                        onChange={() => handleTransferTypeChange(opt.value)}
+                                    />
+                                    <span>{opt.label}</span>
+                                </label>
+                            ))}
                         </div>
                     </div>
 
                     <div className="row mb-2">
                         <div className="col-md-3 mb-3">
-                            <label className="form-label">Destination Ward *     <span className="text-danger">*</span></label>
-                            <input type="text" className="form-control" placeholder="ENT Ward" />
+                            <label className="form-label">Destination Ward <span className="text-danger">*</span></label>
+                            <select
+                                className="form-select"
+                                value={transferForm.destinationWardId}
+                                onChange={(e) => handleFormChange("destinationWardId", e.target.value)}
+                                disabled={loadingWards}
+                            >
+                                <option value="">
+                                    {loadingWards ? "Loading wards..." : "Select Ward"}
+                                </option>
+                                {wards.map((ward) => (
+                                    <option key={ward.wardId} value={ward.wardId}>
+                                        {String(ward.wardName || "").trim()}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Destination Bed <span className="text-danger">*</span></label>
-                            <input type="text" className="form-control" placeholder="ENT-05" />
+                            <select
+                                className="form-select"
+                                value={transferForm.destinationBedId}
+                                onChange={(e) => handleFormChange("destinationBedId", e.target.value)}
+                                disabled={!transferForm.destinationWardId || loadingBeds}
+                            >
+                                <option value="">
+                                    {!transferForm.destinationWardId
+                                        ? "Select Ward first"
+                                        : loadingBeds
+                                          ? "Loading beds..."
+                                          : beds.length === 0
+                                            ? "No beds available"
+                                            : "Select Bed"}
+                                </option>
+                                {beds.map((bed) => (
+                                    <option key={bed.bedId} value={bed.bedId}>
+                                        {bed.bedNo}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transfer Date <span className="text-danger">*</span></label>
-                            <input type="date" className="form-control" />
+                            <input
+                                type="date"
+                                className="form-control"
+                                value={transferForm.transferDate}
+                                onChange={(e) => handleFormChange("transferDate", e.target.value)}
+                            />
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transfer Time <span className="text-danger">*</span></label>
-                            <input type="time" className="form-control" />
+                            <input
+                                type="time"
+                                className="form-control"
+                                value={transferForm.transferTime}
+                                onChange={(e) => handleFormChange("transferTime", e.target.value)}
+                            />
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transferred By</label>
-                            <input type="text" className="form-control" placeholder="Logged-in Nurse" />
+                            <input
+                                type="text"
+                                className="form-control"
+                                value={transferForm.transferredBy}
+                                readOnly
+                            />
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Accompanied By <span className="text-danger">*</span></label>
-                            <input type="text" className="form-control" placeholder="Select staff" />
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Select staff"
+                                value={transferForm.accompaniedBy}
+                                onChange={(e) => handleFormChange("accompaniedBy", e.target.value)}
+                            />
                         </div>
 
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transfer Mode</label>
-                            <select className="form-select">
-                                <option placeholder="">Stretcher</option>
-                                <option placeholder=""></option>
+                            <select
+                                className="form-select"
+                                value={transferForm.transferMode}
+                                onChange={(e) => handleFormChange("transferMode", e.target.value)}
+                            >
+                                {TRANSFER_MODE_OPTIONS.map((mode) => (
+                                    <option key={mode} value={mode}>
+                                        {mode}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 
                         <div className="col-md-6">
                             <label className="form-label">Reason for Transfer</label>
-                            <textarea className="form-control" placeholder="Enter reason for transfer" ></textarea>
+                            <textarea
+                                className="form-control"
+                                placeholder="Enter reason for transfer"
+                                value={transferForm.reasonForTransfer}
+                                onChange={(e) => handleFormChange("reasonForTransfer", e.target.value)}
+                            ></textarea>
                         </div>
 
                         <div className="col-md-6">
                             <label className="form-label">Handover Instructions / Transfer Remarks</label>
-                            <textarea className="form-control" placeholder="Enter patient condition, ongoing care and handover instructions"></textarea>
+                            <textarea
+                                className="form-control"
+                                placeholder="Enter patient condition, ongoing care and handover instructions"
+                                value={transferForm.handoverRemarks}
+                                onChange={(e) => handleFormChange("handoverRemarks", e.target.value)}
+                            ></textarea>
                         </div>
 
                     </div>
@@ -111,11 +353,11 @@ const PatientTransferTab = ({setOperativeRecovery}) => {
                 </div>
             </div>
             <div className="d-flex justify-content-between align-items-center">
-                <button className="btn btnOutline" onClick={() => setOperativeRecovery(false)}><i className="icofont-arrow-left"></i> <span>Back to List</span></button>
+                <button type="button" className="btn btnOutline" onClick={() => setOperativeRecovery(false)}><i className="icofont-arrow-left"></i> <span>Back to List</span></button>
                 <button type="button" className="btn btn-primary">Confirm Patient Transfer</button>
             </div>
         </>
-  )
-}
+    );
+};
 
 export default PatientTransferTab;
