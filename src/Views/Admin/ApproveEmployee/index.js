@@ -193,7 +193,7 @@ const Approveemployee = () => {
 
       <div className="card form-card">
         <div className="card-header d-flex justify-content-between align-items-center">
-          <h4 className="card-title">Pending for Approval</h4>
+          <h4 className="card-title p-1 mb-0 ps-0">Pending for Approval</h4>
           <form className="d-inline-block searchform me-4" role="search">
             <div className="input-group searchinput">
               <input
@@ -216,9 +216,9 @@ const Approveemployee = () => {
               <thead className="table-light">
                 <tr>
                   <th>Employee Name</th>
-                  <th>Mobile No.</th>
+                  <th className="text-center">Mobile No.</th>
                   <th>Department</th>
-                  <th>Action</th>
+                  <th className="text-center">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -228,10 +228,10 @@ const Approveemployee = () => {
                       {employee.firstName} {employee.middleName}{" "}
                       {employee.lastName}
                     </td>
-                    <td>{employee.mobileNo}</td>
+                    <td className="text-center">{employee.mobileNo}</td>
                     <td>
                       <select
-                        className="form-select"
+                        className="form-select form-select-sm" style={{height:"31px"}}
                         value={selectedDepartments[employee.employeeId] || ""}
                         onChange={(e) =>
                           handleDepartmentChange(
@@ -251,10 +251,10 @@ const Approveemployee = () => {
                         ))}
                       </select>
                     </td>
-                    <td>
+                    <td className="text-center">
                       <button
                         type="button"
-                        className="btn btn-warning"
+                        className="btn btn-success btn-sm"
                         disabled={!selectedDepartments[employee.employeeId]}
                         onClick={() =>
                           openConfirmDialog(

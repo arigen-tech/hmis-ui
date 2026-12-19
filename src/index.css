@@ -211,7 +211,8 @@ h3,
 
 h4,
 .h4 {
-  font-size: calc(1.275rem + 0.3vw);
+  /* font-size: calc(1.275rem + 0.3vw); */
+  font-size: 16px !important;
 }
 
 @media (min-width: 1200px) {
@@ -25276,10 +25277,6 @@ body.rtl_mode .modal.right.fade.show .modal-dialog {
   text-align: center;
 }
 
-.grid {
-  border: 1px solid var(--border-color);
-}
-
 .schedule-item {
   border-radius: 0.25rem;
   padding: 0.5rem;
@@ -26208,6 +26205,17 @@ table td .status {
   -moz-appearance: textfield;
 }
 
+.searchinput input {
+  border: 0;
+  border-right: solid 1px rgb(0 0 0/0.20) !important;
+  height: 31px;
+}
+
+.searchinput span:hover {
+  background-color: #ececec;
+  cursor: pointer;
+}
+
 /* ------------------- */
 
 .radio-options {
@@ -26570,6 +26578,67 @@ table td .status {
 .patient-header p strong {
   color: #2563eb;
 }
+
+/* Grid beginning here */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.grid-col-1 {
+  grid-template-columns: repeat(1, 1fr);
+}
+
+.grid-col-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-col-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-col-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.grid-col-6 {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.col-span-2 {
+  grid-column: span 2;
+}
+
+.itemEnd {
+  align-self: flex-end;
+}
+
+.gap-10 {
+  gap: 10px;
+}
+
+@media (max-width:991.5px) {
+  .grid-col-5 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width:768px) {
+  .grid-col-5 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width:576px) {
+  .grid-col-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ********************************* */
+
 
 /* Details Grid */
 
