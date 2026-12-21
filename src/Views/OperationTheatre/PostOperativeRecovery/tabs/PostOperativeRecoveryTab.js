@@ -5,6 +5,8 @@ import {
     MAS_OT_TEAM_ROLE_GET_ALL,
     POST_OPERATIVE_RECOVERY,
     POST_RECOVERY_VITALS,
+    SURGERY_ANAESTHESIA,
+    SURGERY_DETAIL,
 } from "../../../../config/apiConfig";
 import { formatDateTimeForDisplay } from "../../../../utils/dateUtils";
 
@@ -394,8 +396,14 @@ const PostOperativeRecoveryTab = ({
             handoverGivenBy:
                 fallbackPatient?.handoverGivenBy || prev.handoverGivenBy || "",
             receivingRemarks: data.receivingRemarks ?? "",
-            surgeonInstructions: data.surgeonInstructions ?? "",
-            anaesthetistInstructions: data.anaesthetistInstructions ?? "",
+            surgeonInstructions:
+                data.surgeonInstructions && String(data.surgeonInstructions).trim()
+                    ? data.surgeonInstructions
+                    : prev.surgeonInstructions || "",
+            anaesthetistInstructions:
+                data.anaesthetistInstructions && String(data.anaesthetistInstructions).trim()
+                    ? data.anaesthetistInstructions
+                    : prev.anaesthetistInstructions || "",
         }));
 
         const bleedingCode = String(data.activeBleeding || "").trim().toUpperCase();
@@ -498,6 +506,54 @@ const PostOperativeRecoveryTab = ({
         setFormErrors({});
         fetchVitalsList(selectedPatient?.otSurgeryExecutionId);
         fetchPostOperativeRecovery(selectedPatient?.otSurgeryExecutionId, selectedPatient);
+
+        let isMounted = true;
+        const otBookingId = Number(selectedPatient?.otBookingId || selectedPatient?.id) || 0;
+        if (otBookingId) {
+            const fetchPrefillInstructions = async () => {
+                const [anaesthesiaRes, detailRes] = await Promise.all([
+                    getRequest(`${SURGERY_ANAESTHESIA}/${otBookingId}`).catch((err) => {
+                        if (err?.status !== 404) {
+                            console.error("Error fetching surgery anaesthesia instructions:", err);
+                        }
+                        return null;
+                    }),
+                    getRequest(`${SURGERY_DETAIL}/${otBookingId}`).catch((err) => {
+                        if (err?.status !== 404) {
+                            console.error("Error fetching surgery detail instructions:", err);
+                        }
+                        return null;
+                    }),
+                ]);
+
+                if (!isMounted) return;
+
+                const anaesthesiaNotes =
+                    anaesthesiaRes?.response?.anaesthesia?.anaesthesiaNotes ?? "";
+                const postOperativeInstructions =
+                    detailRes?.response?.postOperativeInstructions ?? "";
+
+                if (anaesthesiaNotes || postOperativeInstructions) {
+                    setAdmissionForm((prev) => ({
+                        ...prev,
+                        surgeonInstructions:
+                            String(prev.surgeonInstructions || "").trim()
+                                ? prev.surgeonInstructions
+                                : postOperativeInstructions,
+                        anaesthetistInstructions:
+                            String(prev.anaesthetistInstructions || "").trim()
+                                ? prev.anaesthetistInstructions
+                                : anaesthesiaNotes,
+                    }));
+                }
+            };
+
+            fetchPrefillInstructions();
+        }
+
+        return () => {
+            isMounted = false;
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedPatient?.otBookingId, selectedPatient?.otSurgeryExecutionId, fetchVitalsList, fetchPostOperativeRecovery]);
 

@@ -19,6 +19,37 @@ import SignOutTab from "./tabs/SignOutTab";
 // ----- Static option lists -----
 const YES_NO_OPTIONS = ["Yes", "No"];
 
+// Helper to calculate age in years and months from DOB
+const calculateAgeYearMonthFromDob = (dob) => {
+  if (!dob) return "";
+
+  let birthDate;
+  if (typeof dob === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dob.trim())) {
+    const [y, m, d] = dob.trim().split("-").map(Number);
+    birthDate = new Date(y, m - 1, d);
+  } else {
+    birthDate = new Date(dob);
+  }
+
+  if (isNaN(birthDate.getTime())) return "";
+
+  const today = new Date();
+  let years = today.getFullYear() - birthDate.getFullYear();
+  let months = today.getMonth() - birthDate.getMonth();
+  let days = today.getDate() - birthDate.getDate();
+
+  if (days < 0) {
+    months -= 1;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  if (years < 0) return "";
+  return `${years}Y ${months}M`;
+};
+
 // Helper to get logged-in user name dynamically from active storage
 const getLoggedInUserName = () => {
   const storage = getActiveStorage ? getActiveStorage() : sessionStorage;
@@ -191,12 +222,17 @@ const OTSurgeryExecution = () => {
 
           const uhidOrIp = item.uhidNo || item.ipNo || item.uhid || item.bookingNo || "-";
           const scheduledTime = formatScheduledDateTime(item);
+          const dobValue = item.dob ?? item.patientDob;
+          const ageDisplay = dobValue
+            ? calculateAgeYearMonthFromDob(dobValue)
+            : item.age
+              ? String(item.age).includes("Y")
+                ? item.age
+                : `${item.age} Y`
+              : "";
           const ageGender =
             item.ageGender ||
-            [
-              item.age ? (String(item.age).includes("Y") ? item.age : `${item.age} Y`) : null,
-              item.gender,
-            ].filter(Boolean).join(" / ") ||
+            [ageDisplay, item.gender || item.genderName].filter(Boolean).join(" / ") ||
             "-";
 
           const pac =
