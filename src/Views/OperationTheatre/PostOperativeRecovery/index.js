@@ -8,15 +8,51 @@ import { formatDateTimeForDisplay } from "../../../utils/dateUtils";
 import PostOperativeRecoveryTab from "./tabs/PostOperativeRecoveryTab";
 import PatientTransferTab from "./tabs/PatientTransferTab";
 
-const getRecoveryStatusBadge = (recoveryStatus) => {
+const normalizeRecoveryStatusCode = (recoveryStatus) => {
     const code = String(recoveryStatus || "").trim().toUpperCase();
-    if (code === "U") {
-        return <span className="badge bg-info text-dark">Under Recovery</span>;
+    if (code === "U" || code === "UNDER_RECOVERY") return "UNDER_RECOVERY";
+    if (code === "R" || code === "READY_FOR_TRANSFER") return "READY_FOR_TRANSFER";
+    if (code === "T" || code === "TRANSFERRED" || code === "PATIENT_TRANSFERRED") {
+        return "PATIENT_TRANSFERRED";
     }
-    if (code === "R") {
-        return <span className="badge bg-success">Ready for Transfer</span>;
+    return code;
+};
+
+const getRecoveryStatusBadge = (recoveryStatus, statusName = "") => {
+    const code = normalizeRecoveryStatusCode(recoveryStatus);
+    if (code === "UNDER_RECOVERY") {
+        return (
+            <span className="badge bg-info text-dark">
+                {statusName || "Under Recovery"}
+            </span>
+        );
     }
-    return <span className="badge bg-warning text-dark">Pending for Recovery</span>;
+    if (code === "READY_FOR_TRANSFER") {
+        return (
+            <span className="badge bg-success">
+                {statusName || "Ready for Transfer"}
+            </span>
+        );
+    }
+    if (code === "PATIENT_TRANSFERRED") {
+        return (
+            <span className="badge bg-primary">
+                {statusName || "Patient transferred"}
+            </span>
+        );
+    }
+    if (code) {
+        return (
+            <span className="badge bg-secondary">
+                {statusName || code}
+            </span>
+        );
+    }
+    return (
+        <span className="badge bg-warning text-dark">
+            {statusName || "Pending for Recovery"}
+        </span>
+    );
 };
 
 const calculateAgeLabel = (dob, fallbackAge) => {
@@ -138,6 +174,19 @@ const PostOperativeRecovery = () => {
         setSelectedPatient(null);
     };
 
+    const handleTransferSuccess = () => {
+        setSelectedPatient(null);
+        setActiveTab("recovery");
+        fetchPostOperativeList(currentPage - 1, appliedFilters);
+    };
+
+    const selectedStatusCode = normalizeRecoveryStatusCode(
+        selectedPatient?.statusCode ?? selectedPatient?.recoveryStatus
+    );
+    const isTransferTabEnabled =
+        selectedStatusCode === "READY_FOR_TRANSFER" ||
+        selectedStatusCode === "PATIENT_TRANSFERRED";
+
     // ============================================================
     // RENDER: TAB CONTENT
     // ============================================================
@@ -152,9 +201,38 @@ const PostOperativeRecovery = () => {
                         setOperativeRecovery={setOperativeRecoveryCompat}
                         selectedPatient={selectedPatient}
                         showPopup={showPopup}
+                        onRecoveryStatusLoaded={(loadedStatus) => {
+                            setSelectedPatient((prev) => {
+                                if (!prev) return prev;
+                                if (
+                                    normalizeRecoveryStatusCode(
+                                        prev.statusCode ?? prev.recoveryStatus
+                                    ) === "PATIENT_TRANSFERRED"
+                                ) {
+                                    return prev;
+                                }
+                                return {
+                                    ...prev,
+                                    statusCode: loadedStatus,
+                                    recoveryStatus: loadedStatus,
+                                };
+                            });
+                        }}
                         onRecoverySaved={(nextStatus) => {
                             setSelectedPatient((prev) =>
-                                prev ? { ...prev, recoveryStatus: nextStatus } : prev
+                                prev
+                                    ? {
+                                          ...prev,
+                                          statusCode: nextStatus,
+                                          recoveryStatus: nextStatus,
+                                          statusName:
+                                              nextStatus === "READY_FOR_TRANSFER"
+                                                  ? "Ready for Transfer"
+                                                  : nextStatus === "UNDER_RECOVERY"
+                                                    ? "Under Recovery"
+                                                    : prev.statusName,
+                                      }
+                                    : prev
                             );
                             fetchPostOperativeList(currentPage - 1, appliedFilters);
                         }}
@@ -166,8 +244,12 @@ const PostOperativeRecovery = () => {
                         setOperativeRecovery={setOperativeRecoveryCompat}
                         selectedPatient={selectedPatient}
                         recoveryStatusBadge={getRecoveryStatusBadge(
-                            selectedPatient?.recoveryStatus
+                            selectedPatient?.statusCode ?? selectedPatient?.recoveryStatus,
+                            selectedPatient?.statusName
                         )}
+                        showPopup={showPopup}
+                        isTransferEnabled={isTransferTabEnabled}
+                        onTransferSuccess={handleTransferSuccess}
                     />
                 );
             default:
@@ -291,6 +373,7 @@ const PostOperativeRecovery = () => {
                             <div className="tabsContainer">
                                 <div className="tabs-header">
                                     <button
+                                        type="button"
                                         className={
                                             activeTab === "recovery" ? "tab active" : "tab"
                                         }
@@ -299,10 +382,25 @@ const PostOperativeRecovery = () => {
                                         Post-Operative Recovery
                                     </button>
                                     <button
+                                        type="button"
                                         className={
                                             activeTab === "transfer" ? "tab active" : "tab"
                                         }
-                                        onClick={() => setActiveTab("transfer")}
+                                        disabled={!isTransferTabEnabled}
+                                        title={
+                                            !isTransferTabEnabled
+                                                ? "Mark Recovery Status as Ready For Transfer to enable Patient Transfer"
+                                                : "Patient Transfer"
+                                        }
+                                        style={
+                                            !isTransferTabEnabled
+                                                ? { opacity: 0.55, cursor: "not-allowed" }
+                                                : undefined
+                                        }
+                                        onClick={() => {
+                                            if (!isTransferTabEnabled) return;
+                                            setActiveTab("transfer");
+                                        }}
                                     >
                                         Patient Transfer
                                     </button>
@@ -416,7 +514,10 @@ const PostOperativeRecovery = () => {
                                                         "--"}
                                                 </td>
                                                 <td className="text-center">
-                                                    {getRecoveryStatusBadge(item.recoveryStatus)}
+                                                    {getRecoveryStatusBadge(
+                                                        item.statusCode ?? item.recoveryStatus,
+                                                        item.statusName
+                                                    )}
                                                 </td>
                                                 <td className="text-center">
                                                     <button

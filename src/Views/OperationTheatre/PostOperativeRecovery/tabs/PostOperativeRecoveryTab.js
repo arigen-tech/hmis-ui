@@ -78,20 +78,33 @@ const CLEARANCE_STATUS_OPTIONS = [
     "Cleared for ICU Transfer",
 ];
 
+const normalizeRecoveryStatusCode = (statusCode) => {
+    const code = String(statusCode || "").trim().toUpperCase();
+    if (code === "U" || code === "UNDER_RECOVERY") return "UNDER_RECOVERY";
+    if (code === "R" || code === "READY_FOR_TRANSFER") return "READY_FOR_TRANSFER";
+    if (code === "T" || code === "TRANSFERRED" || code === "PATIENT_TRANSFERRED") {
+        return "PATIENT_TRANSFERRED";
+    }
+    return "";
+};
+
 const RECOVERY_STATUS_OPTIONS = [
-    { value: "U", label: "Under Recovery" },
-    { value: "R", label: "Ready For Transfer" },
+    { value: "UNDER_RECOVERY", label: "Under Recovery" },
+    { value: "READY_FOR_TRANSFER", label: "Ready For Transfer" },
 ];
 
-const getRecoveryStatusDisplay = (statusCode) => {
-    const code = String(statusCode || "").trim().toUpperCase();
-    if (code === "U") {
-        return { label: "Under Recovery", color: "#0f766e" };
+const getRecoveryStatusDisplay = (statusCode, statusName = "") => {
+    const code = normalizeRecoveryStatusCode(statusCode);
+    if (code === "UNDER_RECOVERY") {
+        return { label: statusName || "Under Recovery", color: "#0f766e" };
     }
-    if (code === "R") {
-        return { label: "Ready For Transfer", color: "#15803d" };
+    if (code === "READY_FOR_TRANSFER") {
+        return { label: statusName || "Ready For Transfer", color: "#15803d" };
     }
-    return { label: "Pending for Recovery", color: "#d5650ab9" };
+    if (code === "PATIENT_TRANSFERRED") {
+        return { label: statusName || "Patient Transferred", color: "#0d6efd" };
+    }
+    return { label: statusName || "Pending for Recovery", color: "#d5650ab9" };
 };
 
 const PAIN_SCORE_OPTIONS = [
@@ -152,10 +165,15 @@ const createInitialAssessment = () => ({
 
 const PostOperativeRecoveryTab = ({
     onRecoverySaved,
+    onRecoveryStatusLoaded,
     selectedPatient = null,
     setOperativeRecovery,
     showPopup,
 }) => {
+    const onRecoveryStatusLoadedRef = useRef(onRecoveryStatusLoaded);
+    useEffect(() => {
+        onRecoveryStatusLoadedRef.current = onRecoveryStatusLoaded;
+    }, [onRecoveryStatusLoaded]);
     const [addObservation, setAddObservation] = useState(false);
     const [observationModalMode, setObservationModalMode] = useState("add");
     const [savingObservation, setSavingObservation] = useState(false);
@@ -168,16 +186,23 @@ const PostOperativeRecoveryTab = ({
         createInitialAdmissionForm(selectedPatient)
     );
     const [formErrors, setFormErrors] = useState({});
-    const [recoveryStatus, setRecoveryStatus] = useState(() => {
-        const code = String(selectedPatient?.recoveryStatus || "").trim().toUpperCase();
-        return code === "U" || code === "R" ? code : "";
-    });
-    const [savedRecoveryStatus, setSavedRecoveryStatus] = useState(() =>
-        String(selectedPatient?.recoveryStatus || "").trim().toUpperCase()
+    const selectedPatientStatus = normalizeRecoveryStatusCode(
+        selectedPatient?.statusCode ?? selectedPatient?.recoveryStatus
     );
+    const [recoveryStatus, setRecoveryStatus] = useState(() =>
+        selectedPatientStatus === "UNDER_RECOVERY" ||
+        selectedPatientStatus === "READY_FOR_TRANSFER"
+            ? selectedPatientStatus
+            : selectedPatientStatus === "PATIENT_TRANSFERRED"
+              ? "READY_FOR_TRANSFER"
+              : ""
+    );
+    const [savedRecoveryStatus, setSavedRecoveryStatus] = useState(selectedPatientStatus);
     const isReadyForTransferLocked =
-        savedRecoveryStatus === "R" ||
-        String(selectedPatient?.recoveryStatus || "").trim().toUpperCase() === "R";
+        savedRecoveryStatus === "READY_FOR_TRANSFER" ||
+        savedRecoveryStatus === "PATIENT_TRANSFERRED" ||
+        selectedPatientStatus === "READY_FOR_TRANSFER" ||
+        selectedPatientStatus === "PATIENT_TRANSFERRED";
     const [assessment, setAssessment] = useState(createInitialAssessment);
 
     const [clearedByOptions, setClearedByOptions] = useState([]);
@@ -404,10 +429,12 @@ const PostOperativeRecoveryTab = ({
         }));
         setClearedBySearch(clearedByLabel);
 
-        const nextStatus = String(data.status || "").trim().toUpperCase();
-        if (nextStatus === "U" || nextStatus === "R") {
+        const nextStatus = normalizeRecoveryStatusCode(data.statusCode || data.status);
+        if (nextStatus === "UNDER_RECOVERY" || nextStatus === "READY_FOR_TRANSFER") {
             setRecoveryStatus(nextStatus);
-            setSavedRecoveryStatus(nextStatus);
+            setSavedRecoveryStatus((prev) =>
+                prev === "PATIENT_TRANSFERRED" ? prev : nextStatus
+            );
         }
     }, []);
 
@@ -422,6 +449,19 @@ const PostOperativeRecoveryTab = ({
                 );
                 if (res?.response && typeof res.response === "object") {
                     applyRecoveryResponse(res.response, fallbackPatient);
+                    const loadedStatus = normalizeRecoveryStatusCode(
+                        res.response.statusCode || res.response.status
+                    );
+                    const fallbackCode = normalizeRecoveryStatusCode(
+                        fallbackPatient?.statusCode ?? fallbackPatient?.recoveryStatus
+                    );
+                    if (
+                        loadedStatus &&
+                        loadedStatus !== fallbackCode &&
+                        fallbackCode !== "PATIENT_TRANSFERRED"
+                    ) {
+                        onRecoveryStatusLoadedRef.current?.(loadedStatus);
+                    }
                 }
             } catch (error) {
                 if (error?.status !== 404) {
@@ -448,8 +488,12 @@ const PostOperativeRecoveryTab = ({
         setAdmissionForm(createInitialAdmissionForm(selectedPatient));
         setAssessment(createInitialAssessment());
         setClearedBySearch("");
-        const code = String(selectedPatient?.recoveryStatus || "").trim().toUpperCase();
-        setRecoveryStatus(code === "U" || code === "R" ? code : "");
+        const code = normalizeRecoveryStatusCode(
+            selectedPatient?.statusCode ?? selectedPatient?.recoveryStatus
+        );
+        setRecoveryStatus(
+            code === "PATIENT_TRANSFERRED" ? "READY_FOR_TRANSFER" : code
+        );
         setSavedRecoveryStatus(code);
         setFormErrors({});
         fetchVitalsList(selectedPatient?.otSurgeryExecutionId);
@@ -550,7 +594,7 @@ const PostOperativeRecoveryTab = ({
                 assessmentRemarks: assessment.assessmentRemarks
                     ? assessment.assessmentRemarks.trim()
                     : null,
-                status: recoveryStatus,
+                statusCode: recoveryStatus,
                 surgeonInstructions: admissionForm.surgeonInstructions
                     ? admissionForm.surgeonInstructions.trim()
                     : null,
@@ -560,6 +604,9 @@ const PostOperativeRecoveryTab = ({
             };
 
             const res = await postRequest(POST_OPERATIVE_RECOVERY, payload);
+            if (res?.status && res.status !== 200 && res.status !== 201) {
+                throw new Error(res?.message || "Failed to save Post-Operative recovery details.");
+            }
             if (res?.response && typeof res.response === "object") {
                 applyRecoveryResponse(res.response, selectedPatient);
             } else {
@@ -568,13 +615,13 @@ const PostOperativeRecoveryTab = ({
                     clearanceDateTime: formatDateTimeForDisplay(new Date(), "-"),
                 }));
             }
-            const savedStatusCode = String(res?.response?.status || recoveryStatus)
-                .trim()
-                .toUpperCase();
+            const savedStatusCode =
+                normalizeRecoveryStatusCode(res?.response?.statusCode || res?.response?.status) ||
+                recoveryStatus;
             if (savedStatusCode) {
                 setSavedRecoveryStatus(savedStatusCode);
             }
-            onRecoverySaved?.(res?.response?.status || recoveryStatus);
+            onRecoverySaved?.(savedStatusCode);
             showPopup?.(
                 res?.message || "Post-Operative recovery details saved successfully!",
                 "success"
@@ -793,7 +840,14 @@ const PostOperativeRecoveryTab = ({
         }
     };
     const currentRecoveryStatusDisplay = getRecoveryStatusDisplay(
-        savedRecoveryStatus || selectedPatient?.recoveryStatus
+        selectedPatientStatus === "PATIENT_TRANSFERRED"
+            ? "PATIENT_TRANSFERRED"
+            : savedRecoveryStatus ||
+                  selectedPatient?.statusCode ||
+                  selectedPatient?.recoveryStatus,
+        selectedPatientStatus === "PATIENT_TRANSFERRED"
+            ? selectedPatient?.statusName
+            : ""
     );
 
     return (
@@ -1287,10 +1341,10 @@ const PostOperativeRecoveryTab = ({
                         {RECOVERY_STATUS_OPTIONS.map((opt) => {
                             const isSelected = recoveryStatus === opt.value;
                             const btnClass = isSelected
-                                ? opt.value === "R"
+                                ? opt.value === "READY_FOR_TRANSFER"
                                     ? "btn-success"
                                     : "btn-primary"
-                                : opt.value === "R"
+                                : opt.value === "READY_FOR_TRANSFER"
                                     ? "btn-outline-success"
                                     : "btn-outline-primary";
                             return (

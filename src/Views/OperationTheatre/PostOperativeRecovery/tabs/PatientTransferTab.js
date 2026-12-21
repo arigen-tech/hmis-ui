@@ -1,10 +1,12 @@
 
-import { useEffect, useState } from "react";
-import { getActiveStorage, getRequest } from "../../../../service/apiService";
+import { useEffect, useRef, useState } from "react";
+import { getActiveStorage, getRequest, postRequest } from "../../../../service/apiService";
 import {
     GET_BED_DETAILS_BY_WARD,
+    MAS_BED,
     MAS_WARDS_GET_BY_ID,
     MAS_WARD_GET_ALL_ACTIVE,
+    POST_RECOVERY_PATIENT_TRANSFER,
 } from "../../../../config/apiConfig";
 
 const getLoggedInUserName = () => {
@@ -45,28 +47,130 @@ const TRANSFER_DESTINATION_OPTIONS = [
 
 const TRANSFER_MODE_OPTIONS = ["Stretcher", "Wheelchair", "Hospital Bed"];
 
+const createInitialTransferForm = () => ({
+    destinationWardId: "",
+    destinationBedId: "",
+    transferDate: getCurrentDateValue(),
+    transferTime: getCurrentTimeValue(),
+    transferredBy: getLoggedInUserName() || "-",
+    accompaniedBy: "",
+    transferMode: "Stretcher",
+    reasonForTransfer: "",
+    handoverRemarks: "",
+});
+
 const PatientTransferTab = ({
+    isTransferEnabled = true,
+    onTransferSuccess,
     recoveryStatusBadge = null,
     selectedPatient = null,
     setOperativeRecovery,
+    showPopup,
 }) => {
     const [transferType, setTransferType] = useState("ANOTHER_WARD");
     const [wards, setWards] = useState([]);
     const [loadingWards, setLoadingWards] = useState(false);
     const [beds, setBeds] = useState([]);
     const [loadingBeds, setLoadingBeds] = useState(false);
+    const [savedTransferStatus, setSavedTransferStatus] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+    const [formErrors, setFormErrors] = useState({});
 
-    const [transferForm, setTransferForm] = useState(() => ({
-        destinationWardId: "",
-        destinationBedId: "",
-        transferDate: getCurrentDateValue(),
-        transferTime: getCurrentTimeValue(),
-        transferredBy: getLoggedInUserName() || "-",
-        accompaniedBy: "",
-        transferMode: "Stretcher",
-        reasonForTransfer: "",
-        handoverRemarks: "",
-    }));
+    const [transferForm, setTransferForm] = useState(createInitialTransferForm);
+    const destinationBedIdRef = useRef(transferForm.destinationBedId);
+    destinationBedIdRef.current = transferForm.destinationBedId;
+
+    const selectedPatientStatusCode = String(
+        selectedPatient?.statusCode ?? selectedPatient?.recoveryStatus ?? ""
+    )
+        .trim()
+        .toUpperCase();
+    const isTransferCompleted =
+        String(savedTransferStatus || "").trim().toUpperCase() === "C" ||
+        selectedPatientStatusCode === "PATIENT_TRANSFERRED" ||
+        selectedPatientStatusCode === "TRANSFERRED" ||
+        selectedPatientStatusCode === "T";
+    const isFormLocked = submitting || isTransferCompleted;
+
+    useEffect(() => {
+        let isMounted = true;
+        const executionId = Number(selectedPatient?.otSurgeryExecutionId) || 0;
+
+        setTransferType("ANOTHER_WARD");
+        setSavedTransferStatus("");
+        setFormErrors({});
+        setTransferForm(createInitialTransferForm());
+
+        if (!executionId) {
+            return () => {
+                isMounted = false;
+            };
+        }
+
+        const fetchExistingTransfer = async () => {
+            try {
+                const res = await getRequest(
+                    `${POST_RECOVERY_PATIENT_TRANSFER}?otSurgeryExecutionId=${executionId}`
+                );
+                const data = res?.response;
+                if (!isMounted || !data || typeof data !== "object") return;
+
+                let detectedType = "ANOTHER_WARD";
+                if (data.toWardId) {
+                    try {
+                        const icuRes = await getRequest(
+                            `${MAS_WARDS_GET_BY_ID}/status/Y?categoryName=ICU`
+                        );
+                        const icuList = Array.isArray(icuRes?.response)
+                            ? icuRes.response
+                            : Array.isArray(icuRes?.response?.content)
+                              ? icuRes.response.content
+                              : [];
+                        if (
+                            icuList.some(
+                                (w) => String(w?.wardId) === String(data.toWardId)
+                            )
+                        ) {
+                            detectedType = "ICU";
+                        }
+                    } catch (icuErr) {
+                        console.error("Error checking ICU wards:", icuErr);
+                    }
+                }
+
+                if (!isMounted) return;
+
+                const rawDt = data.transferDatetime ? String(data.transferDatetime) : "";
+                const [datePart = "", timePartRaw = ""] = rawDt.split("T");
+                const timePart = timePartRaw ? timePartRaw.slice(0, 5) : "";
+
+                setTransferType(detectedType);
+                setSavedTransferStatus(
+                    String(data.transferStatus || "").trim().toUpperCase()
+                );
+                setTransferForm({
+                    destinationWardId: data.toWardId ? String(data.toWardId) : "",
+                    destinationBedId: data.toBedId ? String(data.toBedId) : "",
+                    transferDate: datePart || getCurrentDateValue(),
+                    transferTime: timePart || getCurrentTimeValue(),
+                    transferredBy: data.transferredBy || getLoggedInUserName() || "-",
+                    accompaniedBy: data.accompaniedBy || "",
+                    transferMode: data.transferMode || "Stretcher",
+                    reasonForTransfer: data.reasonForTransfer ?? "",
+                    handoverRemarks: data.transferRemarks ?? "",
+                });
+            } catch (error) {
+                if (error?.status !== 404) {
+                    console.error("Error fetching patient transfer details:", error);
+                }
+            }
+        };
+
+        fetchExistingTransfer();
+        return () => {
+            isMounted = false;
+        };
+    }, [selectedPatient?.otSurgeryExecutionId]);
 
     useEffect(() => {
         let isMounted = true;
@@ -125,8 +229,34 @@ const PatientTransferTab = ({
                     : Array.isArray(res)
                       ? res
                       : [];
+                let mergedList = list;
+                const savedBedId = destinationBedIdRef.current;
+                if (
+                    savedBedId &&
+                    !list.some((b) => String(b?.bedId) === String(savedBedId))
+                ) {
+                    let fallbackBedNo = `Bed #${savedBedId}`;
+                    try {
+                        const allBedsRes = await getRequest(`${MAS_BED}/getAll/0`);
+                        const allBeds = Array.isArray(allBedsRes?.response)
+                            ? allBedsRes.response
+                            : [];
+                        const matched = allBeds.find(
+                            (b) => String(b?.bedId) === String(savedBedId)
+                        );
+                        if (matched?.bedNumber) {
+                            fallbackBedNo = matched.bedNumber;
+                        }
+                    } catch (bedLookupErr) {
+                        console.error("Error resolving allocated bed name:", bedLookupErr);
+                    }
+                    mergedList = [
+                        { bedId: Number(savedBedId) || savedBedId, bedNo: fallbackBedNo },
+                        ...list,
+                    ];
+                }
                 if (isMounted) {
-                    setBeds(list);
+                    setBeds(mergedList);
                 }
             } catch (error) {
                 console.error("Error fetching destination ward beds:", error);
@@ -154,6 +284,11 @@ const PatientTransferTab = ({
             destinationWardId: "",
             destinationBedId: "",
         }));
+        setFormErrors((prev) => ({
+            ...prev,
+            destinationWardId: "",
+            destinationBedId: "",
+        }));
     };
 
     const handleFormChange = (field, value) => {
@@ -162,6 +297,90 @@ const PatientTransferTab = ({
             [field]: value,
             ...(field === "destinationWardId" ? { destinationBedId: "" } : {}),
         }));
+        setFormErrors((prev) => ({
+            ...prev,
+            [field]: "",
+            ...(field === "destinationWardId" ? { destinationBedId: "" } : {}),
+        }));
+    };
+
+    const validateTransferForm = () => {
+        const errors = {};
+        if (!transferForm.destinationWardId) {
+            errors.destinationWardId = "Destination Ward is required";
+        }
+        if (!transferForm.destinationBedId) {
+            errors.destinationBedId = "Destination Bed is required";
+        }
+        if (!transferForm.transferDate) {
+            errors.transferDate = "Transfer Date is required";
+        }
+        if (!transferForm.transferTime) {
+            errors.transferTime = "Transfer Time is required";
+        }
+        if (!String(transferForm.accompaniedBy || "").trim()) {
+            errors.accompaniedBy = "Accompanied By is required";
+        }
+
+        setFormErrors(errors);
+        if (Object.keys(errors).length > 0) {
+            showPopup?.("Please fill all mandatory (*) fields.", "error");
+            return false;
+        }
+        return true;
+    };
+
+    const handleConfirmTransfer = async () => {
+        if (isTransferCompleted) {
+            showPopup?.("Patient transfer is already completed.", "warning");
+            return;
+        }
+        if (!isTransferEnabled) {
+            showPopup?.(
+                "Patient must be marked Ready For Transfer before confirming transfer.",
+                "warning"
+            );
+            return;
+        }
+        if (!validateTransferForm()) return;
+
+        const otSurgeryExecutionId = Number(selectedPatient?.otSurgeryExecutionId) || 0;
+        if (!otSurgeryExecutionId) {
+            showPopup?.("Valid Surgery Execution ID is required.", "error");
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const payload = {
+                otSurgeryExecutionId,
+                toWardId: Number(transferForm.destinationWardId),
+                toBedId: Number(transferForm.destinationBedId),
+                transferDatetime: `${transferForm.transferDate}T${transferForm.transferTime}:00`,
+                accompaniedBy: transferForm.accompaniedBy.trim(),
+                transferMode: transferForm.transferMode || "Stretcher",
+                reasonForTransfer: transferForm.reasonForTransfer.trim() || null,
+                transferRemarks: transferForm.handoverRemarks.trim() || null,
+            };
+
+            const res = await postRequest(POST_RECOVERY_PATIENT_TRANSFER, payload);
+            if (res?.status && res.status !== 200 && res.status !== 201) {
+                throw new Error(res?.message || "Failed to confirm patient transfer.");
+            }
+
+            showPopup?.(res?.message || "Patient transferred successfully!", "success");
+            onTransferSuccess?.();
+        } catch (error) {
+            console.error("Error confirming patient transfer:", error);
+            showPopup?.(
+                error?.message ||
+                    error?.response?.message ||
+                    "Failed to confirm patient transfer. Please try again.",
+                "error"
+            );
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -206,8 +425,14 @@ const PatientTransferTab = ({
                             <div className="detail-item">
                                 <span className="detail-label">Transfer Clearance</span>
                                 <span className="detail-value">
-                                    {recoveryStatusBadge || (
-                                        <span className="badge bg-warning text-dark" style={{ fontSize: "12px" }}>Pending</span>
+                                    {isTransferCompleted ? (
+                                        <span className="badge bg-primary" style={{ fontSize: "12px" }}>
+                                            Transferred
+                                        </span>
+                                    ) : (
+                                        recoveryStatusBadge || (
+                                            <span className="badge bg-warning text-dark" style={{ fontSize: "12px" }}>Pending</span>
+                                        )
                                     )}
                                 </span>
                             </div>
@@ -224,6 +449,7 @@ const PatientTransferTab = ({
                                         name="transferType"
                                         value={opt.value}
                                         checked={transferType === opt.value}
+                                        disabled={isFormLocked}
                                         onChange={() => handleTransferTypeChange(opt.value)}
                                     />
                                     <span>{opt.label}</span>
@@ -236,10 +462,10 @@ const PatientTransferTab = ({
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Destination Ward <span className="text-danger">*</span></label>
                             <select
-                                className="form-select"
+                                className={`form-select ${formErrors.destinationWardId ? "is-invalid" : ""}`}
                                 value={transferForm.destinationWardId}
                                 onChange={(e) => handleFormChange("destinationWardId", e.target.value)}
-                                disabled={loadingWards}
+                                disabled={loadingWards || isFormLocked}
                             >
                                 <option value="">
                                     {loadingWards ? "Loading wards..." : "Select Ward"}
@@ -250,14 +476,17 @@ const PatientTransferTab = ({
                                     </option>
                                 ))}
                             </select>
+                            {formErrors.destinationWardId && (
+                                <div className="invalid-feedback">{formErrors.destinationWardId}</div>
+                            )}
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Destination Bed <span className="text-danger">*</span></label>
                             <select
-                                className="form-select"
+                                className={`form-select ${formErrors.destinationBedId ? "is-invalid" : ""}`}
                                 value={transferForm.destinationBedId}
                                 onChange={(e) => handleFormChange("destinationBedId", e.target.value)}
-                                disabled={!transferForm.destinationWardId || loadingBeds}
+                                disabled={!transferForm.destinationWardId || loadingBeds || isFormLocked}
                             >
                                 <option value="">
                                     {!transferForm.destinationWardId
@@ -274,24 +503,35 @@ const PatientTransferTab = ({
                                     </option>
                                 ))}
                             </select>
+                            {formErrors.destinationBedId && (
+                                <div className="invalid-feedback">{formErrors.destinationBedId}</div>
+                            )}
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transfer Date <span className="text-danger">*</span></label>
                             <input
                                 type="date"
-                                className="form-control"
+                                className={`form-control ${formErrors.transferDate ? "is-invalid" : ""}`}
                                 value={transferForm.transferDate}
                                 onChange={(e) => handleFormChange("transferDate", e.target.value)}
+                                disabled={isFormLocked}
                             />
+                            {formErrors.transferDate && (
+                                <div className="invalid-feedback">{formErrors.transferDate}</div>
+                            )}
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transfer Time <span className="text-danger">*</span></label>
                             <input
                                 type="time"
-                                className="form-control"
+                                className={`form-control ${formErrors.transferTime ? "is-invalid" : ""}`}
                                 value={transferForm.transferTime}
                                 onChange={(e) => handleFormChange("transferTime", e.target.value)}
+                                disabled={isFormLocked}
                             />
+                            {formErrors.transferTime && (
+                                <div className="invalid-feedback">{formErrors.transferTime}</div>
+                            )}
                         </div>
                         <div className="col-md-3 mb-3">
                             <label className="form-label">Transferred By</label>
@@ -306,11 +546,15 @@ const PatientTransferTab = ({
                             <label className="form-label">Accompanied By <span className="text-danger">*</span></label>
                             <input
                                 type="text"
-                                className="form-control"
-                                placeholder="Select staff"
+                                className={`form-control ${formErrors.accompaniedBy ? "is-invalid" : ""}`}
+                                placeholder="Enter accompanying staff name"
                                 value={transferForm.accompaniedBy}
                                 onChange={(e) => handleFormChange("accompaniedBy", e.target.value)}
+                                disabled={isFormLocked}
                             />
+                            {formErrors.accompaniedBy && (
+                                <div className="invalid-feedback">{formErrors.accompaniedBy}</div>
+                            )}
                         </div>
 
                         <div className="col-md-3 mb-3">
@@ -319,8 +563,12 @@ const PatientTransferTab = ({
                                 className="form-select"
                                 value={transferForm.transferMode}
                                 onChange={(e) => handleFormChange("transferMode", e.target.value)}
+                                disabled={isFormLocked}
                             >
-                                {TRANSFER_MODE_OPTIONS.map((mode) => (
+                                {(TRANSFER_MODE_OPTIONS.includes(transferForm.transferMode)
+                                    ? TRANSFER_MODE_OPTIONS
+                                    : [transferForm.transferMode, ...TRANSFER_MODE_OPTIONS]
+                                ).map((mode) => (
                                     <option key={mode} value={mode}>
                                         {mode}
                                     </option>
@@ -335,6 +583,7 @@ const PatientTransferTab = ({
                                 placeholder="Enter reason for transfer"
                                 value={transferForm.reasonForTransfer}
                                 onChange={(e) => handleFormChange("reasonForTransfer", e.target.value)}
+                                disabled={isFormLocked}
                             ></textarea>
                         </div>
 
@@ -345,6 +594,7 @@ const PatientTransferTab = ({
                                 placeholder="Enter patient condition, ongoing care and handover instructions"
                                 value={transferForm.handoverRemarks}
                                 onChange={(e) => handleFormChange("handoverRemarks", e.target.value)}
+                                disabled={isFormLocked}
                             ></textarea>
                         </div>
 
@@ -353,8 +603,40 @@ const PatientTransferTab = ({
                 </div>
             </div>
             <div className="d-flex justify-content-between align-items-center">
-                <button type="button" className="btn btnOutline" onClick={() => setOperativeRecovery(false)}><i className="icofont-arrow-left"></i> <span>Back to List</span></button>
-                <button type="button" className="btn btn-primary">Confirm Patient Transfer</button>
+                <button
+                    type="button"
+                    className="btn btnOutline"
+                    onClick={() => setOperativeRecovery(false)}
+                    disabled={submitting}
+                >
+                    <i className="icofont-arrow-left"></i> <span>Back to List</span>
+                </button>
+                <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={handleConfirmTransfer}
+                    disabled={submitting || !isTransferEnabled || isTransferCompleted}
+                    title={
+                        isTransferCompleted
+                            ? "Patient transfer is already completed."
+                            : !isTransferEnabled
+                              ? "Mark Recovery Status as Ready For Transfer to confirm transfer."
+                              : ""
+                    }
+                >
+                    {submitting ? (
+                        <>
+                            <span
+                                className="spinner-border spinner-border-sm me-2"
+                                role="status"
+                                aria-hidden="true"
+                            ></span>
+                            Transferring...
+                        </>
+                    ) : (
+                        "Confirm Patient Transfer"
+                    )}
+                </button>
             </div>
         </>
     );

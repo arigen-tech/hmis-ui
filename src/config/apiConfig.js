@@ -332,6 +332,7 @@ export const POST_OPERATIVE_LIST = `/otController/postOperative`;
 export const POST_OPERATIVE_RECOVERY = `/otController/postOperativeRecovery`;
 export const POST_RECOVERY_VITALS = `/otController/postRecovery/vitals`;
 export const POST_RECOVERY_BED_TRANSFER = `/otController/postRecovery/bedTransfer`;
+export const POST_RECOVERY_PATIENT_TRANSFER = `/otController/postRecovery/patientTransfer`;
 export const SURGERY_DRUG_CONSUMABLE_TEMPLATE = `/otController/surgeryDrugConsumableTemplate`;
 export const MAS_OT_CHECKLIST = `${MASTERS}/otChecklist`;
 export const MAS_CONSENT_TYPE = `${MASTERS}/consentType`;
