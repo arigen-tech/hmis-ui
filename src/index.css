@@ -26610,6 +26610,10 @@ table td .status {
   grid-column: span 2;
 }
 
+.row-span-3 {
+  grid-row: span 3;
+}
+
 .itemEnd {
   align-self: flex-end;
 }
@@ -26619,18 +26623,44 @@ table td .status {
 }
 
 @media (max-width:991.5px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .forRowPosition {
+    grid-column: 3;
+    grid-row: 1/4;
+  }
+
   .grid-col-5 {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
 @media (max-width:768px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .forRowPosition {
+    grid-column: 2;
+    grid-row: 1/4;
+  }
+
   .grid-col-5 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width:576px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .forRowPosition {
+    grid-column: 1;
+    grid-row: 1/1;
+  }
+
   .grid-col-5 {
     grid-template-columns: 1fr;
   }
