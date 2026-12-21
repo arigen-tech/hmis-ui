@@ -807,9 +807,9 @@ const AbdmMilestone2 = () => {
         <div className="demo-toggle-wrapper">
           <span className="demo-toggle-label">
             {isDemoMode ? (
-              <span className="text-warning"><i className="icofont-warning-alt me-1" /> DEMO/MOCK MODE ACTIVE</span>
+              <span className="text-warning"><i className="icofont-warning-alt me-1" /> Demo/Mock Mode Active</span>
             ) : (
-              <span className="text-success"><i className="icofont-check-circled me-1" /> LIVE GATEWAY SYSTEM</span>
+              <span className="text-success"><i className="icofont-check-circled me-1" /> Live Gateway System</span>
             )}
           </span>
           <div className="form-check form-switch mb-0">
@@ -877,7 +877,7 @@ const AbdmMilestone2 = () => {
 
             <div className="subTitle"><h4>Patient Search Results</h4></div>
 
-            <div className="abdm-table-wrapper" style={{ position: "relative", minHeight: "200px" }}>
+            <div className="abdm-table-wrapper" style={{ position: "relative" }}>
               {isTableLoading && (
                 <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(255, 255, 255, 0.7)", zIndex: 10, display: "flex", justifyContent: "center", alignItems: "center" }}>
                   <div className="spinner-border text-primary" role="status"></div>
@@ -1011,7 +1011,7 @@ const AbdmMilestone2 = () => {
                   <h4><i className="fa fa-filter text-primary"></i> Filter Health Records</h4>
                 </div>
 
-                <div className="mb-4">
+                <div className="mb-2">
                   <div className="row g-3 align-items-end mb-3">
                     <div className="col-md-3">
                       <label className="form-label fw-bold">Document Type</label>
@@ -1043,7 +1043,7 @@ const AbdmMilestone2 = () => {
                     <span>{recordsTotalItems} records found</span>
                   </div>
 
-                  <div className="abdm-table-wrapper mb-3" style={{ position: "relative", minHeight: "200px" }}>
+                  <div className="abdm-table-wrapper mb-3" style={{ position: "relative"}}>
                     {isHealthRecordsLoading && (
                       <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(255, 255, 255, 0.7)", zIndex: 10, display: "flex", justifyContent: "center", alignItems: "center" }}>
                         <div className="spinner-border text-primary" role="status"></div>
