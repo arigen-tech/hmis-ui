@@ -1028,6 +1028,46 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
                 </div>
               </div>
 
+              {/* Old Table here */}
+              {/* <div className="">
+                <div className="table-responsive">
+                  <table className="table table-bordered table-sm table-hover" style={{ fontSize: "0.72rem" }}>
+                    <thead className="table-light">
+                      <tr>
+                        <th>Component</th>
+                        <th>Group</th>
+                        <th>Unit / Bag No</th>
+                        <th>Expiry</th>
+                        <th>Received At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {receivedUnits.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="text-center py-3 text-muted">No received blood units yet.</td>
+                        </tr>
+                      ) : (
+                        receivedUnits.map((u) => (
+                          <tr key={u.id}>
+                            <td>{u.component}</td>
+                            <td>{u.group}</td>
+                            <td>{u.unitNo}</td>
+                            <td>{u.expiry}</td>
+                            <td>{u.receivedAt}</td>
+                            <td>
+                              <span className={`badge bg-${getTransfusionBadge(u.status)}`}>{u.status}</span>
+                            </td>
+                            <td>—</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div> */}
+
               <div className="table-responsive">
                 <table className="table table-bordered table-sm table-hover">
                   <thead className="table-light">
