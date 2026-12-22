@@ -389,24 +389,19 @@ const OTRequestFromIPD = () => {
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
 
-              
-
-
-
-
               <div className="card-header d-flex justify-content-between align-items-center">
 
               <div class="d-flex align-items-center gap-1">
                 <button class="btn-back" title="Back" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
-                <h4 class="card-title p-2 mb-0">OT Request – {selectedAdmission.patientName}</h4>
+                <h4 class="card-title p-2 mb-0">OT Request - {selectedAdmission.patientName}</h4>
               </div>
 
               </div>
-              <div className="card-body innerCard">
+              <div className="card-body">
                 {/* ===== PATIENT DETAILS ===== */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">Patient Details</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Patient Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row">
@@ -481,8 +476,8 @@ const OTRequestFromIPD = () => {
 
                 {/* ===== SURGERY DETAILS ===== */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">Surgery Details</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Surgery Details</h4>
                   </div>
                   <div className="card-body">
                     <div className="row">
@@ -576,8 +571,8 @@ const OTRequestFromIPD = () => {
 
                 {/* ===== PREFERRED OT SCHEDULE & REMARKS ===== */}
                 <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">Preferred OT Schedule & Remarks</h5>
+                  <div className="subTitle mb-0">
+                    <h4>Preferred OT Schedule & Remarks</h4>
                   </div>
                   <div className="card-body">
                     <div className="row">
@@ -648,7 +643,7 @@ const OTRequestFromIPD = () => {
                 </div>
 
                 {/* ===== ACTION BUTTONS ===== */}
-                <div className="d-flex justify-content-end mt-4">
+                <div className="d-flex justify-content-end mt-2">
                   <button className="btn btn-secondary me-2" onClick={handleBackToList} disabled={isSubmitting}>
                     Cancel
                   </button>
