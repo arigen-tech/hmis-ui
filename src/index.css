@@ -26656,6 +26656,7 @@ table td .status {
   .grid {
     grid-template-columns: 1fr;
   }
+
   .forRowPosition {
     grid-column: 1;
     grid-row: 1/1;
@@ -27246,3 +27247,41 @@ table td .status {
   font-weight: bold;
   flex-shrink: 0;
 }
+
+/* ******************** */
+
+.btnFilter button {
+  border: solid 1px rgb(0 0 0/ 0.60) !important;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btnFilter button:hover {
+  background: #6c757d !important;
+  color: #fff !important;
+}
+
+.btnFilter button span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.btnFilter button span.pending {
+  background: #eab308;
+}
+
+.btnFilter button span.inProgress {
+  background: #2563eb;
+}
+
+.btnFilter button span.completed {
+  background: #16a34a;
+}
+
+/* ******************* */
