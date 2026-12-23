@@ -18,16 +18,15 @@
 }
 
 .abdm-container {
-  padding: 1.5rem;
+  padding: 10px 15px;
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  min-height: 100vh;
   font-family: 'Outfit', 'Inter', system-ui, sans-serif;
   color: var(--abdm-text-dark);
 }
 
 /* Header Section */
 .abdm-header {
-  margin-bottom: 2rem;
+  margin-bottom: 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -36,16 +35,17 @@
 }
 
 .abdm-title-area h2 {
-  font-size: 1.8rem;
-  font-weight: 800;
+  font-size: 20px !important;
+  font-weight: 600;
   color: var(--abdm-text-dark);
   margin-bottom: 0.25rem;
   letter-spacing: -0.02em;
 }
 
 .abdm-title-area p {
-  color: var(--abdm-text-muted);
-  font-size: 0.9rem;
+  color: rgb(0 0 0/0.60);
+  font-size: 14px;
+  margin-bottom: 0;
 }
 
 /* Controls / Demo mode */
@@ -56,14 +56,18 @@
   background: var(--abdm-card-bg);
   padding: 0.5rem 1rem;
   border-radius: 50px;
-  border: 1px solid var(--abdm-border);
-  box-shadow: var(--abdm-shadow);
+  border: 1px solid rgb(0 0 0/0.15);
+  /* box-shadow: var(--abdm-shadow); */
 }
 
 .demo-toggle-label {
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--abdm-text-muted);
+}
+
+.demo-toggle-label .text-warning {
+  color:#e1a800 !important;
 }
 
 .form-switch .form-check-input {
@@ -135,16 +139,16 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  padding: 1.5rem;
-  box-shadow: var(--abdm-glass-shadow);
+  border: 1px solid rgb(0 0 0/0.15);
+  padding: 16px;
+  /* box-shadow: var(--abdm-glass-shadow); */
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.abdm-card:hover {
+/* .abdm-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.1);
-}
+} */
 
 .abdm-card-title {
   font-size: 1.1rem;
@@ -164,12 +168,11 @@
 }
 
 .form-group-custom label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--abdm-text-muted);
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(0 0 0/0.80);
   letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
+  margin-bottom: 5px;
   display: block;
 }
 
@@ -371,7 +374,7 @@
 /* Buttons */
 .btn-abdm {
   border-radius: 10px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0.65rem 1.25rem;
   font-size: 0.9rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -412,7 +415,7 @@
 /* Status Badges */
 .status-tag {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 0.3rem 0.6rem;
   border-radius: 50px;
   text-transform: uppercase;
@@ -459,10 +462,9 @@
 
 .abdm-table th {
   background: #f8fafc;
+  font-size: 14px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
-  font-size: 0.72rem;
   color: var(--abdm-text-muted);
   padding: 0.85rem 1rem;
   border-bottom: 1.5px solid var(--abdm-border);
@@ -472,11 +474,35 @@
   padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--abdm-border);
   vertical-align: middle;
+  font-size: 14px;
   color: var(--abdm-text-dark);
 }
 
 .abdm-table tr:last-child td {
   border-bottom: none;
+}
+
+.abdm-table tr:hover{
+  cursor: pointer;
+  background:rgb(0 0 0/0.04);
+}
+
+.abdm-table .form-check{
+  padding: 0;
+  justify-content: center;
+}
+
+.abdm-table .form-check input{
+  margin: 0 !important;
+}
+
+.refDetails p{
+  font-weight: 600;
+  margin-bottom: 0;
+}
+.refDetails span{
+  font-size: 12px;
+  color: rgb(0 0 0/0.60);
 }
 
 /* Form Check Boxes Custom */
@@ -652,3 +678,154 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.4);
 }
+
+/* ************************ */
+
+.abdm-container .subTitle{
+  background-color: transparent !important;
+  padding: 0 !important;
+  margin-bottom: 12px;
+}
+.abdm-container .subTitle h4{
+  font-size: 16px !important;
+  color: rgb(0 0 0/0.80)
+}
+
+
+/* Grid */
+.summaryGrid {
+    display: flex;
+    /* grid-template-columns: repeat(4, minmax(0, 1fr)); */
+    align-items: center;
+    gap: 12px;
+}
+
+/* Cards */
+.summaryCard {
+  position: relative;
+    background: #ffffff;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: all 0.25s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.summaryCard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
+}
+
+.summaryCard p {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgb(0 0 0/0.80);
+    margin-bottom: 0px;
+}
+
+/* Icons */
+.summaryCard .card-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.summaryCard .card-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Numbers */
+.summaryCard h2 {
+    font-size: 24px !important;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    margin-bottom: 0px;
+    margin-left: 5px;
+}
+
+.summaryCard span {
+    font-size: 11px;
+    color: rgb(0 0 0/0.60);
+}
+
+/* Total */
+.total h2 {
+    color: #3e87fd;;
+}
+
+.total .card-icon {
+    background: #e2edff;
+    color: #3e87fd;
+}
+
+/* Linked */
+.linked h2 {
+    color: #16a34a;
+}
+
+.linked .card-icon {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+/* Not Linked */
+.not-linked h2 {
+    color: #d97706;
+}
+
+.not-linked .card-icon {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+/* Failed */
+.failed h2 {
+    color: #dc2626;
+}
+
+.failed .card-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+.viewTable table{
+  width: 100%;
+  border-collapse: collapse;
+  caption-side: bottom;
+}
+.viewTable table td{
+  border-bottom: solid 1px rgb(0 0 0/0.15);
+  padding: 8px 0px;
+  font-size: 14px;
+  color: rgb(0 0 0/0.70);
+}
+.viewTable table td:last-child{
+  font-weight: 600;
+  color: rgb(0 0 0/0.80);
+}
+.viewTable table span{
+  font-weight: 600;
+  color: rgb(0 0 0/0.80);
+}
+
+.viewTable table tr:last-child td{
+  border: none;
+}
+

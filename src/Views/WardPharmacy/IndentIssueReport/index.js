@@ -19,7 +19,7 @@ const ItemIssueRegister = () => {
   const [isPrinting, setIsPrinting] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [popupMessage, setPopupMessage] = useState(null);
-  
+
   // Item Type state
   const [itemType, setItemType] = useState("");
   const itemTypeOptions = ["Drug", "Non Drug"];
@@ -31,7 +31,7 @@ const ItemIssueRegister = () => {
   const [itemLastPage, setItemLastPage] = useState(true);
   const [showItemDropdown, setShowItemDropdown] = useState(false);
   const [isItemLoading, setIsItemLoading] = useState(false);
-  
+
   // Refs for debounce and dropdown
   const debounceItemRef = useRef(null);
   const dropdownItemRef = useRef(null);
@@ -45,7 +45,7 @@ const ItemIssueRegister = () => {
       // Get departmentId and departmentName from sessionStorage
       const sessionDeptId = sessionStorage.getItem("departmentId");
       const sessionDeptName = sessionStorage.getItem("departmentName");
-      
+
       // Check if departmentId is 1
       if (sessionDeptId === "1") {
         // Fetch all indent-departments
@@ -89,7 +89,7 @@ const ItemIssueRegister = () => {
 
       if (itemType === "Drug") {
         params.append([REQUEST_PARAM_SECTION_CODE], SECTION_CODE_FOR_DRUGS);
-      } 
+      }
 
       params.append([REQUEST_PARAM_KEYWORD], searchText);
       params.append([REQUEST_PARAM_PAGE], page);
@@ -120,7 +120,7 @@ const ItemIssueRegister = () => {
     try {
       const url = `${INVENTORY}/item/${itemId}?hospitalId=${hospitalId}`;
       const response = await getRequest(url);
-      
+
       if (response.status === 200 && response.response) {
         return response.response;
       }
@@ -129,7 +129,7 @@ const ItemIssueRegister = () => {
       console.error("Error fetching item details:", error);
       showPopup("Failed to fetch item details", "error");
       return null;
-    } 
+    }
   };
 
   // Handle item search with debounce - Same as ReceivingReport
@@ -142,7 +142,7 @@ const ItemIssueRegister = () => {
 
     setItemSearch(value);
     setItemName(value);
-    
+
     // Clear selections when user types
     if (!value.trim() || (selectedItem && !value.includes(selectedItem.nomenclature))) {
       setSelectedItem(null);
@@ -190,7 +190,7 @@ const ItemIssueRegister = () => {
   const handleItemSelect = async (item) => {
     // Fetch complete item details
     const itemDetails = await fetchItemDetails(item.itemId);
-    
+
     if (itemDetails) {
       setItemName(itemDetails.nomenclature || "");
       setSelectedItem(itemDetails);
@@ -237,13 +237,13 @@ const ItemIssueRegister = () => {
       if (!fromDate || !toDate) {
         return false;
       }
-      
+
       // If both dates are selected, validate they are not in the future
       const today = new Date().toISOString().split('T')[0];
       if (fromDate > today || toDate > today) {
         return false;
       }
-      
+
       // Validate fromDate is not later than toDate
       if (fromDate > toDate) {
         return false;
@@ -260,19 +260,19 @@ const ItemIssueRegister = () => {
 
     setIsGeneratingPDF(true);
     setPdfUrl(null);
-    
+
     try {
       // Convert item type to indentType parameter (D for Drug, N for Non Drug)
       const indentType = itemType === "Drug" ? "D" : "N";
 
       // Build URL with base parameters
       let url = `${ALL_REPORTS}/indentMedicineIssueRegister?hospitalId=${hospitalId}&departmentId=${department}`;
-      
+
       // Add date parameters if both are selected
       if (fromDate && toDate) {
         url += `&fromDate=${fromDate}&toDate=${toDate}`;
       }
-      
+
       // Add report type specific parameters
       if (reportType === "itemwise") {
         // Item-wise report - include itemId
@@ -281,7 +281,7 @@ const ItemIssueRegister = () => {
         // Date-wise report - pass indentType
         url += `&indentType=${indentType}`;
       }
-      
+
       // Add flag
       url += `&flag=d`;
 
@@ -300,7 +300,7 @@ const ItemIssueRegister = () => {
       const blob = await response.blob();
       const fileURL = window.URL.createObjectURL(blob);
       setPdfUrl(fileURL);
-      
+
     } catch (error) {
       console.error("Error generating PDF", error);
       showPopup("Report generation failed", "error");
@@ -315,19 +315,19 @@ const ItemIssueRegister = () => {
     }
 
     setIsPrinting(true);
-    
+
     try {
       // Convert item type to indentType parameter (D for Drug, N for Non Drug)
       const indentType = itemType === "Drug" ? "D" : "N";
 
       // Build URL with base parameters
       let url = `${ALL_REPORTS}/indentMedicineIssueRegister?hospitalId=${hospitalId}&departmentId=${department}`;
-      
+
       // Add date parameters if both are selected
       if (fromDate && toDate) {
         url += `&fromDate=${fromDate}&toDate=${toDate}`;
       }
-      
+
       // Add report type specific parameters
       if (reportType === "itemwise") {
         // Item-wise report - include itemId
@@ -336,7 +336,7 @@ const ItemIssueRegister = () => {
         // Date-wise report - pass indentType
         url += `&indentType=${indentType}`;
       }
-      
+
       // Add flag
       url += `&flag=p`;
 
@@ -351,7 +351,7 @@ const ItemIssueRegister = () => {
       if (!response.ok) {
         throw new Error("Failed to send to printer");
       }
-      
+
     } catch (error) {
       console.error("Error printing report", error);
       showPopup("Report printing failed", "error");
@@ -477,7 +477,7 @@ const ItemIssueRegister = () => {
   // Fetch departments on component mount
   useEffect(() => {
     fetchDepartments();
-    
+
     // Cleanup timeout
     return () => {
       if (debounceItemRef.current) {
@@ -492,48 +492,39 @@ const ItemIssueRegister = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">
-                Item Issue Register
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Item Issue Register</h4>
             </div>
             <div className="card-body">
               {/* Report Type Selection */}
-              <div className="row mb-4">
-                <div className="col-md-12 mb-3">
-                  <div className="form-check form-check-inline">
-                    <input
-                      className="form-check-input"
-                      type="radio"
-                      name="reportType"
-                      id="itemwise"
-                      value="itemwise"
-                      checked={reportType === "itemwise"}
-                      onChange={(e) => setReportType(e.target.value)}
-                    />
-                    <label className="form-check-label fw-bold" htmlFor="itemwise">
-                      ITEM-WISE ISSUE REPORT
-                    </label>
-                  </div>
-                  <div className="form-check form-check-inline">
-                    <input
-                      className="form-check-input"
-                      type="radio"
-                      name="reportType"
-                      id="datewise"
-                      value="datewise"
-                      checked={reportType === "datewise"}
-                      onChange={(e) => setReportType(e.target.value)}
-                    />
-                    <label className="form-check-label fw-bold" htmlFor="datewise">
-                      DATE-WISE ISSUE REPORT
-                    </label>
-                  </div>
+              <div className="d-flex gap-2 mb-3">
+                <div className="form-check form-check-inline">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="reportType"
+                    id="itemwise"
+                    value="itemwise"
+                    checked={reportType === "itemwise"}
+                    onChange={(e) => setReportType(e.target.value)}
+                  />
+                  <label className="form-check-label fw-memibold" htmlFor="itemwise">Item-wise Issue Report</label>
+                </div>
+                <div className="form-check form-check-inline">
+                  <input
+                    className="form-check-input"
+                    type="radio"
+                    name="reportType"
+                    id="datewise"
+                    value="datewise"
+                    checked={reportType === "datewise"}
+                    onChange={(e) => setReportType(e.target.value)}
+                  />
+                  <label className="form-check-label fw-memibold" htmlFor="datewise">Date-wise Issue Report</label>
                 </div>
               </div>
 
-              <div className="row mb-4">
-                
-                <div className="col-md-4">
+              <div className="row align-items-end mb-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">
                     Department <span className="text-danger">*</span>
                   </label>
@@ -551,7 +542,7 @@ const ItemIssueRegister = () => {
                     ))}
                   </select>
                 </div>
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">
                     Item Type <span className="text-danger">*</span>
                   </label>
@@ -569,10 +560,10 @@ const ItemIssueRegister = () => {
                     ))}
                   </select>
                 </div>
-                
+
                 {/* Item Name (Autocomplete) - Only for item-wise */}
                 {reportType === "itemwise" && (
-                  <div className="col-md-4 position-relative" ref={dropdownItemRef}>
+                  <div className="col-md-3 position-relative" ref={dropdownItemRef}>
                     <label className="form-label fw-bold">
                       Item Name <span className="text-danger">*</span>
                     </label>
@@ -610,10 +601,10 @@ const ItemIssueRegister = () => {
                         </button>
                       )}
                     </div>
-                    
+
                     {/* Search Dropdown - Same as ReceivingReport */}
                     {showItemDropdown && itemType && (
-                      <div 
+                      <div
                         className="border rounded mt-1 bg-white position-absolute w-100"
                         style={{ maxHeight: "250px", zIndex: 1000, overflowY: "auto" }}
                         onScroll={(e) => {
@@ -639,7 +630,7 @@ const ItemIssueRegister = () => {
                                   e.preventDefault();
                                   handleItemSelect(item);
                                 }}
-                                style={{ 
+                                style={{
                                   cursor: 'pointer',
                                   borderBottom: '1px solid #f0f0f0'
                                 }}
@@ -650,7 +641,7 @@ const ItemIssueRegister = () => {
                                 </div>
                               </div>
                             ))}
-                            
+
                             {!itemLastPage && (
                               <div className="text-center p-2 text-primary small">
                                 {isItemLoading ? 'Loading...' : 'Scroll to load more...'}
@@ -662,7 +653,7 @@ const ItemIssueRegister = () => {
                         )}
                       </div>
                     )}
-                    
+
                     {selectedItem && (
                       <div className="alert alert-success mt-2 py-2">
                         <small className="d-block">
@@ -680,7 +671,7 @@ const ItemIssueRegister = () => {
                 )}
 
                 {/* Date Range - Adjust column widths based on report type */}
-                <div className={reportType === "itemwise" ? "col-md-4 mt-3" : "col-md-2"}>
+                <div className={reportType === "itemwise" ? "col-md-3" : "col-md-2"}>
                   <label className="form-label fw-bold">
                     From Date
                   </label>
@@ -693,7 +684,7 @@ const ItemIssueRegister = () => {
                   />
                 </div>
 
-                <div className={reportType === "itemwise" ? "col-md-4 mt-3" : "col-md-2"}>
+                <div className={reportType === "itemwise" ? "col-md-3" : "col-md-2"}>
                   <label className="form-label fw-bold">
                     To Date
                   </label>
@@ -707,10 +698,18 @@ const ItemIssueRegister = () => {
                     onFocus={handleToDateFocus}
                   />
                 </div>
+
+                <div className="col-md-2">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleReset}
+                  >Reset</button>
+                </div>
               </div>
-              
-              <div className="row">
-                <div className="col-md-12 d-flex gap-2">
+
+  
+                <div className="d-flex justify-content-end gap-2">
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -746,16 +745,8 @@ const ItemIssueRegister = () => {
                         PRINT
                       </>
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleReset}
-                  >
-                    Reset
-                  </button>
+                  </button>                  
                 </div>
-              </div>
             </div>
           </div>
         </div>

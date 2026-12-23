@@ -129,7 +129,7 @@ const DailyCancellationReport = () => {
   const formatAppointmentDateTime = (appointmentDate, appointmentTime) => {
     if (!appointmentDate || !appointmentTime) return "-";
     const [year, month, day] = appointmentDate.split('-');
-    if(appointmentTime === " to "){
+    if (appointmentTime === " to ") {
       return `${day}/${month}/${year}`;
     }
     return `${day}/${month}/${year} ${appointmentTime}`;
@@ -160,7 +160,7 @@ const DailyCancellationReport = () => {
     daysAgo.setDate(today.getDate() - DAY_RANGE_FOR_OPD_CANCELLTION_REPORT);
     setToDate(formatDateForInput(today));
     setFromDate(formatDateForInput(daysAgo));
-    
+
     fetchCancellationReasons();
   }, []);
 
@@ -432,124 +432,115 @@ const DailyCancellationReport = () => {
       )}
 
       {/* ====================== O P D   C A R D ====================== */}
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Daily OPD Cancellation Report</h4>
+      <div className="card form-card">
+        <div className="card-header">
+          <h4 className="card-title p-1 mb-0 ps-0">Daily OPD Cancellation Report</h4>
+        </div>
+        <div className="card-body">
+          {/* OPD filters */}
+          <div className="row align-items-end">
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">From Date <span className="text-danger">*</span></label>
+              <input type="date" className="form-control mt-1" value={fromDate} onChange={handleFromDateChange} max={formatDateForInput(new Date())} />
             </div>
-            <div className="card-body">
-              {/* OPD filters */}
-              <div className="row mb-4">
-                <div className="col-md-2 mb-3">
-                  <label className="form-label fw-bold">From Date <span className="text-danger">*</span></label>
-                  <input type="date" className="form-control mt-1" value={fromDate} onChange={handleFromDateChange} max={formatDateForInput(new Date())} />
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label className="form-label fw-bold">To Date <span className="text-danger">*</span></label>
-                  <input type="date" className="form-control mt-1" value={toDate} onChange={handleToDateChange} min={fromDate} max={formatDateForInput(new Date())} />
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label className="form-label fw-bold">Department Type</label>
-                  <select className="form-select mt-1" value={selectedDeptTypeCode} onChange={handleDeptTypeChange}>
-                    <option value={FILTER_OPD_DEPT}>OPD</option>
-                    <option value={FILTER_LAB_DEPT}>Laboratory</option>
-                    <option value={FILTER_RADIO_DEPT}>Radiology</option>
-                  </select>
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label className="form-label fw-bold">Department</label>
-                  <select className="form-select mt-1" value={selectedDepartment} onChange={handleDepartmentChange} disabled={isDepartmentLoading}>
-                    <option value="">{isDepartmentLoading ? "Loading..." : "All Departments"}</option>
-                    {departmentData.map((dept) => (
-                      <option key={dept.id} value={dept.id}>{dept.departmentName}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label className="form-label fw-bold">Doctor</label>
-                  <select className="form-select mt-1" value={selectedDoctor} onChange={handleDoctorChange} disabled={!isDoctorSelectionEnabled || !selectedDepartment || isDoctorLoading}>
-                    <option value="">{isDoctorLoading ? "Loading..." : "All Doctors"}</option>
-                    {doctorOptions.map((doctor) => (
-                      <option key={doctor.userId} value={doctor.userId}>{`${doctor.firstName} ${doctor.middleName || ""} ${doctor.lastName || ""}`.trim()}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-md-2 mb-3">
-                  <label className="form-label fw-bold">Cancellation Reason</label>
-                  <select className="form-select mt-1" value={selectedReason} onChange={handleReasonChange}>
-                    <option value="">All Reasons</option>
-                    {reasonOptions.map((reason) => (
-                      <option key={reason.reasonId} value={reason.reasonId}>{reason.reasonName}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="row">
-                <div className="col-12 d-flex justify-content-between">
-                  <div className="d-flex gap-2">
-                    <button type="button" className="btn btn-primary" onClick={handleSearch} disabled={isSearching || isViewLoading || isPrintLoading}>
-                      {isSearching ? (<><span className="spinner-border spinner-border-sm me-2" />Searching...</>) : "Search"}
-                    </button>
-                    <button type="button" className="btn btn-secondary" onClick={handleReset} disabled={isSearching || isViewLoading || isPrintLoading}>Reset</button>
-                  </div>
-                  <div className="d-flex gap-2">
-                    <button type="button" className="btn btn-success btn-sm" onClick={handleViewReport} disabled={isSearching || isViewLoading || isPrintLoading}>
-                      {isViewLoading ? (<><span className="spinner-border spinner-border-sm me-2" />Generating...</>) : (<><i className="fa fa-eye me-2" />View</>)}
-                    </button>
-                    <button type="button" className="btn btn-warning btn-sm" onClick={handlePrintReport} disabled={isSearching || isViewLoading || isPrintLoading}>
-                      {isPrintLoading ? (<><span className="spinner-border spinner-border-sm me-2" />Printing...</>) : (<><i className="fa fa-print me-2" />Print</>)}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* OPD results */}
-              {loading && <div className="text-center py-4"><LoadingScreen /></div>}
-              {!isSearching && showReport && (
-                <div className="row mt-4">
-                  <div className="col-12">
-                    <div className="card">
-                      <div className="card-header"><h5 className="card-title mb-0">Cancellation Report</h5></div>
-                      <div className="card-body">
-                        <div className="table-responsive">
-                          <table className="table table-bordered table-hover">
-                            <thead>
-                              <tr>{reportColumns.map((col, idx) => <th key={idx}>{col}</th>)}</tr>
-                            </thead>
-                            <tbody>
-                              {reportData.length > 0 ? (
-                                currentItems.map((row, idx) => (
-                                  <tr key={idx}>
-                                    <td>{row.patientName}</td>
-                                    <td>{row.mobileNumber}</td>
-                                    <td>{row.age}</td>
-                                    <td>{row.doctorName}</td>
-                                    <td>{row.departmentName}</td>
-                                    <td>{formatAppointmentDateTime(row.appointmentDate, row.appointmentTime)}</td>
-                                    <td>{formatDateTimeWithoutTZ(row.cancellationDateTime)}</td>
-                                    <td>{row.cancelledBy}</td>
-                                    <td>{row.cancellationReason}</td>
-                                  </tr>
-                                ))
-                              ) : (
-                                <tr><td colSpan={reportColumns.length} className="text-center py-4">No cancellation records found for the selected criteria</td></tr>
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                        {reportData.length > 0 && (
-                          <Pagination totalItems={reportData.length} itemsPerPage={DEFAULT_ITEMS_PER_PAGE} currentPage={currentPage} onPageChange={setCurrentPage} />
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">To Date <span className="text-danger">*</span></label>
+              <input type="date" className="form-control mt-1" value={toDate} onChange={handleToDateChange} min={fromDate} max={formatDateForInput(new Date())} />
+            </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Department Type</label>
+              <select className="form-select mt-1" value={selectedDeptTypeCode} onChange={handleDeptTypeChange}>
+                <option value={FILTER_OPD_DEPT}>OPD</option>
+                <option value={FILTER_LAB_DEPT}>Laboratory</option>
+                <option value={FILTER_RADIO_DEPT}>Radiology</option>
+              </select>
+            </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Department</label>
+              <select className="form-select mt-1" value={selectedDepartment} onChange={handleDepartmentChange} disabled={isDepartmentLoading}>
+                <option value="">{isDepartmentLoading ? "Loading..." : "All Departments"}</option>
+                {departmentData.map((dept) => (
+                  <option key={dept.id} value={dept.id}>{dept.departmentName}</option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Doctor</label>
+              <select className="form-select mt-1" value={selectedDoctor} onChange={handleDoctorChange} disabled={!isDoctorSelectionEnabled || !selectedDepartment || isDoctorLoading}>
+                <option value="">{isDoctorLoading ? "Loading..." : "All Doctors"}</option>
+                {doctorOptions.map((doctor) => (
+                  <option key={doctor.userId} value={doctor.userId}>{`${doctor.firstName} ${doctor.middleName || ""} ${doctor.lastName || ""}`.trim()}</option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3 mb-3">
+              <label className="form-label fw-bold">Cancellation Reason</label>
+              <select className="form-select mt-1" value={selectedReason} onChange={handleReasonChange}>
+                <option value="">All Reasons</option>
+                {reasonOptions.map((reason) => (
+                  <option key={reason.reasonId} value={reason.reasonId}>{reason.reasonName}</option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-3 mb-3">
+              <button type="button" className="btn btn-primary me-2" onClick={handleSearch} disabled={isSearching || isViewLoading || isPrintLoading}>
+                {isSearching ? (<><span className="spinner-border spinner-border-sm me-2" />Searching...</>) : "Search"}
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={handleReset} disabled={isSearching || isViewLoading || isPrintLoading}>Reset</button>
             </div>
           </div>
+
+          {/* Action buttons */}
+          <div className="d-flex justify-content-end gap-2">
+            <button type="button" className="btn btn-success btn-sm" onClick={handleViewReport} disabled={isSearching || isViewLoading || isPrintLoading}>
+              {isViewLoading ? (<><span className="spinner-border spinner-border-sm me-2" />Generating...</>) : (<><i className="fa fa-eye me-2" />View</>)}
+            </button>
+            <button type="button" className="btn btn-warning btn-sm" onClick={handlePrintReport} disabled={isSearching || isViewLoading || isPrintLoading}>
+              {isPrintLoading ? (<><span className="spinner-border spinner-border-sm me-2" />Printing...</>) : (<><i className="fa fa-print me-2" />Print</>)}
+            </button>
+          </div>
+
+          {/* OPD results */}
+          {loading && <div className="text-center py-4"><LoadingScreen /></div>}
+          
+          {!isSearching && showReport && (
+            <div className="card mb-2 mt-4">
+              <div className="subTitle mb-0">
+                <h4>Cancellation Report</h4>
+              </div>
+              <div className="card-body">
+                <div className="table-responsive">
+                  <table className="table table-bordered table-hover">
+                    <thead>
+                      <tr>{reportColumns.map((col, idx) => <th key={idx}>{col}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {reportData.length > 0 ? (
+                        currentItems.map((row, idx) => (
+                          <tr key={idx}>
+                            <td>{row.patientName}</td>
+                            <td>{row.mobileNumber}</td>
+                            <td>{row.age}</td>
+                            <td>{row.doctorName}</td>
+                            <td>{row.departmentName}</td>
+                            <td>{formatAppointmentDateTime(row.appointmentDate, row.appointmentTime)}</td>
+                            <td>{formatDateTimeWithoutTZ(row.cancellationDateTime)}</td>
+                            <td>{row.cancelledBy}</td>
+                            <td>{row.cancellationReason}</td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr><td colSpan={reportColumns.length} className="text-center py-4">No cancellation records found for the selected criteria</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                {reportData.length > 0 && (
+                  <Pagination totalItems={reportData.length} itemsPerPage={DEFAULT_ITEMS_PER_PAGE} currentPage={currentPage} onPageChange={setCurrentPage} />
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

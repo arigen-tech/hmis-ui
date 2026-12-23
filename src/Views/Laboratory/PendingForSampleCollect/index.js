@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { getRequest, postRequest } from "../../../service/apiService"
-import {  SAVE_PENDING_SAMPLES_FOR_COLLECTION_END_URL, REQUEST_PARAM_DEPARTMENT_ID, GET_PENDING_SAMPLE_HEADERS_FOR_COLLECTION_END_URL, REQUEST_PARAM_HOSPITAL_ID, GET_PENDING_SAMPLE_DETAILS_FOR_COLLECTION_END_URL, REQUEST_PARAM_ORDER_HD_ID, MAS_CONTAINER_DROPDOWN_END_URL, ACTIVE_STATUS_FOR_DROPDOWN, REQUEST_PARAM_SIZE, REQUEST_PARAM_PAGE } from "../../../config/apiConfig"
+import { SAVE_PENDING_SAMPLES_FOR_COLLECTION_END_URL, REQUEST_PARAM_DEPARTMENT_ID, GET_PENDING_SAMPLE_HEADERS_FOR_COLLECTION_END_URL, REQUEST_PARAM_HOSPITAL_ID, GET_PENDING_SAMPLE_DETAILS_FOR_COLLECTION_END_URL, REQUEST_PARAM_ORDER_HD_ID, MAS_CONTAINER_DROPDOWN_END_URL, ACTIVE_STATUS_FOR_DROPDOWN, REQUEST_PARAM_SIZE, REQUEST_PARAM_PAGE } from "../../../config/apiConfig"
 import LoadingScreen from "../../../Components/Loading"
 import Popup from "../../../Components/popup"
 import { FETCH_CONTAINER_ERR_MSG, FETCH_PENDING_SAMPLE_ERR_MSG, SAMPLE_COLLECTION_ERR_MSG, SAMPLE_COLLECTION_SUCC_MSG } from "../../../config/constants"
@@ -281,7 +281,7 @@ const PendingForSampleCollection = () => {
         const requestPayload = {
           visitId: selectedSample.visitId,
           orderHdId: selectedSample.orderHdId,
-          inpatientId:selectedSample.inPatientId,
+          inpatientId: selectedSample.inPatientId,
           sampleCollectionReq: selectedSample.investigations
             .filter(inv => inv.collected)
             .map(inv => ({
@@ -385,84 +385,78 @@ const PendingForSampleCollection = () => {
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               <div className="card-header">
-                <div className="d-flex justify-content-between align-items-center">
-                  <h4 className="card-title p-2">SAMPLE COLLECTION</h4>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> Back to List
-                  </button>
+                <div class="d-flex align-items-center gap-1">
+                  <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0">Sample Collection</h4>
                 </div>
               </div>
               <div className="card-body">
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">PATIENT DETAILS</h5>
+                <div className="subTitle">
+                  <h4 className="mb-0">Patient Details</h4>
+                </div>
+
+                <div className="row mb-3">
+                  <div className="col-md-4 mb-3">
+                    <label className="form-label fw-bold">Patient Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      readOnly
+                      value={selectedSample.patientName}
+                    />
                   </div>
-                  <div className="card-body">
-                    <div className="row">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Patient Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          readOnly
-                          value={selectedSample.patientName}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Mobile No.</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          readOnly
-                          value={selectedSample.mobile}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Relation</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          readOnly
-                          value={selectedSample.relation}
-                        />
-                      </div>
-                    </div>
-                    <div className="row mt-3">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Age</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          readOnly
-                          value={selectedSample.age}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Gender</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          readOnly
-                          value={selectedSample.gender}
-                        />
-                      </div>
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Priority</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          readOnly
-                        // value={getPriorityBadge(selectedSample.priority)}
-                        // style={{ 
-                        //   backgroundColor: selectedSample.priority === 'p' ? '#dc3545' : 
-                        //                  selectedSample.priority === 'h' ? '#ffc107' : 
-                        //                  selectedSample.priority === 'n' ? '#28a745' : '#6c757d',
-                        //   color: selectedSample.priority === 'h' ? '#000' : '#fff',
-                        //   fontWeight: 'bold'
-                        // }}
-                        />
-                      </div>
-                    </div>
+                  <div className="col-md-4 mb-3">
+                    <label className="form-label fw-bold">Mobile No.</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      readOnly
+                      value={selectedSample.mobile}
+                    />
+                  </div>
+                  <div className="col-md-4 mb-3">
+                    <label className="form-label fw-bold">Relation</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      readOnly
+                      value={selectedSample.relation}
+                    />
+                  </div>
+
+                  <div className="col-md-4 mb-3">
+                    <label className="form-label fw-bold">Age</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      readOnly
+                      value={selectedSample.age}
+                    />
+                  </div>
+                  <div className="col-md-4 mb-3">
+                    <label className="form-label fw-bold">Gender</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      readOnly
+                      value={selectedSample.gender}
+                    />
+                  </div>
+                  <div className="col-md-4 mb-3">
+                    <label className="form-label fw-bold">Priority</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      readOnly
+                    // value={getPriorityBadge(selectedSample.priority)}
+                    // style={{ 
+                    //   backgroundColor: selectedSample.priority === 'p' ? '#dc3545' : 
+                    //                  selectedSample.priority === 'h' ? '#ffc107' : 
+                    //                  selectedSample.priority === 'n' ? '#28a745' : '#6c757d',
+                    //   color: selectedSample.priority === 'h' ? '#000' : '#fff',
+                    //   fontWeight: 'bold'
+                    // }}
+                    />
                   </div>
                 </div>
 
@@ -482,7 +476,9 @@ const PendingForSampleCollection = () => {
                     <tbody>
                       {selectedSample.investigations.map((investigation) => (
                         <tr key={investigation.id}>
-                          <td>{investigation.siNo}</td>
+                          <td>
+                            {investigation.siNo}
+                          </td>
                           <td>
                             <input
                               type="text"
@@ -554,16 +550,19 @@ const PendingForSampleCollection = () => {
                   </table>
                 </div>
 
-                <div className="text-center mt-4">
-                  <button className="btn btn-primary me-3" onClick={handleSubmit} disabled={loading}>
-                    <i className="mdi mdi-content-save"></i> SUBMIT
-                  </button>
-                  <button className="btn btn-secondary me-3" onClick={handleResetForm} disabled={loading}>
-                    <i className="mdi mdi-refresh"></i> RESET
-                  </button>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> BACK
-                  </button>
+                <div className="d-flex justify-content-between mt-1">
+                  <div className="">
+                    <button class="btn btnOutline" onClick={handleBackToList}><i class="icofont-arrow-left"></i> <span>Back</span></button>
+                  </div>
+                  <div className="d-flex gap-2">
+                    <button className="btn btn-secondary" onClick={handleResetForm} disabled={loading}>
+                      <i className="mdi mdi-refresh"></i> Reset
+                    </button>
+                    <button className="btn btn-primary" onClick={handleSubmit} disabled={loading}>
+                      <i className="mdi mdi-content-save"></i> Submit
+                    </button>
+                  </div>
+
                 </div>
               </div>
             </div>
@@ -574,162 +573,171 @@ const PendingForSampleCollection = () => {
   }
 
   return (
-    <div className="content-wrapper">
-      {popupMessage && (
-        <Popup
-          message={popupMessage.message}
-          type={popupMessage.type}
-          onClose={popupMessage.onClose}
-        />
-      )}
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">PENDING FOR SAMPLE COLLECTION</h4>
-            </div>
+    <>
+      <div className="content-wrapper">
+        {popupMessage && (
+          <Popup
+            message={popupMessage.message}
+            type={popupMessage.type}
+            onClose={popupMessage.onClose}
+          />
+        )}
 
-            <div className="card-body">
-              {loading ? (
-                <LoadingScreen />
-              ) : (
-                <>
-                  <div className="card-body">
-                    <form>
-                      <div className="row g-4 align-items-end">
-                        <div className="col-md-4">
-                          <label className="form-label">Patient Name</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="patientName"
-                            placeholder="Enter patient name"
-                            value={searchData.patientName}
-                            onChange={handleSearchChange}
-                          />
-                        </div>
-                        <div className="col-md-4">
-                          <label className="form-label">Mobile No.</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="mobileNo"
-                            placeholder="Enter mobile number"
-                            maxLength={10}
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            value={searchData.mobileNo}
-                            onChange={(e) => {
-                              const value = e.target.value.replace(/\D/g, ""); // only digits
-                              handleSearchChange({
-                                target: {
-                                  id: "mobileNo",
-                                  value
-                                }
-                              });
-                            }}
-                          />
-                        </div>
-                        <div className="col-md-4 d-flex">
-                          <button
-                            type="button"
-                            className="btn btn-primary me-2"
-                            onClick={handleSearch}
-                            disabled={isSearching}
-                          >
-                            {isSearching ? (
-                              <>
-                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                Searching...
-                              </>
-                            ) : (
-                              'Search'
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={handleShowAll}
-                            disabled={isShowingAll}
-                          >
-                            <i className="mdi mdi-refresh"></i> Show All
-                          </button>
-                        </div>
-                      </div>
-                    </form>
+        <div className="card form-card">
+          <div className="card-header d-flex justify-content-between align-items-center">
+            <h4 className="card-title p-2 mb-0 ps-0">Pending for Sample Collection</h4>
+          </div>
+
+          <div className="card-body">
+            {loading ? (
+              <LoadingScreen />
+            ) : (
+              <>
+                <form>
+                  <div className="row g-4 align-items-end mb-3">
+                    <div className="col-md-4">
+                      <label className="form-label">Patient Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="patientName"
+                        placeholder="Enter patient name"
+                        value={searchData.patientName}
+                        onChange={handleSearchChange}
+                      />
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label">Mobile No.</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="mobileNo"
+                        placeholder="Enter mobile number"
+                        maxLength={10}
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={searchData.mobileNo}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, ""); // only digits
+                          handleSearchChange({
+                            target: {
+                              id: "mobileNo",
+                              value
+                            }
+                          });
+                        }}
+                      />
+                    </div>
+                    <div className="col-md-4 d-flex">
+                      <button
+                        type="button"
+                        className="btn btn-primary me-2"
+                        onClick={handleSearch}
+                        disabled={isSearching}
+                      >
+                        {isSearching ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Searching...
+                          </>
+                        ) : (
+                          'Search'
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={handleShowAll}
+                        disabled={isShowingAll}
+                      >
+                        <i className="mdi mdi-refresh"></i> Show All
+                      </button>
+                    </div>
                   </div>
+                </form>
+                <div className="badgeStyle d-flex mb-3">
+                  <span className="badge bg-danger me-2">Priority-1</span>
+                  <span className="badge bg-warning text-dark me-2">Priority-2</span>
+                  <span className="badge bg-success">Priority-3</span>
+                </div>
 
-                  <div className="d-flex mb-3">
-                    <span className="badge bg-danger me-2">Priority-1</span>
-                    <span className="badge bg-warning text-dark me-2">Priority-2</span>
-                    <span className="badge bg-success">Priority-3</span>
-                  </div>
-
-                  <div className="table-responsive packagelist">
-                    <table className="table table-bordered table-hover align-middle">
-                      <thead className="table-light">
-                        <tr>
-                          <th>Req Date</th>
-                          <th>Patient Name</th>
-                          <th>Relation</th>
-                          <th>Age</th>
-                          <th>Gender</th>
-                          <th>Mobile No.</th>
-                          <th>Department</th>
-                          <th>Doctor Name</th>
-                          <th>Priority</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {samples.length > 0 ? (
-                          samples.map((item) => (
-                            <tr
-                              key={item.orderHdId}
-                              onClick={() => handleRowClick(item)}
-                              style={{ cursor: "pointer" }}
-                              className="table-row-hover"
-                            >
-                              <td>{formatDate(item.reqDate)}</td>
-                              <td>{item.patientName}</td>
-                              <td>{item.relation}</td>
-                              <td>{item.age}</td>
-                              <td>{item.gender}</td>
-                              <td>{item.mobile}</td>
-                              <td>{item.department}</td>
-                              <td>{item.doctorName}</td>
-                              <td>
-                                {/* <span className={`badge ${getPriorityColor(getPriorityBadge(item.priority))}`}>
+                <div className="table-responsive packagelist">
+                  <table className="table table-bordered table-hover align-middle">
+                    <thead className="table-light">
+                      <tr>
+                        <th>Req Date</th>
+                        <th>Patient Name</th>
+                        <th>Relation</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Mobile No.</th>
+                        <th>Department</th>
+                        <th>Doctor Name</th>
+                        <th>Priority</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {samples.length > 0 ? (
+                        samples.map((item) => (
+                          <tr
+                            key={item.orderHdId}
+                            onClick={() => handleRowClick(item)}
+                            style={{ cursor: "pointer" }}
+                            className="table-row-hover"
+                          >
+                            <td>{formatDate(item.reqDate)}</td>
+                            <td>{item.patientName}</td>
+                            <td>{item.relation}</td>
+                            <td>{item.age}</td>
+                            <td>{item.gender}</td>
+                            <td>{item.mobile}</td>
+                            <td>{item.department}</td>
+                            <td>{item.doctorName}</td>
+                            <td>
+                              {/* <span className={`badge ${getPriorityColor(getPriorityBadge(item.priority))}`}>
                                   {getPriorityBadge(item.priority)}
                                 </span> */}
-                              </td>
-                            </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan="9" className="text-center py-4">
-                              No pending samples found
                             </td>
                           </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan="9" className="text-center py-4">
+                            No pending samples found
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
 
-                  {totalPages > 0 && (
-                    <Pagination
-                      totalItems={totalElements}
-                      itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                      currentPage={currentPage}
-                      onPageChange={handlePageChange}
-                    />
-                  )}
-                </>
-              )}
-            </div>
+                {totalPages > 0 && (
+                  <Pagination
+                    totalItems={totalElements}
+                    itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+                    currentPage={currentPage}
+                    onPageChange={handlePageChange}
+                  />
+                )}
+              </>
+            )}
           </div>
         </div>
+
       </div>
-    </div>
+
+      <style>
+        {`
+          .badgeStyle .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 30px;
+          }
+        `}
+      </style>
+
+    </>
   )
 }
 

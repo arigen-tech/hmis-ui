@@ -298,98 +298,84 @@ const PendingForMandatoryTestingList = () => {
       {showDetailView && selectedRecord ? (
         <>
           {/* ================= Donation / Processing Information ================= */}
-          <div className="row">
-            <div className="col-12">
-              <div className="card form-card">
-                <div className="card-header d-flex justify-content-between align-items-center">
-                  <h4 className="card-title ">
-                    <i className="mdi mdi-flask me-2"></i>
-                    Mandatory Testing – Test Entry Screen
-                  </h4>
-                  <button
-                    className="btn btn-secondary"
-                    onClick={handleBackToList}
-                  >
-                    <i className="fa fa-arrow-left me-2"></i>
-                    Back to List
-                  </button>
-                </div>
+
+          <div className="card">
+            <div className="card-header d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                <h4 class="card-title p-2 mb-0 ps-0">Mandatory Testing - Test Entry Screen</h4>
               </div>
-              <div className="row mb-4">
-                <div className="col-12">
-                  <div className="card shadow mb-3 mt-4">
-                    <div className="card-header py-3 px-4 border-bottom-1">
-                      <h6 className="mb-0 fw-bold">Donation Information</h6>
-                    </div>
+            </div>
 
-                    <div className="card-body">
-                      <div className="table-responsive">
-                        <div className="table-responsive">
-                          <table className="table table-borderless mb-0">
-                            <tbody>
-                              <tr>
-                                <td className="fw-bold w-25">Bag No</td>
-                                <td>{selectedRecord.bagNo}</td>
-                                <td className="fw-bold w-25">Donor Reg No</td>
-                                <td>{selectedRecord.donorRegNo}</td>
-                              </tr>
+            <div className="card-body">
 
-                              <tr>
-                                <td className="fw-bold">Donor Name</td>
-                                <td>{selectedRecord.donorName}</td>
-                                <td className="fw-bold">Blood Group</td>
-                                <td>
-                                  <span className="badge bg-danger">
-                                    {selectedRecord.bloodGroup}
-                                  </span>
-                                </td>
-                              </tr>
+              <div className="card mb-3">
+                <div className="subTitle mb-0">
+                  <h4>Donation Information</h4>
+                </div>
 
-                              <tr>
-                                <td className="fw-bold">Collection Type</td>
-                                <td>{selectedRecord.collectionType}</td>
-                                <td className="fw-bold">Bag Type</td>
-                                <td>{selectedRecord.bagType}</td>
-                              </tr>
+                <div className="card-body">
+                  <div className="table-responsive">
+                    <div className="table-responsive">
+                      <table className="table table-borderless mb-0">
+                        <tbody>
+                          <tr>
+                            <td className="fw-bold w-25">Bag No</td>
+                            <td>{selectedRecord.bagNo}</td>
+                            <td className="fw-bold w-25">Donor Reg No</td>
+                            <td>{selectedRecord.donorRegNo}</td>
+                          </tr>
 
-                              <tr>
-                                <td className="fw-bold">
-                                  Blood Collection Date & Time
-                                </td>
-                                <td>{selectedRecord.collectionDate}</td>
-                                <td className="fw-bold">
-                                  Component Generation Date & Time
-                                </td>
-                                <td>{selectedRecord.componentGenDate}</td>
-                              </tr>
+                          <tr>
+                            <td className="fw-bold">Donor Name</td>
+                            <td>{selectedRecord.donorName}</td>
+                            <td className="fw-bold">Blood Group</td>
+                            <td>
+                              <span className="badge bg-danger">
+                                {selectedRecord.bloodGroup}
+                              </span>
+                            </td>
+                          </tr>
 
-                              <tr>
-                                <td className="fw-bold">No. of Components</td>
-                                <td>{selectedRecord.components}</td>
-                                <td className="fw-bold">Current Status</td>
-                                <td>
-                                  <span className="badge bg-success">
-                                    {selectedRecord.status}
-                                  </span>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
+                          <tr>
+                            <td className="fw-bold">Collection Type</td>
+                            <td>{selectedRecord.collectionType}</td>
+                            <td className="fw-bold">Bag Type</td>
+                            <td>{selectedRecord.bagType}</td>
+                          </tr>
+
+                          <tr>
+                            <td className="fw-bold">
+                              Blood Collection Date & Time
+                            </td>
+                            <td>{selectedRecord.collectionDate}</td>
+                            <td className="fw-bold">
+                              Component Generation Date & Time
+                            </td>
+                            <td>{selectedRecord.componentGenDate}</td>
+                          </tr>
+
+                          <tr>
+                            <td className="fw-bold">No. of Components</td>
+                            <td>{selectedRecord.components}</td>
+                            <td className="fw-bold">Current Status</td>
+                            <td>
+                              <span className="badge bg-success">
+                                {selectedRecord.status}
+                              </span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* ================= Mandatory Testing – Test Result Grid ================= */}
-          <div className="row mb-4">
-            <div className="col-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3 px-4 border-bottom-1">
-                  <h6 className="fw-bold mb-0">Test Result Grid</h6>
+              {/* ================= Mandatory Testing – Test Result Grid ================= */}
+              <div className="card mb-3">
+                <div className="subTitle mb-0">
+                  <h4>Test Result Grid</h4>
                 </div>
 
                 <div className="card-body p-0">
@@ -420,9 +406,8 @@ const PendingForMandatoryTestingList = () => {
                             {/* Result */}
                             <td>
                               <select
-                                className={`form-select form-select-sm ${
-                                  errors[`result-${index}`] ? "is-invalid" : ""
-                                }`}
+                                className={`form-select form-select-sm ${errors[`result-${index}`] ? "is-invalid" : ""
+                                  }`}
                                 value={test.result}
                                 onChange={(e) =>
                                   handleTestChange(
@@ -444,9 +429,8 @@ const PendingForMandatoryTestingList = () => {
                             <td>
                               <input
                                 type="date"
-                                className={`form-control form-control-sm ${
-                                  errors[`date-${index}`] ? "is-invalid" : ""
-                                }`}
+                                className={`form-control form-control-sm ${errors[`date-${index}`] ? "is-invalid" : ""
+                                  }`}
                                 value={test.testDate || ""}
                                 onChange={(e) =>
                                   handleTestChange(
@@ -481,15 +465,12 @@ const PendingForMandatoryTestingList = () => {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Upload Documents Card */}
-          <div className="row mb-4">
-            <div className="col-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3 px-4 border-bottom-1">
-                  <h6 className="fw-bold mb-0">Upload Documents</h6>
+
+              {/* Upload Documents Card */}
+              <div className="card mb-3">
+                <div className="subTitle mb-0">
+                  <h4>Upload Documents</h4>
                 </div>
 
                 <div className="card-body p-0">
@@ -499,7 +480,7 @@ const PendingForMandatoryTestingList = () => {
                         <tr>
                           <th style={{ width: "10%" }}>Sr No</th>
                           <th>Document</th>
-                          <th style={{ width: "25%" }}>Action</th>
+                          <th className="text-center" style={{ width: "25%" }}>Action</th>
                         </tr>
                       </thead>
 
@@ -511,9 +492,8 @@ const PendingForMandatoryTestingList = () => {
                             <td>
                               <input
                                 type="file"
-                                className={`form-control form-control-sm ${
-                                  docError ? "is-invalid" : ""
-                                }`}
+                                className={`form-control form-control-sm ${docError ? "is-invalid" : ""
+                                  }`}
                                 onChange={(e) =>
                                   handleFileChange(index, e.target.files[0])
                                 }
@@ -521,22 +501,9 @@ const PendingForMandatoryTestingList = () => {
                             </td>
 
                             <td>
-                              <div className="d-flex gap-2 justify-content-center">
-                                <button
-                                  type="button"
-                                  className="btn btn-primary btn-sm"
-                                  onClick={handleAddDocument}
-                                >
-                                  +
-                                </button>
-
-                                <button
-                                  type="button"
-                                  className="btn btn-danger btn-sm"
-                                  onClick={() => handleRemoveDocument(index)}
-                                >
-                                  X
-                                </button>
+                              <div className="btnCenter">
+                                <button type="button" className="btn btn-primary btnAdd" title="Add" onClick={handleAddDocument}><i class="icofont-plus"></i></button>
+                                <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => handleRemoveDocument(index)}><i class="icofont-trash"></i></button>
                               </div>
                             </td>
                           </tr>
@@ -546,30 +513,11 @@ const PendingForMandatoryTestingList = () => {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Buttons Card */}
-          <div className="row">
-            <div className="col-12">
-              <div className="card shadow">
-                <div className="card-body d-flex justify-content-end gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleCancel}
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleSubmit}
-                  >
-                    Submit
-                  </button>
-                </div>
+              {/* Buttons Card */}
+              <div className="d-flex justify-content-end gap-2">
+                <button type="button" className="btn btn-secondary" onClick={handleCancel}>Cancel</button>
+                <button type="button" className="btn btn-primary" onClick={handleSubmit}>Submit</button>
               </div>
             </div>
           </div>
@@ -578,7 +526,7 @@ const PendingForMandatoryTestingList = () => {
         /* ================= LIST PAGE ================= */
         <div className="card form-card">
           <div className="card-header">
-            <h4>Pending for Mandatory Testing List</h4>
+            <h4 className="card-title p-1 mb-0 ps-0">Pending for Mandatory Testing List</h4>
           </div>
 
           <div className="card-body">
@@ -588,7 +536,7 @@ const PendingForMandatoryTestingList = () => {
               <>
                 <div className="mb-3">
                   <div className="row align-items-end">
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label fw-bold mb-1">
                         Donor Name
                       </label>

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { getRequest, postRequest } from '../../../service/apiService';
 import { GET_PREVIOUS_DIET_ORDER_HISTORY, GET_CURRENT_ACTIVE_DIET_SCHEDULE, SAVE_CURRENT_ACTIVE_DIET_SCHEDULE, GET_CURRENT_USER_PROFILE_BY_NAME, MAS_MEAL_TYPE, MAS_DIET_SCHEDULE } from '../../../config/apiConfig';
 import Swal from 'sweetalert2';
+import { formatDateForDisplay, formatDateTimeForDisplay } from '../../../utils/dateUtils';
 
 // Helper to get current date in YYYY-MM-DD format
 const getCurrentDate = () => {
@@ -250,13 +251,13 @@ const DietOrderHistory = ({ selectedPatient }) => {
 
   return (
     <>
-      <div>
+      <div className='innerCard'>
         {/* ─── CURRENT ACTIVE DIET ORDER CARD ─── */}
         <div className="card mb-3">
-          <div className="card-header bg-primary text-white py-1 d-flex justify-content-between align-items-center">
-            <strong>Current Active Diet Order</strong>
+          <div className="subTitle mb-0">
+            <h4>Current Active Diet Order</h4>
             <button
-              className="btn btn-outline-light btn-sm"
+              className="btn btn-outline-primary btn-sm"
               onClick={() => setShowModal(true)}
             >
               View past diet order history
@@ -276,7 +277,7 @@ const DietOrderHistory = ({ selectedPatient }) => {
                   <strong>Special Instruction:</strong> {activeDietOrder.specialInstruction || '-'}
                 </div>
                 <div className="col-md-3">
-                  <strong>Effective From:</strong> {activeDietOrder.fromDate || '-'}
+                  <strong>Effective From:</strong> {formatDateTimeForDisplay(activeDietOrder.fromDate, '-')}
                 </div>
                 <div className="col-md-3">
                   <strong>Ordered By:</strong> {activeDietOrder.orderedBy || '-'}
@@ -327,7 +328,7 @@ const DietOrderHistory = ({ selectedPatient }) => {
                                 onChange={(e) => handleMealCellChange(entry.id, 'date', e.target.value)}
                               />
                             ) : (
-                              <span>{entry.date}</span>
+                              <span>{formatDateForDisplay(entry.date, '-')}</span>
                             )}
                           </td>
                           {/* Meal */}
@@ -482,18 +483,18 @@ const DietOrderHistory = ({ selectedPatient }) => {
           >
             <div className="modal-dialog modal-dialog-centered modal-xl" role="document">
               <div className="modal-content">
-                <div className="modal-header bg-primary text-white">
+                <div className="modal-header">
                   <h5 className="modal-title">Past Diet Orders History</h5>
                   <button
                     type="button"
-                    className="btn-close btn-close-white"
+                    className="btn-close"
                     onClick={() => setShowModal(false)}
                   />
                 </div>
                 <div className="modal-body">
-                  <div className="card shadow-sm">
-                    <div className="card-header bg-secondary text-white py-2">
-                      <strong>Past Diet Orders</strong>
+                  <div className="card">
+                    <div className="subTitle mb-0">
+                      <h4>Past Diet Orders</h4>
                     </div>
                     <div className="card-body p-0">
                       <div className="table-responsive">
@@ -505,7 +506,7 @@ const DietOrderHistory = ({ selectedPatient }) => {
                               <th>To Date - Time</th>
                               <th>Special Instruction</th>
                               <th>Ordered By</th>
-                              <th>Status</th>
+                              <th className='text-center'>Status</th>
                               <th>Completed On</th>
                             </tr>
                           </thead>
@@ -522,16 +523,16 @@ const DietOrderHistory = ({ selectedPatient }) => {
                               dietHistory.map(order => (
                                 <tr key={order.dietOrderId} className={order.status === 'A' ? 'table-success' : ''}>
                                   <td>{order.dietTypeName || '-'}</td>
-                                  <td>{order.fromDate || '-'}</td>
-                                  <td>{order.toDate || '-'}</td>
+                                  <td>{formatDateTimeForDisplay(order.fromDate, '-')}</td>
+                                  <td>{formatDateTimeForDisplay(order.toDate, '-')}</td>
                                   <td>{order.specialInstruction || '-'}</td>
                                   <td>{order.orderedBy || '-'}</td>
-                                  <td>
+                                  <td className='text-center'>
                                     <span className={`badge ${order.status === 'A' ? 'bg-success' : 'bg-secondary'}`}>
                                       {order.status === 'A' ? 'Active' : 'Completed'}
                                     </span>
                                   </td>
-                                  <td>{order.status !== 'A' ? (order.toDate || '-') : '-'}</td>
+                                  <td>{order.status !== 'A' ? formatDateTimeForDisplay(order.completedOn || order.toDate, '-') : '-'}</td>
                                 </tr>
                               ))
                             )}

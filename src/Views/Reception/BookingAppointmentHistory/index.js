@@ -1372,13 +1372,11 @@ const BookingAppointmentHistory = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">
-                Reschedule Appointment or Cancel Appointment
-              </h4>
+              <h4 className="p-1 mb-0 ps-0">Reschedule Appointment or Cancel Appointment</h4>
             </div>
             <div className="card-body">
-              <div className="row mb-4">
-                <div className="col-md-2">
+              <div className="grid grid-col-5 mb-4">
+                <div className="">
                   <label className="form-label fw-bold">Name</label>
                   <input
                     type="text"
@@ -1389,7 +1387,7 @@ const BookingAppointmentHistory = () => {
                     onChange={(e) => setPatientName(e.target.value)}
                   />
                 </div>
-                <div className="col-md-2">
+                <div className="">
                   <label className="form-label fw-bold">Mobile Number</label>
                   <input
                     type="text"
@@ -1401,7 +1399,7 @@ const BookingAppointmentHistory = () => {
                   />
                 </div>
 
-                <div className="col-md-2">
+                <div className="">
                   <label className="form-label fw-bold">Appointment Type</label>
                   <select
                     className="form-select"
@@ -1416,7 +1414,7 @@ const BookingAppointmentHistory = () => {
                   </select>
                 </div>
 
-                <div className="col-md-2">
+                <div className="">
                   <label className="form-label fw-bold">Payment Mode</label>
                   <select
                     className="form-select"
@@ -1432,7 +1430,7 @@ const BookingAppointmentHistory = () => {
                   </select>
                 </div>
 
-                <div className="col-md-2 d-flex align-items-end">
+                <div className="itemEnd">
                   <button
                     type="button"
                     className="btn btn-success w-100"
@@ -1456,13 +1454,9 @@ const BookingAppointmentHistory = () => {
               </div>
 
               {showReport && !searchLoading && reportData.length > 0 && (
-                <div className="row mt-4">
-                  <div className="col-12">
-                    <div className="card">
-                      <div className="card-header">
-                        <div className="d-flex justify-content-between align-items-center">
-                          <h5 className="card-title mb-0">Appointments</h5>
-                        </div>
+                <div className="card">
+                      <div className="subTitle mb-0">
+                          <h4>Appointments</h4>
                       </div>
 
                       <div className="card-body">
@@ -1549,8 +1543,6 @@ const BookingAppointmentHistory = () => {
                         )}
                       </div>
                     </div>
-                  </div>
-                </div>
               )}
 
               {showReport && !searchLoading && reportData.length === 0 && (
