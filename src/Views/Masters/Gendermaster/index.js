@@ -95,116 +95,116 @@ const Gendermaster = () => {
   };
 
   const resetForm = () => {
-  setFormData({
-    genderCode: "",
-    genderName: "",
-  });
+    setFormData({
+      genderCode: "",
+      genderName: "",
+    });
 
-  setEditingGender(null);
-};
+    setEditingGender(null);
+  };
 
- const handleSave = async (e) => {
-  e.preventDefault();
-  //setLoading(true);
+  const handleSave = async (e) => {
+    e.preventDefault();
+    //setLoading(true);
 
-  if (!isFormValid) {
-    setLoading(false);
-    return;
-  }
-
-  try {
-    const payload = {
-      genderCode: formData.genderCode.trim(),
-      genderName: formData.genderName.trim(),
-      code: null,
-    };
-
-    // For new record only
-    if (!editingGender) {
-      payload.status = "y";
-    } else {
-      payload.status = editingGender.status;
-      payload.id = editingGender.id;
+    if (!isFormValid) {
+      setLoading(false);
+      return;
     }
 
-    let response;
+    try {
+      const payload = {
+        genderCode: formData.genderCode.trim(),
+        genderName: formData.genderName.trim(),
+        code: null,
+      };
 
-    if (editingGender) {
-      response = await putRequest(
-        `${MAS_GENDER}/updateById/${editingGender.id}`,
-        payload
-      );
-
-      if (response.status === 200) {
-        setPopupMessage({
-          message: UPDATE_GENDER_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
+      // For new record only
+      if (!editingGender) {
+        payload.status = "y";
       } else {
-        throw new Error(response.message || "Update failed");
+        payload.status = editingGender.status;
+        payload.id = editingGender.id;
       }
 
-    } else {
+      let response;
 
-      const isDuplicate = genderData.some(
-        (gender) =>
-          gender.genderCode.toLowerCase() ===
+      if (editingGender) {
+        response = await putRequest(
+          `${MAS_GENDER}/updateById/${editingGender.id}`,
+          payload
+        );
+
+        if (response.status === 200) {
+          setPopupMessage({
+            message: UPDATE_GENDER_SUCC_MSG,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              setShowForm(false);
+            },
+          });
+        } else {
+          throw new Error(response.message || "Update failed");
+        }
+
+      } else {
+
+        const isDuplicate = genderData.some(
+          (gender) =>
+            gender.genderCode.toLowerCase() ===
             formData.genderCode.toLowerCase() ||
-          gender.genderName.toLowerCase() ===
+            gender.genderName.toLowerCase() ===
             formData.genderName.toLowerCase()
-      );
+        );
 
-      if (isDuplicate) {
-        showPopup(DUPLICATE_GENDER_MSG, "error");
-        setLoading(false);
-        return;
+        if (isDuplicate) {
+          showPopup(DUPLICATE_GENDER_MSG, "error");
+          setLoading(false);
+          return;
+        }
+
+        response = await postRequest(
+          `${MAS_GENDER}/create`,
+          payload
+        );
+
+        if (response.status === 201 || response.status === 200) {
+          setPopupMessage({
+            message: ADD_GENDER_SUCC_MSG,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              setShowForm(false);
+            },
+          });
+        } else {
+          throw new Error(response.message || "Save failed");
+        }
       }
 
-      response = await postRequest(
-        `${MAS_GENDER}/create`,
-        payload
+    } catch (error) {
+      console.error("Save error:", error);
+
+      showPopup(
+        error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
+        "error"
       );
 
-      if (response.status === 201 || response.status === 200) {
-        setPopupMessage({
-          message: ADD_GENDER_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Save failed");
-      }
+    } finally {
+      //setLoading(false);
     }
-
-  } catch (error) {
-    console.error("Save error:", error);
-
-    showPopup(
-      error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
-      "error"
-    );
-
-  } finally {
-    //setLoading(false);
-  }
-};
+  };
   const showPopup = (message, type = 'info', onCloseCallback = null) => {
     setPopupMessage({
       message,
       type,
       onClose: () => {
-                setPopupMessage(null);
-                if (onCloseCallback) onCloseCallback();
-            }
+        setPopupMessage(null);
+        if (onCloseCallback) onCloseCallback();
+      }
     });
   };
 
@@ -213,71 +213,69 @@ const Gendermaster = () => {
   };
 
   const [saving, setSaving] = useState(false);
-  
- const handleConfirm = async (confirmed) => {
+
+  const handleConfirm = async (confirmed) => {
     if (confirmed && confirmDialog.genderId !== null) {
-        setSaving(true);
+      setSaving(true);
 
-        try {
-            const response = await putRequest(
-                `${MAS_GENDER}/status/${confirmDialog.genderId}?status=${confirmDialog.newStatus}`
-            );
+      try {
+        const response = await putRequest(
+          `${MAS_GENDER}/status/${confirmDialog.genderId}?status=${confirmDialog.newStatus}`
+        );
 
-            if (response && response.status === 200) {
-                setPopupMessage({
-                    message: `Gender "${
-                        confirmDialog.name
-                    }" ${
-                        confirmDialog.newStatus?.toLowerCase() === "y"
-                            ? "activated"
-                            : "deactivated"
-                    } successfully!`,
-                    type: "success",
-                    onClose: () => {
-                        setPopupMessage(null);
-                        resetForm();
-                        fetchGenderData();
-                        setCurrentPage(1);
-                    },
-                });
-            } else {
-                throw new Error(
-                    response.message || "Failed to update gender status"
-                );
-            }
-        } catch (err) {
-            console.error("Error updating gender status:", err);
-            showPopup(FAIL_TO_UPDATE_STS, "error");
-        } finally {
-            setSaving(false);
+        if (response && response.status === 200) {
+          setPopupMessage({
+            message: `Gender "${confirmDialog.name
+              }" ${confirmDialog.newStatus?.toLowerCase() === "y"
+                ? "activated"
+                : "deactivated"
+              } successfully!`,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              fetchGenderData();
+              setCurrentPage(1);
+            },
+          });
+        } else {
+          throw new Error(
+            response.message || "Failed to update gender status"
+          );
         }
+      } catch (err) {
+        console.error("Error updating gender status:", err);
+        showPopup(FAIL_TO_UPDATE_STS, "error");
+      } finally {
+        setSaving(false);
+      }
     }
 
     setConfirmDialog({
-        isOpen: false,
-        genderId: null,
-        newStatus: "",
-        name: "",
+      isOpen: false,
+      genderId: null,
+      newStatus: "",
+      name: "",
     });
-};
-
- 
-  
-const handleInputChange = (e) => {
-  const { id, value } = e.target;
-
-  const updated = {
-    ...formData,
-    [id]: value
   };
 
-  setFormData(updated);
 
-  setIsFormValid(
-    updated.genderCode.trim() !== "" &&
-    updated.genderName.trim() !== ""
-  );
-};
+
+  const handleInputChange = (e) => {
+    const { id, value } = e.target;
+
+    const updated = {
+      ...formData,
+      [id]: value
+    };
+
+    setFormData(updated);
+
+    setIsFormValid(
+      updated.genderCode.trim() !== "" &&
+      updated.genderName.trim() !== ""
+    );
+  };
 
   const handleRefresh = () => {
     setSearchQuery("");
@@ -292,10 +290,14 @@ const handleInputChange = (e) => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Gender Master</h4>
+              <div class="d-flex align-items-center gap-2">
+                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                <h4 class="card-title p-1 mb-0 ps-0">Gender Master</h4>
+              </div>
+
               <div className="d-flex justify-content-between align-items-center">
                 {!showForm ? (
-                  <form className="d-inline-block searchform me-4" role="search">
+                  <form className="d-inline-block searchform me-2" role="search">
                     <div className="input-group searchinput">
                       <input
                         type="search"
@@ -319,7 +321,7 @@ const handleInputChange = (e) => {
                     <>
                       <button
                         type="button"
-                        className="btn btn-success me-2"
+                        className="btn btn-success btn-sm me-2"
                         onClick={() => {
                           setEditingGender(null);
                           setFormData({ genderCode: "", genderName: "" });
@@ -331,18 +333,13 @@ const handleInputChange = (e) => {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-success me-2 flex-shrink-0"
+                        className="btn btn-success btn-sm"
                         onClick={handleRefresh}
                       >
                         <i className="mdi mdi-refresh"></i> Show All
                       </button>
-
                     </>
-                  ) : (
-                    <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                      <i className="mdi mdi-arrow-left"></i> Back
-                    </button>
-                  )}
+                  ) : ""}
                 </div>
               </div>
             </div>
@@ -358,7 +355,7 @@ const handleInputChange = (e) => {
                           <th>Gender Code</th>
                           <th>Gender Name</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -369,24 +366,24 @@ const handleInputChange = (e) => {
                               <td>{gender.genderName}</td>
                               <td>
                                 <div className="form-check form-switch">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={gender.status?.toLowerCase() === "y"}
-                                    onChange={() => handleSwitchChange(gender.id, gender.status?.toLowerCase() === "y" ? "n" : "y")}
-                                    id={`switch-${gender.id}`}
-                                  />
                                   <label
-                                    className="form-check-label px-0"
+                                    className="form-check-label px-0 ps-1"
                                     htmlFor={`switch-${gender.id}`}
                                   >
-                                    {gender.status?.toLowerCase() === "y" ? 'Active' : 'Deactivated'}
+                                    <input
+                                      className="form-check-input me-0"
+                                      type="checkbox"
+                                      checked={gender.status?.toLowerCase() === "y"}
+                                      onChange={() => handleSwitchChange(gender.id, gender.status?.toLowerCase() === "y" ? "n" : "y")}
+                                      id={`switch-${gender.id}`}
+                                    />
+                                    <span>{gender.status?.toLowerCase() === "y" ? 'Active' : 'Deactivated'}</span>
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-sm btn-success me-2"
+                                  className="btn btn-sm btn-outline-primary"
                                   onClick={() => handleEdit(gender)}
                                   disabled={gender.status?.toLowerCase() !== "y"}
                                 >
@@ -414,57 +411,59 @@ const handleInputChange = (e) => {
                   )}
                 </>
               ) : (
-                <form className="forms row" onSubmit={handleSave}>
-                  
-                    <div className="form-group col-md-4">
-                      <label>Gender Code <span className="text-danger">*</span></label>
-                     <input
-  type="text"
-  className="form-control mt-1"
-  id="genderCode"
-  name="genderCode"
-  value={formData.genderCode}
-  onChange={handleInputChange}
-  maxLength={Gender_Code_MAX_LENGTH}
-  required
-  disabled={!!editingGender}
-/>
+                <form onSubmit={handleSave}>
+                  <div className="row align-items-end mb-2">
+                    <div className="col-md-3">
+                      <label class="form-label">Gender Code <span className="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="genderCode"
+                        name="genderCode"
+                        value={formData.genderCode}
+                        onChange={handleInputChange}
+                        maxLength={Gender_Code_MAX_LENGTH}
+                        required
+                        disabled={!!editingGender}
+                      />
                     </div>
-      
-                  <div className="form-group col-md-4">
-                    <label>Gender Name <span className="text-danger">*</span></label>
-                    <input
-                      type="text"
-                      className="form-control  mt-1"
-                      id="genderName"
-                      name="genderName"
-                      placeholder="Gender Name"
-                      value={formData.genderName}
-                      onChange={handleInputChange}
-                      maxLength={Gender_NAME_MAX_LENGTH}
-                      required
-                    />
-                  </div>
-                  <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                    <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
-                      {editingGender ? "Update" : "Save"}
-                    </button>
-                    <button type="button" className="btn btn-danger" onClick={() => setShowForm(false)}>
-                      Cancel
-                    </button>
+
+                    <div className="col-md-3">
+                      <label class="form-label">Gender Name <span className="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="genderName"
+                        name="genderName"
+                        placeholder="Gender Name"
+                        value={formData.genderName}
+                        onChange={handleInputChange}
+                        maxLength={Gender_NAME_MAX_LENGTH}
+                        required
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <button type="submit" className={`btn me-2 ${editingGender ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
+                        {editingGender ? "Update" : "Save"}
+                      </button>
+                      <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 </form>
               )}
+
               {showModal && (
-                <div className="modal fade show" style={{ display: 'block' }} tabIndex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                  <div className="modal-dialog">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                       <div className="modal-header">
-                        <h1 className="modal-title fs-5" id="staticBackdropLabel">Gender Reports</h1>
+                        <h5 className="modal-title" id="staticBackdropLabel">Gender Reports</h5>
                         <button type="button" className="btn-close" onClick={() => setShowModal(false)} aria-label="Close"></button>
                       </div>
                       <div className="modal-body">
-                        <p>Generate reports for gender data:</p>
+                        <p className="fw-semibold" style={{ fontSize: "14px" }}>Generate reports for gender data:</p>
                         <div className="list-group">
                           <button type="button" className="list-group-item list-group-item-action">Gender Distribution Report</button>
                           <button type="button" className="list-group-item list-group-item-action">Active/Inactive Gender Status Report</button>
@@ -486,17 +485,15 @@ const handleInputChange = (e) => {
                 />
               )}
               {confirmDialog.isOpen && (
-                <div className="modal d-block" tabIndex="-1" role="dialog">
-                  <div className="modal-dialog" role="document">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                       <div className="modal-header">
                         <h5 className="modal-title">Confirm Status Change</h5>
-                        <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                          <span>&times;</span>
-                        </button>
+                        <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                       </div>
                       <div className="modal-body">
-                        <p>
+                        <p className="mt-2" style={{ fontSize: "14px" }}>
                           Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? 'activate' : 'deactivate'} <strong>{genderData.find(gender => gender.id === confirmDialog.genderId)?.genderName}</strong>?
                         </p>
                       </div>

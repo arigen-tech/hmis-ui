@@ -93,102 +93,102 @@ const Religionmaster = () => {
     };
 
     const resetForm = () => {
-  setFormData({
-    religionName: "",
-  });
+        setFormData({
+            religionName: "",
+        });
 
-  setEditingReligion(null);
-};
-
-const handleSave = async (e) => {
-  e.preventDefault();
-  //setLoading(true);
-
-  if (!isFormValid) {
-    setLoading(false);
-    return;
-  }
-
-  try {
-    const payload = {
-      name: formData.religionName.trim(),
+        setEditingReligion(null);
     };
 
-    // Duplicate check
-    const isDuplicate = religionData.some(
-      (religion) =>
-        religion.id !== (editingReligion?.id || null) &&
-        religion.religionName.trim().toLowerCase() ===
-          formData.religionName.trim().toLowerCase()
-    );
+    const handleSave = async (e) => {
+        e.preventDefault();
+        //setLoading(true);
 
-    if (isDuplicate) {
-      showPopup(DUPLICATE_RELIGION, "error");
-      setLoading(false);
-      return;
-    }
+        if (!isFormValid) {
+            setLoading(false);
+            return;
+        }
 
-    let response;
+        try {
+            const payload = {
+                name: formData.religionName.trim(),
+            };
 
-    if (editingReligion) {
+            // Duplicate check
+            const isDuplicate = religionData.some(
+                (religion) =>
+                    religion.id !== (editingReligion?.id || null) &&
+                    religion.religionName.trim().toLowerCase() ===
+                    formData.religionName.trim().toLowerCase()
+            );
 
-      payload.status = editingReligion.status;
+            if (isDuplicate) {
+                showPopup(DUPLICATE_RELIGION, "error");
+                setLoading(false);
+                return;
+            }
 
-      response = await putRequest(
-        `${MAS_RELIGION}/updateById/${editingReligion.id}`,
-        payload
-      );
+            let response;
 
-      if (response.status === 200) {
-        setPopupMessage({
-          message: UPDATE_RELIGION_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Update failed");
-      }
+            if (editingReligion) {
 
-    } else {
+                payload.status = editingReligion.status;
 
-      payload.status = "y";
+                response = await putRequest(
+                    `${MAS_RELIGION}/updateById/${editingReligion.id}`,
+                    payload
+                );
 
-      response = await postRequest(
-        `${MAS_RELIGION}/create`,
-        payload
-      );
+                if (response.status === 200) {
+                    setPopupMessage({
+                        message: UPDATE_RELIGION_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.message || "Update failed");
+                }
 
-      if (response.status === 201 || response.status === 200) {
-        setPopupMessage({
-          message: ADD_RELIGION_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Save failed");
-      }
-    }
+            } else {
 
-  } catch (error) {
-    console.error("Error saving religion:", error);
+                payload.status = "y";
 
-    showPopup(
-      error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
-      "error"
-    );
+                response = await postRequest(
+                    `${MAS_RELIGION}/create`,
+                    payload
+                );
 
-  } finally {
-    //setLoading(false);
-  }
-};
+                if (response.status === 201 || response.status === 200) {
+                    setPopupMessage({
+                        message: ADD_RELIGION_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.message || "Save failed");
+                }
+            }
+
+        } catch (error) {
+            console.error("Error saving religion:", error);
+
+            showPopup(
+                error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
+                "error"
+            );
+
+        } finally {
+            //setLoading(false);
+        }
+    };
 
     const showPopup = (message, type = "info", onCloseCallback = null) => {
         setPopupMessage({
@@ -207,52 +207,50 @@ const handleSave = async (e) => {
 
     const [saving, setSaving] = useState(false);
 
-const handleConfirm = async (confirmed) => {
-    if (confirmed && confirmDialog.religionId !== null) {
-        setSaving(true);
+    const handleConfirm = async (confirmed) => {
+        if (confirmed && confirmDialog.religionId !== null) {
+            setSaving(true);
 
-        try {
-            const response = await putRequest(
-                `${MAS_RELIGION}/status/${confirmDialog.religionId}?status=${confirmDialog.newStatus}`
-            );
-
-            if (response && response.status === 200) {
-                setPopupMessage({
-                    message: `Religion "${
-                        confirmDialog.name
-                    }" ${
-                        confirmDialog.newStatus?.toLowerCase() === "y"
-                            ? "activated"
-                            : "deactivated"
-                    } successfully!`,
-                    type: "success",
-                    onClose: () => {
-                        setPopupMessage(null);
-                        resetForm();
-                        fetchReligionData();
-                        setCurrentPage(1);
-                    },
-                });
-            } else {
-                throw new Error(
-                    response.message || "Failed to update religion status"
+            try {
+                const response = await putRequest(
+                    `${MAS_RELIGION}/status/${confirmDialog.religionId}?status=${confirmDialog.newStatus}`
                 );
-            }
-        } catch (err) {
-            console.error("Error updating religion status:", err);
-            showPopup(FAIL_TO_UPDATE_STS, "error");
-        } finally {
-            setSaving(false);
-        }
-    }
 
-    setConfirmDialog({
-        isOpen: false,
-        religionId: null,
-        newStatus: "",
-        name: "",
-    });
-};
+                if (response && response.status === 200) {
+                    setPopupMessage({
+                        message: `Religion "${confirmDialog.name
+                            }" ${confirmDialog.newStatus?.toLowerCase() === "y"
+                                ? "activated"
+                                : "deactivated"
+                            } successfully!`,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            fetchReligionData();
+                            setCurrentPage(1);
+                        },
+                    });
+                } else {
+                    throw new Error(
+                        response.message || "Failed to update religion status"
+                    );
+                }
+            } catch (err) {
+                console.error("Error updating religion status:", err);
+                showPopup(FAIL_TO_UPDATE_STS, "error");
+            } finally {
+                setSaving(false);
+            }
+        }
+
+        setConfirmDialog({
+            isOpen: false,
+            religionId: null,
+            newStatus: "",
+            name: "",
+        });
+    };
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         const updatedFormData = { ...formData, [id]: value };
@@ -273,10 +271,14 @@ const handleConfirm = async (confirmed) => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title">Religion Master</h4>
+                            <div class="d-flex align-items-center gap-2">
+                                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                                <h4 class="card-title p-1 mb-0 ps-0">Religion Master</h4>
+                            </div>
+
                             <div className="d-flex justify-content-between align-items-center">
                                 {!showForm ? (
-                                    <form className="d-inline-block searchform me-4" role="search">
+                                    <form className="d-inline-block searchform me-2" role="search">
                                         <div className="input-group searchinput">
                                             <input
                                                 type="search"
@@ -291,16 +293,14 @@ const handleConfirm = async (confirmed) => {
                                             </span>
                                         </div>
                                     </form>
-                                ) : (
-                                    <></>
-                                )}
+                                ) : ""}
 
                                 <div className="d-flex align-items-center">
                                     {!showForm ? (
                                         <>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2"
+                                                className="btn btn-success btn-sm me-2"
                                                 onClick={() => {
                                                     setShowForm(true);
                                                     setEditingReligion(null);
@@ -310,15 +310,11 @@ const handleConfirm = async (confirmed) => {
                                             >
                                                 <i className="mdi mdi-plus"></i> Add
                                             </button>
-                                            <button type="button" className="btn btn-success me-2 flex-shrink-0" onClick={handleRefresh}>
+                                            <button type="button" className="btn btn-success btn-sm" onClick={handleRefresh}>
                                                 <i className="mdi mdi-refresh"></i> Show All
                                             </button>
                                         </>
-                                    ) : (
-                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+                                    ) : ""}
                                 </div>
                             </div>
                         </div>
@@ -333,7 +329,7 @@ const handleConfirm = async (confirmed) => {
                                                 <tr>
                                                     <th>Religion Name</th>
                                                     <th>Status</th>
-                                                    <th>Edit</th>
+                                                    <th className="text-center">Edit</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -343,24 +339,24 @@ const handleConfirm = async (confirmed) => {
                                                             <td>{religion.religionName}</td>
                                                             <td>
                                                                 <div className="form-check form-switch">
-                                                                    <input
-                                                                        className="form-check-input"
-                                                                        type="checkbox"
-                                                                        checked={religion.status?.toLowerCase() === "y"}
-                                                                        onChange={() => handleSwitchChange(religion.id, religion.status?.toLowerCase() === "y" ? "n" : "y")}
-                                                                        id={`switch-${religion.id}`}
-                                                                    />
                                                                     <label
-                                                                        className="form-check-label px-0"
+                                                                        className="form-check-label px-0 ps-1"
                                                                         htmlFor={`switch-${religion.id}`}
                                                                     >
-                                                                        {religion.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                                                        <input
+                                                                            className="form-check-input me-0"
+                                                                            type="checkbox"
+                                                                            checked={religion.status?.toLowerCase() === "y"}
+                                                                            onChange={() => handleSwitchChange(religion.id, religion.status?.toLowerCase() === "y" ? "n" : "y")}
+                                                                            id={`switch-${religion.id}`}
+                                                                        />
+                                                                        <span>{religion.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}</span>
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                            <td>
+                                                            <td className="text-center">
                                                                 <button
-                                                                    className="btn btn-sm btn-success me-2"
+                                                                    className="btn btn-sm btn-outline-primary"
                                                                     onClick={() => handleEdit(religion)}
                                                                     disabled={religion.status?.toLowerCase() !== "y"}
                                                                 >
@@ -390,28 +386,30 @@ const handleConfirm = async (confirmed) => {
                                     )}
                                 </>
                             ) : (
-                                <form className="forms row" onSubmit={handleSave}>
-                                    <div className="form-group col-md-4">
-                                        <label>Religion Name <span className="text-danger">*</span></label>
-                                        <input
-                                            type="text"
-                                            className="form-control  mt-1"
-                                            id="religionName"
-                                            placeholder="Religion Name"
-                                            value={formData.religionName}
-                                            onChange={handleInputChange}
-                                            maxLength={RELIGION_NAME_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                                        <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
-                                            {editingReligion ? "Update" : "Save"}
+                                <form onSubmit={handleSave}>
+                                    <div className="row align-items-end mb-2">
+                                        <div className="col-md-3">
+                                            <label class="form-label">Religion Name <span className="text-danger">*</span></label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                id="religionName"
+                                                placeholder="Religion Name"
+                                                value={formData.religionName}
+                                                onChange={handleInputChange}
+                                                maxLength={RELIGION_NAME_MAX_LENGTH}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="col-md-3">
+                                            <button type="submit" className={`btn me-2 ${editingReligion ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
+                                                {editingReligion ? "Update" : "Save"}
 
-                                        </button>
-                                        <button type="button" className="btn btn-danger" onClick={() => setShowForm(false)}>
-                                            Cancel
-                                        </button>
+                                            </button>
+                                            <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                                                Cancel
+                                            </button>
+                                        </div>
                                     </div>
                                 </form>
                             )}
@@ -443,17 +441,15 @@ const handleConfirm = async (confirmed) => {
                                 />
                             )}
                             {confirmDialog.isOpen && (
-                                <div className="modal d-block" tabIndex="-1" role="dialog">
-                                    <div className="modal-dialog" role="document">
+                                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                                    <div className="modal-dialog modal-dialog-centered" role="document">
                                         <div className="modal-content">
                                             <div className="modal-header">
                                                 <h5 className="modal-title">Confirm Status Change</h5>
-                                                <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                                                    <span>&times;</span>
-                                                </button>
+                                                <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                                             </div>
                                             <div className="modal-body">
-                                                <p>
+                                                <p className="mt-2" style={{ fontSize: "14px" }}>
                                                     Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                                                     <strong>{religionData.find((religion) => religion.id === confirmDialog.religionId)?.religionName}</strong>?
                                                 </p>

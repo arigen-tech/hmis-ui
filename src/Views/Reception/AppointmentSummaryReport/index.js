@@ -564,13 +564,11 @@ const AppointmentSummaryReport = () => {
               )}
 
               {!isSearching && showReport && (
-                <div className="row mt-4">
-                  <div className="col-12">
-                    <div className="card">
-                      <div className="card-header">
-                        <h5 className="card-title mb-0">
+                    <div className="card mt-4">
+                      <div className="subTitle mb-0">
+                        <h4>
                           Appointment Summary Report - {reportType === "doctor" ? "Doctor Wise" : "Department Wise"}
-                        </h5>
+                        </h4>
                       </div>
                       <div className="card-body">
                         <div className="table-responsive">
@@ -631,8 +629,6 @@ const AppointmentSummaryReport = () => {
                         )}
                       </div>
                     </div>
-                  </div>
-                </div>
               )}
             </div>
           </div>

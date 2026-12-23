@@ -80,12 +80,12 @@ const DistrictMaster = () => {
 
     const filteredDistricts = districts.filter((district) => {
         if (searchQuery === "") return true;
-        
+
         const query = searchQuery.toLowerCase();
-        
+
         const stateObj = states.find(s => s.id === district.stateId);
         const stateName = stateObj ? stateObj.stateName.toLowerCase() : "";
-        
+
         return (
             district.districtName.toLowerCase().includes(query) ||
             stateName.includes(query)
@@ -110,109 +110,109 @@ const DistrictMaster = () => {
         setShowForm(true);
     };
 
-   const resetForm = () => {
-  setFormData({
-    districtName: "",
-    state: "",
-    stateId: "",
-  });
+    const resetForm = () => {
+        setFormData({
+            districtName: "",
+            state: "",
+            stateId: "",
+        });
 
-  setEditingDistrict(null);
-};
-
-const handleSave = async (e) => {
-  e.preventDefault();
-//   setLoading(true);
-
-  if (!isFormValid) {
-    setLoading(false);
-    return;
-  }
-
-  try {
-
-    const payload = {
-      districtName: formData.districtName.trim(),
-      stateId: formData.stateId,
+        setEditingDistrict(null);
     };
 
-    // Duplicate check
-    const isDuplicate = districts.some(
-      (district) =>
-        district.id !== (editingDistrict ? editingDistrict.id : null) &&
-        district.districtName.trim().toLowerCase() ===
-          formData.districtName.trim().toLowerCase()
-    );
+    const handleSave = async (e) => {
+        e.preventDefault();
+        //   setLoading(true);
 
-    if (isDuplicate) {
-      showPopup(DUPLICATE_DISTRICT, "error");
-      setLoading(false);
-      return;
-    }
+        if (!isFormValid) {
+            setLoading(false);
+            return;
+        }
 
-    let response;
+        try {
 
-    if (editingDistrict) {
+            const payload = {
+                districtName: formData.districtName.trim(),
+                stateId: formData.stateId,
+            };
 
-      payload.districtCode = editingDistrict.districtCode;
-      payload.status = editingDistrict.status;
+            // Duplicate check
+            const isDuplicate = districts.some(
+                (district) =>
+                    district.id !== (editingDistrict ? editingDistrict.id : null) &&
+                    district.districtName.trim().toLowerCase() ===
+                    formData.districtName.trim().toLowerCase()
+            );
 
-      response = await putRequest(
-        `${MAS_DISTRICT}/updateById/${editingDistrict.id}`,
-        payload
-      );
+            if (isDuplicate) {
+                showPopup(DUPLICATE_DISTRICT, "error");
+                setLoading(false);
+                return;
+            }
 
-      if (response.status === 200) {
-        setPopupMessage({
-          message: UPDATE_DISTRICT_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Update failed");
-      }
+            let response;
 
-    } else {
+            if (editingDistrict) {
 
-      payload.districtCode = Date.now().toString().slice(-8);
-      payload.status = "y";
+                payload.districtCode = editingDistrict.districtCode;
+                payload.status = editingDistrict.status;
 
-      response = await postRequest(
-        `${MAS_DISTRICT}/create`,
-        payload
-      );
+                response = await putRequest(
+                    `${MAS_DISTRICT}/updateById/${editingDistrict.id}`,
+                    payload
+                );
 
-      if (response.status === 201 || response.status === 200) {
-        setPopupMessage({
-          message: ADD_DISTRICT_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Save failed");
-      }
-    }
+                if (response.status === 200) {
+                    setPopupMessage({
+                        message: UPDATE_DISTRICT_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.message || "Update failed");
+                }
 
-  } catch (error) {
-    console.error("Error saving district:", error);
+            } else {
 
-    showPopup(
-      error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
-      "error"
-    );
+                payload.districtCode = Date.now().toString().slice(-8);
+                payload.status = "y";
 
-  } finally {
-    setLoading(false);
-  }
-};
+                response = await postRequest(
+                    `${MAS_DISTRICT}/create`,
+                    payload
+                );
+
+                if (response.status === 201 || response.status === 200) {
+                    setPopupMessage({
+                        message: ADD_DISTRICT_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.message || "Save failed");
+                }
+            }
+
+        } catch (error) {
+            console.error("Error saving district:", error);
+
+            showPopup(
+                error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
+                "error"
+            );
+
+        } finally {
+            setLoading(false);
+        }
+    };
     const showPopup = (message, type = "info", shouldRefresh = false) => {
         setPopupMessage({
             message,
@@ -259,20 +259,20 @@ const handleSave = async (e) => {
         const { id, value } = e.target;
         setFormData((prevData) => {
             const updatedData = { ...prevData, [id]: value };
-            
+
             if (id === "state") {
                 const selectedIndex = e.target.selectedIndex;
                 const selectedOption = e.target.options[selectedIndex];
                 const stateId = parseInt(selectedOption.getAttribute('data-id'), 10);
-                
+
                 updatedData.stateId = isNaN(stateId) ? null : stateId;
             }
-            
+
             setIsFormValid(
                 updatedData.districtName.trim() !== "" &&
                 updatedData.stateId
             );
-            
+
             return updatedData;
         });
     };
@@ -283,10 +283,13 @@ const handleSave = async (e) => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title">District Master</h4>
+                            <div class="d-flex align-items-center gap-2">
+                                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                                <h4 class="card-title p-1 mb-0 ps-0">District Master</h4>
+                            </div>
                             <div className="d-flex justify-content-between align-items-center">
                                 {!showForm ? (
-                                    <form className="d-inline-block searchform me-4" role="search">
+                                    <form className="d-inline-block searchform me-2" role="search">
                                         <div className="input-group searchinput">
                                             <input
                                                 type="search"
@@ -310,7 +313,7 @@ const handleSave = async (e) => {
                                         <>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2"
+                                                className="btn btn-success btn-sm me-2"
                                                 onClick={() => {
                                                     setEditingDistrict(null);
                                                     setFormData({
@@ -326,20 +329,14 @@ const handleSave = async (e) => {
                                             </button>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2 flex-shrink-0"
+                                                className="btn btn-success btn-sm me-2"
                                                 onClick={handleRefresh}
                                             >
                                                 <i className="mdi mdi-refresh"></i> Show All
                                             </button>
-                                            <button type="button" className="btn btn-success d-flex align-items-center">
-                                                <i className="mdi mdi-file-export d-sm-inlined-sm-inline ms-1"></i> Generate Report
-                                            </button>
+                                            <button type="button" className="btn btn-success btn-sm">Generate Report</button>
                                         </>
-                                    ) : (
-                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+                                    ) : ""}
                                 </div>
                             </div>
                         </div>
@@ -355,7 +352,7 @@ const handleSave = async (e) => {
                                                     <th>District Name</th>
                                                     <th>State</th>
                                                     <th>Status</th>
-                                                    <th>Edit</th>
+                                                    <th className="text-center">Edit</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -363,31 +360,31 @@ const handleSave = async (e) => {
                                                     currentItems.map((district) => {
                                                         const state = states.find(s => s.id === district.stateId);
                                                         const stateName = state ? state.stateName : "N/A";
-                                                        
+
                                                         return (
                                                             <tr key={district.id}>
                                                                 <td>{district.districtName}</td>
                                                                 <td>{stateName}</td>
                                                                 <td>
                                                                     <div className="form-check form-switch">
-                                                                        <input
-                                                                            className="form-check-input"
-                                                                            type="checkbox"
-                                                                            checked={district.status?.toLowerCase() === "y"}
-                                                                            onChange={() => handleSwitchChange(district.id, district.status?.toLowerCase() === "y" ? "n" : "y")}
-                                                                            id={`switch-${district.id}`}
-                                                                        />
                                                                         <label
-                                                                            className="form-check-label px-0"
+                                                                            className="form-check-label px-0 ps-1"
                                                                             htmlFor={`switch-${district.id}`}
                                                                         >
-                                                                            {district.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                                                            <input
+                                                                                className="form-check-input me-0"
+                                                                                type="checkbox"
+                                                                                checked={district.status?.toLowerCase() === "y"}
+                                                                                onChange={() => handleSwitchChange(district.id, district.status?.toLowerCase() === "y" ? "n" : "y")}
+                                                                                id={`switch-${district.id}`}
+                                                                            />
+                                                                            <span>{district.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}</span>
                                                                         </label>
                                                                     </div>
                                                                 </td>
-                                                                <td>
+                                                                <td className="text-center">
                                                                     <button
-                                                                        className="btn btn-sm btn-success me-2"
+                                                                        className="btn btn-sm btn-outline-primary"
                                                                         onClick={() => handleEdit(district)}
                                                                         disabled={district.status?.toLowerCase() !== "y"}
                                                                     >
@@ -417,10 +414,10 @@ const handleSave = async (e) => {
                                     )}
                                 </>
                             ) : (
-                                <form className="forms row" onSubmit={handleSave}>
-                                    <div className="card-body">
-                                        <div className="row g-3 align-items-center">
-                                            <div className="col-md-6">
+                                <form onSubmit={handleSave}>
+                                    <div className="row">
+                                        <div className="row align-items-end mb-2">
+                                            <div className="col-md-3">
                                                 <label htmlFor="districtName" className="form-label">
                                                     District Name <span className="text-danger">*</span>
                                                 </label>
@@ -435,7 +432,7 @@ const handleSave = async (e) => {
                                                     required
                                                 />
                                             </div>
-                                            <div className="col-md-6">
+                                            <div className="col-md-3">
                                                 <label htmlFor="state" className="form-label">
                                                     State <span className="text-danger">*</span>
                                                 </label>
@@ -458,30 +455,30 @@ const handleSave = async (e) => {
                                                     )}
                                                 </select>
                                             </div>
-                                        </div>
-                                        <div className="d-flex justify-content-end mt-4">
-                                            {editingDistrict ? (
-                                                <>
-                                                    <button type="submit" className="btn btn-success me-2" disabled={!isFormValid}>
-                                                        Update
-                                                    </button>
-                                                    <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                                        Cancel
-                                                    </button>
-                                                </>
-                                            ) : (
-                                                <>
-                                                 <button type="submit" className="btn btn-success me-2" disabled={!isFormValid}>
-                                                        Save
-                                                    </button>
+                                            <div className="col-md-3">
+                                                {editingDistrict ? (
+                                                    <>
+                                                        <button type="submit" className="btn btn-success me-2" disabled={!isFormValid}>
+                                                            Update
+                                                        </button>
+                                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                                                            Cancel
+                                                        </button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
+                                                            Save
+                                                        </button>
+                                                        <button type="button" className="btn btn-secondary me-2" onClick={() => setShowForm(false)}>
+                                                            Cancel
+                                                        </button>
 
-                                                 <button type="button" className="btn btn-secondary me-2" onClick={() => setShowForm(false)}>
-                                                        Cancel
-                                                    </button>
-                                                   
-                                                </>
-                                            )}
+                                                    </>
+                                                )}
+                                            </div>
                                         </div>
+
                                     </div>
                                 </form>
                             )}
@@ -493,17 +490,15 @@ const handleSave = async (e) => {
                                 />
                             )}
                             {confirmDialog.isOpen && (
-                                <div className="modal d-block" tabIndex="-1" role="dialog">
-                                    <div className="modal-dialog" role="document">
+                                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                                    <div className="modal-dialog modal-dialog-centered" role="document">
                                         <div className="modal-content">
                                             <div className="modal-header">
                                                 <h5 className="modal-title">Confirm Status Change</h5>
-                                                <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                                                    <span>&times;</span>
-                                                </button>
+                                                <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                                             </div>
                                             <div className="modal-body">
-                                                <p>
+                                                <p className="mt-2" style={{ fontSize: "14px" }}>
                                                     Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                                                     <strong>{districts.find((district) => district.id === confirmDialog.districtId)?.districtName}</strong>?
                                                 </p>
