@@ -19,15 +19,49 @@ import SignOutTab from "./tabs/SignOutTab";
 // ----- Static option lists -----
 const YES_NO_OPTIONS = ["Yes", "No"];
 
+// Helper to calculate age in years and months from DOB
+const calculateAgeYearMonthFromDob = (dob) => {
+  if (!dob) return "";
+
+  let birthDate;
+  if (typeof dob === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dob.trim())) {
+    const [y, m, d] = dob.trim().split("-").map(Number);
+    birthDate = new Date(y, m - 1, d);
+  } else {
+    birthDate = new Date(dob);
+  }
+
+  if (isNaN(birthDate.getTime())) return "";
+
+  const today = new Date();
+  let years = today.getFullYear() - birthDate.getFullYear();
+  let months = today.getMonth() - birthDate.getMonth();
+  let days = today.getDate() - birthDate.getDate();
+
+  if (days < 0) {
+    months -= 1;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  if (years < 0) return "";
+  return `${years}Y ${months}M`;
+};
+
 // Helper to get logged-in user name dynamically from active storage
 const getLoggedInUserName = () => {
   const storage = getActiveStorage ? getActiveStorage() : sessionStorage;
   return (
     (storage && storage.getItem("loggedInUserName")) ||
+    (storage && storage.getItem("userName")) ||
     (storage && storage.getItem("username")) ||
     localStorage.getItem("loggedInUserName") ||
+    localStorage.getItem("userName") ||
     localStorage.getItem("username") ||
     sessionStorage.getItem("loggedInUserName") ||
+    sessionStorage.getItem("userName") ||
     sessionStorage.getItem("username") ||
     ""
   );
@@ -96,14 +130,14 @@ const getChecklistBadge = (item) => {
   return <span className={`badge ${badgeClass}`}>{checklistText}</span>;
 };
 
-const getExecutionStatusBadge = (status) => {
+const getExecutionStatusBadge = (status, badgeStyle) => {
   const s = String(status || "").toLowerCase().replace(/_/g, " ");
   let badgeClass = "bg-secondary";
-  if (s === "completed" || s === "done" || s === "ready" || s.includes("completed")) badgeClass = "bg-success";
+  if (s === "completed" || s === "done" || s === "ready" || s.includes("completed") || s.includes("submitted")) badgeClass = "bg-success";
   else if (s === "in progress" || s.includes("progress")) badgeClass = "bg-primary";
   else if (s === "pending") badgeClass = "bg-warning text-dark";
   else if (s === "cancelled" || s === "rejected") badgeClass = "bg-danger";
-  return <span className={`badge ${badgeClass}`}>{status}</span>;
+  return <span className={`badge ${badgeClass}`} style={badgeStyle}>{status}</span>;
 };
 
 // Helper to determine if anesthesia is required for a patient / booking
@@ -188,12 +222,17 @@ const OTSurgeryExecution = () => {
 
           const uhidOrIp = item.uhidNo || item.ipNo || item.uhid || item.bookingNo || "-";
           const scheduledTime = formatScheduledDateTime(item);
+          const dobValue = item.dob ?? item.patientDob;
+          const ageDisplay = dobValue
+            ? calculateAgeYearMonthFromDob(dobValue)
+            : item.age
+              ? String(item.age).includes("Y")
+                ? item.age
+                : `${item.age} Y`
+              : "";
           const ageGender =
             item.ageGender ||
-            [
-              item.age ? (String(item.age).includes("Y") ? item.age : `${item.age} Y`) : null,
-              item.gender,
-            ].filter(Boolean).join(" / ") ||
+            [ageDisplay, item.gender || item.genderName].filter(Boolean).join(" / ") ||
             "-";
 
           const pac =
@@ -245,6 +284,8 @@ const OTSurgeryExecution = () => {
             isAnesthesiaRequired,
             preOpChecklist,
             status,
+            worklistStatus: item.status ?? null,
+            bedId: item.bedId ?? null,
             executionStatus: item.executionStatus,
           };
         });
@@ -667,9 +708,21 @@ const OTSurgeryExecution = () => {
       case "specimen": return renderSpecimenTab();
       case "complications": return renderComplicationsTab();
       case "finalization":
-        return <FinalizationTab {...executionTabs} />;
+        return (
+          <FinalizationTab
+            {...executionTabs}
+            selectedPatient={selectedPatient}
+            getExecutionStatusBadge={getExecutionStatusBadge}
+          />
+        );
       case "signout":
-        return <SignOutTab {...executionTabs} />;
+        return (
+          <SignOutTab
+            {...executionTabs}
+            selectedPatient={selectedPatient}
+            getLoggedInUserName={getLoggedInUserName}
+          />
+        );
       default: return null;
     }
   };
