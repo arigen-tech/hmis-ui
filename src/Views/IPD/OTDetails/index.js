@@ -1066,9 +1066,27 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
   const renderTabOtSurgery = () => {
     switch (activeTab) {
       case "currentOt": return renderOTDetailsTab();
-      case "requestTracking": return <SurgeryRequestTrackingTab />;
-      case "otPending": return <PendingforReceivingTab />;
-      case "otHistory": return <SurgeryHistory />;
+      case "requestTracking":
+        return (
+          <SurgeryRequestTrackingTab
+            inpatientId={selectedPatient?.inpatientId ?? selectedPatient?.ipdPatientId}
+            selectedPatient={selectedPatient}
+          />
+        );
+      case "otPending":
+        return (
+          <PendingforReceivingTab
+            inpatientId={selectedPatient?.inpatientId ?? selectedPatient?.ipdPatientId}
+            selectedPatient={selectedPatient}
+          />
+        );
+      case "otHistory":
+        return (
+          <SurgeryHistory
+            inpatientId={selectedPatient?.inpatientId ?? selectedPatient?.ipdPatientId}
+            hideFilters
+          />
+        );
       default: return null;
     }
   };

@@ -1,4 +1,4 @@
-export const API_HOST = 'https://api.arigenhmis.com/hims';
+export const API_HOST = 'https://api.arigenhmis.com';
 // export const API_HOST = 'http://103.133.215.182:8081/hims';
 // export const API_HOST = 'https://103.133.215.182:9090/hims';
 // export const API_HOST = "http://localhost:8080";
@@ -328,6 +328,9 @@ export const SURGERY_DRUG = `/otController/surgeryDrug`;
 export const SURGERY_CONSUMABLE = `/otController/surgeryConsumable`;
 export const SURGERY_DETAIL = `/otController/surgeryDetail`;
 export const SURGERY_SIGNOUT = `/otController/surgeryDetail/signout`;
+export const SURGERY_HISTORY = `/otController/surgeryHistory`;
+export const PATIENT_OT_BOOKINGS = `/otController/patientOtBookings`;
+export const OT_BOOKING_STATUS_LOG = `/otController/bookingStatusLog`;
 export const POST_OPERATIVE_LIST = `/otController/postOperative`;
 export const POST_OPERATIVE_RECOVERY = `/otController/postOperativeRecovery`;
 export const POST_RECOVERY_VITALS = `/otController/postRecovery/vitals`;

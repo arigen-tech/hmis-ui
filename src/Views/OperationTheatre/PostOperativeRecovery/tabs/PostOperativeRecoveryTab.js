@@ -1035,9 +1035,7 @@ const PostOperativeRecoveryTab = ({
                                 className="form-control"
                                 placeholder="Monitor vitals, surgical site and dressing. Follow prescribed medication orders."
                                 value={admissionForm.surgeonInstructions}
-                                onChange={(e) => handleAdmissionChange("surgeonInstructions", e.target.value)}
-                                readOnly={isReadyForTransferLocked}
-                                disabled={savingAssessment}
+                                readOnly
                             ></textarea>
                         </div>
                         <div className="col-md-6">
@@ -1046,9 +1044,7 @@ const PostOperativeRecoveryTab = ({
                                 className="form-control"
                                 placeholder="Monitor oxygen saturation, respiratory status and level of consciousness."
                                 value={admissionForm.anaesthetistInstructions}
-                                onChange={(e) => handleAdmissionChange("anaesthetistInstructions", e.target.value)}
-                                readOnly={isReadyForTransferLocked}
-                                disabled={savingAssessment}
+                                readOnly
                             ></textarea>
                         </div>
                     </div>
