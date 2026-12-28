@@ -53,6 +53,30 @@ const sortChecklistItems = (items) =>
     return (a.checklistId ?? 0) - (b.checklistId ?? 0);
   });
 
+// Helper to calculate age label from DOB (YYYY-MM-DD or ISO string) with optional fallback
+const calculateAgeLabel = (dob, fallbackAge) => {
+  if (fallbackAge) return fallbackAge;
+  if (!dob) return "";
+
+  let birthDate;
+  if (typeof dob === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dob.trim())) {
+    const [y, m, d] = dob.trim().split("-").map(Number);
+    birthDate = new Date(y, m - 1, d);
+  } else {
+    birthDate = new Date(dob);
+  }
+
+  if (isNaN(birthDate.getTime())) return "";
+
+  const today = new Date();
+  let years = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    years -= 1;
+  }
+  return years >= 0 ? `${years} Years` : "";
+};
+
 // Helper to format scheduled date and time using dateUtils
 const formatScheduledDateTime = (item) => {
   const date = item.scheduledDate || item.preferredDate || "";
@@ -106,6 +130,7 @@ const OTPreOperativeChecklist = () => {
   const [itemRemarks, setItemRemarks] = useState({});
   const [initialSavedItems, setInitialSavedItems] = useState({});
   const [validationErrors, setValidationErrors] = useState({});
+  const [remarkErrors, setRemarkErrors] = useState({});
   const [remarks, setRemarks] = useState("");
   const [checklistMeta, setChecklistMeta] = useState(null);
   const [isChecklistReadOnly, setIsChecklistReadOnly] = useState(false);
@@ -174,8 +199,11 @@ const OTPreOperativeChecklist = () => {
               : rawChecklistFlag === "D"
                 ? "Draft"
                 : "Pending";
-          const ageGender = [item.age, item.gender].filter(Boolean).join(" / ") || "-";
-          const wardBed = [item.wardName, item.bedNumber].filter(Boolean).join(" / ") || "-";
+          const ageLabel = calculateAgeLabel(item.dob ?? item.patientDob, item.age);
+          const ageGender =
+            [ageLabel, item.gender || item.genderName].filter(Boolean).join(" / ") || "-";
+          const bedDisplay = item.bedName || item.bedNumber || item.bedNo || "";
+          const wardBed = [item.wardName, bedDisplay].filter(Boolean).join(" / ") || "-";
 
           return {
             ...item,
@@ -305,7 +333,7 @@ const OTPreOperativeChecklist = () => {
         const rawItemStatus = savedItem?.verificationStatus;
         const normalizedStatus = rawItemStatus ? String(rawItemStatus).trim().toUpperCase() : null;
         const savedRemark = savedItem?.remarks ?? "";
-        initialAnswers[item.id] = normalizedStatus;
+        initialAnswers[item.id] = normalizedStatus ?? (readOnly ? null : "YES");
         initialRemarks[item.id] = savedRemark;
         savedSnapshot[item.id] = {
           verificationStatus: normalizedStatus,
@@ -318,17 +346,18 @@ const OTPreOperativeChecklist = () => {
       setItemRemarks(initialRemarks);
       setInitialSavedItems(savedSnapshot);
       setValidationErrors({});
+      setRemarkErrors({});
     } else {
       setIsChecklistReadOnly(false);
       setChecklistMeta(null);
       setChecklistItems(masterItems);
 
-      // Initialize verification_status to null while the checklist is in draft
+      // Auto-select YES by default while keeping backend snapshot null until saved
       const defaultAnswers = {};
       const defaultRemarks = {};
       const defaultSnapshot = {};
       masterItems.forEach((item) => {
-        defaultAnswers[item.id] = null;
+        defaultAnswers[item.id] = "YES";
         defaultRemarks[item.id] = "";
         defaultSnapshot[item.id] = {
           verificationStatus: null,
@@ -339,6 +368,7 @@ const OTPreOperativeChecklist = () => {
       setItemRemarks(defaultRemarks);
       setInitialSavedItems(defaultSnapshot);
       setValidationErrors({});
+      setRemarkErrors({});
 
       if (masterItems.length === 0 && masterFetchFailed) {
         showPopup("Failed to fetch checklist items.", "error");
@@ -400,6 +430,7 @@ const OTPreOperativeChecklist = () => {
     setItemRemarks({});
     setInitialSavedItems({});
     setValidationErrors({});
+    setRemarkErrors({});
     setRemarks("");
     setChecklistMeta(null);
     setIsChecklistReadOnly(false);
@@ -416,6 +447,7 @@ const OTPreOperativeChecklist = () => {
     setItemRemarks({});
     setInitialSavedItems({});
     setValidationErrors({});
+    setRemarkErrors({});
     setRemarks("");
     setChecklistMeta(null);
     setIsChecklistReadOnly(false);
@@ -424,6 +456,14 @@ const OTPreOperativeChecklist = () => {
   const handleItemRemarkChange = (itemId, value) => {
     if (isChecklistReadOnly) return;
     setItemRemarks((prev) => ({ ...prev, [itemId]: value }));
+    if (String(value || "").trim()) {
+      setRemarkErrors((prev) => {
+        if (!prev[itemId]) return prev;
+        const next = { ...prev };
+        delete next[itemId];
+        return next;
+      });
+    }
   };
 
   const handleChecklistAnswerChange = (item, rawValue) => {
@@ -450,15 +490,25 @@ const OTPreOperativeChecklist = () => {
       delete next[item.id];
       return next;
     });
+    if (normalizedValue !== "NO" && normalizedValue !== "NA") {
+      setRemarkErrors((prev) => {
+        if (!prev[item.id]) return prev;
+        const next = { ...prev };
+        delete next[item.id];
+        return next;
+      });
+    }
   };
 
   // ----- Validate Checklist -----
   const validateChecklist = (isDraft = false) => {
     const errors = {};
+    const nextRemarkErrors = {};
     let firstErrorMessage = "";
 
     for (const item of checklistItems) {
       const status = checklistAnswers[item.id] ?? null;
+      const itemRemark = String(itemRemarks[item.id] || "").trim();
 
       // 1. verification_status can be YES, NO, NA, or NULL while the checklist is in draft
       if (status !== null && !VALID_VERIFICATION_STATUSES.includes(status)) {
@@ -484,11 +534,20 @@ const OTPreOperativeChecklist = () => {
           firstErrorMessage = "Please answer every checklist item before completing the checklist.";
         }
       }
+
+      // 4. Remarks are mandatory when status is NO or NA
+      if ((status === "NO" || status === "NA") && !itemRemark) {
+        nextRemarkErrors[item.id] = `Remark is required when status is ${status === "NA" ? "N/A" : "No"}.`;
+        if (!firstErrorMessage) {
+          firstErrorMessage = `Please enter remarks for checklist items marked No or N/A ("${item.label}").`;
+        }
+      }
     }
 
     setValidationErrors(errors);
+    setRemarkErrors(nextRemarkErrors);
 
-    if (Object.keys(errors).length > 0) {
+    if (Object.keys(errors).length > 0 || Object.keys(nextRemarkErrors).length > 0) {
       showPopup(firstErrorMessage, "error");
       return false;
     }
@@ -722,14 +781,39 @@ const OTPreOperativeChecklist = () => {
                               </div>
                             </td>
                             <td>
-                              <input
-                                type="text"
-                                className="form-control form-control-sm"
-                                placeholder={isChecklistReadOnly ? "-" : "Enter remarks..."}
-                                value={itemRemarks[item.id] || ""}
-                                onChange={(e) => handleItemRemarkChange(item.id, e.target.value)}
-                                disabled={isProcessing || checklistLoading || isChecklistReadOnly}
-                              />
+                              {(() => {
+                                const currentStatus = checklistAnswers[item.id];
+                                const isRemarkRequired =
+                                  currentStatus === "NO" || currentStatus === "NA";
+                                return (
+                                  <div>
+                                    <div className="d-flex align-items-center gap-1">
+                                      <input
+                                        type="text"
+                                        className={`form-control form-control-sm${remarkErrors[item.id] ? " is-invalid" : ""}`}
+                                        placeholder={
+                                          isChecklistReadOnly
+                                            ? "-"
+                                            : isRemarkRequired
+                                              ? "Enter remarks (Required)..."
+                                              : "Enter remarks..."
+                                        }
+                                        value={itemRemarks[item.id] || ""}
+                                        onChange={(e) => handleItemRemarkChange(item.id, e.target.value)}
+                                        disabled={isProcessing || checklistLoading || isChecklistReadOnly}
+                                      />
+                                      {isRemarkRequired && !isChecklistReadOnly && (
+                                        <span className="text-danger fw-bold">*</span>
+                                      )}
+                                    </div>
+                                    {remarkErrors[item.id] && (
+                                      <small className="text-danger d-block mt-1">
+                                        {remarkErrors[item.id]}
+                                      </small>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </td>
                           </tr>
                         ))

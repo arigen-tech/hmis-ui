@@ -1,5 +1,87 @@
 
-const FinalizationTab = () => {
+const STATUS_META = {
+    Completed: {
+        color: "#26965a",
+        borderColor: "#e3e7eb",
+        icon: (
+            <>
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12 2.5 2.5L16 9" />
+            </>
+        ),
+    },
+    Pending: {
+        color: "#d97706",
+        borderColor: "#fde68a",
+        icon: (
+            <>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+            </>
+        ),
+    },
+    "Not Applicable": {
+        color: "#6c757d",
+        borderColor: "#e3e7eb",
+        icon: (
+            <>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 12h8" />
+            </>
+        ),
+    },
+};
+
+const FinalizationTab = ({
+    getExecutionStatusBadge,
+    isAnaesthesiaSaved = false,
+    isOperativeSaved = false,
+    isSelectedPatientAnesthesiaRequired = true,
+    operativeDetails = {},
+    savedConsumablesList = [],
+    savedConsumablesTotalItems = 0,
+    savedDrugsList = [],
+    savedDrugsTotalItems = 0,
+    selectedPatient = null,
+}) => {
+    const surgeryOutcomeStatus =
+        selectedPatient?.executionStatus || selectedPatient?.status || "Pending";
+    const verificationItems = [
+        {
+            title: "Anaesthesia Details",
+            status: !isSelectedPatientAnesthesiaRequired
+                ? "Not Applicable"
+                : isAnaesthesiaSaved
+                    ? "Completed"
+                    : "Pending",
+        },
+        {
+            title: "Drugs Entry",
+            status:
+                savedDrugsTotalItems > 0 || savedDrugsList.length > 0
+                    ? "Completed"
+                    : "Pending",
+        },
+        {
+            title: "Consumables Entry",
+            status:
+                savedConsumablesTotalItems > 0 || savedConsumablesList.length > 0
+                    ? "Completed"
+                    : "Pending",
+        },
+        {
+            title: "Implants Entry",
+            status: "Not Applicable",
+        },
+        {
+            title: "Operative Details",
+            status:
+                isOperativeSaved || Boolean(operativeDetails?.otSurgeryDetailId)
+                    ? "Completed"
+                    : "Pending",
+        },
+    ];
+
     return (
         <>
             <div className="card mb-4">
@@ -32,94 +114,52 @@ const FinalizationTab = () => {
                         <div className="detail-item">
                             <span className="detail-label">Surgery Outcome</span>
                             <span className="detail-value">
-                                <span className="badge bg-success" style={{ fontSize: "11px" }}>Completed</span>
+                                {getExecutionStatusBadge ? (
+                                    getExecutionStatusBadge(surgeryOutcomeStatus, { fontSize: "11px" })
+                                ) : (
+                                    <span className="badge bg-secondary" style={{ fontSize: "11px" }}>
+                                        {surgeryOutcomeStatus}
+                                    </span>
+                                )}
                             </span>
                         </div>
                     </div>
                 </section>
             </div>
 
-            <div class="card">
+            <div className="card">
                 <div className="subTitle mb-0">
                     <h4>Execution Details Verification</h4>
                 </div>
                 <div className="card-body">
-                    <div class="verification-grid">
-                    <div class="verification-card">
-                        <div class="status-icon">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2.5">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="m8 12 2.5 2.5L16 9" />
-                            </svg>
-                        </div>
-                        <div class="card-content">
-                            <span class="card-title">Anaesthesia Details</span>
-                            <span class="card-status">Completed</span>
-                        </div>
+                    <div className="verification-grid">
+                        {verificationItems.map((item) => {
+                            const meta = STATUS_META[item.status] || STATUS_META.Pending;
+                            return (
+                                <div
+                                    className="verification-card"
+                                    key={item.title}
+                                    style={{ borderColor: meta.borderColor }}
+                                >
+                                    <div className="status-icon" style={{ color: meta.color }}>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                            {meta.icon}
+                                        </svg>
+                                    </div>
+                                    <div className="card-content">
+                                        <span className="card-title">{item.title}</span>
+                                        <span className="card-status" style={{ color: meta.color }}>
+                                            {item.status}
+                                        </span>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
-
-                    <div class="verification-card">
-                        <div class="status-icon">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2.5">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="m8 12 2.5 2.5L16 9" />
-                            </svg>
-                        </div>
-                        <div class="card-content">
-                            <span class="card-title">Drugs Entry</span>
-                            <span class="card-status">Completed</span>
-                        </div>
-                    </div>
-
-                    <div class="verification-card">
-                        <div class="status-icon">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2.5">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="m8 12 2.5 2.5L16 9" />
-                            </svg>
-                        </div>
-                        <div class="card-content">
-                            <span class="card-title">Consumables Entry</span>
-                            <span class="card-status">Completed</span>
-                        </div>
-                    </div>
-
-                    <div class="verification-card">
-                        <div class="status-icon">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2.5">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="m8 12 2.5 2.5L16 9" />
-                            </svg>
-                        </div>
-                        <div class="card-content">
-                            <span class="card-title">Implants Entry</span>
-                            <span class="card-status">Not Applicable</span>
-                        </div>
-                    </div>
-
-
-                    <div class="verification-card">
-                        <div class="status-icon">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2.5">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="m8 12 2.5 2.5L16 9" />
-                            </svg>
-                        </div>
-                        <div class="card-content">
-                            <span class="card-title">Operative Details</span>
-                            <span class="card-status">Completed</span>
-                        </div>
-                    </div>
-                </div>
                 </div>
             </div>
         </>
-    )
-}
+    );
+};
 
 export default FinalizationTab;
