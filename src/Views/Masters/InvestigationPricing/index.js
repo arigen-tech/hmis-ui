@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import Popup from "../../../Components/popup"
-import {INVESTIGATION_PRICE_DETAILS, ALL_INVESTIGATION, ALL_INVESTIGATION_PRICE_DETAILS } from "../../../config/apiConfig"
+import { INVESTIGATION_PRICE_DETAILS, ALL_INVESTIGATION, ALL_INVESTIGATION_PRICE_DETAILS } from "../../../config/apiConfig"
 import LoadingScreen from "../../../Components/Loading"
 import { postRequest, putRequest, getRequest } from "../../../service/apiService"
 import {
@@ -22,11 +22,11 @@ const Investigationpricing = () => {
     const [investigationList, setInvestigationList] = useState([])
     const [investigationOptions, setInvestigationOptions] = useState([])
     const [dropdownOpen, setDropdownOpen] = useState(false)
-    const [confirmDialog, setConfirmDialog] = useState({ 
-        isOpen: false, 
-        investigationId: null, 
+    const [confirmDialog, setConfirmDialog] = useState({
+        isOpen: false,
+        investigationId: null,
         newStatus: "",
-        name: "" 
+        name: ""
     })
     const [formData, setFormData] = useState(EMPTY_FORM)
     const [showForm, setShowForm] = useState(false)
@@ -90,7 +90,7 @@ const Investigationpricing = () => {
         } finally {
             if (isInitialLoad) {
                 setLoading(false)
-            } 
+            }
             setIsSearching(false)
             setIsShowAllLoading(false)
         }
@@ -128,18 +128,18 @@ const Investigationpricing = () => {
     // Handle show all button click
     const handleShowAll = async () => {
         setIsShowAllLoading(true);
-        
+
         setInvestigationName("");
         setCurrentPage(0);
-        
+
         try {
             const params = new URLSearchParams({
                 page: 0,
                 size: DEFAULT_ITEMS_PER_PAGE
             });
-            
+
             const response = await getRequest(`${ALL_INVESTIGATION_PRICE_DETAILS}/0?${params.toString()}`);
-            
+
             if (response && response.status === 200 && response.response) {
                 setInvestigationList(response.response.content || []);
                 setTotalPages(response.response.totalPages || 0);
@@ -253,7 +253,7 @@ const Investigationpricing = () => {
 
             if (editingInvestigation) {
                 const response = await putRequest(`${INVESTIGATION_PRICE_DETAILS}/update/${editingInvestigation.id}`, requestData)
-                
+
                 if (response && response.status === 200) {
                     setPopupMessage({
                         message: UPDATE_INV_PRICING_SUCC_MSG,
@@ -269,7 +269,7 @@ const Investigationpricing = () => {
                 }
             } else {
                 const response = await postRequest(`${INVESTIGATION_PRICE_DETAILS}/add`, requestData)
-                
+
                 if (response.status === 201 || response.status === 200) {
                     setPopupMessage({
                         message: ADD_INV_PRICING_SUCC_MSG,
@@ -321,9 +321,8 @@ const Investigationpricing = () => {
 
                 if (response && response.status === 200) {
                     setPopupMessage({
-                        message: `Investigation price "${confirmDialog.name}" ${
-                            confirmDialog.newStatus?.toLowerCase() === "y" ? "activated" : "deactivated"
-                        } successfully!`,
+                        message: `Investigation price "${confirmDialog.name}" ${confirmDialog.newStatus?.toLowerCase() === "y" ? "activated" : "deactivated"
+                            } successfully!`,
                         type: "success",
                         onClose: () => {
                             setPopupMessage(null)
@@ -417,26 +416,19 @@ const Investigationpricing = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title">Investigation Pricing Master</h4>
+                            <div class="d-flex align-items-center gap-2">
+                                {showForm && <button class="btn-back" title="Back" onClick={resetForm}><i class="icofont-arrow-left"></i></button>}
+                                <h4 class="card-title p-1 mb-0 ps-0">Investigation Pricing Master</h4>
+                            </div>
 
                             <div className="d-flex align-items-center">
                                 {!showForm && (
                                     <button
                                         type="button"
-                                        className="btn btn-success me-2"
+                                        className="btn btn-success btn-sm"
                                         onClick={handleAddClick}
                                     >
                                         <i className="mdi mdi-plus"></i> Add
-                                    </button>
-                                )}
-
-                                {showForm && (
-                                    <button 
-                                        type="button" 
-                                        className="btn btn-secondary" 
-                                        onClick={resetForm}
-                                    >
-                                        <i className="mdi mdi-arrow-left"></i> Back
                                     </button>
                                 )}
                             </div>
@@ -447,48 +439,49 @@ const Investigationpricing = () => {
                                 <LoadingScreen />
                             ) : !showForm ? (
                                 <>
-                                    <div className="d-flex align-items-center gap-2 mb-4">
-                                        <div className="col-md-4 align-items-center">
-                                            <label className="mb-1"><b>Investigation name</b></label>
+                                    <div className="row align-items-end mb-4">
+                                        <div className="col-md-3">
+                                            <label class="form-label">Investigation name</label>
                                             <input
                                                 type="text"
-                                                className="form-control me-2"
+                                                className="form-control"
                                                 placeholder="Search by investigation name..."
                                                 value={investigationName}
                                                 onChange={(e) => setInvestigationName(e.target.value)}
-                                                style={{ width: '250px' }}
                                             />
                                         </div>
-                                        <button
-                                            type="button"
-                                            className="btn btn-primary"
-                                            onClick={handleSearch}
-                                            disabled={isSearching || !isSearchEnabled()}
-                                        >
-                                            {isSearching ? (
-                                                <>
-                                                    <span className="spinner-border spinner-border-sm me-2" />
-                                                    Searching...
-                                                </>
-                                            ) : (
-                                                'Search'
-                                            )}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="btn btn-secondary"
-                                            onClick={handleShowAll}
-                                            disabled={isShowAllLoading}
-                                        >
-                                            {isShowAllLoading ? (
-                                                <>
-                                                    <span className="spinner-border spinner-border-sm me-2" />
-                                                    Showing All...
-                                                </>
-                                            ) : (
-                                                'Show All'
-                                            )}
-                                        </button>
+                                        <div className="col-md-3">
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary me-3"
+                                                onClick={handleSearch}
+                                                disabled={isSearching || !isSearchEnabled()}
+                                            >
+                                                {isSearching ? (
+                                                    <>
+                                                        <span className="spinner-border spinner-border-sm me-2" />
+                                                        Searching...
+                                                    </>
+                                                ) : (
+                                                    'Search'
+                                                )}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="btn btn-secondary"
+                                                onClick={handleShowAll}
+                                                disabled={isShowAllLoading}
+                                            >
+                                                {isShowAllLoading ? (
+                                                    <>
+                                                        <span className="spinner-border spinner-border-sm me-2" />
+                                                        Showing All...
+                                                    </>
+                                                ) : (
+                                                    'Show All'
+                                                )}
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div className="table-responsive packagelist">
@@ -501,7 +494,7 @@ const Investigationpricing = () => {
                                                     <th>OPD Price</th>
                                                     <th>IPD Price</th>
                                                     <th>Status</th>
-                                                    <th>Edit</th>
+                                                    <th className="text-center">Edit</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -515,28 +508,28 @@ const Investigationpricing = () => {
                                                             <td>{formatAmount(item.ipdPrice)}</td>
                                                             <td>
                                                                 <div className="form-check form-switch">
-                                                                    <input
-                                                                        className="form-check-input"
-                                                                        type="checkbox"
-                                                                        checked={item.status?.toLowerCase() === "y"}
-                                                                        onChange={() => handleSwitchChange(
-                                                                            item.id, 
-                                                                            item.status, 
-                                                                            item.investigationName || getInvestigationName(item.investigationId)
-                                                                        )}
-                                                                        id={`switch-${item.id}`}
-                                                                    />
                                                                     <label
-                                                                        className="form-check-label ms-2"
+                                                                        className="form-check-label ps-1"
                                                                         htmlFor={`switch-${item.id}`}
                                                                     >
-                                                                        {item.status?.toLowerCase() === "y" ? "Active" : "Inactive"}
+                                                                        <input
+                                                                            className="form-check-input me-0"
+                                                                            type="checkbox"
+                                                                            checked={item.status?.toLowerCase() === "y"}
+                                                                            onChange={() => handleSwitchChange(
+                                                                                item.id,
+                                                                                item.status,
+                                                                                item.investigationName || getInvestigationName(item.investigationId)
+                                                                            )}
+                                                                            id={`switch-${item.id}`}
+                                                                        />
+                                                                        <span>{item.status?.toLowerCase() === "y" ? "Active" : "Inactive"}</span>
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                            <td>
+                                                            <td className="text-center">
                                                                 <button
-                                                                    className="btn btn-success btn-sm"
+                                                                    className="btn btn-outline-primary btn-sm"
                                                                     onClick={() => handleEdit(item)}
                                                                     disabled={item.status?.toLowerCase() !== "y"}
                                                                 >
@@ -568,159 +561,166 @@ const Investigationpricing = () => {
                                     )}
                                 </>
                             ) : (
-                                <form className="row" onSubmit={handleSave}>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>
-                                            Investigation <span className="text-danger">*</span>
-                                        </label>
-
-                                        <div className="dropdown-search-container position-relative">
-                                            <input
-                                                type="text"
-                                                className="form-control mt-1"
-                                                id="investigationId"
-                                                placeholder="Search Investigation"
-                                                autoComplete="off"
-                                                required
-                                                value={searchText || getInvestigationName(formData.investigationId) || ""}
-                                                onChange={handleInvestigationSearch}
-                                                onFocus={(e) => {
-                                                    if (e.target.value.trim() !== "") {
-                                                        setDropdownOpen(true);
-                                                    }
-                                                }}
-                                            />
-                                            {dropdownOpen && searchText.trim() !== "" && (
-                                                <ul
-                                                    className="list-group position-absolute w-100 mt-1"
-                                                    style={{
-                                                        zIndex: 1000,
-                                                        maxHeight: '200px',
-                                                        overflowY: 'auto',
-                                                        backgroundColor: '#fff',
-                                                        border: '1px solid #ccc',
+                                <form onSubmit={handleSave}>
+                                    <div className="row align-items-end mb-2">
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                Investigation <span className="text-danger">*</span>
+                                            </label>
+                                            <div className="dropdown-search-container position-relative">
+                                                <input
+                                                    type="text"
+                                                    className="form-control mt-1"
+                                                    id="investigationId"
+                                                    placeholder="Search Investigation"
+                                                    autoComplete="off"
+                                                    required
+                                                    value={searchText || getInvestigationName(formData.investigationId) || ""}
+                                                    onChange={handleInvestigationSearch}
+                                                    onFocus={(e) => {
+                                                        if (e.target.value.trim() !== "") {
+                                                            setDropdownOpen(true);
+                                                        }
                                                     }}
-                                                >
-                                                    {investigationOptions
-                                                        .filter(item =>
-                                                            item.investigationName &&
-                                                            (item.investigationName.toLowerCase().includes(searchText.toLowerCase()) ||
-                                                                item.investigationId.toString().includes(searchText))
-                                                        )
-                                                        .map((item, index) => (
-                                                            <li
-                                                                key={index}
-                                                                className="list-group-item list-group-item-action"
-                                                                style={{ backgroundColor: '#e3e8e6', cursor: 'pointer' }}
-                                                                onClick={() => handleInvestigationSelect(item)}
-                                                            >
-                                                                {item.investigationName || "N/A"}
-                                                            </li>
-                                                        ))}
-                                                </ul>
+                                                />
+                                                {dropdownOpen && searchText.trim() !== "" && (
+                                                    <ul
+                                                        className="list-group position-absolute w-100 mt-1"
+                                                        style={{
+                                                            zIndex: 1000,
+                                                            maxHeight: '200px',
+                                                            overflowY: 'auto',
+                                                            backgroundColor: '#fff',
+                                                            border: '1px solid #ccc',
+                                                        }}
+                                                    >
+                                                        {investigationOptions
+                                                            .filter(item =>
+                                                                item.investigationName &&
+                                                                (item.investigationName.toLowerCase().includes(searchText.toLowerCase()) ||
+                                                                    item.investigationId.toString().includes(searchText))
+                                                            )
+                                                            .map((item, index) => (
+                                                                <li
+                                                                    key={index}
+                                                                    className="list-group-item list-group-item-action"
+                                                                    style={{ backgroundColor: '#e3e8e6', cursor: 'pointer' }}
+                                                                    onClick={() => handleInvestigationSelect(item)}
+                                                                >
+                                                                    {item.investigationName || "N/A"}
+                                                                </li>
+                                                            ))}
+                                                    </ul>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                From Date <span className="text-danger">*</span>
+                                            </label>
+                                            <input
+                                                type="date"
+                                                className="form-control mt-1"
+                                                id="fromDate"
+                                                onChange={handleInputChange}
+                                                value={formData.fromDate}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                To Date <span className="text-danger">*</span>
+                                            </label>
+                                            <input
+                                                type="date"
+                                                className="form-control mt-1"
+                                                id="toDate"
+                                                onChange={handleInputChange}
+                                                value={formData.toDate}
+                                                required
+                                            />
+                                            {formData.fromDate && formData.toDate && new Date(formData.toDate) < new Date(formData.fromDate) && (
+                                                <div className="text-danger mt-1">To Date must be after From Date</div>
                                             )}
                                         </div>
-                                    </div>
-
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>
-                                            From Date <span className="text-danger">*</span>
-                                        </label>
-                                        <input
-                                            type="date"
-                                            className="form-control mt-1"
-                                            id="fromDate"
-                                            onChange={handleInputChange}
-                                            value={formData.fromDate}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>
-                                            To Date <span className="text-danger">*</span>
-                                        </label>
-                                        <input
-                                            type="date"
-                                            className="form-control mt-1"
-                                            id="toDate"
-                                            onChange={handleInputChange}
-                                            value={formData.toDate}
-                                            required
-                                        />
-                                        {formData.fromDate && formData.toDate && new Date(formData.toDate) < new Date(formData.fromDate) && (
-                                            <div className="text-danger mt-1">To Date must be after From Date</div>
-                                        )}
-                                    </div>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>
-                                            OPD Price <span className="text-danger">*</span>
-                                        </label>
-                                        <div className="input-group mt-1">
-                                            <span className="input-group-text">₹</span>
-                                            <input
-                                                type="text"
-                                                className="form-control"
-                                                id="price"
-                                                placeholder="OPD Price"
-                                                onChange={handleInputChange}
-                                                value={formData.price}
-                                                required
-                                            />
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                OPD Price <span className="text-danger">*</span>
+                                            </label>
+                                            <div className="input-group mt-1">
+                                                <span className="input-group-text">₹</span>
+                                                <input
+                                                    type="text"
+                                                    className="form-control"
+                                                    id="price"
+                                                    placeholder="OPD Price"
+                                                    onChange={handleInputChange}
+                                                    value={formData.price}
+                                                    required
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>
-                                            IPD Price <span className="text-danger">*</span>
-                                        </label>
-                                        <div className="input-group mt-1">
-                                            <span className="input-group-text">₹</span>
-                                            <input
-                                                type="text"
-                                                className="form-control"
-                                                id="ipdPrice"
-                                                placeholder="IPD Price"
-                                                onChange={handleInputChange}
-                                                value={formData.ipdPrice}
-                                                required
-                                            />
+                                        <div className="col-md-3 pt-3">
+                                            <label class="form-label">
+                                                IPD Price <span className="text-danger">*</span>
+                                            </label>
+                                            <div className="input-group mt-1">
+                                                <span className="input-group-text">₹</span>
+                                                <input
+                                                    type="text"
+                                                    className="form-control"
+                                                    id="ipdPrice"
+                                                    placeholder="IPD Price"
+                                                    onChange={handleInputChange}
+                                                    value={formData.ipdPrice}
+                                                    required
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <div className="form-group col-md-12 mt-3 d-flex justify-content-end">
-                                        <button
-                                            type="submit"
-                                            className="btn btn-primary me-2"
-                                            disabled={!isFormValid || saving}
-                                        >
-                                            {saving ? "Saving..." : editingInvestigation ? "Update" : "Save"}
-                                        </button>
-                                        <button 
-                                            type="button" 
-                                            className="btn btn-danger" 
-                                            onClick={resetForm}
-                                        >
-                                            Cancel
-                                        </button>
+                                        <div className="col-md-3 pt-3">
+                                            <button
+                                                type="submit"
+                                                className={`btn me-2 ${editingInvestigation ? "btn-success" : "btn-primary"}`}
+                                                disabled={!isFormValid || saving}
+                                            >
+                                                {saving ? "Saving..." : editingInvestigation ? "Update" : "Save"}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="btn btn-secondary"
+                                                onClick={resetForm}
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
                                     </div>
                                 </form>
                             )}
 
                             {popupMessage && (
-                                <Popup 
-                                    message={popupMessage.message} 
-                                    type={popupMessage.type} 
-                                    onClose={popupMessage.onClose} 
+                                <Popup
+                                    message={popupMessage.message}
+                                    type={popupMessage.type}
+                                    onClose={popupMessage.onClose}
                                 />
                             )}
 
                             {confirmDialog.isOpen && (
                                 <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
-                                    <div className="modal-dialog">
+                                    <div className="modal-dialog modal-dialog-centered" role="document">
                                         <div className="modal-content">
+                                            <div className="modal-header">
+                                                <h5 className="modal-title">Confirm Status Change</h5>
+                                                <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
+                                            </div>
                                             <div className="modal-body">
-                                                Are you sure you want to{" "}
-                                                {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
-                                                <strong>{confirmDialog.name}</strong>?
+                                                <p className="mt-2" style={{ fontSize: "14px" }}>
+                                                    Are you sure you want to
+                                                    {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}
+                                                    <strong>{confirmDialog.name}</strong>?
+                                                </p>
                                             </div>
                                             <div className="modal-footer">
                                                 <button

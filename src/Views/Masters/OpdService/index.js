@@ -380,7 +380,7 @@ const OPDServiceMaster = () => {
       ) {
         showPopup(
           error.response?.data?.message ||
-            "Doctor tariff already exists for the selected service category, hospital, department and date range",
+          "Doctor tariff already exists for the selected service category, hospital, department and date range",
           "error",
         );
       } else if (error.response?.data?.message) {
@@ -541,15 +541,15 @@ const OPDServiceMaster = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">OPD Service Master</h4>
+              <div class="d-flex align-items-center gap-2">
+                {showForm && <button class="btn-back" title="Back" onClick={resetForm}><i class="icofont-arrow-left"></i></button>}
+                <h4 class="card-title p-1 mb-0 ps-0">OPD Service Master</h4>
+              </div>
               <div className="d-flex justify-content-between align-items-center gap-2">
                 {!showForm && (
                   <>
-                    <button className="btn btn-success" onClick={handleRefresh}>
-                      <i className="mdi mdi-refresh"></i> Show All
-                    </button>
                     <button
-                      className="btn btn-success"
+                      className="btn btn-success btn-sm"
                       onClick={() => {
                         setEditingService(null);
                         setIsFormValid(false);
@@ -566,6 +566,9 @@ const OPDServiceMaster = () => {
                     >
                       <i className="mdi mdi-plus"></i> Add
                     </button>
+                    <button className="btn btn-success btn-sm" onClick={handleRefresh}>
+                      <i className="mdi mdi-refresh"></i> Show All
+                    </button>
                   </>
                 )}
               </div>
@@ -573,9 +576,9 @@ const OPDServiceMaster = () => {
             <div className="card-body">
               {!showForm ? (
                 <>
-                  <div className="row mb-3 align-items-end">
-                    <div className="col-md-4">
-                      <label className="form-label fw-bold">Department</label>
+                  <div className="row mb-3 align-items-end mb-4">
+                    <div className="col-md-3">
+                      <label className="form-label">Department</label>
                       <select
                         className="form-select"
                         value={filterDepartment}
@@ -589,8 +592,8 @@ const OPDServiceMaster = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-4">
-                      <label className="form-label fw-bold">Doctor</label>
+                    <div className="col-md-3">
+                      <label className="form-label">Doctor</label>
                       <select
                         className="form-select"
                         value={filterDoctor}
@@ -608,10 +611,9 @@ const OPDServiceMaster = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-2">
-                      <label className="form-label fw-bold">&nbsp;</label>
+                    <div className="col-md-3">
                       <button
-                        className="btn btn-primary w-100"
+                        className="btn btn-primary"
                         onClick={handleSearch}
                         disabled={loading || searchLoading}
                       >
@@ -664,7 +666,7 @@ const OPDServiceMaster = () => {
                           <th>From Date</th>
                           <th>To Date</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -690,57 +692,59 @@ const OPDServiceMaster = () => {
                               <td>
                                 {item.fromDate
                                   ? new Date(item.fromDate).toLocaleDateString(
-                                      "en-GB",
-                                      {
-                                        day: "2-digit",
-                                        month: "2-digit",
-                                        year: "numeric",
-                                      },
-                                    )
+                                    "en-GB",
+                                    {
+                                      day: "2-digit",
+                                      month: "2-digit",
+                                      year: "numeric",
+                                    },
+                                  )
                                   : "-"}
                               </td>
                               <td>
                                 {item.toDate
                                   ? new Date(item.toDate).toLocaleDateString(
-                                      "en-GB",
-                                      {
-                                        day: "2-digit",
-                                        month: "2-digit",
-                                        year: "numeric",
-                                      },
-                                    )
+                                    "en-GB",
+                                    {
+                                      day: "2-digit",
+                                      month: "2-digit",
+                                      year: "numeric",
+                                    },
+                                  )
                                   : "-"}
                               </td>
                               <td>
                                 <div className="form-check form-switch">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={item.status?.toLowerCase() === "y"}
-                                    onChange={() =>
-                                      handleSwitchChange(
-                                        item.id,
-                                        item.serviceName,
-                                        item.status?.toLowerCase() === "y"
-                                          ? "n"
-                                          : "y",
-                                      )
-                                    }
-                                    id={`switch-${item.id}`}
-                                  />
                                   <label
-                                    className="form-check-label px-0"
+                                    className="form-check-label ps-1"
                                     htmlFor={`switch-${item.id}`}
                                   >
-                                    {item.status?.toLowerCase() === "y"
-                                      ? "Active"
-                                      : "Deactivated"}
+                                    <input
+                                      className="form-check-input me-0"
+                                      type="checkbox"
+                                      checked={item.status?.toLowerCase() === "y"}
+                                      onChange={() =>
+                                        handleSwitchChange(
+                                          item.id,
+                                          item.serviceName,
+                                          item.status?.toLowerCase() === "y"
+                                            ? "n"
+                                            : "y",
+                                        )
+                                      }
+                                      id={`switch-${item.id}`}
+                                    />
+                                    <span>
+                                      {item.status?.toLowerCase() === "y"
+                                        ? "Active"
+                                        : "Deactivated"}
+                                    </span>
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-sm btn-success me-2"
+                                  className="btn btn-sm btn-outline-primary"
                                   onClick={() => handleEdit(item)}
                                   disabled={
                                     item.status?.toLowerCase() !== "y" ||
@@ -781,19 +785,10 @@ const OPDServiceMaster = () => {
                 </>
               ) : (
                 <>
-                  <form className="forms row" onSubmit={handleSave}>
-                    <div className="d-flex justify-content-end mb-3">
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={resetForm}
-                      >
-                        <i className="mdi mdi-arrow-left"></i> Back
-                      </button>
-                    </div>
-                    <div className="row">
-                      <div className="form-group col-md-4 mt-3">
-                        <label>
+                  <form onSubmit={handleSave}>
+                    <div className="row align-items-end mb-2">
+                      <div className="col-md-3">
+                        <label class="form-label">
                           Base Tariff <span className="text-danger">*</span>
                         </label>
                         <input
@@ -812,8 +807,8 @@ const OPDServiceMaster = () => {
                           required
                         />
                       </div>
-                      <div className="form-group col-md-4 mt-3">
-                        <label>
+                      <div className="col-md-3">
+                        <label class="form-label">
                           Service Category{" "}
                           <span className="text-danger">*</span>
                         </label>
@@ -832,8 +827,8 @@ const OPDServiceMaster = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="form-group col-md-4 mt-3">
-                        <label>
+                      <div className="col-md-3">
+                        <label class="form-label">
                           Department <span className="text-danger">*</span>
                         </label>
                         <select
@@ -851,8 +846,8 @@ const OPDServiceMaster = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="form-group col-md-4 mt-3">
-                        <label>
+                      <div className="col-md-3">
+                        <label class="form-label">
                           Doctor <span className="text-danger">*</span>
                         </label>
                         <select
@@ -871,8 +866,8 @@ const OPDServiceMaster = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="form-group col-md-4 mt-3">
-                        <label>
+                      <div className="col-md-3 mt-3">
+                        <label class="form-label">
                           From Date <span className="text-danger">*</span>
                         </label>
                         <input
@@ -884,8 +879,8 @@ const OPDServiceMaster = () => {
                           required
                         />
                       </div>
-                      <div className="form-group col-md-4 mt-3">
-                        <label>
+                      <div className="col-md-3 mt-3">
+                        <label class="form-label">
                           To Date <span className="text-danger">*</span>
                         </label>
                         <input
@@ -897,6 +892,27 @@ const OPDServiceMaster = () => {
                           required
                         />
                       </div>
+                      <div className="col-md-3 mt-3">
+                        <button
+                          type="submit"
+                          className={`btn me-2 ${editingService ? "btn-success" : "btn-primary"}`}
+                          disabled={process || !isFormValid}
+                        >
+                          {process
+                            ? "Processing..."
+                            : editingService
+                              ? "Update"
+                              : "Save"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={resetForm}
+                          disabled={process}
+                        >
+                          Cancel
+                        </button>
+                      </div>
                     </div>
                     {dateError && (
                       <div className="row">
@@ -905,27 +921,7 @@ const OPDServiceMaster = () => {
                         </div>
                       </div>
                     )}
-                    <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                      <button
-                        type="submit"
-                        className="btn btn-primary me-2"
-                        disabled={process || !isFormValid}
-                      >
-                        {process
-                          ? "Processing..."
-                          : editingService
-                            ? "Update"
-                            : "Save"}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={resetForm}
-                        disabled={process}
-                      >
-                        Cancel
-                      </button>
-                    </div>
+
                   </form>
                 </>
               )}
