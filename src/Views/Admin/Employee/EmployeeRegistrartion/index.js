@@ -1876,7 +1876,7 @@ const EmployeeRegistration = () => {
                 <form>
 
 
-                  <div className="g-3- row- grid">
+                  <div className="grid">
                     <div className="">
                       <label className="form-label">
                         First Name <span className="text-danger">*</span>
@@ -3028,9 +3028,7 @@ const EmployeeRegistration = () => {
                   type="button"
                   className="btn btn-success btn-sm"
                   onClick={addEducationRow}
-                >
-                  Add Row +
-                </button>
+                ><i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Row</button>
               </div>
             </div>
 
@@ -3196,9 +3194,7 @@ const EmployeeRegistration = () => {
                   type="button"
                   className="btn btn-success btn-sm"
                   onClick={addSpecialtyCenterRow}
-                >
-                  Add Row +
-                </button>
+                ><i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Row</button>
               </div>
             </div>
 
@@ -3315,9 +3311,7 @@ const EmployeeRegistration = () => {
                   type="button"
                   className="btn btn-success btn-sm"
                   onClick={addLanguageRow}
-                >
-                  <i className="icofont-plus me-1"></i> Add Language
-                </button>
+                ><i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Language</button>
               </div>
             </div>
 
@@ -3407,7 +3401,7 @@ const EmployeeRegistration = () => {
                     className="btn btn-success btn-sm"
                     onClick={addWorkExperienceRow}
                   >
-                    <i className="icofont-plus me-1"></i> Add Work Experience
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Work Experience
                   </button>
                 </div>
               </div>
@@ -3504,7 +3498,7 @@ const EmployeeRegistration = () => {
                     className="btn btn-success btn-sm"
                     onClick={addmembershipsRow}
                   >
-                    <i className="icofont-plus me-1"></i> Add Membership
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Membership
                   </button>
                 </div>
               </div>
@@ -3607,7 +3601,7 @@ const EmployeeRegistration = () => {
                     type="button"
                     className="btn btn-success btn-sm"
                     onClick={addSpecialtyInterestRow}>
-                    <i className="icofont-plus me-1"></i> Add Specialty
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Specialty
                     Interest
                   </button>
                 </div>
@@ -3711,7 +3705,7 @@ const EmployeeRegistration = () => {
                     className="btn btn-success btn-sm"
                     onClick={addAwardsDistinctionRow}
                   >
-                    <i className="icofont-plus me-1"></i> Add Award
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Award
                   </button>
                 </div>
               </div>
@@ -3920,7 +3914,7 @@ const EmployeeRegistration = () => {
                         className="btn btn-success btn-sm"
                         onClick={addDocumentRow}
                       >
-                        <i className="icofont-plus me-1"></i> Add Document
+                        <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Document
                       </button>
                     </div>
                   </div>

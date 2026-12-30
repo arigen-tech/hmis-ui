@@ -250,12 +250,12 @@ const ViewSearchEmployee = () => {
   };
 
   const clearFieldError = (field) => {
-  setErrors((prev) => {
-    const newErrors = { ...prev };
-    delete newErrors[field];
-    return newErrors;
-  });
-};
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[field];
+      return newErrors;
+    });
+  };
 
   // Helper function to check if field has error
   const hasError = (field, index = null, subField = null) => {
@@ -1021,9 +1021,9 @@ const ViewSearchEmployee = () => {
             qualification: prev.qualification.map((item, i) =>
               i === index
                 ? {
-                    ...item,
-                    filePath: file,
-                  }
+                  ...item,
+                  filePath: file,
+                }
                 : item,
             ),
           }));
@@ -1048,9 +1048,9 @@ const ViewSearchEmployee = () => {
             document: prev.document.map((item, i) =>
               i === index
                 ? {
-                    ...item,
-                    filePath: file,
-                  }
+                  ...item,
+                  filePath: file,
+                }
                 : item,
             ),
           }));
@@ -1081,29 +1081,29 @@ const ViewSearchEmployee = () => {
     return `${API_HOST}/api/employee/viewDocument?filePath=${encodeURIComponent(filePath)}`;
   };
 
-const handleCountryChange = (id) => {
-  setFormData((prevState) => ({
-    ...prevState,
-    countryId: id,
-    stateId: "",
-    districtId: "",
-  }));
-  clearFieldError("countryId");
-  clearFieldError("stateId");
-  clearFieldError("districtId");
-  fetchStateData(id);
-};
+  const handleCountryChange = (id) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      countryId: id,
+      stateId: "",
+      districtId: "",
+    }));
+    clearFieldError("countryId");
+    clearFieldError("stateId");
+    clearFieldError("districtId");
+    fetchStateData(id);
+  };
 
-const handleStateChange = (id) => {
-  setFormData((prevState) => ({
-    ...prevState,
-    stateId: id,
-    districtId: "",
-  }));
-  clearFieldError("stateId");
-  clearFieldError("districtId");
-  fetchDistrictData(id);
-};
+  const handleStateChange = (id) => {
+    setFormData((prevState) => ({
+      ...prevState,
+      stateId: id,
+      districtId: "",
+    }));
+    clearFieldError("stateId");
+    clearFieldError("districtId");
+    fetchDistrictData(id);
+  };
 
   const handleDistrictChange = (districtId) => {
     setFormData((prevState) => ({
@@ -1118,7 +1118,7 @@ const handleStateChange = (id) => {
       ...prevState,
       genderId: gendersId,
     }));
- clearFieldError("genderId");
+    clearFieldError("genderId");
   };
 
   const handleEmploymentTypeChange = (emptTypeId) => {
@@ -1190,16 +1190,16 @@ const handleStateChange = (id) => {
       languages: prev.languages.map((item, i) =>
         i === index
           ? {
-              ...item,
-              [field]: value,
-              ...(field === "languageName" && selectedLanguage
-                ? {
-                    languageIdValue: selectedLanguage.id
-                      ? selectedLanguage.id.toString()
-                      : selectedLanguage,
-                  }
-                : {}),
-            }
+            ...item,
+            [field]: value,
+            ...(field === "languageName" && selectedLanguage
+              ? {
+                languageIdValue: selectedLanguage.id
+                  ? selectedLanguage.id.toString()
+                  : selectedLanguage,
+              }
+              : {}),
+          }
           : item,
       ),
     }));
@@ -1917,10 +1917,10 @@ const handleStateChange = (id) => {
     if (formData.middleName) {
       formDataToSend.append("middleName", formData.middleName);
     }
-formDataToSend.append(
-  "dob",
-  formData.dob ? new Date(formData.dob).toISOString().split("T")[0] : "",
-);
+    formDataToSend.append(
+      "dob",
+      formData.dob ? new Date(formData.dob).toISOString().split("T")[0] : "",
+    );
     formDataToSend.append("genderId", formData.genderId);
     formDataToSend.append("address1", formData.address1);
     formDataToSend.append("countryId", formData.countryId);
@@ -1944,14 +1944,14 @@ formDataToSend.append(
       formDataToSend.append("masDesignationId", formData.designationId);
     }
 
-if (formData.fromDate) {
-  formDataToSend.append(
-    "fromDate",
-    new Date(formData.fromDate).toISOString(),
-  );
-} else {
-  formDataToSend.append("fromDate", "");
-}
+    if (formData.fromDate) {
+      formDataToSend.append(
+        "fromDate",
+        new Date(formData.fromDate).toISOString(),
+      );
+    } else {
+      formDataToSend.append("fromDate", "");
+    }
 
     formDataToSend.append(
       "profileDescription",
@@ -2209,21 +2209,16 @@ if (formData.fromDate) {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">Update Employee</h4>
 
-              {showForm && (
-                <button
-                  type="button"
-                  className="btn btn-secondary me-2"
-                  onClick={() => {
-                    resetForm();
-                  }}
-                >
-                  Back
-                </button>
-              )}
+              <div class="d-flex align-items-center gap-2">
+                {showForm && (
+                  <button class="btn-back" title="Back" onClick={() => { resetForm() }}><i class="icofont-arrow-left"></i></button>
+                )}
+                <h4 class="card-title p-1 mb-0 ps-0">Update Employee</h4>
+              </div>
             </div>
-            <div className="card-body p-2 pb-0">
+
+            <div className="card-body">
               {popupMessage && (
                 <Popup
                   message={popupMessage.message}
@@ -2312,7 +2307,7 @@ if (formData.fromDate) {
                     </div>
                   </div>
 
-                  <div className="table-responsive packagelist mb-3 position-relative">
+                  <div className="table-responsive packagelist position-relative">
                     {tableLoading && (
                       <div
                         className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
@@ -2342,8 +2337,8 @@ if (formData.fromDate) {
                           <th>Mobile No</th>
                           <th>Type Of Employee</th>
                           <th>Role</th>
-                          <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Status</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2364,7 +2359,7 @@ if (formData.fromDate) {
                               <td>{employee.mobileNo}</td>
                               <td>{employee.employeeType}</td>
                               <td>{employee.roleName}</td>
-                              <td>
+                              <td className="text-center">
                                 {(() => {
                                   const statusConfig = getEmployeeStatusConfig(
                                     employee.status
@@ -2379,21 +2374,18 @@ if (formData.fromDate) {
                                         display: "inline-flex",
                                         alignItems: "center",
                                         gap: "0.25rem",
-                                        fontSize: "0.78rem",
-                                        lineHeight: 1,
+                                        fontSize: "12px",
                                       }}
                                     >
-                                      <span>
-                                        {statusConfig.icon}
-                                      </span>
+                                      <span>{statusConfig.icon}</span>
                                       {statusConfig.label}
                                     </span>
                                   );
                                 })()}
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-sm btn-success"
+                                  className="btn btn-sm btn-outline-primary"
                                   onClick={() => {
                                     handleAnotherAction(employee);
                                   }}
@@ -2434,10 +2426,14 @@ if (formData.fromDate) {
                   className="forms row"
                 >
                   <fieldset>
-                    <div className="g-3 row">
-                      <div className="col-md-9">
-                        <div className="g-3 row">
-                          <div className="col-md-4">
+
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <h4>Employee Information</h4>
+                      </div>
+                      <div className="card-body">
+                        <div className="grid">
+                          <div className="">
                             <label className="form-label">First Name *</label>
                             <input
                               type="text"
@@ -2455,7 +2451,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">Middle Name</label>
                             <input
                               type="text"
@@ -2467,7 +2463,7 @@ if (formData.fromDate) {
                               maxLength={mlenght}
                             />
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">Last Name *</label>
                             <input
                               type="text"
@@ -2485,7 +2481,164 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          {/* Profile Image */}
+                          <div className="d-flex flex-column row-span-3 forRowPosition">
+                            <label className="form-label">Profile Image *</label>
+                            <div className="d-flex flex-column align-items-center border p-2">
+                              <div
+                                style={{
+                                  width: "100%",
+                                  height: "150px",
+                                  overflow: "hidden",
+                                  display: "flex",
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                  backgroundColor: "#f8f9fa",
+                                  cursor:
+                                    formData.profilePicPreview ||
+                                      existingFiles.profilePic
+                                      ? "pointer"
+                                      : "default",
+                                }}
+                                onClick={() => {
+                                  if (formData.profilePicPreview) {
+                                    openPreview(
+                                      formData.profilePicPreview,
+                                      "image",
+                                      formData.profilePicName?.name ||
+                                      "Profile Image",
+                                      "profile",
+                                    );
+                                  } else if (existingFiles.profilePic) {
+                                    openPreview(
+                                      createViewUrl(existingFiles.profilePic),
+                                      "image",
+                                      extractFilename(existingFiles.profilePic),
+                                      "profile",
+                                    );
+                                  }
+                                }}
+                              >
+                                <img
+                                  src={
+                                    formData.profilePicPreview ||
+                                    imageSrc ||
+                                    placeholderImage
+                                  }
+                                  alt="Profile"
+                                  style={{
+                                    objectFit: "cover",
+                                    maxWidth: "100%",
+                                    maxHeight: "100%",
+                                    borderRadius: "4px",
+                                  }}
+                                />
+                              </div>
+
+                              <input
+                                type="file"
+                                id="profilePicName"
+                                className={`form-control mt-2 ${hasError("profilePicName")}`}
+                                accept="image/*"
+                                onChange={(e) =>
+                                  handleFileWithPreview(e, "profile")
+                                }
+                                style={{ fontSize: "12px", padding: "4px 8px", height: "31px" }}
+                              />
+                              {getErrorMessage("profilePicName") && (
+                                <div className="invalid-feedback">
+                                  {getErrorMessage("profilePicName")}
+                                </div>
+                              )}
+
+                              {/* File actions */}
+                              {(formData.profilePicName ||
+                                existingFiles.profilePic) && (
+                                  <div className="d-flex justify-content-between align-items-center w-100 mt-1">
+                                    <small
+                                      className="text-muted"
+                                      style={{ fontSize: "12px" }}
+                                    >
+                                      <i className="icofont-check-circled me-1"></i>
+                                      {formData.profilePicName instanceof File
+                                        ? formData.profilePicName.name.substring(
+                                          0,
+                                          15,
+                                        )
+                                        : extractFilename(
+                                          existingFiles.profilePic,
+                                        ).substring(0, 15)}
+                                      {(
+                                        formData.profilePicName instanceof File
+                                          ? formData.profilePicName.name.length > 15
+                                          : extractFilename(existingFiles.profilePic)
+                                            .length > 15
+                                      )
+                                        ? "..."
+                                        : ""}
+                                    </small>
+                                    <div className="d-flex gap-1 btnActionGroup">
+                                      <button
+                                        type="button"
+                                        className="btn p-0"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          if (formData.profilePicPreview) {
+                                            openPreview(
+                                              formData.profilePicPreview,
+                                              "image",
+                                              formData.profilePicName?.name ||
+                                              "Profile Image",
+                                              "profile",
+                                            );
+                                          } else if (existingFiles.profilePic) {
+                                            openPreview(
+                                              createViewUrl(existingFiles.profilePic),
+                                              "image",
+                                              extractFilename(
+                                                existingFiles.profilePic,
+                                              ),
+                                              "profile",
+                                            );
+                                          }
+                                        }}
+                                        title="Preview"
+                                      >
+                                        <i className="icofont-eye"></i>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="btn p-0"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setFormData((prev) => ({
+                                            ...prev,
+                                            profilePicName: null,
+                                            profilePicPreview: null,
+                                            profilePicType: null,
+                                          }));
+                                          setExistingFiles((prev) => ({
+                                            ...prev,
+                                            profilePic: null,
+                                          }));
+                                          document.getElementById(
+                                            "profilePicName",
+                                          ).value = "";
+                                          setErrors((prev) => ({
+                                            ...prev,
+                                            profilePicName: "",
+                                          }));
+                                        }}
+                                        title="Remove"
+                                      >
+                                        <i className="icofont-close"></i>
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                            </div>
+                          </div>
+                          <div className="">
                             <label className="form-label">
                               Date of Birth *
                             </label>
@@ -2503,7 +2656,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">Gender *</label>
                             <select
                               className={`form-select ${hasError("genderId")}`}
@@ -2527,7 +2680,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">Address *</label>
                             <textarea
                               required
@@ -2543,7 +2696,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">Country *</label>
                             <select
                               className={`form-select ${hasError("countryId")}`}
@@ -2574,7 +2727,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">State *</label>
                             <select
                               className={`form-select ${hasError("stateId")}`}
@@ -2605,7 +2758,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">District *</label>
                             <select
                               className={`form-select ${hasError("districtId")}`}
@@ -2628,7 +2781,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">City *</label>
                             <input
                               type="text"
@@ -2646,7 +2799,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">Pincode *</label>
                             <input
                               type="text"
@@ -2667,7 +2820,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">Mobile No. *</label>
                             <input
                               type="text"
@@ -2688,7 +2841,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">ID Type *</label>
                             <select
                               className={`form-select ${hasError("identificationType")}`}
@@ -2715,7 +2868,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">ID Number *</label>
                             <input
                               type="text"
@@ -2733,7 +2886,7 @@ if (formData.fromDate) {
                               </div>
                             )}
                           </div>
-                          <div className="col-md-4">
+                          <div className="">
                             <label className="form-label">
                               ID Upload (JPEG/PDF) *
                             </label>
@@ -2757,186 +2910,168 @@ if (formData.fromDate) {
                               {/* File actions */}
                               {(formData.idDocumentName ||
                                 existingFiles.idDocument) && (
-                                <div className="d-flex justify-content-between align-items-center mt-1">
-                                  <small
-                                    className="text-muted"
-                                    style={{ fontSize: "11px" }}
-                                  >
-                                    <i className="icofont-check-circled me-1"></i>
-                                    {formData.idDocumentName instanceof File
-                                      ? formData.idDocumentName.name.substring(
+                                  <div className="d-flex justify-content-between align-items-center mt-1">
+                                    <small
+                                      className="text-muted"
+                                      style={{ fontSize: "13px" }}
+                                    >
+                                      <i className="icofont-check-circled me-1"></i>
+                                      {formData.idDocumentName instanceof File
+                                        ? formData.idDocumentName.name.substring(
                                           0,
                                           15,
                                         )
-                                      : extractFilename(
+                                        : extractFilename(
                                           existingFiles.idDocument,
                                         ).substring(0, 15)}
-                                    {(
-                                      formData.idDocumentName instanceof File
-                                        ? formData.idDocumentName.name.length >
+                                      {(
+                                        formData.idDocumentName instanceof File
+                                          ? formData.idDocumentName.name.length >
                                           15
-                                        : extractFilename(
+                                          : extractFilename(
                                             existingFiles.idDocument,
                                           ).length > 15
-                                    )
-                                      ? "..."
-                                      : ""}
-                                  </small>
-                                  <div className="d-flex gap-1">
-                                    <button
-                                      type="button"
-                                      className="btn btn-link p-0"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (
-                                          formData.idDocumentName instanceof
-                                          File
-                                        ) {
-                                          const reader = new FileReader();
-                                          reader.onloadend = () => {
+                                      )
+                                        ? "..."
+                                        : ""}
+                                    </small>
+                                    <div className="d-flex gap-1 btnActionGroup">
+                                      <button
+                                        type="button"
+                                        className="btn p-0"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          if (
+                                            formData.idDocumentName instanceof
+                                            File
+                                          ) {
+                                            const reader = new FileReader();
+                                            reader.onloadend = () => {
+                                              openPreview(
+                                                reader.result,
+                                                formData.idDocumentName.type ===
+                                                  "application/pdf"
+                                                  ? "pdf"
+                                                  : "image",
+                                                formData.idDocumentName.name,
+                                                "idDocument",
+                                              );
+                                            };
+                                            reader.readAsDataURL(
+                                              formData.idDocumentName,
+                                            );
+                                          } else if (existingFiles.idDocument) {
                                             openPreview(
-                                              reader.result,
-                                              formData.idDocumentName.type ===
-                                                "application/pdf"
+                                              createViewUrl(
+                                                existingFiles.idDocument,
+                                              ),
+                                              existingFiles.idDocument.endsWith(
+                                                ".pdf",
+                                              )
                                                 ? "pdf"
                                                 : "image",
-                                              formData.idDocumentName.name,
+                                              extractFilename(
+                                                existingFiles.idDocument,
+                                              ),
                                               "idDocument",
                                             );
-                                          };
-                                          reader.readAsDataURL(
-                                            formData.idDocumentName,
-                                          );
-                                        } else if (existingFiles.idDocument) {
-                                          openPreview(
-                                            createViewUrl(
-                                              existingFiles.idDocument,
-                                            ),
-                                            existingFiles.idDocument.endsWith(
-                                              ".pdf",
-                                            )
-                                              ? "pdf"
-                                              : "image",
-                                            extractFilename(
-                                              existingFiles.idDocument,
-                                            ),
-                                            "idDocument",
-                                          );
-                                        }
-                                      }}
-                                      title="Preview"
-                                      style={{
-                                        fontSize: "12px",
-                                        color: "#0d6efd",
-                                        width: "20px",
-                                        height: "20px",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                      }}
-                                    >
-                                      <i className="icofont-eye"></i>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="btn btn-link p-0"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setFormData((prev) => ({
-                                          ...prev,
-                                          idDocumentName: null,
-                                        }));
-                                        setExistingFiles((prev) => ({
-                                          ...prev,
-                                          idDocument: null,
-                                        }));
-                                        document.getElementById(
-                                          "idDocumentName",
-                                        ).value = "";
-                                        setErrors((prev) => ({
-                                          ...prev,
-                                          idDocumentName: "",
-                                        }));
-                                      }}
-                                      title="Remove"
-                                      style={{
-                                        fontSize: "12px",
-                                        color: "#dc3545",
-                                        width: "20px",
-                                        height: "20px",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                      }}
-                                    >
-                                      <i className="icofont-close"></i>
-                                    </button>
+                                          }
+                                        }}
+                                        title="Preview"
+                                      >
+                                        <i className="icofont-eye"></i>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="btn p-0"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setFormData((prev) => ({
+                                            ...prev,
+                                            idDocumentName: null,
+                                          }));
+                                          setExistingFiles((prev) => ({
+                                            ...prev,
+                                            idDocument: null,
+                                          }));
+                                          document.getElementById(
+                                            "idDocumentName",
+                                          ).value = "";
+                                          setErrors((prev) => ({
+                                            ...prev,
+                                            idDocumentName: "",
+                                          }));
+                                        }}
+                                        title="Remove"
+                                      >
+                                        <i className="icofont-close"></i>
+                                      </button>
+                                    </div>
                                   </div>
-                                </div>
-                              )}
+                                )}
                             </div>
                           </div>
 
-                          <div className="col-md-4">
-  <label className="form-label">
-    Total Experience (Years) <span className="text-danger">*</span>
-  </label>
-  <input
-    type="number"
-    className={`form-control ${hasError("yearOfExperience")}`}
-    id="yearOfExperience"
-    value={formData.yearOfExperience}
-    placeholder="Enter total experience in years"
-    min="0"
-    max="60"
-    onChange={handleInputChange}
-  />
-  {getErrorMessage("yearOfExperience") && (
-    <div className="invalid-feedback">{getErrorMessage("yearOfExperience")}</div>
-  )}
-</div>
+                          <div className="">
+                            <label className="form-label">
+                              Total Experience (Years) <span className="text-danger">*</span>
+                            </label>
+                            <input
+                              type="number"
+                              className={`form-control ${hasError("yearOfExperience")}`}
+                              id="yearOfExperience"
+                              value={formData.yearOfExperience}
+                              placeholder="Enter total experience in years"
+                              min="0"
+                              max="60"
+                              onChange={handleInputChange}
+                            />
+                            {getErrorMessage("yearOfExperience") && (
+                              <div className="invalid-feedback">{getErrorMessage("yearOfExperience")}</div>
+                            )}
+                          </div>
 
-                          <div className="col-md-4">
-  <label className="form-label">Designation *</label>
-  <select
-    className={`form-select ${hasError("designationId")}`}
-    style={{ paddingRight: "40px" }}
-    value={formData.designationId || ""}
-    onChange={(e) => handleDesignationChange(parseInt(e.target.value, 10))}
-    disabled={loading || !formData.employeeTypeId}
-  >
-    <option value="">Select Designation</option>
-    {designationData.map((designation) => (
-      <option key={designation.designationId} value={designation.designationId}>
-        {designation.designationName}
-      </option>
-    ))}
-  </select>
-  {getErrorMessage("designationId") && (
-    <div className="invalid-feedback">{getErrorMessage("designationId")}</div>
-  )}
-</div>
-                          <div className="col-md-4">
-  <label className="form-label">Role Name *</label>
-  <select
-    className={`form-select ${hasError("roleId")}`}
-    style={{ paddingRight: "40px" }}
-    value={formData.roleId}
-    onChange={(e) => handleRoleChange(parseInt(e.target.value, 10))}
-    disabled={loading}
-  >
-    <option value="">Select Role</option>
-    {roleData.map((role) => (
-      <option key={role.id} value={role.id}>
-        {role.roleDesc}
-      </option>
-    ))}
-  </select>
-  {getErrorMessage("roleId") && (
-    <div className="invalid-feedback">{getErrorMessage("roleId")}</div>
-  )}
-</div>
-                          <div className="col-md-4">
+                          <div className="">
+                            <label className="form-label">Designation *</label>
+                            <select
+                              className={`form-select ${hasError("designationId")}`}
+                              style={{ paddingRight: "40px" }}
+                              value={formData.designationId || ""}
+                              onChange={(e) => handleDesignationChange(parseInt(e.target.value, 10))}
+                              disabled={loading || !formData.employeeTypeId}
+                            >
+                              <option value="">Select Designation</option>
+                              {designationData.map((designation) => (
+                                <option key={designation.designationId} value={designation.designationId}>
+                                  {designation.designationName}
+                                </option>
+                              ))}
+                            </select>
+                            {getErrorMessage("designationId") && (
+                              <div className="invalid-feedback">{getErrorMessage("designationId")}</div>
+                            )}
+                          </div>
+                          <div className="">
+                            <label className="form-label">Role Name *</label>
+                            <select
+                              className={`form-select ${hasError("roleId")}`}
+                              style={{ paddingRight: "40px" }}
+                              value={formData.roleId}
+                              onChange={(e) => handleRoleChange(parseInt(e.target.value, 10))}
+                              disabled={loading}
+                            >
+                              <option value="">Select Role</option>
+                              {roleData.map((role) => (
+                                <option key={role.id} value={role.id}>
+                                  {role.roleDesc}
+                                </option>
+                              ))}
+                            </select>
+                            {getErrorMessage("roleId") && (
+                              <div className="invalid-feedback">{getErrorMessage("roleId")}</div>
+                            )}
+                          </div>
+                          <div className="">
                             <label className="form-label">
                               Period of Employment From Date
                             </label>
@@ -2949,1450 +3084,1130 @@ if (formData.fromDate) {
                             />
                           </div>
 
-                          <div className="col-md-4">
-  <label className="form-label">
-    Qualifications <span className="text-danger">*</span>
-  </label>
-  <input
-    type="text"
-    required
-    className={`form-control ${hasError("qualifications")}`}
-    id="qualifications"
-    placeholder="Enter qualifications"
-    onChange={handleInputChange}
-    value={formData.qualifications}
-    maxLength={mlenght}
-  />
-  {getErrorMessage("qualifications") && (
-    <div className="invalid-feedback">{getErrorMessage("qualifications")}</div>
-  )}
-</div>
+                          <div className="">
+                            <label className="form-label">
+                              Qualifications <span className="text-danger">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              className={`form-control ${hasError("qualifications")}`}
+                              id="qualifications"
+                              placeholder="Enter qualifications"
+                              onChange={handleInputChange}
+                              value={formData.qualifications}
+                              maxLength={mlenght}
+                            />
+                            {getErrorMessage("qualifications") && (
+                              <div className="invalid-feedback">{getErrorMessage("qualifications")}</div>
+                            )}
+                          </div>
 
-                          <div className="col-md-4">
-  <label className="form-label">
-    Medical Registration Number <span className="text-danger">*</span>
-  </label>
-  <input
-    type="text"
-    required
-    className={`form-control ${hasError("medicalRegistrationNo")}`}
-    id="medicalRegistrationNo"
-    placeholder="Medical Registration Number"
-    onChange={handleInputChange}
-    value={formData.medicalRegistrationNo}
-    maxLength={mlenght}
-  />
-  {getErrorMessage("medicalRegistrationNo") && (
-    <div className="invalid-feedback">{getErrorMessage("medicalRegistrationNo")}</div>
-  )}
-</div>
-                          <div className="col-md-4">
-  <label className="form-label">Type of Employee *</label>
-  <select
-    className={`form-select ${hasError("employeeTypeId")}`}
-    style={{ paddingRight: "40px" }}
-    value={formData.employeeTypeId}
-    onChange={(e) => handleEmployeeTypeChange(parseInt(e.target.value, 10))}
-    disabled={loading}
-  >
-    <option value="">Select Employee Type</option>
-    {employeeTypeData.map((empType) => (
-      <option key={empType.userTypeId} value={empType.userTypeId}>
-        {empType.userTypeName}
-      </option>
-    ))}
-  </select>
-  {getErrorMessage("employeeTypeId") && (
-    <div className="invalid-feedback">{getErrorMessage("employeeTypeId")}</div>
-  )}
-</div>
-                          <div className="col-md-4">
-  <label className="form-label">Type of Employment *</label>
-  <select
-    className={`form-select ${hasError("employmentTypeId")}`}
-    style={{ paddingRight: "40px" }}
-    value={formData.employmentTypeId}
-    onChange={(e) => handleEmploymentTypeChange(parseInt(e.target.value, 10))}
-    disabled={loading}
-  >
-    <option value="">Select Employment Type</option>
-    {employmentTypeData.map((emptType) => (
-      <option key={emptType.id} value={emptType.id}>
-        {emptType.employmentType}
-      </option>
-    ))}
-  </select>
-  {getErrorMessage("employmentTypeId") && (
-    <div className="invalid-feedback">{getErrorMessage("employmentTypeId")}</div>
-  )}
-</div>
+                          <div className="">
+                            <label className="form-label">
+                              Medical Registration Number <span className="text-danger">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              className={`form-control ${hasError("medicalRegistrationNo")}`}
+                              id="medicalRegistrationNo"
+                              placeholder="Medical Registration Number"
+                              onChange={handleInputChange}
+                              value={formData.medicalRegistrationNo}
+                              maxLength={mlenght}
+                            />
+                            {getErrorMessage("medicalRegistrationNo") && (
+                              <div className="invalid-feedback">{getErrorMessage("medicalRegistrationNo")}</div>
+                            )}
+                          </div>
+                          <div className="">
+                            <label className="form-label">Type of Employee *</label>
+                            <select
+                              className={`form-select ${hasError("employeeTypeId")}`}
+                              style={{ paddingRight: "40px" }}
+                              value={formData.employeeTypeId}
+                              onChange={(e) => handleEmployeeTypeChange(parseInt(e.target.value, 10))}
+                              disabled={loading}
+                            >
+                              <option value="">Select Employee Type</option>
+                              {employeeTypeData.map((empType) => (
+                                <option key={empType.userTypeId} value={empType.userTypeId}>
+                                  {empType.userTypeName}
+                                </option>
+                              ))}
+                            </select>
+                            {getErrorMessage("employeeTypeId") && (
+                              <div className="invalid-feedback">{getErrorMessage("employeeTypeId")}</div>
+                            )}
+                          </div>
+                          <div className="">
+                            <label className="form-label">Type of Employment *</label>
+                            <select
+                              className={`form-select ${hasError("employmentTypeId")}`}
+                              style={{ paddingRight: "40px" }}
+                              value={formData.employmentTypeId}
+                              onChange={(e) => handleEmploymentTypeChange(parseInt(e.target.value, 10))}
+                              disabled={loading}
+                            >
+                              <option value="">Select Employment Type</option>
+                              {employmentTypeData.map((emptType) => (
+                                <option key={emptType.id} value={emptType.id}>
+                                  {emptType.employmentType}
+                                </option>
+                              ))}
+                            </select>
+                            {getErrorMessage("employmentTypeId") && (
+                              <div className="invalid-feedback">{getErrorMessage("employmentTypeId")}</div>
+                            )}
+                          </div>
                         </div>
-                        <div className="col-md-12 mt-3">
+
+                        <div className="mt-3">
                           <label className="form-label">
                             Profile Description
                           </label>
-                          <div className="form-group col-md-12">
-                            <div
-                              className="form-label"
-                              style={{
-                                border: "1px solid #ced4da",
-                                borderRadius: "6px",
-                                padding: "8px",
-                              }}
-                            >
-                              <div ref={profileInclusionRef}></div>
-                              <CKEditor
-                                editor={DecoupledEditor}
-                                data={formData.profileDescription}
-                                config={{
-                                  toolbar: { shouldNotGroupWhenFull: true },
-                                  alignment: {
-                                    options: [
-                                      "left",
-                                      "center",
-                                      "right",
-                                      "justify",
-                                    ],
-                                  },
-                                }}
-                                onReady={(editor) => {
-                                  profileEditorRef.current = editor;
-                                  if (profileInclusionRef.current) {
-                                    profileInclusionRef.current.innerHTML = "";
-                                    profileInclusionRef.current.appendChild(
-                                      editor.ui.view.toolbar.element,
-                                    );
-                                  }
-                                }}
-                                onChange={handleProfileEditorChange}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      {/* Profile Image */}
-                      <div className="col-md-3 d-flex flex-column">
-                        <label className="form-label">Profile Image *</label>
-                        <div className="d-flex flex-column align-items-center border p-2">
-                          <div
+                          <div className="form-label"
                             style={{
-                              width: "100%",
-                              height: "150px",
-                              overflow: "hidden",
-                              display: "flex",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              backgroundColor: "#f8f9fa",
-                              cursor:
-                                formData.profilePicPreview ||
-                                existingFiles.profilePic
-                                  ? "pointer"
-                                  : "default",
-                            }}
-                            onClick={() => {
-                              if (formData.profilePicPreview) {
-                                openPreview(
-                                  formData.profilePicPreview,
-                                  "image",
-                                  formData.profilePicName?.name ||
-                                    "Profile Image",
-                                  "profile",
-                                );
-                              } else if (existingFiles.profilePic) {
-                                openPreview(
-                                  createViewUrl(existingFiles.profilePic),
-                                  "image",
-                                  extractFilename(existingFiles.profilePic),
-                                  "profile",
-                                );
-                              }
+                              border: "1px solid #ced4da",
+                              borderRadius: "6px",
+                              padding: "8px",
                             }}
                           >
-                            <img
-                              src={
-                                formData.profilePicPreview ||
-                                imageSrc ||
-                                placeholderImage
-                              }
-                              alt="Profile"
-                              style={{
-                                objectFit: "cover",
-                                maxWidth: "100%",
-                                maxHeight: "100%",
-                                borderRadius: "4px",
+                            <div ref={profileInclusionRef}></div>
+                            <CKEditor
+                              editor={DecoupledEditor}
+                              data={formData.profileDescription}
+                              config={{
+                                toolbar: { shouldNotGroupWhenFull: true },
+                                alignment: {
+                                  options: [
+                                    "left",
+                                    "center",
+                                    "right",
+                                    "justify",
+                                  ],
+                                },
                               }}
+                              onReady={(editor) => {
+                                profileEditorRef.current = editor;
+                                if (profileInclusionRef.current) {
+                                  profileInclusionRef.current.innerHTML = "";
+                                  profileInclusionRef.current.appendChild(
+                                    editor.ui.view.toolbar.element,
+                                  );
+                                }
+                              }}
+                              onChange={handleProfileEditorChange}
                             />
                           </div>
-
-                          <input
-                            type="file"
-                            id="profilePicName"
-                            className={`form-control mt-2 ${hasError("profilePicName")}`}
-                            accept="image/*"
-                            onChange={(e) =>
-                              handleFileWithPreview(e, "profile")
-                            }
-                            style={{ fontSize: "12px", padding: "4px 8px" }}
-                          />
-                          {getErrorMessage("profilePicName") && (
-                            <div className="invalid-feedback">
-                              {getErrorMessage("profilePicName")}
-                            </div>
-                          )}
-
-                          {/* File actions */}
-                          {(formData.profilePicName ||
-                            existingFiles.profilePic) && (
-                            <div className="d-flex justify-content-between align-items-center w-100 mt-2">
-                              <small
-                                className="text-muted"
-                                style={{ fontSize: "11px" }}
-                              >
-                                <i className="icofont-check-circled me-1"></i>
-                                {formData.profilePicName instanceof File
-                                  ? formData.profilePicName.name.substring(
-                                      0,
-                                      15,
-                                    )
-                                  : extractFilename(
-                                      existingFiles.profilePic,
-                                    ).substring(0, 15)}
-                                {(
-                                  formData.profilePicName instanceof File
-                                    ? formData.profilePicName.name.length > 15
-                                    : extractFilename(existingFiles.profilePic)
-                                        .length > 15
-                                )
-                                  ? "..."
-                                  : ""}
-                              </small>
-                              <div className="d-flex gap-1">
-                                <button
-                                  type="button"
-                                  className="btn btn-link p-0"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (formData.profilePicPreview) {
-                                      openPreview(
-                                        formData.profilePicPreview,
-                                        "image",
-                                        formData.profilePicName?.name ||
-                                          "Profile Image",
-                                        "profile",
-                                      );
-                                    } else if (existingFiles.profilePic) {
-                                      openPreview(
-                                        createViewUrl(existingFiles.profilePic),
-                                        "image",
-                                        extractFilename(
-                                          existingFiles.profilePic,
-                                        ),
-                                        "profile",
-                                      );
-                                    }
-                                  }}
-                                  title="Preview"
-                                  style={{
-                                    fontSize: "12px",
-                                    color: "#0d6efd",
-                                    width: "20px",
-                                    height: "20px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                  }}
-                                >
-                                  <i className="icofont-eye"></i>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-link p-0"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      profilePicName: null,
-                                      profilePicPreview: null,
-                                      profilePicType: null,
-                                    }));
-                                    setExistingFiles((prev) => ({
-                                      ...prev,
-                                      profilePic: null,
-                                    }));
-                                    document.getElementById(
-                                      "profilePicName",
-                                    ).value = "";
-                                    setErrors((prev) => ({
-                                      ...prev,
-                                      profilePicName: "",
-                                    }));
-                                  }}
-                                  title="Remove"
-                                  style={{
-                                    fontSize: "12px",
-                                    color: "#dc3545",
-                                    width: "20px",
-                                    height: "20px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                  }}
-                                >
-                                  <i className="icofont-close"></i>
-                                </button>
-                              </div>
-                            </div>
-                          )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="row mb-3 mt-4">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header   border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">
-                              Educational Qualification *
-                            </h6>
-                            {errors.qualification &&
-                              typeof errors.qualification === "string" && (
-                                <small className="text-danger">
-                                  {errors.qualification}
-                                </small>
-                              )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>Degree *</th>
-                                  <th>Name of Institution *</th>
-                                  <th>Year of Completion *</th>
-                                  <th>File Upload *</th>
-                                  <th>Action</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {formData.qualification.map((row, index) => (
-                                  <tr key={index}>
-                                    <td>{index + 1}</td>
-                                    <td>
-                                      <input
-                                        type="text"
-                                        className={`form-control ${errors.qualification?.[index]?.qualificationName ? "is-invalid" : ""}`}
-                                        value={row.qualificationName}
-                                        onChange={(e) =>
-                                          handleQualificationChange(
-                                            index,
-                                            "qualificationName",
-                                            e.target.value,
-                                          )
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <div className="d-flex"><h4>Educational Qualification</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                        {errors.qualification &&
+                          typeof errors.qualification === "string" && (
+                            <small className="text-danger">
+                              {errors.qualification}
+                            </small>
+                          )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>Degree *</th>
+                              <th>Name of Institution *</th>
+                              <th>Year of Completion *</th>
+                              <th>File Upload *</th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.qualification.map((row, index) => (
+                              <tr key={index}>
+                                <td className="text-center">{index + 1}</td>
+                                <td>
+                                  <input
+                                    type="text"
+                                    className={`form-control ${errors.qualification?.[index]?.qualificationName ? "is-invalid" : ""}`}
+                                    value={row.qualificationName}
+                                    onChange={(e) =>
+                                      handleQualificationChange(
+                                        index,
+                                        "qualificationName",
+                                        e.target.value,
+                                      )
+                                    }
+                                  />
+                                  {errors.qualification?.[index]
+                                    ?.qualificationName && (
+                                      <div className="invalid-feedback">
+                                        {
+                                          errors.qualification[index]
+                                            .qualificationName
                                         }
-                                      />
-                                      {errors.qualification?.[index]
-                                        ?.qualificationName && (
+                                      </div>
+                                    )}
+                                </td>
+                                <td>
+                                  <input
+                                    type="text"
+                                    className={`form-control ${errors.qualification?.[index]?.institutionName ? "is-invalid" : ""}`}
+                                    value={row.institutionName}
+                                    onChange={(e) =>
+                                      handleQualificationChange(
+                                        index,
+                                        "institutionName",
+                                        e.target.value,
+                                      )
+                                    }
+                                  />
+                                  {errors.qualification?.[index]
+                                    ?.institutionName && (
+                                      <div className="invalid-feedback">
+                                        {
+                                          errors.qualification[index]
+                                            .institutionName
+                                        }
+                                      </div>
+                                    )}
+                                </td>
+                                <td>
+                                  <input
+                                    type="text"
+                                    className={`form-control ${errors.qualification?.[index]?.completionYear ? "is-invalid" : ""}`}
+                                    placeholder="YYYY"
+                                    value={row.completionYear}
+                                    onChange={(e) =>
+                                      handleQualificationChange(
+                                        index,
+                                        "completionYear",
+                                        e.target.value,
+                                      )
+                                    }
+                                  />
+                                  {errors.qualification?.[index]
+                                    ?.completionYear && (
+                                      <div className="invalid-feedback">
+                                        {
+                                          errors.qualification[index]
+                                            .completionYear
+                                        }
+                                      </div>
+                                    )}
+                                </td>
+                                <td>
+                                  <div className="position-relative">
+                                    <input
+                                      type="file"
+                                      className={`form-control ${errors.qualification?.[index]?.filePath ? "is-invalid" : ""}`}
+                                      onChange={(e) =>
+                                        handleFileWithPreview(
+                                          e,
+                                          "qualification",
+                                          index,
+                                        )
+                                      }
+                                      accept=".pdf,.jpg,.jpeg,.png"
+                                      style={{
+                                        fontSize: "12px",
+                                        padding: "4px 8px",
+                                        height: "31px",
+                                      }}
+                                    />
+                                    {errors.qualification?.[index]
+                                      ?.filePath && (
                                         <div className="invalid-feedback">
                                           {
                                             errors.qualification[index]
-                                              .qualificationName
+                                              .filePath
                                           }
                                         </div>
                                       )}
-                                    </td>
-                                    <td>
-                                      <input
-                                        type="text"
-                                        className={`form-control ${errors.qualification?.[index]?.institutionName ? "is-invalid" : ""}`}
-                                        value={row.institutionName}
-                                        onChange={(e) =>
-                                          handleQualificationChange(
-                                            index,
-                                            "institutionName",
-                                            e.target.value,
-                                          )
-                                        }
-                                      />
-                                      {errors.qualification?.[index]
-                                        ?.institutionName && (
-                                        <div className="invalid-feedback">
-                                          {
-                                            errors.qualification[index]
-                                              .institutionName
-                                          }
-                                        </div>
-                                      )}
-                                    </td>
-                                    <td>
-                                      <input
-                                        type="text"
-                                        className={`form-control ${errors.qualification?.[index]?.completionYear ? "is-invalid" : ""}`}
-                                        placeholder="YYYY"
-                                        value={row.completionYear}
-                                        onChange={(e) =>
-                                          handleQualificationChange(
-                                            index,
-                                            "completionYear",
-                                            e.target.value,
-                                          )
-                                        }
-                                      />
-                                      {errors.qualification?.[index]
-                                        ?.completionYear && (
-                                        <div className="invalid-feedback">
-                                          {
-                                            errors.qualification[index]
-                                              .completionYear
-                                          }
-                                        </div>
-                                      )}
-                                    </td>
-                                    <td>
-                                      <div className="position-relative">
-                                        <input
-                                          type="file"
-                                          className={`form-control ${errors.qualification?.[index]?.filePath ? "is-invalid" : ""}`}
-                                          onChange={(e) =>
-                                            handleFileWithPreview(
-                                              e,
-                                              "qualification",
-                                              index,
-                                            )
-                                          }
-                                          accept=".pdf,.jpg,.jpeg,.png"
-                                          style={{
-                                            fontSize: "12px",
-                                            padding: "4px 8px",
-                                          }}
-                                        />
-                                        {errors.qualification?.[index]
-                                          ?.filePath && (
-                                          <div className="invalid-feedback">
-                                            {
-                                              errors.qualification[index]
-                                                .filePath
-                                            }
-                                          </div>
-                                        )}
 
-                                        {/* File actions */}
-                                        {(row.filePath ||
-                                          existingFiles.qualifications[
-                                            index
-                                          ]) && (
-                                          <div className="d-flex justify-content-between align-items-center mt-1">
-                                            <small
-                                              className="text-muted"
-                                              style={{ fontSize: "10px" }}
-                                            >
-                                              <i className="icofont-check-circled me-1"></i>
-                                              {row.filePath instanceof File
-                                                ? row.filePath.name.substring(
-                                                    0,
-                                                    12,
-                                                  )
-                                                : extractFilename(
-                                                    existingFiles
-                                                      .qualifications[index],
-                                                  ).substring(0, 12)}
-                                              {(
-                                                row.filePath instanceof File
-                                                  ? row.filePath.name.length >
-                                                    12
-                                                  : extractFilename(
-                                                      existingFiles
-                                                        .qualifications[index],
-                                                    ).length > 12
+                                    {/* File actions */}
+                                    {(row.filePath ||
+                                      existingFiles.qualifications[
+                                      index
+                                      ]) && (
+                                        <div className="d-flex justify-content-between align-items-center mt-1">
+                                          <small
+                                            className="text-muted"
+                                            style={{ fontSize: "12px" }}
+                                          >
+                                            <i className="icofont-check-circled me-1"></i>
+                                            {row.filePath instanceof File
+                                              ? row.filePath.name.substring(
+                                                0,
+                                                12,
                                               )
-                                                ? "..."
-                                                : ""}
-                                            </small>
-                                            <div className="d-flex gap-1">
-                                              <button
-                                                type="button"
-                                                className="btn btn-link p-0"
-                                                onClick={(e) => {
-                                                  e.stopPropagation();
-                                                  if (
-                                                    row.filePath instanceof File
-                                                  ) {
-                                                    const reader =
-                                                      new FileReader();
-                                                    reader.onloadend = () => {
-                                                      openPreview(
-                                                        reader.result,
-                                                        row.filePath.type ===
-                                                          "application/pdf"
-                                                          ? "pdf"
-                                                          : "image",
-                                                        row.filePath.name,
-                                                        "qualification",
-                                                      );
-                                                    };
-                                                    reader.readAsDataURL(
-                                                      row.filePath,
-                                                    );
-                                                  } else if (
-                                                    existingFiles
-                                                      .qualifications[index]
-                                                  ) {
+                                              : extractFilename(
+                                                existingFiles
+                                                  .qualifications[index],
+                                              ).substring(0, 12)}
+                                            {(
+                                              row.filePath instanceof File
+                                                ? row.filePath.name.length >
+                                                12
+                                                : extractFilename(
+                                                  existingFiles
+                                                    .qualifications[index],
+                                                ).length > 12
+                                            )
+                                              ? "..."
+                                              : ""}
+                                          </small>
+                                          <div className="d-flex gap-1 btnActionGroup">
+                                            <button
+                                              type="button"
+                                              className="btn p-0"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (
+                                                  row.filePath instanceof File
+                                                ) {
+                                                  const reader =
+                                                    new FileReader();
+                                                  reader.onloadend = () => {
                                                     openPreview(
-                                                      createViewUrl(
-                                                        existingFiles
-                                                          .qualifications[
-                                                          index
-                                                        ],
-                                                      ),
-                                                      existingFiles.qualifications[
-                                                        index
-                                                      ].endsWith(".pdf")
+                                                      reader.result,
+                                                      row.filePath.type ===
+                                                        "application/pdf"
                                                         ? "pdf"
                                                         : "image",
-                                                      extractFilename(
-                                                        existingFiles
-                                                          .qualifications[
-                                                          index
-                                                        ],
-                                                      ),
+                                                      row.filePath.name,
                                                       "qualification",
                                                     );
-                                                  }
-                                                }}
-                                                title="Preview"
-                                                style={{
-                                                  fontSize: "11px",
-                                                  color: "#0d6efd",
-                                                  width: "18px",
-                                                  height: "18px",
-                                                  display: "flex",
-                                                  alignItems: "center",
-                                                  justifyContent: "center",
-                                                }}
-                                              >
-                                                <i className="icofont-eye"></i>
-                                              </button>
-                                              <button
-                                                type="button"
-                                                className="btn btn-link p-0"
-                                                onClick={(e) => {
-                                                  e.stopPropagation();
-                                                  setFormData((prev) => ({
-                                                    ...prev,
-                                                    qualification:
-                                                      prev.qualification.map(
-                                                        (item, i) =>
-                                                          i === index
-                                                            ? {
-                                                                ...item,
-                                                                filePath: null,
-                                                              }
-                                                            : item,
-                                                      ),
-                                                  }));
-                                                  setExistingFiles((prev) => {
-                                                    const newQualifications = [
-                                                      ...prev.qualifications,
-                                                    ];
-                                                    newQualifications[index] =
-                                                      null;
-                                                    return {
-                                                      ...prev,
-                                                      qualifications:
-                                                        newQualifications,
-                                                    };
-                                                  });
-                                                  setErrors((prev) => {
-                                                    const newErrors = {
-                                                      ...prev,
-                                                    };
-                                                    if (
-                                                      newErrors.qualification &&
-                                                      newErrors.qualification[
-                                                        index
-                                                      ]
-                                                    ) {
-                                                      delete newErrors
-                                                        .qualification[index]
-                                                        .filePath;
-                                                    }
-                                                    return newErrors;
-                                                  });
-                                                }}
-                                                title="Remove"
-                                                style={{
-                                                  fontSize: "11px",
-                                                  color: "#dc3545",
-                                                  width: "18px",
-                                                  height: "18px",
-                                                  display: "flex",
-                                                  alignItems: "center",
-                                                  justifyContent: "center",
-                                                }}
-                                              >
-                                                <i className="icofont-close"></i>
-                                              </button>
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                    </td>
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="btn btn-danger"
-                                        onClick={() =>
-                                          removeEducationRow(index)
-                                        }
-                                      >
-                                        <i className="icofont-close"></i>
-                                      </button>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addEducationRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Specialty Center Name Section */}
-                    <div className="row mb-3 mt-4">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">
-                              Specialty Center Name
-                            </h6>
-                            {errors.specialtyCenter &&
-                              typeof errors.specialtyCenter === "string" && (
-                                <small className="text-danger">
-                                  {errors.specialtyCenter}
-                                </small>
-                              )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>Specialty Center Name</th>
-                                  <th>Action</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {formData.specialtyCenter.map((row, index) => (
-                                  <tr key={index}>
-                                    <td>{index + 1}</td>
-                                    <td>
-                                      <div className="position-relative">
-                                        <input
-  type="text"
-  className={`form-control ${errors.specialtyCenter?.[index]?.specialtyCenterName ? "is-invalid" : ""}`}
-  value={row.specialtyCenterName}
-  placeholder="Search specialty center..."
-  onChange={(e) => {
-                                            const value = e.target.value;
-                                            handleSpecialtyCenterChange(
-                                              index,
-                                              "specialtyCenterName",
-                                              value,
-                                            );
-                                            handleSpecialtyCenterChange(
-                                              index,
-                                              "searchTerm",
-                                              value,
-                                            );
-                                          }}
-                                          onBlur={() => {
-                                            // Clear search after a short delay when input loses focus
-                                            setTimeout(() => {
-                                              handleSpecialtyCenterChange(
-                                                index,
-                                                "searchTerm",
-                                                "",
-                                              );
-                                            }, 200);
-                                          }}
-                                          maxLength={mlenght}
-                                          autoComplete="off"
-                                        />
-
-                                        {/* Show dropdown only for this row if it has search term */}
-                                        {row.searchTerm &&
-                                          row.searchTerm.length > 0 && (
-                                            <div
-                                              className="dropdown-menu show w-100"
-                                              style={{
-                                                position: "absolute",
-                                                top: "100%",
-                                                left: 0,
-                                                zIndex: 1000,
-                                                maxHeight: "200px",
-                                                overflowY: "auto",
-                                              }}
-                                            >
-                                              {specialtyCenterData
-                                                .filter((center) => {
-                                                  const searchLower =
-                                                    row.searchTerm.toLowerCase();
-                                                  const centerName =
-                                                    center.centerName || "";
-                                                  const specialtyName =
-                                                    center.specialtyCenterName ||
-                                                    "";
-                                                  return (
-                                                    centerName
-                                                      .toLowerCase()
-                                                      .includes(searchLower) ||
-                                                    specialtyName
-                                                      .toLowerCase()
-                                                      .includes(searchLower)
+                                                  };
+                                                  reader.readAsDataURL(
+                                                    row.filePath,
                                                   );
-                                                })
-                                                .slice(0, 10) // Limit to 10 results for better UX
-                                                .map((center) => (
-                                                  <button
-                                                    key={center.centerId}
-                                                    type="button"
-                                                    className="dropdown-item"
-                                                    onClick={() => {
-                                                      handleSpecialtyCenterChange(
-                                                        index,
-                                                        "specialtyCenterName",
-                                                        center.centerName ||
-                                                          center.specialtyCenterName ||
-                                                          "",
-                                                      );
-                                                      handleSpecialtyCenterChange(
-                                                        index,
-                                                        "centerId",
-                                                        center.centerId || "",
-                                                      );
-                                                      handleSpecialtyCenterChange(
-                                                        index,
-                                                        "searchTerm",
-                                                        "",
-                                                      ); // Clear search after selection
-                                                    }}
-                                                    style={{
-                                                      cursor: "pointer",
-                                                    }}
-                                                  >
-                                                    {center.centerName ||
-                                                      center.specialtyCenterName ||
-                                                      ""}
-                                                  </button>
-                                                ))}
-                                            </div>
-                                          )}
-                                      </div>
-                                    </td>
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="btn btn-danger"
-                                        onClick={() =>
-                                          removeSpecialtyCenterRow(index)
-                                        }
-                                      >
-                                        <i className="icofont-close"></i>
-                                      </button>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addSpecialtyCenterRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Language Known Section */}
-                    <div className="row mb-3">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">
-                              Language Known{" "}
-                              <span className="text-danger">*</span>
-                            </h6>
-                            {errors.languages &&
-                              typeof errors.languages === "string" && (
-                                <small className="text-danger">
-                                  {errors.languages}
-                                </small>
-                              )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>
-                                    Language{" "}
-                                    <span className="text-danger">*</span>
-                                  </th>
-                                  <th>Action</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {formData.languages.map((row, index) => (
-                                  <tr key={index}>
-                                    <td>{index + 1}</td>
-                                    <td>
-                                      <select
-                                        className={`form-select ${errors.languages?.[index]?.languageName ? "is-invalid" : ""}`}
-                                        value={row.languageName}
-                                        onChange={(e) => {
-                                          const value = e.target.value;
-                                          if (value) {
-                                            const selectedLang =
-                                              languageData.find(
-                                                (lang) =>
-                                                  lang.language === value ||
-                                                  lang.languageName === value ||
-                                                  String(lang.id) ===
-                                                    String(value) ||
-                                                  String(lang.languageId) ===
-                                                    String(value),
-                                              );
-
-                                            if (selectedLang) {
-                                              handleLanguageChange(
-                                                index,
-                                                "languageName",
-                                                selectedLang.language ||
-                                                  selectedLang.languageName,
-                                                selectedLang,
-                                              );
-                                            }
-                                          } else {
-                                            handleLanguageChange(
-                                              index,
-                                              "languageName",
-                                              "",
-                                              null,
-                                            );
-                                          }
-                                        }}
-                                      >
-                                        <option value="">
-                                          Select Language
-                                        </option>
-                                        {languageData.map((lang) => (
-                                          <option
-                                            key={lang.id || lang.languageId}
-                                            value={
-                                              lang.language || lang.languageName
-                                            }
-                                          >
-                                            {lang.language || lang.languageName}
-                                          </option>
-                                        ))}
-                                      </select>
-                                      {errors.languages?.[index]
-                                        ?.languageName && (
-                                        <div className="invalid-feedback">
-                                          {errors.languages[index].languageName}
+                                                } else if (
+                                                  existingFiles
+                                                    .qualifications[index]
+                                                ) {
+                                                  openPreview(
+                                                    createViewUrl(
+                                                      existingFiles
+                                                        .qualifications[
+                                                      index
+                                                      ],
+                                                    ),
+                                                    existingFiles.qualifications[
+                                                      index
+                                                    ].endsWith(".pdf")
+                                                      ? "pdf"
+                                                      : "image",
+                                                    extractFilename(
+                                                      existingFiles
+                                                        .qualifications[
+                                                      index
+                                                      ],
+                                                    ),
+                                                    "qualification",
+                                                  );
+                                                }
+                                              }}
+                                              title="Preview"
+                                            >
+                                              <i className="icofont-eye"></i>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              className="btn p-0"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                setFormData((prev) => ({
+                                                  ...prev,
+                                                  qualification:
+                                                    prev.qualification.map(
+                                                      (item, i) =>
+                                                        i === index
+                                                          ? {
+                                                            ...item,
+                                                            filePath: null,
+                                                          }
+                                                          : item,
+                                                    ),
+                                                }));
+                                                setExistingFiles((prev) => {
+                                                  const newQualifications = [
+                                                    ...prev.qualifications,
+                                                  ];
+                                                  newQualifications[index] =
+                                                    null;
+                                                  return {
+                                                    ...prev,
+                                                    qualifications:
+                                                      newQualifications,
+                                                  };
+                                                });
+                                                setErrors((prev) => {
+                                                  const newErrors = {
+                                                    ...prev,
+                                                  };
+                                                  if (
+                                                    newErrors.qualification &&
+                                                    newErrors.qualification[
+                                                    index
+                                                    ]
+                                                  ) {
+                                                    delete newErrors
+                                                      .qualification[index]
+                                                      .filePath;
+                                                  }
+                                                  return newErrors;
+                                                });
+                                              }}
+                                              title="Remove"
+                                            >
+                                              <i className="icofont-close"></i>
+                                            </button>
+                                          </div>
                                         </div>
                                       )}
-                                    </td>
-                                    <td>
-                                      {formData.languages.length > 1 ? (
-                                        <button
-                                          type="button"
-                                          className="btn btn-danger"
-                                          onClick={() =>
-                                            removeLanguageRow(index)
-                                          }
-                                          title="Remove language"
-                                        >
-                                          <i className="icofont-close"></i>
-                                        </button>
-                                      ) : (
-                                        <button
-                                          type="button"
-                                          className="btn btn-secondary"
-                                          disabled
-                                          title="At least one language is required"
-                                        >
-                                          <i className="icofont-close"></i>
-                                        </button>
-                                      )}
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addLanguageRow}
-                            >
-                              <i className="icofont-plus me-1"></i> Add Language
-                            </button>
-                          </div>
-                        </div>
+                                  </div>
+                                </td>
+                                <td className="text-center">
+                                  <div className="btnCenter">
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeEducationRow(index)}><i class="icofont-trash"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addEducationRow}
+                        ><i className="icofont-plus me-1" style={{ fontSize: "12px" }}></i> Add Row</button>
                       </div>
                     </div>
 
-                    {/* Work Experience Section */}
-                    <div className="row mb-3">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">Work Experience</h6>
-                            {errors.workExperiences &&
-                              typeof errors.workExperiences === "string" && (
-                                <small className="text-danger">
-                                  {errors.workExperiences}
-                                </small>
-                              )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>Work Experience</th>
-                                  <th>Action</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {formData.workExperiences.map((row, index) => (
-                                  <tr key={index}>
-                                    <td>{index + 1}</td>
-                                    <td>
-                                      <input
-                                        type="text"
-                                        className="form-control"
-                                        value={row.experienceSummary}
-                                        placeholder="Enter experience details"
-                                        onChange={(e) =>
-                                          handleWorkExperienceChange(
+
+                    {/* Specialty Center Name Section */}
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <h4>Specialty Center Name</h4>
+                        {errors.specialtyCenter &&
+                          typeof errors.specialtyCenter === "string" && (
+                            <small className="text-danger">
+                              {errors.specialtyCenter}
+                            </small>
+                          )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>Specialty Center Name</th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.specialtyCenter.map((row, index) => (
+                              <tr key={index}>
+                                <td className="text-center">{index + 1}</td>
+                                <td>
+                                  <div className="position-relative">
+                                    <input
+                                      type="text"
+                                      className={`form-control ${errors.specialtyCenter?.[index]?.specialtyCenterName ? "is-invalid" : ""}`}
+                                      value={row.specialtyCenterName}
+                                      placeholder="Search specialty center..."
+                                      onChange={(e) => {
+                                        const value = e.target.value;
+                                        handleSpecialtyCenterChange(
+                                          index,
+                                          "specialtyCenterName",
+                                          value,
+                                        );
+                                        handleSpecialtyCenterChange(
+                                          index,
+                                          "searchTerm",
+                                          value,
+                                        );
+                                      }}
+                                      onBlur={() => {
+                                        // Clear search after a short delay when input loses focus
+                                        setTimeout(() => {
+                                          handleSpecialtyCenterChange(
                                             index,
-                                            "experienceSummary",
-                                            e.target.value,
-                                          )
+                                            "searchTerm",
+                                            "",
+                                          );
+                                        }, 200);
+                                      }}
+                                      maxLength={mlenght}
+                                      autoComplete="off"
+                                    />
+
+                                    {/* Show dropdown only for this row if it has search term */}
+                                    {row.searchTerm &&
+                                      row.searchTerm.length > 0 && (
+                                        <div
+                                          className="dropdown-menu show w-100"
+                                          style={{
+                                            position: "absolute",
+                                            top: "100%",
+                                            left: 0,
+                                            zIndex: 1000,
+                                            maxHeight: "200px",
+                                            overflowY: "auto",
+                                          }}
+                                        >
+                                          {specialtyCenterData
+                                            .filter((center) => {
+                                              const searchLower =
+                                                row.searchTerm.toLowerCase();
+                                              const centerName =
+                                                center.centerName || "";
+                                              const specialtyName =
+                                                center.specialtyCenterName ||
+                                                "";
+                                              return (
+                                                centerName
+                                                  .toLowerCase()
+                                                  .includes(searchLower) ||
+                                                specialtyName
+                                                  .toLowerCase()
+                                                  .includes(searchLower)
+                                              );
+                                            })
+                                            .slice(0, 10) // Limit to 10 results for better UX
+                                            .map((center) => (
+                                              <button
+                                                key={center.centerId}
+                                                type="button"
+                                                className="dropdown-item"
+                                                onClick={() => {
+                                                  handleSpecialtyCenterChange(
+                                                    index,
+                                                    "specialtyCenterName",
+                                                    center.centerName ||
+                                                    center.specialtyCenterName ||
+                                                    "",
+                                                  );
+                                                  handleSpecialtyCenterChange(
+                                                    index,
+                                                    "centerId",
+                                                    center.centerId || "",
+                                                  );
+                                                  handleSpecialtyCenterChange(
+                                                    index,
+                                                    "searchTerm",
+                                                    "",
+                                                  ); // Clear search after selection
+                                                }}
+                                                style={{
+                                                  cursor: "pointer",
+                                                }}
+                                              >
+                                                {center.centerName ||
+                                                  center.specialtyCenterName ||
+                                                  ""}
+                                              </button>
+                                            ))}
+                                        </div>
+                                      )}
+                                  </div>
+                                </td>
+                                <td className="text-center">
+                                  <div className="btnCenter">
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeSpecialtyCenterRow(index)}><i class="icofont-trash"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addSpecialtyCenterRow}
+                        ><i className="icofont-plus me-1" style={{ fontSize: "12px" }}></i> Add Row</button>
+                      </div>
+                    </div>
+
+
+                    {/* Language Known Section */}
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <div className="d-flex"><h4>Language Known</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                        {errors.languages &&
+                          typeof errors.languages === "string" && (
+                            <small className="text-danger">
+                              {errors.languages}
+                            </small>
+                          )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>
+                                Language{" "}
+                                <span className="text-danger">*</span>
+                              </th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.languages.map((row, index) => (
+                              <tr key={index}>
+                                <td className="text-center">{index + 1}</td>
+                                <td>
+                                  <select
+                                    className={`form-select ${errors.languages?.[index]?.languageName ? "is-invalid" : ""}`}
+                                    value={row.languageName}
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      if (value) {
+                                        const selectedLang =
+                                          languageData.find(
+                                            (lang) =>
+                                              lang.language === value ||
+                                              lang.languageName === value ||
+                                              String(lang.id) ===
+                                              String(value) ||
+                                              String(lang.languageId) ===
+                                              String(value),
+                                          );
+
+                                        if (selectedLang) {
+                                          handleLanguageChange(
+                                            index,
+                                            "languageName",
+                                            selectedLang.language ||
+                                            selectedLang.languageName,
+                                            selectedLang,
+                                          );
                                         }
-                                        maxLength={mlenght}
-                                      />
-                                    </td>
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="btn btn-danger"
-                                        onClick={() =>
-                                          removeWorkExperienceRow(index)
+                                      } else {
+                                        handleLanguageChange(
+                                          index,
+                                          "languageName",
+                                          "",
+                                          null,
+                                        );
+                                      }
+                                    }}
+                                  >
+                                    <option value="">
+                                      Select Language
+                                    </option>
+                                    {languageData.map((lang) => (
+                                      <option
+                                        key={lang.id || lang.languageId}
+                                        value={
+                                          lang.language || lang.languageName
                                         }
                                       >
-                                        <i className="icofont-close"></i>
-                                      </button>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addWorkExperienceRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-                        </div>
+                                        {lang.language || lang.languageName}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  {errors.languages?.[index]
+                                    ?.languageName && (
+                                      <div className="invalid-feedback">
+                                        {errors.languages[index].languageName}
+                                      </div>
+                                    )}
+                                </td>
+                                <td className="text-center">
+                                  <div className="btnCenter">
+                                    {formData.languages.length > 1 ? (
+                                      <button type="button" className="btn btn-outline-danger btnDel" title="Remove language" onClick={() => removeLanguageRow(index)}><i class="icofont-trash"></i></button>
+                                    ) : (
+                                      <button type="button" className="btn btn-outline-danger btnDel" title="At least one language is required"><i class="icofont-trash"></i></button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addLanguageRow}
+                        >
+                          <i className="icofont-plus me-1" style={{ fontSize: "12px" }}></i> Add Language
+                        </button>
+                      </div>
+                    </div>
+
+
+                    {/* Work Experience Section */}
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <h4>Work Experience</h4>
+                        {errors.workExperiences &&
+                          typeof errors.workExperiences === "string" && (
+                            <small className="text-danger">
+                              {errors.workExperiences}
+                            </small>
+                          )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>Work Experience</th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.workExperiences.map((row, index) => (
+                              <tr key={index}>
+                                <td className="text-center">{index + 1}</td>
+                                <td>
+                                  <input
+                                    type="text"
+                                    className="form-control"
+                                    value={row.experienceSummary}
+                                    placeholder="Enter experience details"
+                                    onChange={(e) =>
+                                      handleWorkExperienceChange(
+                                        index,
+                                        "experienceSummary",
+                                        e.target.value,
+                                      )
+                                    }
+                                    maxLength={mlenght}
+                                  />
+                                </td>
+                                <td className="text-center">
+                                  <div className="btnCenter">
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeWorkExperienceRow(index)}><i class="icofont-trash"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addWorkExperienceRow}
+                        ><i className="icofont-plus me-1" style={{ fontSize: "12px" }}></i> Add Row</button>
                       </div>
                     </div>
 
                     {/* Memberships Section */}
-                    <div className="row mb-3">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">Memberships</h6>
-                            {errors.memberships &&
-                              typeof errors.memberships === "string" && (
-                                <small className="text-danger">
-                                  {errors.memberships}
-                                </small>
-                              )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>Membership Details</th>
-                                  <th>Action</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {formData.memberships.map((row, index) => (
-                                  <tr key={index}>
-                                    <td>{index + 1}</td>
-                                    <td>
-                                      <input
-                                        type="text"
-                                        className="form-control"
-                                        value={row.membershipSummary}
-                                        placeholder="Enter membership details"
-                                        onChange={(e) =>
-                                          handlemembershipsChange(
-                                            index,
-                                            "membershipSummary",
-                                            e.target.value,
-                                          )
-                                        }
-                                        maxLength={mlenght}
-                                      />
-                                    </td>
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="btn btn-danger"
-                                        onClick={() =>
-                                          removemembershipsRow(index)
-                                        }
-                                      >
-                                        <i className="icofont-close"></i>
-                                      </button>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addmembershipsRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-                        </div>
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <h4>Memberships</h4>
+                        {errors.memberships &&
+                          typeof errors.memberships === "string" && (
+                            <small className="text-danger">
+                              {errors.memberships}
+                            </small>
+                          )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>Membership Details</th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.memberships.map((row, index) => (
+                              <tr key={index}>
+                                <td className="text-center">{index + 1}</td>
+                                <td>
+                                  <input
+                                    type="text"
+                                    className="form-control"
+                                    value={row.membershipSummary}
+                                    placeholder="Enter membership details"
+                                    onChange={(e) =>
+                                      handlemembershipsChange(
+                                        index,
+                                        "membershipSummary",
+                                        e.target.value,
+                                      )
+                                    }
+                                    maxLength={mlenght}
+                                  />
+                                </td>
+                                <td className="text-center">
+                                  <div className="btnCenter">
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() =>
+                                      removemembershipsRow(index)
+                                    }><i class="icofont-trash"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addmembershipsRow}
+                        ><i className="icofont-plus me-1" style={{ fontSize: "12px" }}></i> Add Row</button>
                       </div>
                     </div>
 
                     {/* Specialty Interest Section */}
-                    <div className="row mb-3">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">Specialty Interest</h6>
-                            {errors.specialtyInterest &&
-                              typeof errors.specialtyInterest === "string" && (
-                                <small className="text-danger">
-                                  {errors.specialtyInterest}
-                                </small>
-                              )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>Specialty Interest Details</th>
-                                  <th>Action</th>
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <h4>Specialty Interest</h4>
+                        {errors.specialtyInterest &&
+                          typeof errors.specialtyInterest === "string" && (
+                            <small className="text-danger">
+                              {errors.specialtyInterest}
+                            </small>
+                          )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>Specialty Interest Details</th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.specialtyInterest.map(
+                              (row, index) => (
+                                <tr key={index}>
+                                  <td className="text-center">{index + 1}</td>
+                                  <td>
+                                    <input
+                                      type="text"
+                                      className="form-control"
+                                      value={row.interestSummary}
+                                      placeholder="Enter specialty details"
+                                      onChange={(e) =>
+                                        handleSpecialtyInterestChange(
+                                          index,
+                                          "interestSummary",
+                                          e.target.value,
+                                        )
+                                      }
+                                      maxLength={mlenght}
+                                    />
+                                  </td>
+                                  <td>
+                                    <div className="btnCenter">
+                                      <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() =>
+                                        removeSpecialtyInterestRow(index)
+                                      }><i class="icofont-trash"></i></button>
+                                    </div>
+                                  </td>
                                 </tr>
-                              </thead>
-                              <tbody>
-                                {formData.specialtyInterest.map(
-                                  (row, index) => (
-                                    <tr key={index}>
-                                      <td>{index + 1}</td>
-                                      <td>
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          value={row.interestSummary}
-                                          placeholder="Enter specialty details"
-                                          onChange={(e) =>
-                                            handleSpecialtyInterestChange(
-                                              index,
-                                              "interestSummary",
-                                              e.target.value,
-                                            )
-                                          }
-                                          maxLength={mlenght}
-                                        />
-                                      </td>
-                                      <td>
-                                        <button
-                                          type="button"
-                                          className="btn btn-danger"
-                                          onClick={() =>
-                                            removeSpecialtyInterestRow(index)
-                                          }
-                                        >
-                                          <i className="icofont-close"></i>
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  ),
-                                )}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addSpecialtyInterestRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-                        </div>
+                              ),
+                            )}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addSpecialtyInterestRow}
+                        ><i className="icofont-plus me-1" style={{ fontSize: "12px" }}></i> Add Row</button>
                       </div>
                     </div>
 
                     {/* Awards & Distinctions Section */}
-                    <div className="row mb-3">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">
-                              Awards & Distinctions
-                            </h6>
-                            {errors.awardsDistinction &&
-                              typeof errors.awardsDistinction === "string" && (
-                                <small className="text-danger">
-                                  {errors.awardsDistinction}
-                                </small>
-                              )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>Award Details</th>
-                                  <th>Action</th>
+                    <div className="card mb-4">
+                      <div className="subTitle mb-0">
+                        <h4>Awards & Distinctions</h4>
+                        {errors.awardsDistinction &&
+                          typeof errors.awardsDistinction === "string" && (
+                            <small className="text-danger">
+                              {errors.awardsDistinction}
+                            </small>
+                          )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>Award Details</th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.awardsDistinction.map(
+                              (row, index) => (
+                                <tr key={index}>
+                                  <td className="text-center">{index + 1}</td>
+                                  <td>
+                                    <input
+                                      type="text"
+                                      className="form-control"
+                                      value={row.awardName}
+                                      placeholder="Enter award details"
+                                      onChange={(e) =>
+                                        handleAwardsDistinctionChange(
+                                          index,
+                                          "awardName",
+                                          e.target.value,
+                                        )
+                                      }
+                                      maxLength={mlenght}
+                                    />
+                                  </td>
+                                  <td>
+                                    <div className="btnCenter">
+                                      <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() =>
+                                        removeAwardsDistinctionRow(index)
+                                      }><i class="icofont-trash"></i></button>
+                                    </div>
+                                  </td>
                                 </tr>
-                              </thead>
-                              <tbody>
-                                {formData.awardsDistinction.map(
-                                  (row, index) => (
-                                    <tr key={index}>
-                                      <td>{index + 1}</td>
-                                      <td>
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          value={row.awardName}
-                                          placeholder="Enter award details"
-                                          onChange={(e) =>
-                                            handleAwardsDistinctionChange(
-                                              index,
-                                              "awardName",
-                                              e.target.value,
-                                            )
-                                          }
-                                          maxLength={mlenght}
-                                        />
-                                      </td>
-                                      <td>
-                                        <button
-                                          type="button"
-                                          className="btn btn-danger"
-                                          onClick={() =>
-                                            removeAwardsDistinctionRow(index)
-                                          }
-                                        >
-                                          <i className="icofont-close"></i>
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  ),
-                                )}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addAwardsDistinctionRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-                        </div>
+                              ),
+                            )}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addAwardsDistinctionRow}
+                        ><i className="icofont-plus me-1" style={{ fontSize: "12px" }}></i> Add Row</button>
                       </div>
                     </div>
 
-                    <div className="row mb-3">
-                      <div className="col-sm-12">
-                        <div className="card shadow mb-3">
-                          <div className="card-header   border-bottom-1 py-3">
-                            <h6 className="fw-bold mb-0">
-                              Required Documents *
-                            </h6>
-                            {errors.document && (
-                              <small className="text-danger">
-                                Please fill all document fields
-                              </small>
-                            )}
-                          </div>
-                          <div className="card-body">
-                            <table className="table table-bordered">
-                              <thead>
-                                <tr>
-                                  <th>S.No</th>
-                                  <th>Document Name *</th>
-                                  <th>File Upload *</th>
-                                  <th>Action</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {formData.document.map((row, index) => (
-                                  <tr key={index}>
-                                    <td>{index + 1}</td>
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <div className="d-flex"><h4>Required Documents</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                        {errors.document && (
+                          <small className="text-danger">
+                            Please fill all document fields
+                          </small>
+                        )}
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                              <th>Document Name *</th>
+                              <th>File Upload *</th>
+                              <th className="text-center" style={{ width: "60px" }}>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.document.map((row, index) => (
+                              <tr key={index}>
+                                <td className="text-center">{index + 1}</td>
+                                <td>
+                                  <input
+                                    type="text"
+                                    className="form-control"
+                                    value={row.documentName}
+                                    placeholder="Enter document name"
+                                    onChange={(e) =>
+                                      handleDocumentChange(
+                                        index,
+                                        "documentName",
+                                        e.target.value,
+                                      )
+                                    }
+                                  />
+                                </td>
+                                <td>
+                                  <div className="position-relative">
+                                    <input
+                                      type="file"
+                                      className={`form-control ${errors.document?.[index]?.filePath ? "is-invalid" : ""}`}
+                                      onChange={(e) =>
+                                        handleFileWithPreview(
+                                          e,
+                                          "document",
+                                          index,
+                                        )
+                                      }
+                                      accept=".pdf,.jpg,.jpeg,.png"
+                                      style={{
+                                        fontSize: "12px",
+                                        padding: "4px 8px",
+                                      }}
+                                    />
+                                    {errors.document?.[index]?.filePath && (
+                                      <div className="invalid-feedback">
+                                        {errors.document[index].filePath}
+                                      </div>
+                                    )}
 
-                                    <td>
-                                      <input
-                                        type="text"
-                                        className="form-control"
-                                        value={row.documentName}
-                                        placeholder="Enter document name"
-                                        onChange={(e) =>
-                                          handleDocumentChange(
-                                            index,
-                                            "documentName",
-                                            e.target.value,
-                                          )
-                                        }
-                                      />
-                                    </td>
-                                    <td>
-                                      <div className="position-relative">
-                                        <input
-                                          type="file"
-                                          className={`form-control ${errors.document?.[index]?.filePath ? "is-invalid" : ""}`}
-                                          onChange={(e) =>
-                                            handleFileWithPreview(
-                                              e,
-                                              "document",
-                                              index,
-                                            )
-                                          }
-                                          accept=".pdf,.jpg,.jpeg,.png"
-                                          style={{
-                                            fontSize: "12px",
-                                            padding: "4px 8px",
-                                          }}
-                                        />
-                                        {errors.document?.[index]?.filePath && (
-                                          <div className="invalid-feedback">
-                                            {errors.document[index].filePath}
-                                          </div>
-                                        )}
-
-                                        {/* File actions */}
-                                        {(row.filePath ||
-                                          existingFiles.documents[index]) && (
-                                          <div className="d-flex justify-content-between align-items-center mt-1">
-                                            <small
-                                              className="text-muted"
-                                              style={{ fontSize: "10px" }}
-                                            >
-                                              <i className="icofont-check-circled me-1"></i>
-                                              {row.filePath instanceof File
-                                                ? row.filePath.name.substring(
-                                                    0,
-                                                    12,
-                                                  )
-                                                : extractFilename(
-                                                    existingFiles.documents[
-                                                      index
-                                                    ],
-                                                  ).substring(0, 12)}
-                                              {(
-                                                row.filePath instanceof File
-                                                  ? row.filePath.name.length >
-                                                    12
-                                                  : extractFilename(
-                                                      existingFiles.documents[
-                                                        index
-                                                      ],
-                                                    ).length > 12
+                                    {/* File actions */}
+                                    {(row.filePath ||
+                                      existingFiles.documents[index]) && (
+                                        <div className="d-flex justify-content-between align-items-center mt-1">
+                                          <small
+                                            className="text-muted"
+                                            style={{ fontSize: "12px" }}
+                                          >
+                                            <i className="icofont-check-circled me-1"></i>
+                                            {row.filePath instanceof File
+                                              ? row.filePath.name.substring(
+                                                0,
+                                                12,
                                               )
-                                                ? "..."
-                                                : ""}
-                                            </small>
-                                            <div className="d-flex gap-1">
-                                              <button
-                                                type="button"
-                                                className="btn btn-link p-0"
-                                                onClick={(e) => {
-                                                  e.stopPropagation();
-                                                  if (
-                                                    row.filePath instanceof File
-                                                  ) {
-                                                    const reader =
-                                                      new FileReader();
-                                                    reader.onloadend = () => {
-                                                      openPreview(
-                                                        reader.result,
-                                                        row.filePath.type ===
-                                                          "application/pdf"
-                                                          ? "pdf"
-                                                          : "image",
-                                                        row.filePath.name,
-                                                        "document",
-                                                      );
-                                                    };
-                                                    reader.readAsDataURL(
-                                                      row.filePath,
-                                                    );
-                                                  } else if (
-                                                    existingFiles.documents[
-                                                      index
-                                                    ]
-                                                  ) {
+                                              : extractFilename(
+                                                existingFiles.documents[
+                                                index
+                                                ],
+                                              ).substring(0, 12)}
+                                            {(
+                                              row.filePath instanceof File
+                                                ? row.filePath.name.length >
+                                                12
+                                                : extractFilename(
+                                                  existingFiles.documents[
+                                                  index
+                                                  ],
+                                                ).length > 12
+                                            )
+                                              ? "..."
+                                              : ""}
+                                          </small>
+                                          <div className="d-flex gap-1 btnActionGroup">
+                                            <button
+                                              type="button"
+                                              className="btn p-0"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (
+                                                  row.filePath instanceof File
+                                                ) {
+                                                  const reader =
+                                                    new FileReader();
+                                                  reader.onloadend = () => {
                                                     openPreview(
-                                                      createViewUrl(
-                                                        existingFiles.documents[
-                                                          index
-                                                        ],
-                                                      ),
-                                                      existingFiles.documents[
-                                                        index
-                                                      ].endsWith(".pdf")
+                                                      reader.result,
+                                                      row.filePath.type ===
+                                                        "application/pdf"
                                                         ? "pdf"
                                                         : "image",
-                                                      extractFilename(
-                                                        existingFiles.documents[
-                                                          index
-                                                        ],
-                                                      ),
+                                                      row.filePath.name,
                                                       "document",
                                                     );
-                                                  }
-                                                }}
-                                                title="Preview"
-                                                style={{
-                                                  fontSize: "11px",
-                                                  color: "#0d6efd",
-                                                  width: "18px",
-                                                  height: "18px",
-                                                  display: "flex",
-                                                  alignItems: "center",
-                                                  justifyContent: "center",
-                                                }}
-                                              >
-                                                <i className="icofont-eye"></i>
-                                              </button>
-                                              <button
-                                                type="button"
-                                                className="btn btn-link p-0"
-                                                onClick={(e) => {
-                                                  e.stopPropagation();
-                                                  setFormData((prev) => ({
-                                                    ...prev,
-                                                    document: prev.document.map(
-                                                      (item, i) =>
-                                                        i === index
-                                                          ? {
-                                                              ...item,
-                                                              filePath: null,
-                                                            }
-                                                          : item,
+                                                  };
+                                                  reader.readAsDataURL(
+                                                    row.filePath,
+                                                  );
+                                                } else if (
+                                                  existingFiles.documents[
+                                                  index
+                                                  ]
+                                                ) {
+                                                  openPreview(
+                                                    createViewUrl(
+                                                      existingFiles.documents[
+                                                      index
+                                                      ],
                                                     ),
-                                                  }));
-                                                  // Clear existing file reference
-                                                  setExistingFiles((prev) => {
-                                                    const newDocuments = [
-                                                      ...prev.documents,
-                                                    ];
-                                                    newDocuments[index] = null;
-                                                    return {
-                                                      ...prev,
-                                                      documents: newDocuments,
-                                                    };
-                                                  });
-                                                  // Clear validation error
-                                                  setErrors((prev) => {
-                                                    const newErrors = {
-                                                      ...prev,
-                                                    };
-                                                    if (
-                                                      newErrors.document &&
-                                                      newErrors.document[index]
-                                                    ) {
-                                                      delete newErrors.document[
-                                                        index
-                                                      ].filePath;
-                                                    }
-                                                    return newErrors;
-                                                  });
-                                                }}
-                                                title="Remove"
-                                                style={{
-                                                  fontSize: "11px",
-                                                  color: "#dc3545",
-                                                  width: "18px",
-                                                  height: "18px",
-                                                  display: "flex",
-                                                  alignItems: "center",
-                                                  justifyContent: "center",
-                                                }}
-                                              >
-                                                <i className="icofont-close"></i>
-                                              </button>
-                                            </div>
+                                                    existingFiles.documents[
+                                                      index
+                                                    ].endsWith(".pdf")
+                                                      ? "pdf"
+                                                      : "image",
+                                                    extractFilename(
+                                                      existingFiles.documents[
+                                                      index
+                                                      ],
+                                                    ),
+                                                    "document",
+                                                  );
+                                                }
+                                              }}
+                                              title="Preview"
+                                            >
+                                              <i className="icofont-eye"></i>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              className="btn p-0"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                setFormData((prev) => ({
+                                                  ...prev,
+                                                  document: prev.document.map(
+                                                    (item, i) =>
+                                                      i === index
+                                                        ? {
+                                                          ...item,
+                                                          filePath: null,
+                                                        }
+                                                        : item,
+                                                  ),
+                                                }));
+                                                // Clear existing file reference
+                                                setExistingFiles((prev) => {
+                                                  const newDocuments = [
+                                                    ...prev.documents,
+                                                  ];
+                                                  newDocuments[index] = null;
+                                                  return {
+                                                    ...prev,
+                                                    documents: newDocuments,
+                                                  };
+                                                });
+                                                // Clear validation error
+                                                setErrors((prev) => {
+                                                  const newErrors = {
+                                                    ...prev,
+                                                  };
+                                                  if (
+                                                    newErrors.document &&
+                                                    newErrors.document[index]
+                                                  ) {
+                                                    delete newErrors.document[
+                                                      index
+                                                    ].filePath;
+                                                  }
+                                                  return newErrors;
+                                                });
+                                              }}
+                                              title="Remove"   
+                                            >
+                                              <i className="icofont-close"></i>
+                                            </button>
                                           </div>
-                                        )}
-                                      </div>
-                                    </td>
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="btn btn-danger"
-                                        onClick={() => removeDocumentRow(index)}
-                                      >
-                                        <i className="icofont-close"></i>
-                                      </button>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={addDocumentRow}
-                            >
-                              Add Row +
-                            </button>
-                          </div>
-                        </div>
+                                        </div>
+                                      )}
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="btnCenter">
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeDocumentRow(index)}><i class="icofont-trash"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-sm"
+                          onClick={addDocumentRow}
+                        ><i className="icofont-plus me-1" style={{fontSize:"12px"}}></i>Add Row</button>
                       </div>
                     </div>
 
+
                     <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                      <button type="submit" className="btn btn-primary me-2">
+                    <button type="button" className="btn btn-secondary me-2" onClick={resetForm}>Cancel</button>
+                      <button type="submit" className="btn btn-primary">
                         {editingEmployee ? "Update" : "Save"}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={resetForm}
-                      >
-                        Cancel
-                      </button>
+                      </button>                      
                     </div>
                   </fieldset>
                 </form>

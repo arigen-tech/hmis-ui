@@ -72,7 +72,7 @@ const Identificationmaster = () => {
 
   const filteredIdentificationTypes = identificationTypes.filter((type) => {
     if (searchQuery === "") return true;
-    
+
     const query = searchQuery.toLowerCase();
     return (
       type.identificationCode.toLowerCase().includes(query) ||
@@ -107,7 +107,7 @@ const Identificationmaster = () => {
       const isDuplicate = identificationTypes.some(
         (type) =>
           (type.identificationCode === formData.identificationCode ||
-           type.identificationName === formData.identificationName) &&
+            type.identificationName === formData.identificationName) &&
           type.identificationTypeId !== (editingType ? editingType.identificationId : null)
       );
 
@@ -134,7 +134,7 @@ const Identificationmaster = () => {
             setFormData({ identificationCode: "", identificationName: "" });
             setIsFormValid(false);
             setShowForm(false);
-            }
+          }
         });
       } else {
         const response = await postRequest(`${MAS_IDENTIFICATION_TYPE}/create`, {
@@ -154,7 +154,7 @@ const Identificationmaster = () => {
               setFormData({ identificationCode: "", identificationName: "" });
               setIsFormValid(false);
               setShowForm(false);
-              }
+            }
           });
         }
       }
@@ -171,9 +171,9 @@ const Identificationmaster = () => {
       message,
       type,
       onClose: () => {
-                setPopupMessage(null);
-                if (onCloseCallback) onCloseCallback();
-            },
+        setPopupMessage(null);
+        if (onCloseCallback) onCloseCallback();
+      },
     });
   };
 
@@ -185,11 +185,11 @@ const Identificationmaster = () => {
     if (confirmed && confirmDialog.identificationId !== null) {
       try {
         setLoading(true);
-        
+
         await putRequest(
           `${MAS_IDENTIFICATION_TYPE}/status/${confirmDialog.identificationId}?status=${confirmDialog.newStatus}`
         );
-        
+
         // Set popup with onClose callback that refreshes data
         setPopupMessage({
           message: `Identification type ${confirmDialog.newStatus?.toLowerCase() === "y" ? "activated" : "deactivated"} successfully!`,
@@ -214,9 +214,9 @@ const Identificationmaster = () => {
     const { id, value } = e.target;
     const updatedFormData = { ...formData, [id]: value };
     setFormData(updatedFormData);
-    
-    const isValid = 
-      updatedFormData.identificationCode.trim() !== "" && 
+
+    const isValid =
+      updatedFormData.identificationCode.trim() !== "" &&
       updatedFormData.identificationName.trim() !== "";
     setIsFormValid(isValid);
   };
@@ -232,10 +232,13 @@ const Identificationmaster = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Identification Master</h4>
+              <div class="d-flex align-items-center gap-2">
+                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                <h4 class="card-title p-1 mb-0 ps-0">Identification Master</h4>
+              </div>
               <div className="d-flex justify-content-between align-items-center">
                 {!showForm ? (
-                  <form className="d-inline-block searchform me-4" role="search">
+                  <form className="d-inline-block searchform me-2" role="search">
                     <div className="input-group searchinput">
                       <input
                         type="search"
@@ -259,7 +262,7 @@ const Identificationmaster = () => {
                     <>
                       <button
                         type="button"
-                        className="btn btn-success me-2"
+                        className="btn btn-success btn-sm me-2"
                         onClick={() => {
                           setEditingType(null);
                           setFormData({ identificationCode: "", identificationName: "" });
@@ -271,24 +274,20 @@ const Identificationmaster = () => {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-success me-2 flex-shrink-0"
+                        className="btn btn-success btn-sm me-2"
                         onClick={handleRefresh}
                       >
                         <i className="mdi mdi-refresh"></i> Show All
                       </button>
-                      <button 
-                        type="button" 
-                        className="btn btn-success d-flex align-items-center"
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
                         onClick={handleGenerateReport}
                       >
                         <i className="mdi mdi-file-export d-sm-inline ms-1"></i> Generate Report
                       </button>
                     </>
-                  ) : (
-                    <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                      <i className="mdi mdi-arrow-left"></i> Back
-                    </button>
-                  )}
+                  ) : ""}
                 </div>
               </div>
             </div>
@@ -304,7 +303,7 @@ const Identificationmaster = () => {
                           <th>Identification Type Code</th>
                           <th>Identification Type Name</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -315,21 +314,21 @@ const Identificationmaster = () => {
                               <td>{type.identificationName}</td>
                               <td>
                                 <div className="form-check form-switch">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={type.status?.toLowerCase() === "y"}
-                                    onChange={() => handleSwitchChange(type.identificationTypeId, type.status?.toLowerCase() === "y" ? "n" : "y")}
-                                    id={`switch-${type.identificationTypeId}`}
-                                  />
-                                  <label className="form-check-label px-0" htmlFor={`switch-${type.identificationTypeId}`}>
-                                    {type.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                  <label className="form-check-label px-0 ps-1" htmlFor={`switch-${type.identificationTypeId}`}>
+                                    <input
+                                      className="form-check-input me-0"
+                                      type="checkbox"
+                                      checked={type.status?.toLowerCase() === "y"}
+                                      onChange={() => handleSwitchChange(type.identificationTypeId, type.status?.toLowerCase() === "y" ? "n" : "y")}
+                                      id={`switch-${type.identificationTypeId}`}
+                                    />
+                                    <span>{type.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}</span>
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-sm btn-success me-2"
+                                  className="btn btn-sm btn-outline-primary"
                                   onClick={() => handleEdit(type)}
                                   disabled={type.status?.toLowerCase() !== "y"}
                                 >
@@ -356,45 +355,44 @@ const Identificationmaster = () => {
                   )}
                 </>
               ) : (
-                <form className="forms row" onSubmit={handleSave}>
-                  <div className="card-body">
-                    <div className="row g-3 align-items-center">
-                      <div className="col-md-6">
-                        <label htmlFor="identificationCode" className="form-label">
-                          Identification Type Code <span className="text-danger">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="identificationCode"
-                          name="identificationCode"
-                          placeholder="Code"
-                          value={formData.identificationCode}
-                          maxLength={IDENTIFICATION_CODE_MAX_LENGTH}
-                          onChange={handleInputChange}
-                          required
-                          disabled={editingType ? true : false}
-                        />
-                      </div>
-                      <div className="col-md-6">
-                        <label htmlFor="identificationName" className="form-label">
-                          Identification Type Name <span className="text-danger">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="identificationName"
-                          name="identificationName"
-                          placeholder="Name"
-                          value={formData.identificationName}
-                          onChange={handleInputChange}
-                          maxLength={IDENTIFICATION_NAME_MAX_LENGTH}
-                          required
-                        />
-                      </div>
+                <form onSubmit={handleSave}>
+                  <div className="row align-items-end mb-2">
+                    <div className="col-md-3">
+                      <label htmlFor="identificationCode" className="form-label">
+                        Identification Type Code <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="identificationCode"
+                        name="identificationCode"
+                        placeholder="Code"
+                        value={formData.identificationCode}
+                        maxLength={IDENTIFICATION_CODE_MAX_LENGTH}
+                        onChange={handleInputChange}
+                        required
+                        disabled={editingType ? true : false}
+                      />
                     </div>
-                    <div className="d-flex justify-content-end mt-4">
-                      <button type="submit" className="btn btn-success me-2" disabled={!isFormValid}>
+                    <div className="col-md-3">
+                      <label htmlFor="identificationName" className="form-label">
+                        Identification Type Name <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="identificationName"
+                        name="identificationName"
+                        placeholder="Name"
+                        value={formData.identificationName}
+                        onChange={handleInputChange}
+                        maxLength={IDENTIFICATION_NAME_MAX_LENGTH}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-md-3">
+                      <button type="submit" className={`btn me-2 ${editingType ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
                         {editingType ? "Update" : "Save"}
                       </button>
                       <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
@@ -412,17 +410,15 @@ const Identificationmaster = () => {
                 />
               )}
               {confirmDialog.isOpen && (
-                <div className="modal d-block" tabIndex="-1" role="dialog">
-                  <div className="modal-dialog" role="document">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                       <div className="modal-header">
                         <h5 className="modal-title">Confirm Status Change</h5>
-                        <button type="button" className="close" onClick={() => setConfirmDialog({ isOpen: false })}>
-                          <span>&times;</span>
-                        </button>
+                        <button type="button" className="btn-close" onClick={() => setConfirmDialog({ isOpen: false })}></button>
                       </div>
                       <div className="modal-body">
-                        <p>
+                        <p className="mt-2" style={{ fontSize: "14px" }}>
                           Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                           <strong>{identificationTypes.find((type) => type.identificationTypeId === confirmDialog.identificationId)?.identificationName}</strong>?
                         </p>

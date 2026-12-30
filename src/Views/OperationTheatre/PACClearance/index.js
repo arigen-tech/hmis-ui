@@ -1075,20 +1075,20 @@ const PACClearance = () => {
   }, []);
 
   useEffect(() => {
-      if (editPACClearance) {
-        if (activeTab === "lab") {
-          setLabInvestigationsCurrentPage(0);
-          fetchLabInvestigationsHistory(0, 5);
-        } else if (activeTab === "radiology") {
-          setRadiologyHistoryCurrentPage(0);
-          fetchRadiologyHistory(0, 5);
-        } else if (activeTab === "previous") {
-          setPreviousVitalsPage(1);
-          fetchPreviousVitalsHistory(0);
-        }
+    if (editPACClearance) {
+      if (activeTab === "lab") {
+        setLabInvestigationsCurrentPage(0);
+        fetchLabInvestigationsHistory(0, 5);
+      } else if (activeTab === "radiology") {
+        setRadiologyHistoryCurrentPage(0);
+        fetchRadiologyHistory(0, 5);
+      } else if (activeTab === "previous") {
+        setPreviousVitalsPage(1);
+        fetchPreviousVitalsHistory(0);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [editPACClearance, activeTab, selectedRecord?.patientId]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editPACClearance, activeTab, selectedRecord?.patientId]);
 
   const handleToggleInstruction = (id) => {
     setSelectedInstructions((prev) =>
@@ -1170,7 +1170,7 @@ const PACClearance = () => {
 
             <div className="card-body">
               {loadingAssessmentDetails && (
-                <div className="alert alert-info py-2 d-flex align-items-center mb-3">
+                <div className="alert alert-info py-2 d-flex align-items-center justify-content-center mb-3">
                   <span className="spinner-border spinner-border-sm me-2" />
                   <span>Loading existing PAC assessment details...</span>
                 </div>
@@ -1178,168 +1178,179 @@ const PACClearance = () => {
 
               {/* Patient & Surgery Details */}
               <div className="mb-2">
-
-                <h4 className="fw-bold mb-2">Patient & Surgery Details</h4>
-                <div className="row g-3 mb-4">
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="PatientName">Patient Name</label>
-                    <input type="text" id="PatientName" name="PatientName" className="form-control" value={selectedRecord?.patientName || "-"} readOnly />
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Patient & Surgery Details</h4>
                   </div>
+                  <div className="card-body">
+                    <div className="row g-3 mb-2">
 
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="ipdNo">IPD No.</label>
-                    <input type="text" id="ipdNo" name="ipdNo" className="form-control" value={selectedRecord?.ipNo || "-"} readOnly />
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="PatientName">Patient Name</label>
+                        <input type="text" id="PatientName" name="PatientName" className="form-control" value={selectedRecord?.patientName || "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="ipdNo">IPD No.</label>
+                        <input type="text" id="ipdNo" name="ipdNo" className="form-control" value={selectedRecord?.ipNo || "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="uhidNo">UHID No.</label>
+                        <input type="text" id="uhidNo" name="uhidNo" className="form-control" value={selectedRecord?.uhidNo || "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="ageSex">Type / Dept</label>
+                        <input type="text" id="ageSex" name="ageSex" className="form-control" value={selectedRecord ? `${selectedRecord.type || "-"} / ${selectedRecord.department || "-"}` : "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="wardBed">Ward / Bed</label>
+                        <input type="text" id="wardBed" name="wardBed" className="form-control" value={selectedRecord?.wardBed || "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="surgeonName">Surgeon</label>
+                        <input type="text" id="surgeonName" name="surgeonName" className="form-control" value={selectedRecord?.surgeon || "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="surgeryId">Surgery</label>
+                        <input type="text" id="surgeryId" name="surgeryId" className="form-control" value={selectedRecord?.surgery || "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="OtId">OT</label>
+                        <input type="text" id="OtId" name="OtId" className="form-control" value={selectedRecord?.ot || "-"} readOnly />
+                      </div>
+
+                      <div className="col-md-3">
+                        <label className="form-label mb-1" htmlFor="surgeryDate">Surgery Date</label>
+                        <input type="text" id="surgeryDate" name="surgeryDate" className="form-control" value={selectedRecord?.scheduledDate || selectedRecord?.scheduledDateTime || "-"} readOnly />
+                      </div>
+
+                    </div>
                   </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="uhidNo">UHID No.</label>
-                    <input type="text" id="uhidNo" name="uhidNo" className="form-control" value={selectedRecord?.uhidNo || "-"} readOnly />
-                  </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="ageSex">Type / Dept</label>
-                    <input type="text" id="ageSex" name="ageSex" className="form-control" value={selectedRecord ? `${selectedRecord.type || "-"} / ${selectedRecord.department || "-"}` : "-"} readOnly />
-                  </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="wardBed">Ward / Bed</label>
-                    <input type="text" id="wardBed" name="wardBed" className="form-control" value={selectedRecord?.wardBed || "-"} readOnly />
-                  </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="surgeonName">Surgeon</label>
-                    <input type="text" id="surgeonName" name="surgeonName" className="form-control" value={selectedRecord?.surgeon || "-"} readOnly />
-                  </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="surgeryId">Surgery</label>
-                    <input type="text" id="surgeryId" name="surgeryId" className="form-control" value={selectedRecord?.surgery || "-"} readOnly />
-                  </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="OtId">OT</label>
-                    <input type="text" id="OtId" name="OtId" className="form-control" value={selectedRecord?.ot || "-"} readOnly />
-                  </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label mb-1" htmlFor="surgeryDate">Surgery Date</label>
-                    <input type="text" id="surgeryDate" name="surgeryDate" className="form-control" value={selectedRecord?.scheduledDate || selectedRecord?.scheduledDateTime || "-"} readOnly />
-                  </div>
-
                 </div>
 
-                <div className="card card-body mb-4">
-                  <h4 className="fw-bold">Medical & Anaesthesia History</h4>
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4 >Medical & Anaesthesia History</h4>
+                  </div>
 
-                  <div className="adviceWrapper">
-                    <div className="cardProcedure">
-                      {medicalHistory.map((item, index) => (
-                        <div className="row g-3 mb-2 align-items-end" key={index}>
-                          <div className="col-md-8">
-                            {index === 0 && (
-                              <label className="form-label fw-bold">Disease</label>
-                            )}
-                            <input
-                              type="text"
-                              className="form-control"
-                              placeholder="Disease"
-                              value={item.diseaseName}
-                              onChange={(e) =>
-                                handleDiseaseChange(index, "diseaseName", e.target.value)
-                              }
-                            />
-                          </div>
+                  <div className="card-body">
+                    <div className="adviceWrapper">
+                      <div className="cardProcedure">
+                        {medicalHistory.map((item, index) => (
+                          <div className="row g-3 mb-2 align-items-end" key={index}>
+                            <div className="col-md-8">
+                              {index === 0 && (
+                                <label className="form-label fw-bold">Disease</label>
+                              )}
+                              <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Disease"
+                                value={item.diseaseName}
+                                onChange={(e) =>
+                                  handleDiseaseChange(index, "diseaseName", e.target.value)
+                                }
+                              />
+                            </div>
 
-                          <div className="col-md-3">
-                            {index === 0 && (
-                              <label className="form-label fw-bold">Duration</label>
-                            )}
-                            <input
-                              type="text"
-                              className="form-control"
-                              placeholder="e.g. 5 years"
-                              value={item.duration}
-                              onChange={(e) =>
-                                handleDiseaseChange(index, "duration", e.target.value)
-                              }
-                            />
-                          </div>
+                            <div className="col-md-3">
+                              {index === 0 && (
+                                <label className="form-label fw-bold">Duration</label>
+                              )}
+                              <input
+                                type="text"
+                                className="form-control"
+                                placeholder="e.g. 5 years"
+                                value={item.duration}
+                                onChange={(e) =>
+                                  handleDiseaseChange(index, "duration", e.target.value)
+                                }
+                              />
+                            </div>
 
-                          <div className="col-md-1">
-                            {index === 0 && (
-                              <label className="form-label fw-bold text-center d-block">
-                                Action
-                              </label>
-                            )}
-                            <div className="d-flex gap-1">
-                              {index === medicalHistory.length - 1 && (
+                            <div className="col-md-1">
+                              {index === 0 && (
+                                <label className="form-label fw-bold text-center d-block">
+                                  Action
+                                </label>
+                              )}
+                              <div className="d-flex gap-1">
+                                {index === medicalHistory.length - 1 && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-primary btnAdd"
+                                    title="Add Disease"
+                                    onClick={handleAddDiseaseRow}
+                                  >
+                                    <i className="icofont-plus"></i>
+                                  </button>
+                                )}
                                 <button
                                   type="button"
-                                  className="btn btn-primary btnAdd"
-                                  title="Add Disease"
-                                  onClick={handleAddDiseaseRow}
+                                  className="btn btn-outline-danger btnDel"
+                                  title="Delete"
+                                  onClick={() => handleRemoveDiseaseRow(index)}
                                 >
-                                  <i className="icofont-plus"></i>
+                                  <i className="icofont-trash"></i>
                                 </button>
-                              )}
-                              <button
-                                type="button"
-                                className="btn btn-outline-danger btnDel"
-                                title="Delete"
-                                onClick={() => handleRemoveDiseaseRow(index)}
-                              >
-                                <i className="icofont-trash"></i>
-                              </button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="row g-3 mb-2">
-                    <div className="col-md-6">
-                      <label className="form-label fw-bold">Current Medications</label>
-                      <textarea
-                        className="form-control"
-                        rows="3"
-                        placeholder="Medication details from IPD chart / reconciliation notes (or None)"
-                        value={currentMedications}
-                        onChange={(e) => setCurrentMedications(e.target.value)}
-                      ></textarea>
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Allergy History</label>
-                      <select
-                        className="form-select"
-                        value={allergyStatus}
-                        onChange={(e) => setAllergyStatus(e.target.value)}
-                      >
-                        <option value="NONE">No Known Allergies</option>
-                        <option value="KNOWN">Known Allergies</option>
-                        <option value="NOT_ASSESSED">Not Assessed</option>
-                      </select>
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label fw-bold">Previous Anaesthesia</label>
-                      <select
-                        className="form-select"
-                        value={previousAnaesthesia}
-                        onChange={(e) => setPreviousAnaesthesia(e.target.value)}
-                      >
-                        <option value="N">No</option>
-                        <option value="Y">Yes</option>
-                      </select>
+                    <div className="row g-3 mb-2">
+                      <div className="col-md-6">
+                        <label className="form-label fw-bold">Current Medications</label>
+                        <textarea
+                          className="form-control"
+                          rows="3"
+                          placeholder="Medication details from IPD chart / reconciliation notes (or None)"
+                          value={currentMedications}
+                          onChange={(e) => setCurrentMedications(e.target.value)}
+                        ></textarea>
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-bold">Allergy History</label>
+                        <select
+                          className="form-select"
+                          value={allergyStatus}
+                          onChange={(e) => setAllergyStatus(e.target.value)}
+                        >
+                          <option value="NONE">No Known Allergies</option>
+                          <option value="KNOWN">Known Allergies</option>
+                          <option value="NOT_ASSESSED">Not Assessed</option>
+                        </select>
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-bold">Previous Anaesthesia</label>
+                        <select
+                          className="form-select"
+                          value={previousAnaesthesia}
+                          onChange={(e) => setPreviousAnaesthesia(e.target.value)}
+                        >
+                          <option value="N">No</option>
+                          <option value="Y">Yes</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
                 </div>
 
 
-                <div className="card card-body mb-4">
-                  <div className="">
-                    <h4 className="fw-bold mb-3">Vitals & General Examination</h4>
-                    <h6 className="text-muted fw-semibold mb-2">Vitals</h6>
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Vitals & General Examination</h4>
+                  </div>
+                  <div className="card-body">
+                    <h5 className="fw-bold mb-2">Vitals</h5>
                     <div className="row g-3 mb-4">
                       {/* Weight */}
                       <div className="col-md-2">
@@ -1454,86 +1465,90 @@ const PACClearance = () => {
                         )}
                       </div>
                     </div>
-                  </div>
-
-                  <div className="">
-                    <h5 className="fw-bold mb-2">General Examination</h5>
-                    <div className="row g-3 mb-2">
-                      <div className="col-md-2">
-                        <label className="form-label">Pallor</label>
-                        <select
-                          className="form-select"
-                          value={generalExam.pallor}
-                          onChange={(e) => handleGeneralExamChange("pallor", e.target.value)}
-                        >
-                          <option value="N">No</option>
-                          <option value="Y">Yes</option>
-                        </select>
-                      </div>
-                      <div className="col-md-2">
-                        <label className="form-label">Icterus</label>
-                        <select
-                          className="form-select"
-                          value={generalExam.icterus}
-                          onChange={(e) => handleGeneralExamChange("icterus", e.target.value)}
-                        >
-                          <option value="N">No</option>
-                          <option value="Y">Yes</option>
-                        </select>
-                      </div>
-                      <div className="col-md-2">
-                        <label className="form-label">Cyanosis</label>
-                        <select
-                          className="form-select"
-                          value={generalExam.cyanosis}
-                          onChange={(e) => handleGeneralExamChange("cyanosis", e.target.value)}
-                        >
-                          <option value="N">No</option>
-                          <option value="Y">Yes</option>
-                        </select>
-                      </div>
-                      <div className="col-md-2">
-                        <label className="form-label">Koilonychia</label>
-                        <select
-                          className="form-select"
-                          value={generalExam.koilonychia}
-                          onChange={(e) => handleGeneralExamChange("koilonychia", e.target.value)}
-                        >
-                          <option value="N">No</option>
-                          <option value="Y">Yes</option>
-                        </select>
-                      </div>
-                      <div className="col-md-2">
-                        <label className="form-label">Oedema</label>
-                        <select
-                          className="form-select"
-                          value={generalExam.oedema}
-                          onChange={(e) => handleGeneralExamChange("oedema", e.target.value)}
-                        >
-                          <option value="N">No</option>
-                          <option value="Y">Yes</option>
-                        </select>
-                      </div>
-                      <div className="col-md-2">
-                        <label className="form-label">Lymphadenopathy</label>
-                        <select
-                          className="form-select"
-                          value={generalExam.lymphadenopathy}
-                          onChange={(e) => handleGeneralExamChange("lymphadenopathy", e.target.value)}
-                        >
-                          <option value="N">No</option>
-                          <option value="Y">Yes</option>
-                        </select>
+                    <div className="">
+                      <h5 className="fw-bold mb-2">General Examination</h5>
+                      <div className="row g-3 mb-2">
+                        <div className="col-md-2">
+                          <label className="form-label">Pallor</label>
+                          <select
+                            className="form-select"
+                            value={generalExam.pallor}
+                            onChange={(e) => handleGeneralExamChange("pallor", e.target.value)}
+                          >
+                            <option value="N">No</option>
+                            <option value="Y">Yes</option>
+                          </select>
+                        </div>
+                        <div className="col-md-2">
+                          <label className="form-label">Icterus</label>
+                          <select
+                            className="form-select"
+                            value={generalExam.icterus}
+                            onChange={(e) => handleGeneralExamChange("icterus", e.target.value)}
+                          >
+                            <option value="N">No</option>
+                            <option value="Y">Yes</option>
+                          </select>
+                        </div>
+                        <div className="col-md-2">
+                          <label className="form-label">Cyanosis</label>
+                          <select
+                            className="form-select"
+                            value={generalExam.cyanosis}
+                            onChange={(e) => handleGeneralExamChange("cyanosis", e.target.value)}
+                          >
+                            <option value="N">No</option>
+                            <option value="Y">Yes</option>
+                          </select>
+                        </div>
+                        <div className="col-md-2">
+                          <label className="form-label">Koilonychia</label>
+                          <select
+                            className="form-select"
+                            value={generalExam.koilonychia}
+                            onChange={(e) => handleGeneralExamChange("koilonychia", e.target.value)}
+                          >
+                            <option value="N">No</option>
+                            <option value="Y">Yes</option>
+                          </select>
+                        </div>
+                        <div className="col-md-2">
+                          <label className="form-label">Oedema</label>
+                          <select
+                            className="form-select"
+                            value={generalExam.oedema}
+                            onChange={(e) => handleGeneralExamChange("oedema", e.target.value)}
+                          >
+                            <option value="N">No</option>
+                            <option value="Y">Yes</option>
+                          </select>
+                        </div>
+                        <div className="col-md-2">
+                          <label className="form-label">Lymphadenopathy</label>
+                          <select
+                            className="form-select"
+                            value={generalExam.lymphadenopathy}
+                            onChange={(e) => handleGeneralExamChange("lymphadenopathy", e.target.value)}
+                          >
+                            <option value="N">No</option>
+                            <option value="Y">Yes</option>
+                          </select>
+                        </div>
                       </div>
                     </div>
                   </div>
 
+
+
                 </div>
 
-                <div className="card card-body mb-4">
-                  <div className="">
-                    <h4 className="fw-bold mb-3">Airway & Systemic Examination</h4>
-                    <h6 className="text-muted fw-semibold mb-2">Airway Examination</h6>
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Airway & Systemic Examination</h4>
+                  </div>
+
+                  <div className="card-body">
+                    <h5 className="fw-bold">Airway Examination</h5>
                     <div className="row g-3 mb-4">
                       {/* Mallampati Class (MPC) */}
                       <div className="col-md-3">
@@ -1666,246 +1681,253 @@ const PACClearance = () => {
                         </div>
                       )}
                     </div>
-                  </div>
 
-                  <div className="">
-                    <h5 className="fw-bold">Systemic Examination</h5>
-                    <div className="row g-3 mb-2">
-                      <div className="col-md-6">
-                        <label className="form-label fw-bold">CVS</label>
-                        <textarea
-                          className="form-control"
-                          rows="4"
-                          placeholder="Clinical findings (e.g. S1, S2 heard; no murmur)"
-                          value={systemicExam.cvs}
-                          onChange={(e) => handleSystemicChange("cvs", e.target.value)}
-                        ></textarea>
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label fw-bold">RS</label>
-                        <textarea
-                          className="form-control"
-                          rows="4"
-                          placeholder="Clinical findings (e.g. Bilateral air entry equal; no added sounds)"
-                          value={systemicExam.rs}
-                          onChange={(e) => handleSystemicChange("rs", e.target.value)}
-                        ></textarea>
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label fw-bold">CNS</label>
-                        <textarea
-                          className="form-control"
-                          rows="4"
-                          placeholder="Clinical findings (e.g. Conscious, oriented; no focal deficit)"
-                          value={systemicExam.cns}
-                          onChange={(e) => handleSystemicChange("cns", e.target.value)}
-                        ></textarea>
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label fw-bold">Abdomen</label>
-                        <textarea
-                          className="form-control"
-                          rows="4"
-                          placeholder="Clinical findings (e.g. Soft, non-tender; no organomegaly)"
-                          value={systemicExam.abdomen}
-                          onChange={(e) => handleSystemicChange("abdomen", e.target.value)}
-                        ></textarea>
+                    <div className="">
+                      <h5 className="fw-bold">Systemic Examination</h5>
+                      <div className="row g-3 mb-2">
+                        <div className="col-md-6">
+                          <label className="form-label fw-bold">CVS</label>
+                          <textarea
+                            className="form-control"
+                            rows="4"
+                            placeholder="Clinical findings (e.g. S1, S2 heard; no murmur)"
+                            value={systemicExam.cvs}
+                            onChange={(e) => handleSystemicChange("cvs", e.target.value)}
+                          ></textarea>
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label fw-bold">RS</label>
+                          <textarea
+                            className="form-control"
+                            rows="4"
+                            placeholder="Clinical findings (e.g. Bilateral air entry equal; no added sounds)"
+                            value={systemicExam.rs}
+                            onChange={(e) => handleSystemicChange("rs", e.target.value)}
+                          ></textarea>
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label fw-bold">CNS</label>
+                          <textarea
+                            className="form-control"
+                            rows="4"
+                            placeholder="Clinical findings (e.g. Conscious, oriented; no focal deficit)"
+                            value={systemicExam.cns}
+                            onChange={(e) => handleSystemicChange("cns", e.target.value)}
+                          ></textarea>
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label fw-bold">Abdomen</label>
+                          <textarea
+                            className="form-control"
+                            rows="4"
+                            placeholder="Clinical findings (e.g. Soft, non-tender; no organomegaly)"
+                            value={systemicExam.abdomen}
+                            onChange={(e) => handleSystemicChange("abdomen", e.target.value)}
+                          ></textarea>
+                        </div>
                       </div>
                     </div>
                   </div>
+
+
                 </div>
 
-                <div className="card card-body mb-4">
-                  <h4 className="fw-bold">Previous Investigations / Review</h4>
+                <div className="card  mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Previous Investigations / Review</h4>
+                  </div>
 
-                  {/* Tabs beginning here ------ */}
-                  <div className="tabs-container">
-                    <div className="tabs-header">
-                      {tabs.map((tab) => (
-                        <button key={tab.id} className={`tab-button ${activeTab === tab.id ? "active" : ""}`} onClick={() => setActiveTab(tab.id)}>
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {activeTab === "lab" && (
-                      <div className="tab-content">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                          <label className="form-label fw-bold mb-0">Previous LAB Investigations</label>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => fetchLabInvestigationsHistory(labInvestigationsCurrentPage, 5)}
-                            disabled={labInvestigationsLoading}
-                            title="Refresh LAB Investigations"
-                          >
-                            <i className={`fa fa-refresh me-1 ${labInvestigationsLoading ? "fa-spin" : ""}`}></i>
-                            Refresh
+                  <div className="card-body">
+                    {/* Tabs beginning here ------ */}
+                    <div className="tabs-container">
+                      <div className="tabs-header">
+                        {tabs.map((tab) => (
+                          <button key={tab.id} className={`tab-button ${activeTab === tab.id ? "active" : ""}`} onClick={() => setActiveTab(tab.id)}>
+                            {tab.label}
                           </button>
-                        </div>
-
-                        {!selectedRecord?.patientId &&
-                        !selectedRecord?.patient?.id &&
-                        !selectedRecord?.patient?.patientId &&
-                        !selectedRecord?.patientMasterId ? (
-                          <div className="alert alert-warning py-2 mb-0">
-                            Patient ID not available for this record.
-                          </div>
-                        ) : (
-                          <LabInvestigationsHistoryTable
-                            data={labInvestigationsData}
-                            loading={labInvestigationsLoading}
-                            currentPage={labInvestigationsCurrentPage}
-                            totalElements={labInvestigationsTotalElements}
-                            pageSize={5}
-                            onPageChange={(page) => {
-                              setLabInvestigationsCurrentPage(page);
-                              fetchLabInvestigationsHistory(page, 5);
-                            }}
-                          />
-                        )}
+                        ))}
                       </div>
-                    )}
 
-                    {activeTab === "radiology" && (
-                      <div className="tab-content">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                          <label className="form-label fw-bold mb-0">Previous Radiology Investigations</label>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => fetchRadiologyHistory(radiologyHistoryCurrentPage, 5)}
-                            disabled={radiologyHistoryLoading}
-                            title="Refresh Radiology Investigations"
-                          >
-                            <i className={`fa fa-refresh me-1 ${radiologyHistoryLoading ? "fa-spin" : ""}`}></i>
-                            Refresh
-                          </button>
-                        </div>
+                      {activeTab === "lab" && (
+                        <div className="tab-content">
+                          <div className="d-flex justify-content-between align-items-center mb-3">
+                            <label className="form-label fw-bold mb-0">Previous LAB Investigations</label>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => fetchLabInvestigationsHistory(labInvestigationsCurrentPage, 5)}
+                              disabled={labInvestigationsLoading}
+                              title="Refresh LAB Investigations"
+                            >
+                              <i className={`fa fa-refresh me-1 ${labInvestigationsLoading ? "fa-spin" : ""}`}></i>
+                              Refresh
+                            </button>
+                          </div>
 
-                        {!selectedRecord?.patientId &&
-                        !selectedRecord?.patient?.id &&
-                        !selectedRecord?.patient?.patientId &&
-                        !selectedRecord?.patientMasterId ? (
-                          <div className="alert alert-warning py-2 mb-0">
-                            Patient ID not available for this record.
-                          </div>
-                        ) : (
-                          <RadiologyHistoryTable
-                            data={radiologyHistoryData}
-                            loading={radiologyHistoryLoading}
-                            currentPage={radiologyHistoryCurrentPage}
-                            totalElements={radiologyHistoryTotalElements}
-                            pageSize={5}
-                            onPageChange={(page) => {
-                              setRadiologyHistoryCurrentPage(page);
-                              fetchRadiologyHistory(page, 5);
-                            }}
-                          />
-                        )}
-                      </div>
-                    )}
-
-                    {activeTab === "previous" && (
-                      <div className="tab-content">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                          <label className="form-label fw-bold mb-0">Previous OPD Vitals History</label>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => fetchPreviousVitalsHistory(previousVitalsPage - 1)}
-                            disabled={loadingPreviousVitals}
-                            title="Refresh Vitals History"
-                          >
-                            <i className={`fa fa-refresh me-1 ${loadingPreviousVitals ? "fa-spin" : ""}`}></i>
-                            Refresh
-                          </button>
-                        </div>
-
-                        {loadingPreviousVitals ? (
-                          <div className="text-center py-4">
-                            <span className="spinner-border spinner-border-sm me-2 text-primary" />
-                            <span>Loading previous visit vitals history...</span>
-                          </div>
-                        ) : !selectedRecord?.patientId &&
-                          !selectedRecord?.patient?.id &&
-                          !selectedRecord?.patient?.patientId &&
-                          !selectedRecord?.patientMasterId ? (
-                          <div className="alert alert-warning py-2 mb-0">
-                            Patient ID not available for this record.
-                          </div>
-                        ) : previousVitals.length === 0 ? (
-                          <div className="text-center py-4 text-muted border rounded bg-light">
-                            No previous visit vitals found.
-                          </div>
-                        ) : (
-                          <div>
-                            <div className="table-responsive">
-                              <table className="table table-bordered table-hover align-middle mb-0">
-                                <thead className="table-light">
-                                  <tr>
-                                    <th className="text-center" style={{ width: "50px" }}>#</th>
-                                    <th>Visit Date</th>
-                                    <th>Weight (kg)</th>
-                                    <th>Height (cm)</th>
-                                    <th>BMI (kg/m²)</th>
-                                    <th>BP (mmHg)</th>
-                                    <th>Pulse (/min)</th>
-                                    <th>Temp (°C)</th>
-                                    <th>RR (/min)</th>
-                                    <th>SpO2 (%)</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {previousVitals.map((vital, idx) => {
-                                    const bpText =
-                                      vital.bpSystolic && vital.bpDiastolic
-                                        ? `${vital.bpSystolic}/${vital.bpDiastolic}`
-                                        : vital.bpSystolic || vital.bpDiastolic || "-";
-                                    const rowNum = (previousVitalsPage - 1) * 10 + idx + 1;
-                                    return (
-                                      <tr key={idx}>
-                                        <td className="text-center text-muted">{rowNum}</td>
-                                        <td className="fw-semibold">{formatVisitDate(vital.visitDate)}</td>
-                                        <td>{vital.weight ? `${vital.weight}` : "-"}</td>
-                                        <td>{vital.height ? `${vital.height}` : "-"}</td>
-                                        <td>{vital.bmi ? `${vital.bmi}` : "-"}</td>
-                                        <td>{bpText}</td>
-                                        <td>{vital.pulse ? `${vital.pulse}` : "-"}</td>
-                                        <td>{vital.temperature ? `${vital.temperature}` : "-"}</td>
-                                        <td>{vital.rr ? `${vital.rr}` : "-"}</td>
-                                        <td>{vital.spo2 ? `${vital.spo2}%` : "-"}</td>
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                              </table>
+                          {!selectedRecord?.patientId &&
+                            !selectedRecord?.patient?.id &&
+                            !selectedRecord?.patient?.patientId &&
+                            !selectedRecord?.patientMasterId ? (
+                            <div className="alert alert-warning py-2 mb-0">
+                              Patient ID not available for this record.
                             </div>
+                          ) : (
+                            <LabInvestigationsHistoryTable
+                              data={labInvestigationsData}
+                              loading={labInvestigationsLoading}
+                              currentPage={labInvestigationsCurrentPage}
+                              totalElements={labInvestigationsTotalElements}
+                              pageSize={5}
+                              onPageChange={(page) => {
+                                setLabInvestigationsCurrentPage(page);
+                                fetchLabInvestigationsHistory(page, 5);
+                              }}
+                            />
+                          )}
+                        </div>
+                      )}
 
-                            {previousVitalsTotalItems > 0 && (
-                              <div className="mt-3">
-                                <Pagination
-                                  totalItems={previousVitalsTotalItems}
-                                  itemsPerPage={10}
-                                  currentPage={previousVitalsPage}
-                                  onPageChange={handlePreviousVitalsPageChange}
-                                  totalPages={previousVitalsTotalPages}
-                                />
-                              </div>
-                            )}
+                      {activeTab === "radiology" && (
+                        <div className="tab-content">
+                          <div className="d-flex justify-content-between align-items-center mb-3">
+                            <label className="form-label fw-bold mb-0">Previous Radiology Investigations</label>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => fetchRadiologyHistory(radiologyHistoryCurrentPage, 5)}
+                              disabled={radiologyHistoryLoading}
+                              title="Refresh Radiology Investigations"
+                            >
+                              <i className={`fa fa-refresh me-1 ${radiologyHistoryLoading ? "fa-spin" : ""}`}></i>
+                              Refresh
+                            </button>
                           </div>
-                        )}
-                      </div>
-                    )}
 
+                          {!selectedRecord?.patientId &&
+                            !selectedRecord?.patient?.id &&
+                            !selectedRecord?.patient?.patientId &&
+                            !selectedRecord?.patientMasterId ? (
+                            <div className="alert alert-warning py-2 mb-0">
+                              Patient ID not available for this record.
+                            </div>
+                          ) : (
+                            <RadiologyHistoryTable
+                              data={radiologyHistoryData}
+                              loading={radiologyHistoryLoading}
+                              currentPage={radiologyHistoryCurrentPage}
+                              totalElements={radiologyHistoryTotalElements}
+                              pageSize={5}
+                              onPageChange={(page) => {
+                                setRadiologyHistoryCurrentPage(page);
+                                fetchRadiologyHistory(page, 5);
+                              }}
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {activeTab === "previous" && (
+                        <div className="tab-content">
+                          <div className="d-flex justify-content-between align-items-center mb-3">
+                            <label className="form-label fw-bold mb-0">Previous OPD Vitals History</label>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => fetchPreviousVitalsHistory(previousVitalsPage - 1)}
+                              disabled={loadingPreviousVitals}
+                              title="Refresh Vitals History"
+                            >
+                              <i className={`fa fa-refresh me-1 ${loadingPreviousVitals ? "fa-spin" : ""}`}></i>
+                              Refresh
+                            </button>
+                          </div>
+
+                          {loadingPreviousVitals ? (
+                            <div className="text-center py-4">
+                              <span className="spinner-border spinner-border-sm me-2 text-primary" />
+                              <span>Loading previous visit vitals history...</span>
+                            </div>
+                          ) : !selectedRecord?.patientId &&
+                            !selectedRecord?.patient?.id &&
+                            !selectedRecord?.patient?.patientId &&
+                            !selectedRecord?.patientMasterId ? (
+                            <div className="alert alert-warning py-2 mb-0">
+                              Patient ID not available for this record.
+                            </div>
+                          ) : previousVitals.length === 0 ? (
+                            <div className="text-center py-4 text-muted border rounded bg-light">
+                              No previous visit vitals found.
+                            </div>
+                          ) : (
+                            <div>
+                              <div className="table-responsive">
+                                <table className="table table-bordered table-hover align-middle mb-0">
+                                  <thead className="table-light">
+                                    <tr>
+                                      <th className="text-center" style={{ width: "50px" }}>#</th>
+                                      <th>Visit Date</th>
+                                      <th>Weight (kg)</th>
+                                      <th>Height (cm)</th>
+                                      <th>BMI (kg/m²)</th>
+                                      <th>BP (mmHg)</th>
+                                      <th>Pulse (/min)</th>
+                                      <th>Temp (°C)</th>
+                                      <th>RR (/min)</th>
+                                      <th>SpO2 (%)</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {previousVitals.map((vital, idx) => {
+                                      const bpText =
+                                        vital.bpSystolic && vital.bpDiastolic
+                                          ? `${vital.bpSystolic}/${vital.bpDiastolic}`
+                                          : vital.bpSystolic || vital.bpDiastolic || "-";
+                                      const rowNum = (previousVitalsPage - 1) * 10 + idx + 1;
+                                      return (
+                                        <tr key={idx}>
+                                          <td className="text-center text-muted">{rowNum}</td>
+                                          <td className="fw-semibold">{formatVisitDate(vital.visitDate)}</td>
+                                          <td>{vital.weight ? `${vital.weight}` : "-"}</td>
+                                          <td>{vital.height ? `${vital.height}` : "-"}</td>
+                                          <td>{vital.bmi ? `${vital.bmi}` : "-"}</td>
+                                          <td>{bpText}</td>
+                                          <td>{vital.pulse ? `${vital.pulse}` : "-"}</td>
+                                          <td>{vital.temperature ? `${vital.temperature}` : "-"}</td>
+                                          <td>{vital.rr ? `${vital.rr}` : "-"}</td>
+                                          <td>{vital.spo2 ? `${vital.spo2}%` : "-"}</td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
+                              </div>
+
+                              {previousVitalsTotalItems > 0 && (
+                                <div className="mt-3">
+                                  <Pagination
+                                    totalItems={previousVitalsTotalItems}
+                                    itemsPerPage={10}
+                                    currentPage={previousVitalsPage}
+                                    onPageChange={handlePreviousVitalsPageChange}
+                                    totalPages={previousVitalsTotalPages}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                    </div>
+                    {/* Tabs end here---- */}
                   </div>
-                  {/* Tabs end here---- */}
-
                 </div>
 
-                <div className="card card-body mb-4">
-                  <div className="">
-                    <h4 className="fw-bold">Anaesthesia Plan</h4>
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Anaesthesia Plan</h4>
+                  </div>
+                  <div className="card-body">
                     <div className="row g-3 mb-3">
                       <div className="col-md-6">
                         <div className="infoStatus mb-1">
@@ -2002,232 +2024,239 @@ const PACClearance = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="">
-                    <h5 className="fw-bold mb-2">Pre-Anaesthesia Instructions</h5>
+                    <div className="">
+                      <h5 className="fw-bold mb-2">Pre-Anaesthesia Instructions</h5>
 
-                    {loadingInstructions ? (
-                      <div className="py-3 text-muted">
-                        <span className="spinner-border spinner-border-sm me-2" />
-                        Loading instructions...
-                      </div>
-                    ) : (
-                      <div className="mb-3">
-                        {instructionsList.map((item) => {
-                          const isChecked = selectedInstructions.includes(
-                            item.anaesthesiaInstructionId
-                          );
-                          return (
-                            <label
-                              key={item.anaesthesiaInstructionId}
-                              className="radioLabel mt-2"
-                              style={{ cursor: "pointer" }}
-                            >
-                              <input
-                                type="checkbox"
-                                className="form-check-input mt-0"
-                                checked={isChecked}
-                                onChange={() =>
-                                  handleToggleInstruction(
-                                    item.anaesthesiaInstructionId
-                                  )
-                                }
-                              />
-                              <span>{item.instruction}</span>
-                            </label>
-                          );
-                        })}
+                      {loadingInstructions ? (
+                        <div className="py-3 text-muted">
+                          <span className="spinner-border spinner-border-sm me-2" />
+                          Loading instructions...
+                        </div>
+                      ) : (
+                        <div className="mb-3">
+                          {instructionsList.map((item) => {
+                            const isChecked = selectedInstructions.includes(
+                              item.anaesthesiaInstructionId
+                            );
+                            return (
+                              <label
+                                key={item.anaesthesiaInstructionId}
+                                className="radioLabel mt-2"
+                                style={{ cursor: "pointer" }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="form-check-input mt-0"
+                                  checked={isChecked}
+                                  onChange={() =>
+                                    handleToggleInstruction(
+                                      item.anaesthesiaInstructionId
+                                    )
+                                  }
+                                />
+                                <span>{item.instruction}</span>
+                              </label>
+                            );
+                          })}
 
-                        {instructionsList.length === 0 && (
-                          <div className="text-muted small py-2">
-                            No pre-anaesthesia instructions found.
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {showAddInstructionInput ? (
-                      <div
-                        className="d-flex gap-2 align-items-center mt-2"
-                        style={{ maxWidth: "550px" }}
-                      >
-                        <input
-                          type="text"
-                          className="form-control form-control-sm"
-                          placeholder="Enter custom pre-anaesthesia instruction..."
-                          value={newInstructionText}
-                          onChange={(e) => setNewInstructionText(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              handleAddCustomInstruction();
-                            }
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-primary"
-                          onClick={handleAddCustomInstruction}
-                        >
-                          Add
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-secondary"
-                          onClick={() => {
-                            setShowAddInstructionInput(false);
-                            setNewInstructionText("");
-                          }}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-primary addBtn"
-                        onClick={() => setShowAddInstructionInput(true)}
-                      >
-                        <i className="icofont-plus me-1"></i>
-                        <span>Add Instruction</span>
-                      </button>
-                    )}
-                  </div>
-
-                </div>
-
-
-                <div className="card card-body mb-4">
-                  <h4 className="fw-bold">Supporting Documents / Scanned PAC Copy</h4>
-                  {existingDocuments && existingDocuments.length > 0 && (
-                    <div className="mb-3">
-                      <label className="form-label fw-bold d-block text-muted">Previously Uploaded Documents</label>
-                      <div className="d-flex flex-wrap gap-2">
-                        {existingDocuments.map((doc, idx) => (
-                          <div
-                            key={doc.pacDocumentId || idx}
-                            className="d-flex align-items-center gap-2 p-2 border rounded bg-light"
-                          >
-                            <i
-                              className={
-                                doc.mimeType?.includes("pdf") || doc.fileName?.toLowerCase().endsWith(".pdf")
-                                  ? "icofont-file-document fs-5 text-danger"
-                                  : "icofont-image fs-5 text-primary"
-                              }
-                            ></i>
-                            <div>
-                              <div className="fw-semibold small">{doc.documentName || doc.fileName}</div>
-                              <div className="text-muted" style={{ fontSize: "11px" }}>
-                                {doc.fileName} {doc.fileSize ? `(${(doc.fileSize / 1024).toFixed(1)} KB)` : ""}
-                              </div>
+                          {instructionsList.length === 0 && (
+                            <div className="text-muted small py-2">
+                              No pre-anaesthesia instructions found.
                             </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <div className="row mb-1">
-                    <div className="col-md-6">
-                      <label className="form-label fw-bold">Document Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter document name"
-                        value={documentName}
-                        onChange={(e) => setDocumentName(e.target.value)}
-                      />
-                    </div>
-                    <div className="col-md-6">
-                      <label className="form-label fw-bold">Upload Document (PDF / Image)</label>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        className="form-control"
-                        accept="application/pdf,image/png,image/jpeg,image/jpg"
-                        onChange={handleFileChange}
-                      />
-                      <small className="text-muted d-block mt-1">
-                        Allowed file types: PDF, JPG, PNG, JPEG.
-                      </small>
-                      {scannedPacFile && (
-                        <div className="d-flex align-items-center gap-2 mt-2 p-2 border rounded bg-light">
-                          <i
-                            className={
-                              scannedPacFile.type === "application/pdf" ||
-                                scannedPacFile.name.toLowerCase().endsWith(".pdf")
-                                ? "icofont-file-document fs-5 text-danger"
-                                : "icofont-image fs-5 text-primary"
-                            }
-                          ></i>
-                          <span className="small text-truncate" style={{ maxWidth: "250px" }}>
-                            {scannedPacFile.name} ({(scannedPacFile.size / 1024).toFixed(1)} KB)
-                          </span>
+                          )}
+                        </div>
+                      )}
+
+                      {showAddInstructionInput ? (
+                        <div
+                          className="d-flex gap-2 align-items-center mt-2"
+                          style={{ maxWidth: "550px" }}
+                        >
+                          <input
+                            type="text"
+                            className="form-control form-control-sm"
+                            placeholder="Enter custom pre-anaesthesia instruction..."
+                            value={newInstructionText}
+                            onChange={(e) => setNewInstructionText(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleAddCustomInstruction();
+                              }
+                            }}
+                          />
                           <button
                             type="button"
-                            className="btn btn-sm btn-outline-danger ms-auto py-0 px-1"
-                            title="Remove file"
-                            onClick={handleRemoveFile}
+                            className="btn btn-primary"
+                            onClick={handleAddCustomInstruction}
                           >
-                            <i className="icofont-close"></i>
+                            Add
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => {
+                              setShowAddInstructionInput(false);
+                              setNewInstructionText("");
+                            }}
+                          >
+                            Cancel
                           </button>
                         </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary addBtn"
+                          onClick={() => setShowAddInstructionInput(true)}
+                        >
+                          <i className="icofont-plus me-1"></i>
+                          <span>Add Instruction</span>
+                        </button>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="card card-body mb-3">
-                  <h4 className="fw-bold">PAC Clearance</h4>
-                  <div className="row g-3 mb-3">
-                    <div className="col-md-12">
-                      <label className="form-label fw-bold">
-                        Clearance Status <span className="text-danger">*</span>
-                      </label>
-                      <div className="radio-options d-flex gap-4">
-                        <label className="radioLabel">
-                          <input
-                            type="radio"
-                            name="pacClearanceType"
-                            value="C"
-                            checked={clearanceStatus === "C"}
-                            onChange={() => setClearanceStatus("C")}
-                          />
-                          <span className="ms-1">Cleared</span>
-                        </label>
-                        <label className="radioLabel">
-                          <input
-                            type="radio"
-                            name="pacClearanceType"
-                            value="P"
-                            checked={clearanceStatus === "P"}
-                            onChange={() => setClearanceStatus("P")}
-                          />
-                          <span className="ms-1">Pending</span>
-                        </label>
-                        <label className="radioLabel">
-                          <input
-                            type="radio"
-                            name="pacClearanceType"
-                            value="N"
-                            checked={clearanceStatus === "N"}
-                            onChange={() => setClearanceStatus("N")}
-                          />
-                          <span className="ms-1">Not Cleared</span>
-                        </label>
+
+                <div className="card mb-4">
+                  <div className="subTitle mb-0">
+                    <h4>Supporting Documents / Scanned PAC Copy</h4>
+                  </div>
+                  <div className="card-body">
+                    {existingDocuments && existingDocuments.length > 0 && (
+                      <div className="mb-3">
+                        <label className="form-label fw-bold d-block text-muted">Previously Uploaded Documents</label>
+                        <div className="d-flex flex-wrap gap-2">
+                          {existingDocuments.map((doc, idx) => (
+                            <div
+                              key={doc.pacDocumentId || idx}
+                              className="d-flex align-items-center gap-2 p-2 border rounded bg-light"
+                            >
+                              <i
+                                className={
+                                  doc.mimeType?.includes("pdf") || doc.fileName?.toLowerCase().endsWith(".pdf")
+                                    ? "icofont-file-document fs-5 text-danger"
+                                    : "icofont-image fs-5 text-primary"
+                                }
+                              ></i>
+                              <div>
+                                <div className="fw-semibold small">{doc.documentName || doc.fileName}</div>
+                                <div className="text-muted" style={{ fontSize: "11px" }}>
+                                  {doc.fileName} {doc.fileSize ? `(${(doc.fileSize / 1024).toFixed(1)} KB)` : ""}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="row mb-1">
+                      <div className="col-md-6">
+                        <label className="form-label fw-bold">Document Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter document name"
+                          value={documentName}
+                          onChange={(e) => setDocumentName(e.target.value)}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <label className="form-label fw-bold">Upload Document (PDF / Image)</label>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          className="form-control"
+                          accept="application/pdf,image/png,image/jpeg,image/jpg"
+                          onChange={handleFileChange}
+                        />
+                        <small className="text-muted d-block mt-1">
+                          Allowed file types: PDF, JPG, PNG, JPEG.
+                        </small>
+                        {scannedPacFile && (
+                          <div className="d-flex align-items-center gap-2 mt-2 p-2 border rounded bg-light">
+                            <i
+                              className={
+                                scannedPacFile.type === "application/pdf" ||
+                                  scannedPacFile.name.toLowerCase().endsWith(".pdf")
+                                  ? "icofont-file-document fs-5 text-danger"
+                                  : "icofont-image fs-5 text-primary"
+                              }
+                            ></i>
+                            <span className="small text-truncate" style={{ maxWidth: "250px" }}>
+                              {scannedPacFile.name} ({(scannedPacFile.size / 1024).toFixed(1)} KB)
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger ms-auto py-0 px-1"
+                              title="Remove file"
+                              onClick={handleRemoveFile}
+                            >
+                              <i className="icofont-close"></i>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
-                  <div className="row mb-1">
-                    <div className="col-md-12">
-                      <label className="form-label fw-bold">PAC Remarks</label>
-                      <textarea
-                        className="form-control"
-                        rows="4"
-                        placeholder="Enter PAC remarks"
-                        value={pacRemarks}
-                        onChange={(e) => setPacRemarks(e.target.value)}
-                      ></textarea>
+                </div>
+
+                <div className="card mb-3">
+                  <div className="subTitle mb-0">
+                    <h4>PAC Clearance</h4>
+                  </div>
+                  <div className="card-body">
+                    <div className="row g-3 mb-3">
+                      <div className="col-md-12">
+                        <label className="form-label fw-bold">
+                          Clearance Status <span className="text-danger">*</span>
+                        </label>
+                        <div className="radio-options d-flex gap-4">
+                          <label className="radioLabel">
+                            <input
+                              type="radio"
+                              name="pacClearanceType"
+                              value="C"
+                              checked={clearanceStatus === "C"}
+                              onChange={() => setClearanceStatus("C")}
+                            />
+                            <span className="ms-1">Cleared</span>
+                          </label>
+                          <label className="radioLabel">
+                            <input
+                              type="radio"
+                              name="pacClearanceType"
+                              value="P"
+                              checked={clearanceStatus === "P"}
+                              onChange={() => setClearanceStatus("P")}
+                            />
+                            <span className="ms-1">Pending</span>
+                          </label>
+                          <label className="radioLabel">
+                            <input
+                              type="radio"
+                              name="pacClearanceType"
+                              value="N"
+                              checked={clearanceStatus === "N"}
+                              onChange={() => setClearanceStatus("N")}
+                            />
+                            <span className="ms-1">Not Cleared</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="row mb-1">
+                      <div className="col-md-12">
+                        <label className="form-label fw-bold">PAC Remarks</label>
+                        <textarea
+                          className="form-control"
+                          rows="4"
+                          placeholder="Enter PAC remarks"
+                          value={pacRemarks}
+                          onChange={(e) => setPacRemarks(e.target.value)}
+                        ></textarea>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2281,151 +2310,151 @@ const PACClearance = () => {
                 </div>
 
               </div>
-                </div>
-              </div>
-
             </div>
+          </div>
 
-            {popupMessage && (
-              <Popup
-                message={popupMessage.message}
-                type={popupMessage.type}
-                onClose={popupMessage.onClose}
-              />
-            )}
-          </>
-          );
+        </div>
+
+        {popupMessage && (
+          <Popup
+            message={popupMessage.message}
+            type={popupMessage.type}
+            onClose={popupMessage.onClose}
+          />
+        )}
+      </>
+    );
   }
 
 
 
-          // ============================================================
-          // RENDER: MAIN LIST VIEW
-          // ============================================================
-          return (
-          <div className="content-wrapper">
-            {loading && <LoadingScreen />}
-            <div className="row">
-              <div className="col-12 grid-margin stretch-card">
-                <div className="card form-card">
-                  <div className="card-header">
-                    <h4 className="card-title p-2 mb-0">PAC Pending List</h4>
+  // ============================================================
+  // RENDER: MAIN LIST VIEW
+  // ============================================================
+  return (
+    <div className="content-wrapper">
+      {loading && <LoadingScreen />}
+      <div className="row">
+        <div className="col-12 grid-margin stretch-card">
+          <div className="card form-card">
+            <div className="card-header">
+              <h4 className="card-title p-2 mb-0">PAC Pending List</h4>
+            </div>
+
+            <div className="card-body">
+              {/* Search / Filter Section */}
+              <div className="mb-4">
+                <div className="row g-3 align-items-end">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Search</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="UHID/IP No., Patient, Surgery or Surgeon"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleSearch();
+                        }
+                      }}
+                    />
                   </div>
-
-                  <div className="card-body">
-                    {/* Search / Filter Section */}
-                    <div className="mb-4">
-                      <div className="row g-3 align-items-end">
-                        <div className="col-md-3">
-                          <label className="form-label fw-bold">Search</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="UHID/IP No., Patient, Surgery or Surgeon"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                handleSearch();
-                              }
-                            }}
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <label className="form-label fw-bold">Type</label>
-                          <select
-                            className="form-select"
-                            value={typeFilter}
-                            onChange={(e) => setTypeFilter(e.target.value)}
-                          >
-                            <option value="All">All</option>
-                            <option value="OPD">OPD</option>
-                            <option value="IPD">IPD</option>
-                          </select>
-                        </div>
-                        <div className="col-md-3 d-flex gap-2">
-                          <button className="btn btn-primary" onClick={handleSearch} disabled={loading}>
-                            <i className="fa fa-search me-1"></i> Search
-                          </button>
-                          <button className="btn btn-secondary" onClick={handleReset} disabled={loading}>
-                            <i className="fa fa-refresh me-1"></i> Reset
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Table */}
-                    <div className="table-responsive">
-                      <table className="table table-bordered table-hover align-middle">
-                        <thead className="table-light">
-                          <tr>
-                            <th>UHID / IP No.</th>
-                            <th>Patient Name</th>
-                            <th>Type</th>
-                            <th>Department</th>
-                            <th>Surgery</th>
-                            <th>Surgeon</th>
-                            <th>OT</th>
-                            <th>Scheduled Date / Time</th>
-                            <th>Ward / Bed</th>
-                            <th className="text-center">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {data.length > 0 ? (
-                            data.map((item) => (
-                              <tr key={item.id}>
-                                <td>{item.uhidOrIp}</td>
-                                <td>{item.patientName}</td>
-                                <td>{item.type}</td>
-                                <td>{item.department}</td>
-                                <td>{item.surgery}</td>
-                                <td>{item.surgeon}</td>
-                                <td>{item.ot}</td>
-                                <td>{item.scheduledDateTime}</td>
-                                <td>{item.wardBed || "—"}</td>
-                                <td className="text-center">
-                                  <div className="btnCenter">
-                                    <button
-                                      className="btn btn-sm btn-primary"
-                                      onClick={() => handleOpenAssessment(item)}
-                                    >
-                                      PAC Assessment
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan="10" className="text-center py-4 text-muted">
-                                <i className="fa fa-info-circle me-1"></i> No patients pending PAC clearance.
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {totalItems > 0 && (
-                      <Pagination
-                        totalItems={totalItems}
-                        itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                        currentPage={currentPage}
-                        onPageChange={handlePageChange}
-                        totalPages={totalPages}
-                      />
-                    )}
+                  <div className="col-md-2">
+                    <label className="form-label fw-bold">Type</label>
+                    <select
+                      className="form-select"
+                      value={typeFilter}
+                      onChange={(e) => setTypeFilter(e.target.value)}
+                    >
+                      <option value="All">All</option>
+                      <option value="OPD">OPD</option>
+                      <option value="IPD">IPD</option>
+                    </select>
+                  </div>
+                  <div className="col-md-3 d-flex gap-2">
+                    <button className="btn btn-primary" onClick={handleSearch} disabled={loading}>
+                      <i className="fa fa-search me-1"></i> Search
+                    </button>
+                    <button className="btn btn-secondary" onClick={handleReset} disabled={loading}>
+                      <i className="fa fa-refresh me-1"></i> Reset
+                    </button>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {popupMessage && (
-              <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />
-            )}
+              {/* Table */}
+              <div className="table-responsive">
+                <table className="table table-bordered table-hover align-middle">
+                  <thead className="table-light">
+                    <tr>
+                      <th>UHID / IP No.</th>
+                      <th>Patient Name</th>
+                      <th>Type</th>
+                      <th>Department</th>
+                      <th>Surgery</th>
+                      <th>Surgeon</th>
+                      <th>OT</th>
+                      <th>Scheduled Date / Time</th>
+                      <th>Ward / Bed</th>
+                      <th className="text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.length > 0 ? (
+                      data.map((item) => (
+                        <tr key={item.id}>
+                          <td>{item.uhidOrIp}</td>
+                          <td>{item.patientName}</td>
+                          <td>{item.type}</td>
+                          <td>{item.department}</td>
+                          <td>{item.surgery}</td>
+                          <td>{item.surgeon}</td>
+                          <td>{item.ot}</td>
+                          <td>{item.scheduledDateTime}</td>
+                          <td>{item.wardBed || "—"}</td>
+                          <td className="text-center">
+                            <div className="btnCenter">
+                              <button
+                                className="btn btn-sm btn-primary"
+                                onClick={() => handleOpenAssessment(item)}
+                              >
+                                PAC Assessment
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="10" className="text-center py-4 text-muted">
+                          <i className="fa fa-info-circle me-1"></i> No patients pending PAC clearance.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {totalItems > 0 && (
+                <Pagination
+                  totalItems={totalItems}
+                  itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+                  currentPage={currentPage}
+                  onPageChange={handlePageChange}
+                  totalPages={totalPages}
+                />
+              )}
+            </div>
           </div>
-          );
+        </div>
+      </div>
+
+      {popupMessage && (
+        <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />
+      )}
+    </div>
+  );
 };
 
-          export default PACClearance;
+export default PACClearance;

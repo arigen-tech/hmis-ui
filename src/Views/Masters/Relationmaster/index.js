@@ -37,15 +37,15 @@ const Relationmaster = () => {
 
 
   const showPopup = (message, type = "info", onCloseCallback = null) => {
-  setPopupMessage({
-    message,
-    type,
-    onClose: () => {
-                setPopupMessage(null);
-                if (onCloseCallback) onCloseCallback();
-            },
-  });
-};
+    setPopupMessage({
+      message,
+      type,
+      onClose: () => {
+        setPopupMessage(null);
+        if (onCloseCallback) onCloseCallback();
+      },
+    });
+  };
 
   useEffect(() => {
     fetchRelationData(0);
@@ -103,161 +103,159 @@ const Relationmaster = () => {
     setShowForm(true);
   };
 
- const resetForm = () => {
-  setFormData({
-    relationName: "",
-    code: "",
-  });
+  const resetForm = () => {
+    setFormData({
+      relationName: "",
+      code: "",
+    });
 
-  setEditingRelation(null);
-};
+    setEditingRelation(null);
+  };
 
-const handleSave = async (e) => {
-  e.preventDefault();
-  //setLoading(true);
+  const handleSave = async (e) => {
+    e.preventDefault();
+    //setLoading(true);
 
-  if (!isFormValid) {
-    setLoading(false);
-    return;
-  }
-
-  try {
-    const payload = {
-      relationName: formData.relationName.trim(),
-      code: formData.code.trim(),
-    };
-
-    // For new record only
-    if (!editingRelation) {
-      payload.status = "y";
-    } else {
-      payload.id = editingRelation.id;
-      payload.status = editingRelation.status;
+    if (!isFormValid) {
+      setLoading(false);
+      return;
     }
 
-    let response;
+    try {
+      const payload = {
+        relationName: formData.relationName.trim(),
+        code: formData.code.trim(),
+      };
 
-    if (editingRelation) {
-
-      response = await putRequest(
-        `${MAS_RELATION}/updateById/${editingRelation.id}`,
-        payload
-      );
-
-      if (response.status === 200) {
-        setPopupMessage({
-          message: UPDATE_RELATIONSHIP_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
+      // For new record only
+      if (!editingRelation) {
+        payload.status = "y";
       } else {
-        throw new Error(response.message || "Update failed");
+        payload.id = editingRelation.id;
+        payload.status = editingRelation.status;
       }
 
-    } else {
+      let response;
 
-      const isDuplicate = relationData.some(
-        (relation) =>
-          relation.relationName.trim().toLowerCase() ===
+      if (editingRelation) {
+
+        response = await putRequest(
+          `${MAS_RELATION}/updateById/${editingRelation.id}`,
+          payload
+        );
+
+        if (response.status === 200) {
+          setPopupMessage({
+            message: UPDATE_RELATIONSHIP_SUCC_MSG,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              setShowForm(false);
+            },
+          });
+        } else {
+          throw new Error(response.message || "Update failed");
+        }
+
+      } else {
+
+        const isDuplicate = relationData.some(
+          (relation) =>
+            relation.relationName.trim().toLowerCase() ===
             formData.relationName.trim().toLowerCase() ||
-          relation.code.trim().toLowerCase() ===
+            relation.code.trim().toLowerCase() ===
             formData.code.trim().toLowerCase()
-      );
+        );
 
-      if (isDuplicate) {
-        showPopup(DUPLICATE_RELATION_CODE_NAME, "error");
-        //setLoading(false);
-        return;
+        if (isDuplicate) {
+          showPopup(DUPLICATE_RELATION_CODE_NAME, "error");
+          //setLoading(false);
+          return;
+        }
+
+        response = await postRequest(
+          `${MAS_RELATION}/create`,
+          payload
+        );
+
+        if (response.status === 201 || response.status === 200) {
+          setPopupMessage({
+            message: ADD_RELATIONSHIP_SUCC_MSG,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              setShowForm(false);
+            },
+          });
+        } else {
+          throw new Error(response.message || "Save failed");
+        }
       }
 
-      response = await postRequest(
-        `${MAS_RELATION}/create`,
-        payload
+    } catch (error) {
+      console.error("Save error:", error);
+
+      showPopup(
+        error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
+        "error"
       );
 
-      if (response.status === 201 || response.status === 200) {
-        setPopupMessage({
-          message: ADD_RELATIONSHIP_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Save failed");
-      }
+    } finally {
+      setLoading(false);
     }
-
-  } catch (error) {
-    console.error("Save error:", error);
-
-    showPopup(
-      error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
-      "error"
-    );
-
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   const handleSwitchChange = (id, newStatus) => {
     setConfirmDialog({ isOpen: true, relationId: id, newStatus });
   };
-const [saving, setSaving] = useState(false);
-  
-const handleConfirm = async (confirmed) => {
+  const [saving, setSaving] = useState(false);
+
+  const handleConfirm = async (confirmed) => {
     if (confirmed && confirmDialog.relationId !== null) {
-        setSaving(true);
+      setSaving(true);
 
-        try {
-            const response = await putRequest(
-                `${MAS_RELATION}/status/${confirmDialog.relationId}?status=${confirmDialog.newStatus}`
-            );
+      try {
+        const response = await putRequest(
+          `${MAS_RELATION}/status/${confirmDialog.relationId}?status=${confirmDialog.newStatus}`
+        );
 
-            if (response && response.status === 200) {
-                setPopupMessage({
-                    message: `Relation "${
-                        confirmDialog.name
-                    }" ${
-                        confirmDialog.newStatus?.toLowerCase() === "y"
-                            ? "activated"
-                            : "deactivated"
-                    } successfully!`,
-                    type: "success",
-                    onClose: () => {
-                        setPopupMessage(null);
-                        resetForm();
-                        fetchRelationData();
-                        setCurrentPage(1);
-                    },
-                });
-            } else {
-                throw new Error(
-                    response.message || "Failed to update relation status"
-                );
-            }
-        } catch (err) {
-            console.error("Status update error:", err);
-            showPopup(FAIL_TO_UPDATE_STS, "error");
-        } finally {
-            setSaving(false);
+        if (response && response.status === 200) {
+          setPopupMessage({
+            message: `Relation "${confirmDialog.name
+              }" ${confirmDialog.newStatus?.toLowerCase() === "y"
+                ? "activated"
+                : "deactivated"
+              } successfully!`,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              fetchRelationData();
+              setCurrentPage(1);
+            },
+          });
+        } else {
+          throw new Error(
+            response.message || "Failed to update relation status"
+          );
         }
+      } catch (err) {
+        console.error("Status update error:", err);
+        showPopup(FAIL_TO_UPDATE_STS, "error");
+      } finally {
+        setSaving(false);
+      }
     }
 
     setConfirmDialog({
-        isOpen: false,
-        relationId: null,
-        newStatus: "",
-        name: "",
+      isOpen: false,
+      relationId: null,
+      newStatus: "",
+      name: "",
     });
-};
+  };
   const handleInputChange = (e) => {
     const { id, value } = e.target;
 
@@ -289,10 +287,14 @@ const handleConfirm = async (confirmed) => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Relation Master</h4>
+              <div class="d-flex align-items-center gap-2">
+                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                <h4 class="card-title p-1 mb-0 ps-0">Relation Master</h4>
+              </div>
+
               <div className="d-flex justify-content-between align-items-center">
                 {!showForm ? (
-                  <form className="d-inline-block searchform me-4" role="search">
+                  <form className="d-inline-block searchform me-2" role="search">
                     <div className="input-group searchinput">
                       <input
                         type="search"
@@ -315,7 +317,7 @@ const handleConfirm = async (confirmed) => {
                     <>
                       <button
                         type="button"
-                        className="btn btn-success me-2"
+                        className="btn btn-success btn-sm me-2"
                         onClick={() => {
                           setEditingRelation(null);
                           setFormData({ relationName: "", code: "" });
@@ -327,17 +329,13 @@ const handleConfirm = async (confirmed) => {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-success me-2 flex-shrink-0"
+                        className="btn btn-success btn-sm"
                         onClick={handleRefresh}
                       >
                         <i className="mdi mdi-refresh"></i> Show All
                       </button>
                     </>
-                  ) : (
-                    <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                      <i className="mdi mdi-arrow-left"></i> Back
-                    </button>
-                  )}
+                  ) : ""}
                 </div>
               </div>
             </div>
@@ -353,7 +351,7 @@ const handleConfirm = async (confirmed) => {
                           <th> Relation Code</th>
                           <th>Relation Name</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -364,24 +362,24 @@ const handleConfirm = async (confirmed) => {
                               <td>{relation.relationName}</td>
                               <td>
                                 <div className="form-check form-switch">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={relation.status?.toLowerCase() === "y"}
-                                    onChange={() => handleSwitchChange(relation.id, relation.status?.toLowerCase() === "y" ? "n" : "y")}
-                                    id={`switch-${relation.id}`}
-                                  />
                                   <label
-                                    className="form-check-label px-0"
+                                    className="form-check-label px-0 ps-1"
                                     htmlFor={`switch-${relation.id}`}
                                   >
-                                    {relation.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                    <input
+                                      className="form-check-input me-0"
+                                      type="checkbox"
+                                      checked={relation.status?.toLowerCase() === "y"}
+                                      onChange={() => handleSwitchChange(relation.id, relation.status?.toLowerCase() === "y" ? "n" : "y")}
+                                      id={`switch-${relation.id}`}
+                                    />
+                                    <span>{relation.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}</span>
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-sm btn-success me-2"
+                                  className="btn btn-sm btn-outline-primary"
                                   onClick={() => handleEdit(relation)}
                                   disabled={relation.status?.toLowerCase() !== "y"}
                                 >
@@ -409,57 +407,59 @@ const handleConfirm = async (confirmed) => {
                   )}
                 </>
               ) : (
-                <form className="forms row" onSubmit={handleSave}>
-                  <div className="form-group col-md-4">
-                    <label> Relation Code <span className="text-danger">*</span></label>
-                   <input
-  type="text"
-  className="form-control mt-1"
-  id="code"
-  name="code"
-  placeholder=" Relation code"
-  value={formData.code}
-  onChange={handleInputChange}
-  maxLength={RELATION_CODE_MAX_LENGTH}
-  required
-  disabled={editingRelation ? true : false}
-/>
-                  </div>
-                  <div className="form-group col-md-4">
-                    <label>Relation Name <span className="text-danger">*</span></label>
-                    <input
-                      type="text"
-                      className="form-control  mt-1"
-                      id="relationName"
-                      name="relationName"
-                      placeholder="Relation Name"
-                      value={formData.relationName}
-                      onChange={handleInputChange}
-                      maxLength={RELATION_NAME_MAX_LENGTH}
-                      required
-                    />
-                  </div>
+                <form onSubmit={handleSave}>
+                  <div className="row align-items-end mb-2">
+                    <div className="col-md-3">
+                      <label class="form-label"> Relation Code <span className="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="code"
+                        name="code"
+                        placeholder=" Relation code"
+                        value={formData.code}
+                        onChange={handleInputChange}
+                        maxLength={RELATION_CODE_MAX_LENGTH}
+                        required
+                        disabled={editingRelation ? true : false}
+                      />
+                    </div>
+                    <div className=" col-md-3">
+                      <label class="form-label">Relation Name <span className="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="relationName"
+                        name="relationName"
+                        placeholder="Relation Name"
+                        value={formData.relationName}
+                        onChange={handleInputChange}
+                        maxLength={RELATION_NAME_MAX_LENGTH}
+                        required
+                      />
+                    </div>
 
-                  <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                    <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
-                      {editingRelation ? "Update" : "Save"}
-                    </button>
-                    <button type="button" className="btn btn-danger" onClick={() => setShowForm(false)}>
-                      Cancel
-                    </button>
+                    <div className=" col-md-3">
+                      <button type="submit" className={`btn me-2 ${editingRelation ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
+                        {editingRelation ? "Update" : "Save"}
+                      </button>
+                      <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 </form>
               )}
               {showModal && (
-                <div className="modal fade show" style={{ display: "block" }} tabIndex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                  <div className="modal-dialog">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                       <div className="modal-header">
-                        <h1 className="modal-title fs-5" id="staticBackdropLabel">Relation Reports</h1>
+                        <h5 className="modal-title" id="staticBackdropLabel">Relation Reports</h5>
                         <button type="button" className="btn-close" onClick={() => setShowModal(false)} aria-label="Close"></button>
                       </div>
                       <div className="modal-body">
-                        <p>Generate reports for relation data:</p>
+                        <p className="fw-semibold" style={{ fontSize: "14px" }}>Generate reports for relation data:</p>
                         <div className="list-group">
                           <button type="button" className="list-group-item list-group-item-action">Relation Distribution Report</button>
                           <button type="button" className="list-group-item list-group-item-action">Active/Inactive Relation Status Report</button>
@@ -481,17 +481,15 @@ const handleConfirm = async (confirmed) => {
                 />
               )}
               {confirmDialog.isOpen && (
-                <div className="modal d-block" tabIndex="-1" role="dialog">
-                  <div className="modal-dialog" role="document">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                       <div className="modal-header">
                         <h5 className="modal-title">Confirm Status Change</h5>
-                        <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                          <span>&times;</span>
-                        </button>
+                        <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                       </div>
                       <div className="modal-body">
-                        <p>
+                        <p className="mt-2" style={{fontSize:"14px"}}>
                           Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                           <strong>{relationData.find((relation) => relation.id === confirmDialog.relationId)?.relationName}</strong>?
                         </p>

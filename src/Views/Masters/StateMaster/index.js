@@ -101,112 +101,112 @@ const StateMaster = () => {
         setShowForm(true);
     };
 
-   const resetForm = () => {
-  setFormData({
-    stateCode: "",
-    stateName: "",
-    country: "",
-    countryId: "",
-  });
+    const resetForm = () => {
+        setFormData({
+            stateCode: "",
+            stateName: "",
+            country: "",
+            countryId: "",
+        });
 
-  setEditingState(null);
-};
-
-const handleSave = async (e) => {
-  e.preventDefault();
-  //setLoading(true);
-
-  if (!isFormValid) {
-    setLoading(false);
-    return;
-  }
-
-  try {
-
-    const payload = {
-      stateCode: formData.stateCode.trim(),
-      stateName: formData.stateName.trim(),
-      countryId: formData.countryId,
+        setEditingState(null);
     };
 
-    // Duplicate check
-    const isDuplicate = states.some(
-      (state) =>
-        state.id !== (editingState ? editingState.id : null) &&
-        (
-          state.stateCode.trim().toLowerCase() ===
-            formData.stateCode.trim().toLowerCase() ||
-          state.stateName.trim().toLowerCase() ===
-            formData.stateName.trim().toLowerCase()
-        )
-    );
+    const handleSave = async (e) => {
+        e.preventDefault();
+        //setLoading(true);
 
-    if (isDuplicate) {
-      showPopup(DUPLICATE_STATE, "error");
-      setLoading(false);
-      return;
-    }
+        if (!isFormValid) {
+            setLoading(false);
+            return;
+        }
 
-    let response;
+        try {
 
-    if (editingState) {
+            const payload = {
+                stateCode: formData.stateCode.trim(),
+                stateName: formData.stateName.trim(),
+                countryId: formData.countryId,
+            };
 
-      payload.status = editingState.status;
+            // Duplicate check
+            const isDuplicate = states.some(
+                (state) =>
+                    state.id !== (editingState ? editingState.id : null) &&
+                    (
+                        state.stateCode.trim().toLowerCase() ===
+                        formData.stateCode.trim().toLowerCase() ||
+                        state.stateName.trim().toLowerCase() ===
+                        formData.stateName.trim().toLowerCase()
+                    )
+            );
 
-      response = await putRequest(
-        `${MAS_STATE}/updateById/${editingState.id}`,
-        payload
-      );
-      if (response.data.status === 200) {
-        setPopupMessage({
-          message: UPDATE_STATE_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.data.message || "Update failed");
-      }
+            if (isDuplicate) {
+                showPopup(DUPLICATE_STATE, "error");
+                setLoading(false);
+                return;
+            }
 
-    } else {
+            let response;
 
-      payload.status = "y";
+            if (editingState) {
 
-      response = await postRequest(
-        `${MAS_STATE}/create`,
-        payload
-      );
+                payload.status = editingState.status;
 
-      if (response.status === 201 || response.status === 200) {
-        setPopupMessage({
-          message: ADD_STATE_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Save failed");
-      }
-    }
+                response = await putRequest(
+                    `${MAS_STATE}/updateById/${editingState.id}`,
+                    payload
+                );
+                if (response.data.status === 200) {
+                    setPopupMessage({
+                        message: UPDATE_STATE_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.data.message || "Update failed");
+                }
 
-  } catch (error) {
-    console.error("Error saving state:", error);
+            } else {
 
-    showPopup(
-      error.message || FAIL_TO_SAVE_CHANGES,
-      "error"
-    );
+                payload.status = "y";
 
-  } finally {
-    //setLoading(false);
-  }
-};
+                response = await postRequest(
+                    `${MAS_STATE}/create`,
+                    payload
+                );
+
+                if (response.status === 201 || response.status === 200) {
+                    setPopupMessage({
+                        message: ADD_STATE_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.message || "Save failed");
+                }
+            }
+
+        } catch (error) {
+            console.error("Error saving state:", error);
+
+            showPopup(
+                error.message || FAIL_TO_SAVE_CHANGES,
+                "error"
+            );
+
+        } finally {
+            //setLoading(false);
+        }
+    };
 
     const showPopup = (message, type = "info", onCloseCallback = null) => {
         setPopupMessage({
@@ -226,50 +226,48 @@ const handleSave = async (e) => {
     const [saving, setSaving] = useState(false);
 
     const handleConfirm = async (confirmed) => {
-    if (confirmed && confirmDialog.stateId !== null) {
-        setSaving(true);
+        if (confirmed && confirmDialog.stateId !== null) {
+            setSaving(true);
 
-        try {
-            const response = await putRequest(
-                `${MAS_STATE}/status/${confirmDialog.stateId}?status=${confirmDialog.newStatus}`
-            );
-
-            if (response && response.status === 200) {
-                setPopupMessage({
-                    message: `State "${
-                        confirmDialog.stateName
-                    }" ${
-                        confirmDialog.newStatus?.toLowerCase() === "y"
-                            ? "activated"
-                            : "deactivated"
-                    } successfully!`,
-                    type: "success",
-                    onClose: () => {
-                        setPopupMessage(null);
-                        fetchStates();
-                        setCurrentPage(1);
-                    },
-                });
-            } else {
-                throw new Error(
-                    response.message || "Failed to update status"
+            try {
+                const response = await putRequest(
+                    `${MAS_STATE}/status/${confirmDialog.stateId}?status=${confirmDialog.newStatus}`
                 );
-            }
-        } catch (error) {
-            console.error("Error updating state status:", error);
-            showPopup(FAIL_TO_UPDATE_STS, "error");
-        } finally {
-            setSaving(false);
-        }
-    }
 
-    setConfirmDialog({
-        isOpen: false,
-        stateId: null,
-        newStatus: "",
-        stateName: "",
-    });
-};
+                if (response && response.status === 200) {
+                    setPopupMessage({
+                        message: `State "${confirmDialog.stateName
+                            }" ${confirmDialog.newStatus?.toLowerCase() === "y"
+                                ? "activated"
+                                : "deactivated"
+                            } successfully!`,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            fetchStates();
+                            setCurrentPage(1);
+                        },
+                    });
+                } else {
+                    throw new Error(
+                        response.message || "Failed to update status"
+                    );
+                }
+            } catch (error) {
+                console.error("Error updating state status:", error);
+                showPopup(FAIL_TO_UPDATE_STS, "error");
+            } finally {
+                setSaving(false);
+            }
+        }
+
+        setConfirmDialog({
+            isOpen: false,
+            stateId: null,
+            newStatus: "",
+            stateName: "",
+        });
+    };
 
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -306,10 +304,13 @@ const handleSave = async (e) => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title">State Master</h4>
+                            <div class="d-flex align-items-center gap-2">
+                                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                                <h4 class="card-title p-1 mb-0 ps-0">State Master</h4>
+                            </div>
                             <div className="d-flex justify-content-between align-items-center">
                                 {!showForm && (
-                                    <form className="d-inline-block searchform me-4" role="search">
+                                    <form className="d-inline-block searchform me-2" role="search">
                                         <div className="input-group searchinput">
                                             <input
                                                 type="search"
@@ -328,7 +329,7 @@ const handleSave = async (e) => {
                                 <div className="d-flex align-items-center ms-auto">
                                     {!showForm ? (
                                         <>
-                                            <button type="button" className="btn btn-success me-2" onClick={() => {
+                                            <button type="button" className="btn btn-success btn-sm me-2" onClick={() => {
                                                 setShowForm(true);
                                                 setEditingState(null);
                                                 setFormData({
@@ -343,17 +344,13 @@ const handleSave = async (e) => {
                                             </button>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2 flex-shrink-0"
+                                                className="btn btn-success btn-sm"
                                                 onClick={handleRefresh}
                                             >
                                                 <i className="mdi mdi-refresh"></i> Show All
                                             </button>
                                         </>
-                                    ) : (
-                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+                                    ) : ""}
                                 </div>
                             </div>
                         </div>
@@ -370,7 +367,7 @@ const handleSave = async (e) => {
                                                     <th>State Name</th>
                                                     <th>Country</th>
                                                     <th>Status</th>
-                                                    <th>Edit</th>
+                                                    <th className="text-center">Edit</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -386,24 +383,24 @@ const handleSave = async (e) => {
                                                                 <td>{countryName}</td>
                                                                 <td>
                                                                     <div className="form-check form-switch">
-                                                                        <input
-                                                                            className="form-check-input"
-                                                                            type="checkbox"
-                                                                            checked={state.status?.toLowerCase() === "y"}
-                                                                            onChange={() => handleSwitchChange(state.id, state.status?.toLowerCase() === "y" ? "n" : "y")}
-                                                                            id={`switch-${state.id}`}
-                                                                        />
                                                                         <label
-                                                                            className="form-check-label px-0"
+                                                                            className="form-check-label px-0 ps-1"
                                                                             htmlFor={`switch-${state.id}`}
                                                                         >
-                                                                            {state.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                                                            <input
+                                                                                className="form-check-input me-0"
+                                                                                type="checkbox"
+                                                                                checked={state.status?.toLowerCase() === "y"}
+                                                                                onChange={() => handleSwitchChange(state.id, state.status?.toLowerCase() === "y" ? "n" : "y")}
+                                                                                id={`switch-${state.id}`}
+                                                                            />
+                                                                            <span>{state.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}</span>
                                                                         </label>
                                                                     </div>
                                                                 </td>
-                                                                <td>
+                                                                <td className="text-center">
                                                                     <button
-                                                                        className="btn btn-sm btn-success me-2"
+                                                                        className="btn btn-sm btn-outline-primary"
                                                                         onClick={() => handleEdit(state)}
                                                                         disabled={state.status?.toLowerCase() !== "y"}
                                                                     >
@@ -433,62 +430,64 @@ const handleSave = async (e) => {
                                     )}
                                 </>
                             ) : (
-                                <form className="forms row" onSubmit={handleSave}>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>State Code <span className="text-danger">*</span></label>
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            id="stateCode"
-                                            placeholder="State Code"
-                                            value={formData.stateCode}
-                                            onChange={handleInputChange}
-                                            maxLength={STATE_CODE_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>State Name <span className="text-danger">*</span></label>
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            id="stateName"
-                                            placeholder="State Name"
-                                            value={formData.stateName}
-                                            onChange={handleInputChange}
-                                            maxLength={STATE_NAME_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>Country <span className="text-danger">*</span></label>
-                                        <select
-                                            className="form-control"
-                                            id="country"
-                                            value={formData.country}
-                                            onChange={handleInputChange}
-                                            required
-                                        >
-                                            <option value="" disabled>Select Country</option>
-                                            {countries && countries.length > 0 ? (
-                                                countries.map(country => (
-                                                    <option key={country.id} value={country.countryName} data-id={country.id}>
-                                                        {country.countryName}
-                                                    </option>
-                                                ))
-                                            ) : (
-                                                <option value="" disabled>No countries available</option>
-                                            )}
-                                        </select>
-                                    </div>
-                                    <div className="form-group col-md-12 d-flex justify-content-end mt-4">
-                                        <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
-                                            {editingState ? "Update" : "Save"}
+                                <form onSubmit={handleSave}>
+                                    <div className="row align-items-end mb-2">
+                                        <div className="col-md-3">
+                                            <label class="form-label">State Code <span className="text-danger">*</span></label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                id="stateCode"
+                                                placeholder="State Code"
+                                                value={formData.stateCode}
+                                                onChange={handleInputChange}
+                                                maxLength={STATE_CODE_MAX_LENGTH}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="col-md-3">
+                                            <label class="form-label">State Name <span className="text-danger">*</span></label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                id="stateName"
+                                                placeholder="State Name"
+                                                value={formData.stateName}
+                                                onChange={handleInputChange}
+                                                maxLength={STATE_NAME_MAX_LENGTH}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="col-md-3">
+                                            <label class="form-label">Country <span className="text-danger">*</span></label>
+                                            <select
+                                                className="form-control"
+                                                id="country"
+                                                value={formData.country}
+                                                onChange={handleInputChange}
+                                                required
+                                            >
+                                                <option value="" disabled>Select Country</option>
+                                                {countries && countries.length > 0 ? (
+                                                    countries.map(country => (
+                                                        <option key={country.id} value={country.countryName} data-id={country.id}>
+                                                            {country.countryName}
+                                                        </option>
+                                                    ))
+                                                ) : (
+                                                    <option value="" disabled>No countries available</option>
+                                                )}
+                                            </select>
+                                        </div>
+                                        <div className="col-md-3">
+                                            <button type="submit" className={`btn me-2 ${editingState ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
+                                                {editingState ? "Update" : "Save"}
 
-                                        </button>
-                                        <button type="button" className="btn btn-danger" onClick={() => setShowForm(false)}>
-                                            Cancel
-                                        </button>
+                                            </button>
+                                            <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                                                Cancel
+                                            </button>
+                                        </div>
                                     </div>
                                 </form>
                             )}
@@ -500,17 +499,15 @@ const handleSave = async (e) => {
                                 />
                             )}
                             {confirmDialog.isOpen && (
-                                <div className="modal d-block" tabIndex="-1" role="dialog">
-                                    <div className="modal-dialog" role="document">
+                                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                                    <div className="modal-dialog modal-dialog-centered" role="document">
                                         <div className="modal-content">
                                             <div className="modal-header">
                                                 <h5 className="modal-title">Confirm Status Change</h5>
-                                                <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                                                    <span>&times;</span>
-                                                </button>
+                                                <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                                             </div>
                                             <div className="modal-body">
-                                                <p>
+                                                <p className="mt-2" style={{ fontSize: "14px" }}>
                                                     Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                                                     <strong>{states.find((state) => state.id === confirmDialog.stateId)?.stateName}</strong>?
                                                 </p>

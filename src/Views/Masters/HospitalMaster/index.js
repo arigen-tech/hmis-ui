@@ -57,8 +57,8 @@ const HospitalMaster = () => {
     longitude: "",
     executive1Contact: "",
     executive2Contact: "",
-     laboratoryBilling: "",     
-  radiologyBilling: "",    
+    laboratoryBilling: "",
+    radiologyBilling: "",
 
   });
   const [searchQuery, setSearchQuery] = useState("");
@@ -254,10 +254,10 @@ const HospitalMaster = () => {
         (updatedFormData.city || "").trim() !== "" &&
         (updatedFormData.regCostApplicable || "").trim() !== "" &&
         (updatedFormData.appCostApplicable || "").trim() !== "" &&
-        (updatedFormData.preConsultationAvailable || "").trim() !== ""&&
-        (updatedFormData.laboratoryBilling || "").trim() !== "" &&  
-      (updatedFormData.radiologyBilling || "").trim() !== "";  
- 
+        (updatedFormData.preConsultationAvailable || "").trim() !== "" &&
+        (updatedFormData.laboratoryBilling || "").trim() !== "" &&
+        (updatedFormData.radiologyBilling || "").trim() !== "";
+
       setIsFormValid(isValid);
       return updatedFormData;
     });
@@ -268,9 +268,9 @@ const HospitalMaster = () => {
     const appCostValue = hospital.appCostApplicable === "y" ? "Yes" : "No";
     const preConsultationValue =
       hospital.preConsultationAvailable === "y" ? "Yes" : "No";
-const labBillingValue = hospital.labStatus === "y" ? "Yes" : "No";      
-  const radBillingValue = hospital.radioStatus === "y" ? "Yes" : "No";     
-  
+    const labBillingValue = hospital.labStatus === "y" ? "Yes" : "No";
+    const radBillingValue = hospital.radioStatus === "y" ? "Yes" : "No";
+
     setEditingHospital(hospital);
 
     setFormData({
@@ -295,8 +295,8 @@ const labBillingValue = hospital.labStatus === "y" ? "Yes" : "No";
       longitude: hospital.longitude || "",
       executive1Contact: hospital.executive1Contact || "",
       executive2Contact: hospital.executive2Contact || "",
-       laboratoryBilling: labBillingValue,     
-    radiologyBilling: radBillingValue, 
+      laboratoryBilling: labBillingValue,
+      radiologyBilling: radBillingValue,
     });
 
     if (hospital.countryId) {
@@ -310,234 +310,232 @@ const labBillingValue = hospital.labStatus === "y" ? "Yes" : "No";
     setShowForm(true);
   };
 
- const resetForm = () => {
-  setFormData({
-    hospitalCode: "",
-    hospitalName: "",
-    address: "",
-    country: "",
-    countryId: "",
-    state: "",
-    stateId: "",
-    district: "",
-    districtId: "",
-    city: "",
-    pincode: "",
-    contactNumber1: "",
-    contactNumber2: "",
-    email: "",
-    regCostApplicable: "",
-    appCostApplicable: "",
-    preConsultationAvailable: "",
-    latitude: "",
-    longitude: "",
-    executive1Contact: "",
-    executive2Contact: "",
-    laboratoryBilling: "",
-    radiologyBilling: "",
-  });
+  const resetForm = () => {
+    setFormData({
+      hospitalCode: "",
+      hospitalName: "",
+      address: "",
+      country: "",
+      countryId: "",
+      state: "",
+      stateId: "",
+      district: "",
+      districtId: "",
+      city: "",
+      pincode: "",
+      contactNumber1: "",
+      contactNumber2: "",
+      email: "",
+      regCostApplicable: "",
+      appCostApplicable: "",
+      preConsultationAvailable: "",
+      latitude: "",
+      longitude: "",
+      executive1Contact: "",
+      executive2Contact: "",
+      laboratoryBilling: "",
+      radiologyBilling: "",
+    });
 
-  setEditingHospital(null);
-};
+    setEditingHospital(null);
+  };
 
-const handleSave = async (e) => {
-  e.preventDefault();
-  //setLoading(true);
+  const handleSave = async (e) => {
+    e.preventDefault();
+    //setLoading(true);
 
-  if (!isFormValid) {
-    setLoading(false);
-    return;
-  }
-
-  try {
-
-    // Duplicate check
-    const isDuplicate = hospitals.some(
-      (hospital) =>
-        hospital.id !== (editingHospital ? editingHospital.id : null) &&
-        (
-          hospital.hospitalCode?.trim().toLowerCase() ===
-            formData.hospitalCode.trim().toLowerCase() ||
-          hospital.hospitalName?.trim().toLowerCase() ===
-            formData.hospitalName.trim().toLowerCase() ||
-          hospital.email?.trim().toLowerCase() ===
-            formData.email.trim().toLowerCase()
-        )
-    );
-
-    if (isDuplicate) {
-      showPopup(DUPLICATE_HOSPITAL, "error");
+    if (!isFormValid) {
       setLoading(false);
       return;
     }
 
-    const regCostValue =
-      formData.regCostApplicable === "Yes" ? "y" : "n";
+    try {
 
-    const appCostValue =
-      formData.appCostApplicable === "Yes" ? "y" : "n";
-
-    const preConsultationValue =
-      formData.preConsultationAvailable === "Yes" ? "y" : "n";
-
-    const labBillingValue =
-      formData.laboratoryBilling === "Yes" ? "y" : "n";
-
-    const radBillingValue =
-      formData.radiologyBilling === "Yes" ? "y" : "n";
-
-    // Payload
-    const payload = {
-      hospitalCode: formData.hospitalCode.trim(),
-      hospitalName: formData.hospitalName.trim(),
-      address: formData.address.trim(),
-      countryId: formData.countryId,
-      stateId: formData.stateId,
-      districtId: formData.districtId,
-      city: formData.city.trim(),
-      pinCode: formData.pincode.trim(),
-      contactNumber: formData.contactNumber1.trim(),
-      contactNumber2: formData.contactNumber2.trim(),
-      email: formData.email.trim(),
-      regCostApplicable: regCostValue,
-      appCostApplicable: appCostValue,
-      preConsultationAvailable: preConsultationValue,
-      latitude: formData.latitude
-        ? parseFloat(formData.latitude)
-        : null,
-      longitude: formData.longitude
-        ? parseFloat(formData.longitude)
-        : null,
-      executive1Contact: formData.executive1Contact.trim(),
-      executive2Contact: formData.executive2Contact.trim(),
-      labStatus: labBillingValue,
-      radioStatus: radBillingValue,
-    };
-
-    let response;
-
-    if (editingHospital) {
-
-      payload.status = editingHospital.status;
-
-      response = await putRequest(
-        `${MAS_HOSPITAL}/updateById/${editingHospital.id}`,
-        payload
+      // Duplicate check
+      const isDuplicate = hospitals.some(
+        (hospital) =>
+          hospital.id !== (editingHospital ? editingHospital.id : null) &&
+          (
+            hospital.hospitalCode?.trim().toLowerCase() ===
+            formData.hospitalCode.trim().toLowerCase() ||
+            hospital.hospitalName?.trim().toLowerCase() ===
+            formData.hospitalName.trim().toLowerCase() ||
+            hospital.email?.trim().toLowerCase() ===
+            formData.email.trim().toLowerCase()
+          )
       );
 
-      if (response.status === 200) {
-        setPopupMessage({
-          message: UPDATE_HOSPITAL_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-            fetchHospitals();
-          },
-        });
-      } else {
-        throw new Error(response.message || "Update failed");
+      if (isDuplicate) {
+        showPopup(DUPLICATE_HOSPITAL, "error");
+        setLoading(false);
+        return;
       }
 
-    } else {
+      const regCostValue =
+        formData.regCostApplicable === "Yes" ? "y" : "n";
 
-      payload.status = "y";
+      const appCostValue =
+        formData.appCostApplicable === "Yes" ? "y" : "n";
 
-      response = await postRequest(
-        `${MAS_HOSPITAL}/create`,
-        payload
+      const preConsultationValue =
+        formData.preConsultationAvailable === "Yes" ? "y" : "n";
+
+      const labBillingValue =
+        formData.laboratoryBilling === "Yes" ? "y" : "n";
+
+      const radBillingValue =
+        formData.radiologyBilling === "Yes" ? "y" : "n";
+
+      // Payload
+      const payload = {
+        hospitalCode: formData.hospitalCode.trim(),
+        hospitalName: formData.hospitalName.trim(),
+        address: formData.address.trim(),
+        countryId: formData.countryId,
+        stateId: formData.stateId,
+        districtId: formData.districtId,
+        city: formData.city.trim(),
+        pinCode: formData.pincode.trim(),
+        contactNumber: formData.contactNumber1.trim(),
+        contactNumber2: formData.contactNumber2.trim(),
+        email: formData.email.trim(),
+        regCostApplicable: regCostValue,
+        appCostApplicable: appCostValue,
+        preConsultationAvailable: preConsultationValue,
+        latitude: formData.latitude
+          ? parseFloat(formData.latitude)
+          : null,
+        longitude: formData.longitude
+          ? parseFloat(formData.longitude)
+          : null,
+        executive1Contact: formData.executive1Contact.trim(),
+        executive2Contact: formData.executive2Contact.trim(),
+        labStatus: labBillingValue,
+        radioStatus: radBillingValue,
+      };
+
+      let response;
+
+      if (editingHospital) {
+
+        payload.status = editingHospital.status;
+
+        response = await putRequest(
+          `${MAS_HOSPITAL}/updateById/${editingHospital.id}`,
+          payload
+        );
+
+        if (response.status === 200) {
+          setPopupMessage({
+            message: UPDATE_HOSPITAL_SUCC_MSG,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              setShowForm(false);
+              fetchHospitals();
+            },
+          });
+        } else {
+          throw new Error(response.message || "Update failed");
+        }
+
+      } else {
+
+        payload.status = "y";
+
+        response = await postRequest(
+          `${MAS_HOSPITAL}/create`,
+          payload
+        );
+
+        if (response.status === 201 || response.status === 200) {
+          setPopupMessage({
+            message: ADD_HOSPITAL_SUCC_MSG,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              resetForm();
+              setShowForm(false);
+            },
+          });
+        } else {
+          throw new Error(response.message || "Save failed");
+        }
+      }
+
+    } catch (error) {
+      console.error("Error saving hospital:", error);
+
+      showPopup(
+        error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
+        "error"
       );
 
-      if (response.status === 201 || response.status === 200) {
-        setPopupMessage({
-          message: ADD_HOSPITAL_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Save failed");
-      }
+    } finally {
+      //setLoading(false);
     }
-
-  } catch (error) {
-    console.error("Error saving hospital:", error);
-
-    showPopup(
-      error.response?.data?.message || FAIL_TO_SAVE_CHANGES,
-      "error"
-    );
-
-  } finally {
-    //setLoading(false);
-  }
-};
+  };
 
   const showPopup = (message, type = "info", onCloseCallback = null) => {
     setPopupMessage({
       message,
       type,
       onClose: () => {
-                setPopupMessage(null);
-                if (onCloseCallback) onCloseCallback();
-            },
+        setPopupMessage(null);
+        if (onCloseCallback) onCloseCallback();
+      },
     });
   };
 
   const handleSwitchChange = (id, newStatus) => {
     setConfirmDialog({ isOpen: true, hospitalId: id, newStatus });
   };
-const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const handleConfirm = async (confirmed) => {
     if (confirmed && confirmDialog.hospitalId !== null) {
-        setSaving(true);
+      setSaving(true);
 
-        try {
-            const response = await putRequest(
-                `${MAS_HOSPITAL}/status/${confirmDialog.hospitalId}?status=${confirmDialog.newStatus}`
-            );
+      try {
+        const response = await putRequest(
+          `${MAS_HOSPITAL}/status/${confirmDialog.hospitalId}?status=${confirmDialog.newStatus}`
+        );
 
-            if (response && response.status === 200) {
-                setPopupMessage({
-                    message: `Hospital "${
-                        confirmDialog.hospitalName
-                    }" ${
-                        confirmDialog.newStatus?.toLowerCase() === "y"
-                            ? "activated"
-                            : "deactivated"
-                    } successfully!`,
-                    type: "success",
-                    onClose: () => {
-                        setPopupMessage(null);
-                        fetchHospitals();
-                        setCurrentPage(1);
-                    },
-                });
-            } else {
-                throw new Error(
-                    response.message || "Failed to update status"
-                );
-            }
-        } catch (error) {
-            console.error("Error updating hospital status:", error);
-            showPopup(FAIL_TO_UPDATE_STS, "error");
-        } finally {
-            setSaving(false);
+        if (response && response.status === 200) {
+          setPopupMessage({
+            message: `Hospital "${confirmDialog.hospitalName
+              }" ${confirmDialog.newStatus?.toLowerCase() === "y"
+                ? "activated"
+                : "deactivated"
+              } successfully!`,
+            type: "success",
+            onClose: () => {
+              setPopupMessage(null);
+              fetchHospitals();
+              setCurrentPage(1);
+            },
+          });
+        } else {
+          throw new Error(
+            response.message || "Failed to update status"
+          );
         }
+      } catch (error) {
+        console.error("Error updating hospital status:", error);
+        showPopup(FAIL_TO_UPDATE_STS, "error");
+      } finally {
+        setSaving(false);
+      }
     }
 
     setConfirmDialog({
-        isOpen: false,
-        hospitalId: null,
-        newStatus: "",
-        hospitalName: "",
+      isOpen: false,
+      hospitalId: null,
+      newStatus: "",
+      hospitalName: "",
     });
-};
+  };
 
   return (
     <div className="content-wrapper">
@@ -545,11 +543,14 @@ const [saving, setSaving] = useState(false);
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Hospital Master</h4>
+              <div class="d-flex align-items-center gap-2">
+                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                <h4 class="card-title p-1 mb-0 ps-0">Hospital Master</h4>
+              </div>
               <div className="d-flex justify-content-between align-items-center">
                 {!showForm ? (
                   <form
-                    className="d-inline-block searchform me-4"
+                    className="d-inline-block searchform me-2"
                     role="search"
                   >
                     <div className="input-group searchinput">
@@ -566,16 +567,14 @@ const [saving, setSaving] = useState(false);
                       </span>
                     </div>
                   </form>
-                ) : (
-                  <></>
-                )}
+                ) : ""}
 
                 <div className="d-flex align-items-center">
                   {!showForm ? (
                     <>
                       <button
                         type="button"
-                        className="btn btn-success me-2"
+                        className="btn btn-success btn-sm me-2"
                         onClick={() => {
                           setEditingHospital(null);
                           setFormData({
@@ -600,9 +599,9 @@ const [saving, setSaving] = useState(false);
                             longitude: "",
                             executive1Contact: "",
                             executive2Contact: "",
-                            laboratoryBilling: "",     
-                            radiologyBilling: "",    
-                            
+                            laboratoryBilling: "",
+                            radiologyBilling: "",
+
                           });
                           setIsFormValid(false);
                           setShowForm(true);
@@ -612,28 +611,20 @@ const [saving, setSaving] = useState(false);
                       </button>
                       <button
                         type="button"
-                        className="btn btn-success me-2 flex-shrink-0"
+                        className="btn btn-success me-2 btn-sm"
                         onClick={handleRefresh}
                       >
                         <i className="mdi mdi-refresh"></i> Show All
                       </button>
                       <button
                         type="button"
-                        className="btn btn-success d-flex align-items-center"
+                        className="btn btn-success btn-sm"
                       >
                         <i className="mdi mdi-file-export d-sm-inlined-sm-inline ms-1"></i>{" "}
                         Generate Report
                       </button>
                     </>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => setShowForm(false)}
-                    >
-                      <i className="mdi mdi-arrow-left"></i> Back
-                    </button>
-                  )}
+                  ) : ""}
                 </div>
               </div>
             </div>
@@ -654,7 +645,7 @@ const [saving, setSaving] = useState(false);
                           <th>Appointment Cost</th>
                           <th>Pre Consultation</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -682,31 +673,31 @@ const [saving, setSaving] = useState(false);
                               </td>
                               <td>
                                 <div className="form-check form-switch">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={hospital.status?.toLowerCase() === "y"}
-                                    onChange={() =>
-                                      handleSwitchChange(
-                                        hospital.id,
-                                        hospital.status?.toLowerCase() === "y" ? "n" : "y",
-                                      )
-                                    }
-                                    id={`switch-${hospital.id}`}
-                                  />
                                   <label
-                                    className="form-check-label px-0"
+                                    className="form-check-label px-0 ps-1"
                                     htmlFor={`switch-${hospital.id}`}
                                   >
-                                    {hospital.status?.toLowerCase() === "y"
+                                    <input
+                                      className="form-check-input me-0"
+                                      type="checkbox"
+                                      checked={hospital.status?.toLowerCase() === "y"}
+                                      onChange={() =>
+                                        handleSwitchChange(
+                                          hospital.id,
+                                          hospital.status?.toLowerCase() === "y" ? "n" : "y",
+                                        )
+                                      }
+                                      id={`switch-${hospital.id}`}
+                                    />
+                                    <span>{hospital.status?.toLowerCase() === "y"
                                       ? "Active"
-                                      : "Deactivated"}
+                                      : "Deactivated"}</span>
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-sm btn-success me-2"
+                                  className="btn btn-sm btn-outline-primary"
                                   onClick={() => handleEdit(hospital)}
                                   disabled={hospital.status?.toLowerCase() !== "y"}
                                 >
@@ -736,10 +727,10 @@ const [saving, setSaving] = useState(false);
                   )}
                 </>
               ) : (
-                <form className="forms row" onSubmit={handleSave}>
-                  <div className="card-body">
+                <form onSubmit={handleSave}>
+                  <div className="">
                     <div className="row g-3 align-items-center">
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="hospitalCode" className="form-label">
                           Hospital Code <span className="text-danger">*</span>
                         </label>
@@ -755,7 +746,7 @@ const [saving, setSaving] = useState(false);
                           required
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="hospitalName" className="form-label">
                           Hospital Name <span className="text-danger">*</span>
                         </label>
@@ -771,7 +762,7 @@ const [saving, setSaving] = useState(false);
                           required
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="address" className="form-label">
                           Address <span className="text-danger">*</span>
                         </label>
@@ -788,7 +779,7 @@ const [saving, setSaving] = useState(false);
                         />
                       </div>
                       {/* Country Select */}
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="country" className="form-label">
                           Country <span className="text-danger">*</span>
                         </label>
@@ -814,7 +805,7 @@ const [saving, setSaving] = useState(false);
                       </div>
 
                       {/* State Select */}
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="state" className="form-label">
                           State <span className="text-danger">*</span>
                         </label>
@@ -840,7 +831,7 @@ const [saving, setSaving] = useState(false);
                       </div>
 
                       {/* District Select */}
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="district" className="form-label">
                           District
                         </label>
@@ -864,7 +855,7 @@ const [saving, setSaving] = useState(false);
                         </select>
                       </div>
 
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="city" className="form-label">
                           City <span className="text-danger">*</span>
                         </label>
@@ -879,7 +870,7 @@ const [saving, setSaving] = useState(false);
                           required
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="pincode" className="form-label">
                           Pin Code
                         </label>
@@ -897,7 +888,7 @@ const [saving, setSaving] = useState(false);
                           }
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="contactNumber1" className="form-label">
                           Contact Number 1
                         </label>
@@ -915,7 +906,7 @@ const [saving, setSaving] = useState(false);
                           }
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="contactNumber2" className="form-label">
                           Contact Number 2
                         </label>
@@ -933,7 +924,7 @@ const [saving, setSaving] = useState(false);
                           }
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="email" className="form-label">
                           Email
                         </label>
@@ -949,7 +940,7 @@ const [saving, setSaving] = useState(false);
                         />
                       </div>
                       {/* Registration Cost */}
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label
                           htmlFor="regCostApplicable"
                           className="form-label"
@@ -971,7 +962,7 @@ const [saving, setSaving] = useState(false);
                         </select>
                       </div>
 
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label
                           htmlFor="appCostApplicable"
                           className="form-label"
@@ -992,7 +983,7 @@ const [saving, setSaving] = useState(false);
                           <option value="No">No</option>
                         </select>
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label
                           htmlFor="preConsultationAvailable"
                           className="form-label"
@@ -1013,7 +1004,7 @@ const [saving, setSaving] = useState(false);
                           <option value="No">No</option>
                         </select>
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="latitude" className="form-label">
                           Latitude
                         </label>
@@ -1028,7 +1019,7 @@ const [saving, setSaving] = useState(false);
                           maxLength={LAT_LONG_MAX_LENGTH}
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label htmlFor="longitude" className="form-label">
                           Longitude
                         </label>
@@ -1043,7 +1034,7 @@ const [saving, setSaving] = useState(false);
                           maxLength={LAT_LONG_MAX_LENGTH}
                         />
                       </div>
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label
                           htmlFor="executive1Contact"
                           className="form-label"
@@ -1066,7 +1057,7 @@ const [saving, setSaving] = useState(false);
                       </div>
 
                       {/* Executive 2 Contact */}
-                      <div className="col-md-6">
+                      <div className="col-md-3">
                         <label
                           htmlFor="executive2Contact"
                           className="form-label"
@@ -1087,49 +1078,49 @@ const [saving, setSaving] = useState(false);
                           }
                         />
                       </div>
-                   
-                    {/* Laboratory Billing */}
-<div className="col-md-6">
-  <label htmlFor="laboratoryBilling" className="form-label">
-    Laboratory Billing <span className="text-danger">*</span>
-  </label>
-  <select
-    className="form-select"
-    id="laboratoryBilling"
-    name="laboratoryBilling"
-    value={formData.laboratoryBilling}
-    onChange={handleInputChange}
-    required
-  >
-    <option value="">Select</option>
-    <option value="Yes">Yes</option>
-    <option value="No">No</option>
-  </select>
-</div>
 
-{/* Radiology Billing */}
-<div className="col-md-6">
-  <label htmlFor="radiologyBilling" className="form-label">
-    Radiology Billing <span className="text-danger">*</span>
-  </label>
-  <select
-    className="form-select"
-    id="radiologyBilling"
-    name="radiologyBilling"
-    value={formData.radiologyBilling}
-    onChange={handleInputChange}
-    required
-  >
-    <option value="">Select</option>
-    <option value="Yes">Yes</option>
-    <option value="No">No</option>
-  </select>
-</div>
-</div>
+                      {/* Laboratory Billing */}
+                      <div className="col-md-3">
+                        <label htmlFor="laboratoryBilling" className="form-label">
+                          Laboratory Billing <span className="text-danger">*</span>
+                        </label>
+                        <select
+                          className="form-select"
+                          id="laboratoryBilling"
+                          name="laboratoryBilling"
+                          value={formData.laboratoryBilling}
+                          onChange={handleInputChange}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                        </select>
+                      </div>
+
+                      {/* Radiology Billing */}
+                      <div className="col-md-3">
+                        <label htmlFor="radiologyBilling" className="form-label">
+                          Radiology Billing <span className="text-danger">*</span>
+                        </label>
+                        <select
+                          className="form-select"
+                          id="radiologyBilling"
+                          name="radiologyBilling"
+                          value={formData.radiologyBilling}
+                          onChange={handleInputChange}
+                          required
+                        >
+                          <option value="">Select</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                        </select>
+                      </div>
+                    </div>
                     <div className="d-flex justify-content-end mt-4">
                       <button
                         type="submit"
-                        className="btn btn-success me-2"
+                        className={`btn me-2 ${editingHospital ? "btn-success" : "btn-primary"}`}
                         disabled={!isFormValid}
                       >
                         {editingHospital ? "Update" : "Save"}
@@ -1157,21 +1148,19 @@ const [saving, setSaving] = useState(false);
         />
       )}
       {confirmDialog.isOpen && (
-        <div className="modal d-block" tabIndex="-1" role="dialog">
-          <div className="modal-dialog" role="document">
+        <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+          <div className="modal-dialog modal-dialog-centered" role="document">
             <div className="modal-content">
               <div className="modal-header">
                 <h5 className="modal-title">Confirm Status Change</h5>
                 <button
                   type="button"
-                  className="close"
+                  className="btn-close"
                   onClick={() => handleConfirm(false)}
-                >
-                  <span>&times;</span>
-                </button>
+                ></button>
               </div>
               <div className="modal-body">
-                <p>
+                <p className="mt-2" style={{ fontSize: "14px" }}>
                   Are you sure you want to{" "}
                   {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                   <strong>

@@ -197,57 +197,54 @@ const CountryMaster = () => {
     };
 
     const [saving, setSaving] = useState(false);
-    
-   const handleConfirm = async (confirmed) => {
-    if (confirmed && confirmDialog.countryId !== null) {
-        setSaving(true);
 
-        try {
-            const response = await putRequest(
-                `${MAS_COUNTRY}/status/${confirmDialog.countryId}?status=${confirmDialog.newStatus}`
-            );
+    const handleConfirm = async (confirmed) => {
+        if (confirmed && confirmDialog.countryId !== null) {
+            setSaving(true);
 
-            if (response && response.status === 200) {
-                setPopupMessage({
-                    message: `Country "${
-                        confirmDialog.countryName
-                    }" ${
-                        confirmDialog.newStatus?.toLowerCase() === "y"
-                            ? "activated"
-                            : "deactivated"
-                    } successfully!`,
-                    type: "success",
-                    onClose: () => {
-                        setPopupMessage(null);
-                        fetchCountries();
-                        setCurrentPage(1);
-                    },
-                });
-            } else {
-                throw new Error(
-                    response.message || "Failed to update status"
+            try {
+                const response = await putRequest(
+                    `${MAS_COUNTRY}/status/${confirmDialog.countryId}?status=${confirmDialog.newStatus}`
                 );
-            }
-        } catch (error) {
-            console.error("Error updating country status:", error);
-            showPopup(
-                `Failed to update status: ${
-                    error.response?.data?.message || error.message
-                }`,
-                "error"
-            );
-        } finally {
-            setSaving(false);
-        }
-    }
 
-    setConfirmDialog({
-        isOpen: false,
-        countryId: null,
-        newStatus: "",
-        countryName: "",
-    });
-};
+                if (response && response.status === 200) {
+                    setPopupMessage({
+                        message: `Country "${confirmDialog.countryName
+                            }" ${confirmDialog.newStatus?.toLowerCase() === "y"
+                                ? "activated"
+                                : "deactivated"
+                            } successfully!`,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            fetchCountries();
+                            setCurrentPage(1);
+                        },
+                    });
+                } else {
+                    throw new Error(
+                        response.message || "Failed to update status"
+                    );
+                }
+            } catch (error) {
+                console.error("Error updating country status:", error);
+                showPopup(
+                    `Failed to update status: ${error.response?.data?.message || error.message
+                    }`,
+                    "error"
+                );
+            } finally {
+                setSaving(false);
+            }
+        }
+
+        setConfirmDialog({
+            isOpen: false,
+            countryId: null,
+            newStatus: "",
+            countryName: "",
+        });
+    };
 
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -277,10 +274,13 @@ const CountryMaster = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title ">Country Master</h4>
+                            <div class="d-flex align-items-center gap-2">
+                                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                                <h4 class="card-title p-1 mb-0 ps-0">Country Master</h4>
+                            </div>
                             <div className="d-flex justify-content-between align-items-center">
                                 {!showForm ? (
-                                    <form className="d-inline-block searchform me-4" role="search">
+                                    <form className="d-inline-block searchform me-2" role="search">
                                         <div className="input-group searchinput">
                                             <input
                                                 type="search"
@@ -295,15 +295,13 @@ const CountryMaster = () => {
                                             </span>
                                         </div>
                                     </form>
-                                ) : (
-                                    <></>
-                                )}
+                                ) : ""}
                                 <div className="d-flex align-items-center ">
                                     {!showForm ? (
                                         <>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2"
+                                                className="btn btn-success btn-sm me-2"
                                                 onClick={() => {
                                                     setEditingCountry(null);
                                                     setFormData({ countryCode: "", countryName: "" });
@@ -315,17 +313,13 @@ const CountryMaster = () => {
                                             </button>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2 flex-shrink-0"
+                                                className="btn btn-success btn-sm"
                                                 onClick={handleRefresh}
                                             >
                                                 <i className="mdi mdi-refresh"></i> Show All
                                             </button>
                                         </>
-                                    ) : (
-                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+                                    ) : ""}
                                 </div>
                             </div>
                         </div>
@@ -340,7 +334,7 @@ const CountryMaster = () => {
                                                     <th>Country Name</th>
                                                     {/* <th>Currency</th> */}
                                                     <th>Status</th>
-                                                    <th>Edit</th>
+                                                    <th className="text-center">Edit</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -351,24 +345,24 @@ const CountryMaster = () => {
                                                         {/* <td>{country.currency}</td> */}
                                                         <td>
                                                             <div className="form-check form-switch">
-                                                                <input
-                                                                    className="form-check-input"
-                                                                    type="checkbox"
-                                                                    checked={country.status?.toLowerCase() === "y"}
-                                                                    onChange={() => handleSwitchChange(country.id, country.status?.toLowerCase() === "y" ? "n" : "y")}
-                                                                    id={`switch-${country.id}`}
-                                                                />
                                                                 <label
-                                                                    className="form-check-label px-0"
+                                                                    className="form-check-label px-0 ps-1"
                                                                     htmlFor={`switch-${country.id}`}
                                                                 >
-                                                                    {country.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                                                    <input
+                                                                        className="form-check-input me-0"
+                                                                        type="checkbox"
+                                                                        checked={country.status?.toLowerCase() === "y"}
+                                                                        onChange={() => handleSwitchChange(country.id, country.status?.toLowerCase() === "y" ? "n" : "y")}
+                                                                        id={`switch-${country.id}`}
+                                                                    />
+                                                                    <span>{country.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}</span>
                                                                 </label>
                                                             </div>
                                                         </td>
-                                                        <td>
+                                                        <td className="text-center">
                                                             <button
-                                                                className="btn btn-sm btn-success me-2"
+                                                                className="btn btn-sm btn-outline-primary"
                                                                 onClick={() => handleEdit(country)}
                                                                 disabled={country.status?.toLowerCase() !== "y"}
                                                             >
@@ -391,41 +385,43 @@ const CountryMaster = () => {
                                     )}
                                 </>
                             ) : (
-                                <form className="forms row" onSubmit={handleSave}>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>Country Code <span className="text-danger">*</span></label>
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            id="countryCode"
-                                            placeholder="Country Code"
-                                            value={formData.countryCode}
-                                            onChange={handleInputChange}
-                                            maxLength={COUNTRY_CODE_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label>Country Name <span className="text-danger">*</span></label>
-                                        <input
-                                            type="text"
-                                            className="form-control"
-                                            id="countryName"
-                                            placeholder="Country Name"
-                                            value={formData.countryName}
-                                            onChange={handleInputChange}
-                                            maxLength={COUNTRY_NAME_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
+                                <form onSubmit={handleSave}>
+                                    <div className="row align-items-end mb-2">
+                                        <div className="col-md-3">
+                                            <label class="form-label">Country Code <span className="text-danger">*</span></label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                id="countryCode"
+                                                placeholder="Country Code"
+                                                value={formData.countryCode}
+                                                onChange={handleInputChange}
+                                                maxLength={COUNTRY_CODE_MAX_LENGTH}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="col-md-3">
+                                            <label class="form-label">Country Name <span className="text-danger">*</span></label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                id="countryName"
+                                                placeholder="Country Name"
+                                                value={formData.countryName}
+                                                onChange={handleInputChange}
+                                                maxLength={COUNTRY_NAME_MAX_LENGTH}
+                                                required
+                                            />
+                                        </div>
 
-                                    <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                                        <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
-                                            {editingCountry ? "Update" : "Save"}
-                                        </button>
-                                        <button type="button" className="btn btn-danger" onClick={() => setShowForm(false)}>
-                                            Cancel
-                                        </button>
+                                        <div className="col-md-3">
+                                            <button type="submit" className={`btn me-2 ${editingCountry ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
+                                                {editingCountry ? "Update" : "Save"}
+                                            </button>
+                                            <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                                                Cancel
+                                            </button>
+                                        </div>
                                     </div>
                                 </form>
                             )}
@@ -437,17 +433,15 @@ const CountryMaster = () => {
                                 />
                             )}
                             {confirmDialog.isOpen && (
-                                <div className="modal d-block" tabIndex="-1" role="dialog">
-                                    <div className="modal-dialog" role="document">
+                                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                                    <div className="modal-dialog modal-dialog-centered" role="document">
                                         <div className="modal-content">
                                             <div className="modal-header">
                                                 <h5 className="modal-title">Confirm Status Change</h5>
-                                                <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                                                    <span>&times;</span>
-                                                </button>
+                                                <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                                             </div>
                                             <div className="modal-body">
-                                                <p>
+                                                <p className="mt-2" style={{ fontSize: "14px" }}>
                                                     Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                                                     <strong>{countries.find((country) => country.id === confirmDialog.countryId)?.countryName}</strong>?
                                                 </p>

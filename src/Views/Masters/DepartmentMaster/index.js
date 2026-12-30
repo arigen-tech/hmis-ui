@@ -146,132 +146,131 @@ const DepartmentMaster = () => {
     };
 
     const resetForm = () => {
-  setFormData({
-    departmentCode: "",
-    departmentName: "",
-    departmentType: "",
-    departmentTypeId: "",
-    departmentNo: "",
-    wardCategoryId: "",
-    indentApplicable: "n",
-  });
+        setFormData({
+            departmentCode: "",
+            departmentName: "",
+            departmentType: "",
+            departmentTypeId: "",
+            departmentNo: "",
+            wardCategoryId: "",
+            indentApplicable: "n",
+        });
 
-  setEditingDepartment(null);
-};
-
-const handleSave = async (e) => {
-  e.preventDefault();
-  //setLoading(true);
-
-  if (!isFormValid) {
-    setLoading(false);
-    return;
-  }
-
-  try {
-
-    // Duplicate check
-    const isDuplicate = departments.some(
-      (dept) =>
-        dept.id !== (editingDepartment ? editingDepartment.id : null) &&
-        (
-          dept.departmentCode?.trim().toLowerCase() ===
-            formData.departmentCode.trim().toLowerCase() ||
-          (
-            formData.departmentNo &&
-            dept.departmentNo === formData.departmentNo
-          )
-        )
-    );
-
-    if (isDuplicate) {
-      showPopup(DUPLICATE_DEPARTMENT, "error");
-      setLoading(false);
-      return;
-    }
-
-    // Payload
-    const payload = {
-      departmentCode: formData.departmentCode.trim(),
-      departmentName: formData.departmentName.trim(),
-      departmentTypeId: formData.departmentTypeId,
-      departmentNo: formData.departmentNo || null,
-      indentApplicable: formData.indentApplicable,
+        setEditingDepartment(null);
     };
 
-    // Add wardCategoryId only for ward department type
-    if (
-      parseInt(formData.departmentTypeId) === WARD_ID &&
-      formData.wardCategoryId
-    ) {
-      payload.wardCategoryId = formData.wardCategoryId;
-    } else {
-      payload.wardCategoryId = null;
-    }
+    const handleSave = async (e) => {
+        e.preventDefault();
+        //setLoading(true);
 
-    let response;
+        if (!isFormValid) {
+            setLoading(false);
+            return;
+        }
 
-    if (editingDepartment) {
+        try {
 
-      payload.status = editingDepartment.status;
+            // Duplicate check
+            const isDuplicate = departments.some(
+                (dept) =>
+                    dept.id !== (editingDepartment ? editingDepartment.id : null) &&
+                    (
+                        dept.departmentCode?.trim().toLowerCase() ===
+                        formData.departmentCode.trim().toLowerCase() ||
+                        (
+                            formData.departmentNo &&
+                            dept.departmentNo === formData.departmentNo
+                        )
+                    )
+            );
 
-      response = await putRequest(
-        `${MAS_DEPARTMENT}/updateById/${editingDepartment.id}`,
-        payload
-      );
+            if (isDuplicate) {
+                showPopup(DUPLICATE_DEPARTMENT, "error");
+                setLoading(false);
+                return;
+            }
 
-      if (response.status === 200) {
-        setPopupMessage({
-          message: UPDATE_DEPARTMENT_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Update failed");
-      }
+            // Payload
+            const payload = {
+                departmentCode: formData.departmentCode.trim(),
+                departmentName: formData.departmentName.trim(),
+                departmentTypeId: formData.departmentTypeId,
+                departmentNo: formData.departmentNo || null,
+                indentApplicable: formData.indentApplicable,
+            };
 
-    } else {
+            // Add wardCategoryId only for ward department type
+            if (
+                parseInt(formData.departmentTypeId) === WARD_ID &&
+                formData.wardCategoryId
+            ) {
+                payload.wardCategoryId = formData.wardCategoryId;
+            } else {
+                payload.wardCategoryId = null;
+            }
 
-      payload.status = "y";
+            let response;
 
-      response = await postRequest(
-        `${MAS_DEPARTMENT}/create`,
-        payload
-      );
+            if (editingDepartment) {
 
-      if (response.status === 201 || response.status === 200) {
-        setPopupMessage({
-          message: ADD_DEPARTMENT_SUCC_MSG,
-          type: "success",
-          onClose: () => {
-            setPopupMessage(null);
-            resetForm();
-            setShowForm(false);
-          },
-        });
-      } else {
-        throw new Error(response.message || "Save failed");
-      }
-    }
+                payload.status = editingDepartment.status;
 
-  } catch (error) {
-    console.error("Error saving department:", error);
+                response = await putRequest(
+                    `${MAS_DEPARTMENT}/updateById/${editingDepartment.id}`,
+                    payload
+                );
 
-    showPopup(
-      `${FAIL_TO_SAVE_CHANGES} ${
-        error.response?.data?.message || error.message
-      }`,
-      "error"
-    );
+                if (response.status === 200) {
+                    setPopupMessage({
+                        message: UPDATE_DEPARTMENT_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.message || "Update failed");
+                }
 
-  } finally {
-    //setLoading(false);
-  }
-};
+            } else {
+
+                payload.status = "y";
+
+                response = await postRequest(
+                    `${MAS_DEPARTMENT}/create`,
+                    payload
+                );
+
+                if (response.status === 201 || response.status === 200) {
+                    setPopupMessage({
+                        message: ADD_DEPARTMENT_SUCC_MSG,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            setShowForm(false);
+                        },
+                    });
+                } else {
+                    throw new Error(response.message || "Save failed");
+                }
+            }
+
+        } catch (error) {
+            console.error("Error saving department:", error);
+
+            showPopup(
+                `${FAIL_TO_SAVE_CHANGES} ${error.response?.data?.message || error.message
+                }`,
+                "error"
+            );
+
+        } finally {
+            //setLoading(false);
+        }
+    };
 
     const showPopup = (message, type = "info", onCloseCallback = null) => {
         setPopupMessage({
@@ -287,54 +286,52 @@ const handleSave = async (e) => {
     const handleSwitchChange = (id, newStatus) => {
         setConfirmDialog({ isOpen: true, categoryId: id, newStatus });
     };
-const [saving, setSaving] = useState(false);
+    const [saving, setSaving] = useState(false);
 
-   const handleConfirm = async (confirmed) => {
-    if (confirmed && confirmDialog.categoryId !== null) {
-        setSaving(true);
+    const handleConfirm = async (confirmed) => {
+        if (confirmed && confirmDialog.categoryId !== null) {
+            setSaving(true);
 
-        try {
-            const response = await putRequest(
-                `${MAS_DEPARTMENT}/status/${confirmDialog.categoryId}?status=${confirmDialog.newStatus}`
-            );
-
-            if (response && response.status === 200) {
-                setPopupMessage({
-                    message: `Department "${
-                        confirmDialog.name
-                    }" ${
-                        confirmDialog.newStatus?.toLowerCase() === "y"
-                            ? "activated"
-                            : "deactivated"
-                    } successfully!`,
-                    type: "success",
-                    onClose: () => {
-                        setPopupMessage(null);
-                        resetForm();
-                        fetchDepartments();
-                        setCurrentPage(1);
-                    },
-                });
-            } else {
-                throw new Error(
-                    response.message || "Failed to update department status"
+            try {
+                const response = await putRequest(
+                    `${MAS_DEPARTMENT}/status/${confirmDialog.categoryId}?status=${confirmDialog.newStatus}`
                 );
-            }
-        } catch (error) {
-            console.error("Error updating department status:", error);
-            showPopup(FAIL_TO_UPDATE_STS, "error");
-        } finally {
-            setSaving(false);
-        }
-    }
 
-    setConfirmDialog({
-        isOpen: false,
-        categoryId: null,
-        newStatus: "",
-        name: "",
-    });
-};
+                if (response && response.status === 200) {
+                    setPopupMessage({
+                        message: `Department "${confirmDialog.name
+                            }" ${confirmDialog.newStatus?.toLowerCase() === "y"
+                                ? "activated"
+                                : "deactivated"
+                            } successfully!`,
+                        type: "success",
+                        onClose: () => {
+                            setPopupMessage(null);
+                            resetForm();
+                            fetchDepartments();
+                            setCurrentPage(1);
+                        },
+                    });
+                } else {
+                    throw new Error(
+                        response.message || "Failed to update department status"
+                    );
+                }
+            } catch (error) {
+                console.error("Error updating department status:", error);
+                showPopup(FAIL_TO_UPDATE_STS, "error");
+            } finally {
+                setSaving(false);
+            }
+        }
+
+        setConfirmDialog({
+            isOpen: false,
+            categoryId: null,
+            newStatus: "",
+            name: "",
+        });
+    };
 
     const handleRefresh = () => {
         setSearchQuery("");
@@ -348,10 +345,13 @@ const [saving, setSaving] = useState(false);
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title">Department Master</h4>
+                            <div class="d-flex align-items-center gap-2">
+                                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
+                                <h4 class="card-title p-1 mb-0 ps-0">Department Master</h4>
+                            </div>
                             <div className="d-flex justify-content-between align-items-center">
                                 {!showForm ? (
-                                    <form className="d-inline-block searchform me-4" role="search">
+                                    <form className="d-inline-block searchform me-2" role="search">
                                         <div className="input-group searchinput">
                                             <input
                                                 type="search"
@@ -375,7 +375,7 @@ const [saving, setSaving] = useState(false);
                                         <>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2"
+                                                className="btn btn-success btn-sm me-2"
                                                 onClick={() => {
                                                     setShowForm(true);
                                                     setEditingDepartment(null);
@@ -395,17 +395,13 @@ const [saving, setSaving] = useState(false);
                                             </button>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2 flex-shrink-0"
+                                                className="btn btn-success btn-sm"
                                                 onClick={handleRefresh}
                                             >
                                                 <i className="mdi mdi-refresh"></i> Show All
                                             </button>
                                         </>
-                                    ) : (
-                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+                                    ) : ""}
                                 </div>
                             </div>
                         </div>
@@ -424,7 +420,7 @@ const [saving, setSaving] = useState(false);
                                                     <th>Department Number</th>
                                                     <th>Indent Applicable</th>
                                                     <th>Status</th>
-                                                    <th>Edit</th>
+                                                    <th className="text-center">Edit</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -440,21 +436,21 @@ const [saving, setSaving] = useState(false);
                                                             </td>
                                                             <td>
                                                                 <div className="form-check form-switch">
-                                                                    <input
-                                                                        className="form-check-input"
-                                                                        type="checkbox"
-                                                                        checked={dept.status?.toLowerCase() === "y"}
-                                                                        onChange={() => handleSwitchChange(dept.id, dept.status?.toLowerCase() === "y" ? "n" : "y")}
-                                                                        id={`switch-${dept.id}`}
-                                                                    />
-                                                                    <label className="form-check-label px-0" htmlFor={`switch-${dept.id}`}>
-                                                                        {dept.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
+                                                                    <label className="form-check-label px-0 ps-1" htmlFor={`switch-${dept.id}`}>
+                                                                        <input
+                                                                            className="form-check-input me-0"
+                                                                            type="checkbox"
+                                                                            checked={dept.status?.toLowerCase() === "y"}
+                                                                            onChange={() => handleSwitchChange(dept.id, dept.status?.toLowerCase() === "y" ? "n" : "y")}
+                                                                            id={`switch-${dept.id}`}
+                                                                        />
+                                                                        <span>{dept.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}</span>
                                                                     </label>
                                                                 </div>
                                                             </td>
-                                                            <td>
+                                                            <td className="text-center">
                                                                 <button
-                                                                    className="btn btn-sm btn-success me-2"
+                                                                    className="btn btn-sm btn-outline-primary"
                                                                     onClick={() => handleEdit(dept)}
                                                                     disabled={dept.status?.toLowerCase() !== "y"}
                                                                 >
@@ -484,146 +480,142 @@ const [saving, setSaving] = useState(false);
                                     )}
                                 </>
                             ) : (
-                                <form className="forms row" onSubmit={handleSave}>
+                                <form onSubmit={handleSave}>
+                                    <div className="row align-items-end">
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                Department Code <span className="text-danger">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                id="departmentCode"
+                                                name="departmentCode"
+                                                placeholder="Department Code"
+                                                value={formData.departmentCode}
+                                                onChange={handleInputChange}
+                                                maxLength={DEPARTMENT_CODE_MAX_LENGTH}
+                                                required
+                                            />
+                                        </div>
 
-                                    <div className="form-group col-md-4">
-                                        <label >
-                                            Department Code <span className="text-danger">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className="form-control  mt-1"
-                                            id="departmentCode"
-                                            name="departmentCode"
-                                            placeholder="Department Code"
-                                            value={formData.departmentCode}
-                                            onChange={handleInputChange}
-                                            maxLength={DEPARTMENT_CODE_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className="form-group col-md-4">
-                                        <label >
-                                            Department Type <span className="text-danger">*</span>
-                                        </label>
-                                        <select
-                                            className="form-control  mt-1"
-                                            id="departmentType"
-                                            name="departmentType"
-                                            value={formData.departmentType}
-                                            onChange={(e) => {
-                                                const selectedIndex = e.target.selectedIndex;
-                                                const selectedOption = e.target.options[selectedIndex];
-                                                const typeId = parseInt(selectedOption.getAttribute('data-id'), 10);
-                                                const typeName = e.target.value;
-
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    departmentType: typeName,
-                                                    departmentTypeId: isNaN(typeId) ? null : typeId,
-                                                    wardCategoryId: typeId === WARD_ID ? prev.wardCategoryId : ""
-                                                }));
-                                            }}
-                                            required
-                                        >
-                                            <option value="">Select Department Type</option>
-                                            {departmentTypes.map((type) => (
-                                                <option key={type.id} value={type.departmentTypeName} data-id={type.id}>
-                                                    {type.departmentTypeName}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="form-group col-md-4">
-                                        <label >
-                                            Department <span className="text-danger">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className="form-control  mt-1"
-                                            id="departmentName"
-                                            name="departmentName"
-                                            placeholder="Department Name"
-                                            value={formData.departmentName}
-                                            onChange={handleInputChange}
-                                            maxLength={DEPARTMENT_NAME_MAX_LENGTH}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group col-md-4 mt-3">
-                                        <label >
-                                            Department Number
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className="form-control mt-1"
-                                            id="departmentNo"
-                                            name="departmentNo"
-                                            placeholder="Department Number"
-                                            value={formData.departmentNo}
-                                            onChange={handleInputChange}
-                                            maxLength={DEPARTMENT_NUMBER_MAX_LENGTH}
-                                        />
-                                    </div>
-
-
-                                    {/* Ward Category Field - Only shown when department type ID is WARD_ID (10) */}
-                                    {parseInt(formData.departmentTypeId) === WARD_ID && (
-                                        <div className="form-group col-md-4 mt-3">
-                                            <label >
-                                                Ward Category <span className="text-danger">*</span>
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                Department Type <span className="text-danger">*</span>
                                             </label>
                                             <select
-                                                className="form-control mt-1"
-                                                id="wardCategoryId"
-                                                name="wardCategoryId"
-                                                value={formData.wardCategoryId}
-                                                onChange={handleInputChange}
-                                                required={parseInt(formData.departmentTypeId) === WARD_ID}
+                                                className="form-control"
+                                                id="departmentType"
+                                                name="departmentType"
+                                                value={formData.departmentType}
+                                                onChange={(e) => {
+                                                    const selectedIndex = e.target.selectedIndex;
+                                                    const selectedOption = e.target.options[selectedIndex];
+                                                    const typeId = parseInt(selectedOption.getAttribute('data-id'), 10);
+                                                    const typeName = e.target.value;
+
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        departmentType: typeName,
+                                                        departmentTypeId: isNaN(typeId) ? null : typeId,
+                                                        wardCategoryId: typeId === WARD_ID ? prev.wardCategoryId : ""
+                                                    }));
+                                                }}
+                                                required
                                             >
-                                                <option value="">Select Ward Category</option>
-                                                {wardCategories.map((category) => (
-                                                    <option key={category.categoryId} value={category.categoryId}>
-                                                        {category.categoryName}
+                                                <option value="">Select Department Type</option>
+                                                {departmentTypes.map((type) => (
+                                                    <option key={type.id} value={type.departmentTypeName} data-id={type.id}>
+                                                        {type.departmentTypeName}
                                                     </option>
                                                 ))}
                                             </select>
                                         </div>
-                                    )}
-
-                                    <div className="form-group col-md-4 mt-3">
-                                        <div className="form-check d-flex align-items-center" style={{ height: "100%" }}>
-                                            <label
-                                                className="form-check-label me-2"
-                                                htmlFor="indentApplicable"
-                                            >
-                                                Is Indent Applicable
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                Department <span className="text-danger">*</span>
                                             </label>
                                             <input
-                                                type="checkbox"
-                                                style={{
-                                                    width: "15px",
-                                                    height: '15px',
-                                                    border: '2px solid black',
-                                                    boxShadow: 'none',
-                                                    outline: 'none'
-                                                }}
-                                                id="indentApplicable"
-                                                className="form-check-input m-0"
-                                                checked={formData.indentApplicable === "y"}
-                                                onChange={handleCheckboxChange}
+                                                type="text"
+                                                className="form-control"
+                                                id="departmentName"
+                                                name="departmentName"
+                                                placeholder="Department Name"
+                                                value={formData.departmentName}
+                                                onChange={handleInputChange}
+                                                maxLength={DEPARTMENT_NAME_MAX_LENGTH}
+                                                required
                                             />
                                         </div>
-                                    </div>
+                                        <div className="col-md-3">
+                                            <label class="form-label">
+                                                Department Number
+                                            </label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                id="departmentNo"
+                                                name="departmentNo"
+                                                placeholder="Department Number"
+                                                value={formData.departmentNo}
+                                                onChange={handleInputChange}
+                                                maxLength={DEPARTMENT_NUMBER_MAX_LENGTH}
+                                            />
+                                        </div>
 
-                                    <div className="form-group col-md-12 d-flex justify-content-end mt-4">
-                                        <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
-                                            {editingDepartment ? "Update" : "Save"}
-                                        </button>
-                                        <button type="button" className="btn btn-danger" onClick={() => setShowForm(false)}>
-                                            Cancel
-                                        </button>
+
+                                        {/* Ward Category Field - Only shown when department type ID is WARD_ID (10) */}
+                                        {parseInt(formData.departmentTypeId) === WARD_ID && (
+                                            <div className="col-md-3 mt-3">
+                                                <label class="form-label">
+                                                    Ward Category <span className="text-danger">*</span>
+                                                </label>
+                                                <select
+                                                    className="form-control"
+                                                    id="wardCategoryId"
+                                                    name="wardCategoryId"
+                                                    value={formData.wardCategoryId}
+                                                    onChange={handleInputChange}
+                                                    required={parseInt(formData.departmentTypeId) === WARD_ID}
+                                                >
+                                                    <option value="">Select Ward Category</option>
+                                                    {wardCategories.map((category) => (
+                                                        <option key={category.categoryId} value={category.categoryId}>
+                                                            {category.categoryName}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                        )}
+
+                                        <div className="col-md-3" style={{ height: "31px" }}>
+                                            <div className="form-check" style={{ paddingLeft: "0" }}>
+                                                <label
+                                                    className="form-check-label d-flex align-items-center me-2"
+                                                    htmlFor="indentApplicable"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        id="indentApplicable"
+                                                        className="form-check-input m-0 me-2"
+                                                        checked={formData.indentApplicable === "y"}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    <span>Is Indent Applicable</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div className={parseInt(formData.departmentTypeId) === WARD_ID ? "col-md-6 mt-3" : "col-md-9 mt-3"}>
+                                            <div className="d-flex justify-content-end">
+                                                <button type="submit" className={`btn me-2 ${editingDepartment ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
+                                                    {editingDepartment ? "Update" : "Save"}
+                                                </button>
+                                                <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </form>
                             )}
@@ -631,17 +623,15 @@ const [saving, setSaving] = useState(false);
                                 <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />
                             )}
                             {confirmDialog.isOpen && (
-                                <div className="modal d-block" tabIndex="-1" role="dialog">
-                                    <div className="modal-dialog" role="document">
+                                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                                    <div className="modal-dialog modal-dialog-centered" role="document">
                                         <div className="modal-content">
                                             <div className="modal-header">
                                                 <h5 className="modal-title">Confirm Status Change</h5>
-                                                <button type="button" className="close" onClick={() => handleConfirm(false)}>
-                                                    <span>&times;</span>
-                                                </button>
+                                                <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                                             </div>
                                             <div className="modal-body">
-                                                <p>
+                                                <p className="mt-2" style={{ fontSize: "14px" }}>
                                                     Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                                                     <strong>
                                                         {departments.find((dept) => dept.id === confirmDialog.categoryId)?.departmentName}
