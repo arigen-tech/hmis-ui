@@ -4,6 +4,7 @@ import LoadingScreen from "../../../Components/Loading";
 import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Pagination";
 import { getRequest, putRequest } from "../../../service/apiService";
 import { PET_MODALITY, CANCEL_OR_COMPLETE_RADIOLOGY_INVESTIGATION, STATUS_X } from "../../../config/apiConfig";
+import { formatDateTimeForDisplay } from "../../../utils/dateUtils";
 
 const PETInvestigation = () => {
   const [petData, setPetData] = useState([]);
@@ -26,30 +27,6 @@ const PETInvestigation = () => {
   });
 
   const [popupMessage, setPopupMessage] = useState(null);
-
-  // Arrow function to format date as dd/MM/yyyy
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
-
-  // Format time from ISO string to display format
-  const formatTimeForDisplay = (dateTimeStr) => {
-    if (!dateTimeStr) return "-";
-    try {
-      const date = new Date(dateTimeStr);
-      return date.toLocaleTimeString('en-IN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false
-      });
-    } catch (error) {
-      return "-";
-    }
-  };
 
   // Fetch pending radiology investigations with server-side pagination
   const fetchPendingInvestigations = async (page = 0, name = "", contact = "", isSearch = false) => {
@@ -83,8 +60,7 @@ const PETInvestigation = () => {
           gender: item.gender,
           modality: item.modality,
           investigationName: item.investigationName,
-          orderDate: formatDate(item.orderDate || item.orderTime),
-          orderTime: formatTimeForDisplay(item.orderTime),
+          orderDateTime: formatDateTimeForDisplay(item.orderTime || item.orderDate),
           department: item.department,
           contactNo: item.phoneNumber
         }));
@@ -137,7 +113,7 @@ const PETInvestigation = () => {
   const handlePageChange = (page) => {
     const newPage = page - 1;
     setCurrentPage(newPage);
-    
+
     if (isSearchMode) {
       fetchPendingInvestigations(newPage, searchName, searchContact, true);
     } else {
@@ -215,8 +191,8 @@ const PETInvestigation = () => {
         console.error(`Error ${confirmDialog.action}ing investigation:`, error);
         showPopup(
           error?.response?.message ||
-            error?.message ||
-            `Failed to ${confirmDialog.action} investigation`,
+          error?.message ||
+          `Failed to ${confirmDialog.action} investigation`,
           "error"
         );
       } finally {
@@ -360,7 +336,7 @@ const PETInvestigation = () => {
                           <td>{item.contactNo}</td>
                           <td>{item.modality}</td>
                           <td>{item.investigationName}</td>
-                          <td>{item.orderDate} {item.orderTime}</td>
+                          <td>{item.orderDateTime}</td>
                           {/* <td>{item.department}</td> */}
 
                           {/* ACTIONS */}

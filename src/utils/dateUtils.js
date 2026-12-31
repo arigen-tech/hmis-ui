@@ -7,6 +7,10 @@ export const formatDateForDisplay = (dateString, fallback = "N/A") => {
                 const [year, month, day] = trimmed.split('-');
                 return `${day}/${month}/${year}`;
             }
+            const dmyMatch = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ T].*)?$/);
+            if (dmyMatch) {
+                return `${dmyMatch[1]}/${dmyMatch[2]}/${dmyMatch[3]}`;
+            }
         }
         const date = new Date(dateString);
         if (isNaN(date.getTime())) return fallback;
@@ -27,6 +31,10 @@ export const formatDateTimeForDisplay = (dateTimeString, fallback = "N/A") => {
             const trimmed = dateTimeString.trim();
             if (!trimmed.includes(':')) {
                 return formatDateForDisplay(trimmed, fallback);
+            }
+            const dmyTimeMatch = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})(?::\d{2})?$/);
+            if (dmyTimeMatch) {
+                return `${dmyTimeMatch[1]}/${dmyTimeMatch[2]}/${dmyTimeMatch[3]} ${dmyTimeMatch[4]}:${dmyTimeMatch[5]}`;
             }
         }
         const date = new Date(dateTimeString);
@@ -50,6 +58,10 @@ export const formatDateTimeWithSecondsForDisplay = (dateTimeString, fallback = "
             const trimmed = dateTimeString.trim();
             if (!trimmed.includes(':')) {
                 return formatDateForDisplay(trimmed, fallback);
+            }
+            const dmyTimeMatch = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+            if (dmyTimeMatch) {
+                return `${dmyTimeMatch[1]}/${dmyTimeMatch[2]}/${dmyTimeMatch[3]} ${dmyTimeMatch[4]}:${dmyTimeMatch[5]}:${dmyTimeMatch[6] || '00'}`;
             }
         }
         const date = new Date(dateTimeString);
