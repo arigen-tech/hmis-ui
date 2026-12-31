@@ -333,9 +333,9 @@ const PrescriptionIssue = () => {
       const apiData = response?.data;
 
       const prescriptionHdId = apiData?.prescriptionHdId ?? selectedRecord?.prescriptionHeaderId;
-      const billHdId=apiData?.response?.billHdId;
-      const visitId=apiData?.response?.visitId;
-      const prescriptionNumber=selectedRecord.prescriptionNo;
+      const billHdId = apiData?.response?.billHdId;
+      const visitId = apiData?.response?.visitId;
+      const prescriptionNumber = selectedRecord.prescriptionNo;
       const nisNo = apiData?.response?.nisno;
 
       if (apiStatus === 200 || apiStatus === "200") {
@@ -530,9 +530,9 @@ const PrescriptionIssue = () => {
       },
       onCancel: onCancel
         ? () => {
-            onCancel();
-            setConfirmationPopup(null);
-          }
+          onCancel();
+          setConfirmationPopup(null);
+        }
         : () => setConfirmationPopup(null),
       confirmText,
       cancelText,
@@ -548,7 +548,7 @@ const PrescriptionIssue = () => {
           show={!!confirmationPopup}
           message={confirmationPopup?.message || ""}
           type={confirmationPopup?.type || "info"}
-          onConfirm={confirmationPopup?.onConfirm || (() => {})}
+          onConfirm={confirmationPopup?.onConfirm || (() => { })}
           onCancel={confirmationPopup?.onCancel}
           confirmText={confirmationPopup?.confirmText || "OK"}
           cancelText={confirmationPopup?.cancelText}
@@ -565,22 +565,17 @@ const PrescriptionIssue = () => {
           <div className="col-12 grid-margin stretch-card">
             <div className="card form-card">
               <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">
-                  Issue Prescription – {selectedRecord?.patientName} ({selectedRecord?.uhidNo})
-                </h4>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  Back
-                </button>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn-back" title="Back" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                  <h4 class="card-title p-2 mb-0 ps-0">Issue Prescription - {selectedRecord?.patientName} ({selectedRecord?.uhidNo})</h4>
+                </div>
               </div>
 
               <div className="card-body">
                 {/* Prescription & Patient Info */}
                 <div className="row mb-4">
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Prescription No.</label>
                     <input
                       type="text"
@@ -589,7 +584,7 @@ const PrescriptionIssue = () => {
                       readOnly
                     />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Prescription Date</label>
                     <input
                       type="text"
@@ -598,7 +593,7 @@ const PrescriptionIssue = () => {
                       readOnly
                     />
                   </div>
-                  <div className="col-md-4">
+                  <div className="col-md-3">
                     <label className="form-label fw-bold">Department</label>
                     <input
                       type="text"
@@ -607,7 +602,7 @@ const PrescriptionIssue = () => {
                       readOnly
                     />
                   </div>
-                  <div className="col-md-4 mt-2">
+                  <div className="col-md-3 mt-2">
                     <label className="form-label fw-bold">Doctor</label>
                     <input
                       type="text"
@@ -616,7 +611,7 @@ const PrescriptionIssue = () => {
                       readOnly
                     />
                   </div>
-                  <div className="col-md-4 mt-2">
+                  <div className="col-md-3 mt-2">
                     <label className="form-label fw-bold">Patient Name</label>
                     <input
                       type="text"
@@ -625,7 +620,7 @@ const PrescriptionIssue = () => {
                       readOnly
                     />
                   </div>
-                  <div className="col-md-4 mt-2">
+                  <div className="col-md-3 mt-2">
                     <label className="form-label fw-bold">UHID</label>
                     <input
                       type="text"
@@ -634,7 +629,7 @@ const PrescriptionIssue = () => {
                       readOnly
                     />
                   </div>
-                  <div className="col-md-4 mt-2">
+                  <div className="col-md-3 mt-2">
                     <label className="form-label fw-bold">Age / Gender</label>
                     <input
                       type="text"
@@ -643,7 +638,7 @@ const PrescriptionIssue = () => {
                       readOnly
                     />
                   </div>
-                  <div className="col-md-4 mt-2">
+                  <div className="col-md-3 mt-2">
                     <label className="form-label fw-bold">Mobile</label>
                     <input
                       type="text"
@@ -660,7 +655,7 @@ const PrescriptionIssue = () => {
                     <thead style={{ backgroundColor: "#9db4c0", color: "black" }}>
                       <tr>
                         <th>S.No.</th>
-                        <th>Item Name</th>
+                        <th className="text-start">Item Name</th>
                         <th>Dosage</th>
                         <th>Frequency</th>
                         <th>Days</th>
@@ -684,7 +679,7 @@ const PrescriptionIssue = () => {
                         detailEntries.map((entry, idx) => (
                           <tr key={entry.id || `new-${idx}`}>
                             <td>{idx + 1}</td>
-                            <td>{entry.itemName}</td>
+                            <td className="text-start">{entry.itemName}</td>
                             <td>{entry.dosage}</td>
                             <td>{entry.frequency}</td>
                             <td>{entry.days}</td>
@@ -711,7 +706,8 @@ const PrescriptionIssue = () => {
                             </td>
                             <td>{formatDate(entry.expDate) || "N/A"}</td>
                             <td>
-                              <input
+                              <div className="d-flex justify-content-center">
+                                <input
                                 type="number"
                                 className="form-control form-control-sm"
                                 value={entry.issueQty}
@@ -721,6 +717,7 @@ const PrescriptionIssue = () => {
                                 style={{ width: "80px" }}
                                 disabled={!entry.stockId}
                               />
+                              </div>
                             </td>
                             <td>{entry.batchStock}</td>
                             <td>{entry.availableStock}</td>
@@ -731,9 +728,16 @@ const PrescriptionIssue = () => {
                   </table>
                 </div>
 
-                <div className="d-flex justify-content-end mt-4">
+                <div className="d-flex justify-content-end">
+                <button
+                    className="btn btn-secondary me-2"
+                    onClick={handleBackToList}
+                    disabled={isIssuing}
+                  >
+                    Cancel
+                  </button>
                   <button
-                    className="btn btn-success me-2"
+                    className="btn btn-success"
                     onClick={handleIssueSubmit}
                     disabled={isIssuing || detailsLoading}
                   >
@@ -745,14 +749,7 @@ const PrescriptionIssue = () => {
                     ) : (
                       "Issue"
                     )}
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    onClick={handleBackToList}
-                    disabled={isIssuing}
-                  >
-                    Cancel
-                  </button>
+                  </button>                  
                 </div>
               </div>
             </div>
@@ -770,7 +767,7 @@ const PrescriptionIssue = () => {
         show={!!confirmationPopup}
         message={confirmationPopup?.message || ""}
         type={confirmationPopup?.type || "info"}
-        onConfirm={confirmationPopup?.onConfirm || (() => {})}
+        onConfirm={confirmationPopup?.onConfirm || (() => { })}
         onCancel={confirmationPopup?.onCancel}
         confirmText={confirmationPopup?.confirmText || "OK"}
         cancelText={confirmationPopup?.cancelText}
@@ -787,7 +784,7 @@ const PrescriptionIssue = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Pending Prescription List</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Pending Prescription List</h4>
             </div>
             <div className="card-body">
               {/* Search filters */}

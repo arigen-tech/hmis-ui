@@ -1574,7 +1574,7 @@ const DonorRegistrationViewUpdate = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">
+              <h4 className="card-title p-1 mb-0 ps-0">
                 Donor Registration View & Update
               </h4>
             </div>
@@ -1582,7 +1582,7 @@ const DonorRegistrationViewUpdate = () => {
             <div className="card-body">
               {/* Search Section - Similar to PendingForCrossMatch layout */}
               <div className="row g-3 align-items-end">
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">Mobile No</label>
                   <input
                     type="text"
@@ -1595,7 +1595,7 @@ const DonorRegistrationViewUpdate = () => {
                   />
                 </div>
 
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-bold">Donor Name</label>
                   <div className="dropdown-search-container">
                     <input
@@ -1609,7 +1609,7 @@ const DonorRegistrationViewUpdate = () => {
                   </div>
                 </div>
 
-                <div className="col-md-4 gap-2 d-flex">
+                <div className="col-md-3 gap-2 d-flex">
                   <button
                     type="button"
                     className="btn btn-primary"

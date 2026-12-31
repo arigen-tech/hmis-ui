@@ -528,13 +528,16 @@ const PackageConfiguration = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Package Configuration</h4>
+            <div className="d-flex align-items-center gap-2">
+     {showForm && <button className="btn-back" title="Back" onClick={resetForm}><i className="icofont-arrow-left"></i></button>}
+     <h4 className="card-title p-1 mb-0 ps-0">Package Configuration</h4>
+   </div>
               
               <div className="d-flex align-items-center">
                 {!showForm && (
                   <button
                     type="button"
-                    className="btn btn-success"
+                    className="btn btn-success btn-sm"
                     onClick={() => {
                       resetForm();
                       setShowForm(true);
@@ -552,7 +555,7 @@ const PackageConfiguration = () => {
                   {/* Filter Section */}
                   <div className="row mb-3 align-items-end">
                     <div className="col-md-3">
-                      <label className="form-label fw-bold">Package Name</label>
+                      <label className="form-label">Package Name</label>
                       <div className="input-group">
                         <input
                           type="text"
@@ -571,7 +574,7 @@ const PackageConfiguration = () => {
                     </div>
                     
                     <div className="col-md-2">
-                      <label className="form-label fw-bold">Billing Type</label>
+                      <label className="form-label">Billing Type</label>
                       <select
                         className="form-select"
                         name="billingTypeId"
@@ -588,7 +591,7 @@ const PackageConfiguration = () => {
                     </div>
                     
                     <div className="col-md-2">
-                      <label className="form-label fw-bold">Insurance</label>
+                      <label className="form-label">Insurance</label>
                       <select
                         className="form-select"
                         name="insuranceId"
@@ -640,7 +643,7 @@ const PackageConfiguration = () => {
                     </div>
                   </div>
                   
-                  <div className="table-responsive packagelist">
+                  <div className="table-responsive packagelist mt-4">
                     <table className="table table-bordered table-hover align-middle">
                       <thead className="table-light">
                         <tr>
@@ -657,7 +660,7 @@ const PackageConfiguration = () => {
                           <th>Co-Pay (%)</th>
                           <th>Max Limit (₹)</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -685,22 +688,22 @@ const PackageConfiguration = () => {
                               <td>{item.copayPercent}%</td>
                               <td>₹{Number(item.maxClaimAmount).toFixed(2)}</td>
                               <td>
-                                <div className="form-check form-switch">
+                                <div className="form-check form-switch">                                  
+                                  <label className="form-check-label ps-1" htmlFor={`switch-${item.configId}`}>
                                   <input
-                                    className="form-check-input"
+                                    className="form-check-input me-0"
                                     type="checkbox"
                                     checked={item.status?.toLowerCase() === "y"}
                                     onChange={() => handleSwitchChange(item.configId, item.status, item.packageName)}
                                     id={`switch-${item.configId}`}
                                   />
-                                  <label className="form-check-label ms-2" htmlFor={`switch-${item.configId}`}>
                                     {item.status?.toLowerCase() === "y" ? "Active" : "Inactive"}
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-success btn-sm"
+                                  className="btn btn-outline-primary btn-sm"
                                   onClick={() => handleEdit(item)}
                                   disabled={item.status?.toLowerCase() !== "y"}
                                 >
@@ -730,15 +733,9 @@ const PackageConfiguration = () => {
               ) : (
                 <>
                   {formLoading && <LoadingScreen />}
-                  <form className="row" onSubmit={handleSave}>
-                    <div className="d-flex justify-content-end mb-3">
-                      <button type="button" className="btn btn-secondary" onClick={resetForm}>
-                        Back
-                      </button>
-                    </div>
-                    
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                  <form className="row" onSubmit={handleSave}>                     
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Package Name <span className="text-danger">*</span>
                       </label>
                       <select
@@ -758,8 +755,8 @@ const PackageConfiguration = () => {
                       </select>
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Billing Type <span className="text-danger">*</span>
                       </label>
                       <select
@@ -779,8 +776,8 @@ const PackageConfiguration = () => {
                       </select>
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Insurance</label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Insurance</label>
                       <select
                         className="form-select mt-1"
                         name="insuranceId"
@@ -797,8 +794,8 @@ const PackageConfiguration = () => {
                       </select>
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>TPA</label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">TPA</label>
                       <select
                         className="form-select mt-1"
                         name="tpaId"
@@ -815,8 +812,8 @@ const PackageConfiguration = () => {
                       </select>
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Corporate</label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Corporate</label>
                       <select
                         className="form-select mt-1"
                         name="corporateId"
@@ -837,8 +834,8 @@ const PackageConfiguration = () => {
                       </select>
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Room Category <span className="text-danger">*</span>
                       </label>
                       <select
@@ -858,8 +855,8 @@ const PackageConfiguration = () => {
                       </select>
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Amount (₹) <span className="text-danger">*</span>
                       </label>
                       <input
@@ -875,8 +872,8 @@ const PackageConfiguration = () => {
                       />
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Effective From <span className="text-danger">*</span>
                       </label>
                       <input
@@ -894,8 +891,8 @@ const PackageConfiguration = () => {
                       )}
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Effective To <span className="text-danger">*</span>
                       </label>
                       <input
@@ -913,8 +910,8 @@ const PackageConfiguration = () => {
                       )}
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         PreAuth Required <span className="text-danger">*</span>
                       </label>
                       <select
@@ -931,8 +928,8 @@ const PackageConfiguration = () => {
                       </select>
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Co-pay (%) <span className="text-danger">*</span>
                       </label>
                       <input
@@ -948,8 +945,8 @@ const PackageConfiguration = () => {
                       />
                     </div>
                     
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Max Claim Amount (₹) <span className="text-danger">*</span>
                       </label>
                       <input
@@ -965,17 +962,17 @@ const PackageConfiguration = () => {
                       />
                     </div>
 
-                    <div className="form-group col-md-12 mt-3 d-flex justify-content-end">
+                    <div className="form-group col-md-12 mt-1 d-flex justify-content-end">
                       <button
                         type="submit"
-                        className="btn btn-primary me-2"
+                        className={`btn me-2 ${editingConfig ? "btn-success" : "btn-primary"}`}
                         disabled={!isFormValid || saving || formLoading}
                       >
                         {saving ? "Saving..." : editingConfig ? 'Update' : 'Save'}
                       </button>
                       <button
                         type="button"
-                        className="btn btn-danger"
+                        className="btn btn-secondary"
                         onClick={resetForm}
                         disabled={saving}
                       >
@@ -995,13 +992,18 @@ const PackageConfiguration = () => {
               )}
               
               {confirmDialog.isOpen && (
-                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-                  <div className="modal-dialog">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
+                    <div className="modal-header">
+                        <h5 className="modal-title">Confirm Status Change</h5>
+                        <button type="button" className="btn-close" onClick={() => handleConfirmStatus(false)}></button>
+                      </div>
                       <div className="modal-body">
-                        Are you sure you want to{" "}
-                        {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
-                        <strong>{confirmDialog.name}</strong>?
+                      <p className="mt-2" style={{ fontSize: "14px" }}>
+                        Are you sure you want to
+                        {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}
+                        <strong>{confirmDialog.name}</strong>?</p>
                       </div>
                       <div className="modal-footer">
                         <button

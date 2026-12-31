@@ -483,7 +483,7 @@ const TATReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">
+              <h4 className="card-title p-2 mb-0 ps-0">
                 TAT Report
               </h4>
             </div>
@@ -560,8 +560,7 @@ const TATReport = () => {
                 </div>
               </div>
 
-              <div className="row mb-4">
-                <div className="col-md-12">
+                <div className="d-flex gap-2 mb-4">
                   <div className="form-check form-check-inline">
                     <input
                       className="form-check-input"
@@ -572,7 +571,7 @@ const TATReport = () => {
                       checked={reportType === "detailed"}
                       onChange={(e) => setReportType(e.target.value)}
                     />
-                    <label className="form-check-label fw-bold" htmlFor="detailed">
+                    <label className="form-check-label fw-semibold" htmlFor="detailed">
                       Detailed TAT Report
                     </label>
                   </div>
@@ -586,16 +585,23 @@ const TATReport = () => {
                       checked={reportType === "summary"}
                       onChange={(e) => setReportType(e.target.value)}
                     />
-                    <label className="form-check-label fw-bold" htmlFor="summary">
+                    <label className="form-check-label fw-semibold" htmlFor="summary">
                       TAT Summary Report
                     </label>
                   </div>
                 </div>
-              </div>
 
               <div className="row">
                 <div className="col-12 d-flex justify-content-between">
                   <div className="d-flex gap-2">
+                  <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={handleReset}
+                      disabled={isSearching}
+                    >
+                      <i className="mdi mdi-refresh me-1"></i> Reset
+                    </button>
                     <button
                       type="button"
                       className="btn btn-primary"
@@ -610,15 +616,7 @@ const TATReport = () => {
                       ) : (
                         "Search"
                       )}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={handleReset}
-                      disabled={isSearching}
-                    >
-                      <i className="mdi mdi-refresh me-1"></i> Reset
-                    </button>
+                    </button>                    
                   </div>
                   
                   <div className="d-flex gap-2">

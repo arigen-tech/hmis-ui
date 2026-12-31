@@ -173,7 +173,7 @@ const ShiftHandover = ({ selectedPatient }) => {
   }, []);
 
   return (
-    <div>
+    <div className="">
       <div className="body">
         <label className="form-label small fw-bold">Handover Notes <span className="text-danger">*</span></label>
 
@@ -207,7 +207,7 @@ const ShiftHandover = ({ selectedPatient }) => {
         </div>
 
         <div className="d-flex justify-content-end gap-2 mt-2">
-          <button className="btn btn-outline-secondary btn-sm" onClick={handleClear}>
+          <button className="btn btn btn-secondary btn-sm" onClick={handleClear}>
             Clear
           </button>
           <button className="btn btn-primary btn-sm" onClick={handleSaveHandover}>
@@ -217,8 +217,8 @@ const ShiftHandover = ({ selectedPatient }) => {
       </div>
 
       <div className="card mt-3">
-        <div className="card-header bg-light py-2">
-          <strong className="small">Handover History</strong>
+        <div className="subTitle mb-0">
+          <h4>Handover History</h4>
         </div>
         <div className="card-body p-0">
           <div className="table-responsive">
@@ -249,6 +249,13 @@ const ShiftHandover = ({ selectedPatient }) => {
           </div>
         </div>
       </div>
+      <style>
+        {`
+          table td p {
+            margin-bottom: 0;
+          }
+        `}
+      </style>
     </div>
   );
 };

@@ -13,7 +13,7 @@ const StoreStockLedgerReport = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [batchNo, setBatchNo] = useState("");
   const [batchOptions, setBatchOptions] = useState([]);
-  
+
   // State for pagination and search
   const [currentPage, setCurrentPage] = useState(0);
   const [reportData, setReportData] = useState([]);
@@ -23,12 +23,12 @@ const StoreStockLedgerReport = () => {
   const [searchLoading, setSearchLoading] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [showReport, setShowReport] = useState(false);
-  
+
   // State for PDF operations
   const [pdfUrl, setPdfUrl] = useState(null);
   const [isViewLoading, setIsViewLoading] = useState(false);
   const [isPrintLoading, setIsPrintLoading] = useState(false);
-  
+
   // State for item dropdown with debounce
   const [itemDropdown, setItemDropdown] = useState([]);
   const [itemSearch, setItemSearch] = useState("");
@@ -36,13 +36,13 @@ const StoreStockLedgerReport = () => {
   const [itemLastPage, setItemLastPage] = useState(true);
   const [isBatchLoading, setIsBatchLoading] = useState(false);
   const [showItemDropdown, setShowItemDropdown] = useState(false);
-  
+
   // State for batch custom dropdown
   const [batchDropdownOpen, setBatchDropdownOpen] = useState(false);
-  
+
   // State for popup messages
   const [popupMessage, setPopupMessage] = useState(null);
-  
+
   // Refs for debounce and dropdown
   const debounceItemRef = useRef(null);
   const dropdownItemRef = useRef(null);
@@ -60,17 +60,17 @@ const StoreStockLedgerReport = () => {
   const fetchStockLedgerReport = async (page = 0) => {
     try {
       setSearchLoading(true);
-      
+
       const params = new URLSearchParams({
         page: page,
         size: DEFAULT_ITEMS_PER_PAGE
       });
-      if(hospitalId) params.append('hospitalId', hospitalId);
+      if (hospitalId) params.append('hospitalId', hospitalId);
       if (selectedItem?.itemId) params.append('itemId', selectedItem.itemId);
       if (batchNo) params.append('batchNo', batchNo);
-      
+
       const response = await getRequest(`${INVENTORY}/storeStockLedger?${params.toString()}`);
-      
+
       if (response?.response) {
         const mappedData = mapApiData(response.response.content);
         setReportData(mappedData);
@@ -102,7 +102,7 @@ const StoreStockLedgerReport = () => {
   const handlePageChange = (page) => {
     const newPage = page - 1;
     setCurrentPage(newPage);
-    
+
     if (isSearchMode && isSearchEnabled()) {
       fetchStockLedgerReport(newPage);
     }
@@ -199,7 +199,7 @@ const StoreStockLedgerReport = () => {
   const handleItemSearch = (value) => {
     setItemSearch(value);
     setItemName(value);
-    
+
     // Clear selections when user types
     if (!value.trim() || (selectedItem && !value.includes(selectedItem.nomenclature))) {
       setSelectedItem(null);
@@ -250,7 +250,7 @@ const StoreStockLedgerReport = () => {
     setShowItemDropdown(false);
     setBatchOptions([]);
     setBatchNo("");
-    
+
     // Fetch batches for selected item
     try {
       const batches = await fetchBatches(item.itemId);
@@ -325,7 +325,7 @@ const StoreStockLedgerReport = () => {
       });
 
       const reportUrl = `${ALL_REPORTS}/stockMovement?${params.toString()}`;
-      
+
       // Fetch the PDF
       const response = await fetch(reportUrl, {
         method: "GET",
@@ -388,382 +388,394 @@ const StoreStockLedgerReport = () => {
   };
 
   return (
-    <div className="content-wrapper">
-      {popupMessage && (
-        <Popup
-          message={popupMessage.message}
-          type={popupMessage.type}
-          onClose={popupMessage.onClose}
-        />
-      )}
+    <>
+      <div className="content-wrapper">
+        {popupMessage && (
+          <Popup
+            message={popupMessage.message}
+            type={popupMessage.type}
+            onClose={popupMessage.onClose}
+          />
+        )}
 
-      {pdfUrl && (
-        <PdfViewer
-          pdfUrl={pdfUrl}
-          onClose={() => setPdfUrl(null)}
-          name={`Stock Ledger Report - ${selectedItem?.nomenclature || 'Item'}`}
-        />
-      )}
+        {pdfUrl && (
+          <PdfViewer
+            pdfUrl={pdfUrl}
+            onClose={() => setPdfUrl(null)}
+            name={`Stock Ledger Report - ${selectedItem?.nomenclature || 'Item'}`}
+          />
+        )}
 
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Store Stock Ledger Report</h4>
-            </div>
-            <div className="card-body">
-              {/* Search Form */}
-              <div className="row mb-4">
-                <div className="col-md-4">
-                  <label className="form-label fw-bold">Item Type <span className="text-danger">*</span></label>
-                  <select
-                    className="form-select mt-1"
-                    value={itemType}
-                    onChange={(e) => {
-                      const nextValue = e.target.value;
-                      setItemType(nextValue);
-                      setItemName("");
-                      setSelectedItem(null);
-                      setItemSearch("");
-                      setItemDropdown([]);
-                      setBatchOptions([]);
-                      setBatchNo("");
-                      setShowItemDropdown(false);
-                    }}
-                  >
-                    <option value="">Select Item Type</option>
-                    <option value="drug">Drug</option>
-                    <option value="nondrug">Non Drug</option>
-                  </select>
-                </div>
-
-                <div className="form-group col-md-4 position-relative" ref={dropdownItemRef}>
-                  <label className="form-label fw-bold">Item Name <span className="text-danger">*</span></label>
-                  <input
-                    type="text"
-                    className="form-control mt-1"
-                    placeholder="Type item name or code..."
-                    value={itemName}
-                    onChange={(e) => handleItemSearch(e.target.value)}
-                    onClick={loadFirstItemPage}
-                    autoComplete="off"
-                    disabled={!itemType}
-                  />
-                  
-                  {/* Item Dropdown */}
-                  {showItemDropdown && (
-                    <div 
-                      className="border rounded mt-1 bg-white position-absolute w-100"
-                      style={{ maxHeight: "220px", zIndex: 1000, overflowY: "auto" }}
-                      onScroll={(e) => {
-                        if (e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight) {
-                          loadMoreItems();
-                        }
+        <div className="row">
+          <div className="col-12 grid-margin stretch-card">
+            <div className="card form-card">
+              <div className="card-header">
+                <h4 className="card-title p-1 mb-0 ps-0">Store Stock Ledger Report</h4>
+              </div>
+              <div className="card-body">
+                {/* Search Form */}
+                <div className="row mb-4">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Item Type <span className="text-danger">*</span></label>
+                    <select
+                      className="form-select"
+                      value={itemType}
+                      onChange={(e) => {
+                        const nextValue = e.target.value;
+                        setItemType(nextValue);
+                        setItemName("");
+                        setSelectedItem(null);
+                        setItemSearch("");
+                        setItemDropdown([]);
+                        setBatchOptions([]);
+                        setBatchNo("");
+                        setShowItemDropdown(false);
                       }}
                     >
-                      {itemDropdown.length > 0 ? (
-                        <>
-                          {itemDropdown.map((item) => (
-                            <div
-                              key={item.itemId}
-                              className="p-2 cursor-pointer hover-bg-light"
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-                                handleItemSelect(item);
-                              }}
-                              style={{ cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}
-                            >
-                              <div className="fw-bold">{item.nomenclature}</div>
-                              <small className="text-muted">PVMS: {item.pvmsNo}</small>
-                            </div>
-                          ))}
-                          
-                          {!itemLastPage && (
-                            <div className="text-center p-2 text-primary small">
-                              Scroll to load more...
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        <div className="p-2 text-muted text-center">No items found</div>
-                      )}
-                    </div>
-                  )}
-                </div>
+                      <option value="">Select Item Type</option>
+                      <option value="drug">Drug</option>
+                      <option value="nondrug">Non Drug</option>
+                    </select>
+                  </div>
 
-                <div className="col-md-4 mt-1">
-                  <label className="form-label fw-bold">Batch No <span className="text-danger">*</span></label>
-                  <div className="position-relative" ref={batchDropdownRef}>
-                    {/* Custom Batch Dropdown */}
-                    <div
-                      className="d-flex align-items-center justify-content-between"
-                      style={{
-                        cursor: (!selectedItem || isBatchLoading) ? "not-allowed" : "pointer",
-                        padding: "0.375rem 0.75rem",
-                        paddingRight: "2rem",
-                        backgroundColor: "#fff",
-                        border: "1px solid #ced4da",
-                        borderRadius: "0.25rem",
-                        minHeight: "calc(1.5em + 0.75rem + 2px)",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        opacity: (!selectedItem || isBatchLoading) ? 0.65 : 1,
-                        userSelect: "none",
-                      }}
-                      onClick={() => {
-                        if (!selectedItem || isBatchLoading || batchOptions.length === 0) return;
-                        setBatchDropdownOpen(!batchDropdownOpen);
-                      }}
-                    >
-                      <span className="text-truncate" style={{ flex: 1 }}>
-                        {batchNo ? (
-                          <>
-                            <div style={{ fontWeight: "500" }}>
-                              {batchNo}
-                            </div>
-                            {(() => {
-                              const selectedBatch = batchOptions.find(b => b.batchName === batchNo);
-                              if (selectedBatch) {
-                                return (
-                                  <div style={{ fontSize: "0.8em", color: "#6c757d" }}>
-                                    MFG: {formatDate(selectedBatch.dom)} | EXP: {formatDate(selectedBatch.doe)}
-                                  </div>
-                                );
-                              }
-                              return null;
-                            })()}
-                          </>
-                        ) : (
-                          <span className="text-muted">
-                            {isBatchLoading ? "Loading batches..." :
-                             !selectedItem ? "Select item first" :
-                             batchOptions.length === 0 ? "No batches available" :
-                             "--Select Batch--"}
-                          </span>
-                        )}
-                      </span>
-                      <span style={{ position: "absolute", right: "0.75rem", top: "50%", transform: "translateY(-50%)" }}>
-                        <i className="fa fa-chevron-down" />
-                      </span>
-                    </div>
+                  <div className="form-group col-md-3 position-relative" ref={dropdownItemRef}>
+                    <label className="form-label fw-bold">Item Name <span className="text-danger">*</span></label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Type item name or code..."
+                      value={itemName}
+                      onChange={(e) => handleItemSearch(e.target.value)}
+                      onClick={loadFirstItemPage}
+                      autoComplete="off"
+                      disabled={!itemType}
+                    />
 
-                    {/* Batch Dropdown Options */}
-                    {batchDropdownOpen && (
+                    {/* Item Dropdown */}
+                    {showItemDropdown && (
                       <div
-                        style={{
-                          position: "absolute",
-                          top: "100%",
-                          left: 0,
-                          right: 0,
-                          zIndex: 1000,
-                          backgroundColor: "#fff",
-                          border: "1px solid #ced4da",
-                          borderRadius: "0.25rem",
-                          maxHeight: "220px",
-                          overflowY: "auto",
-                          marginTop: "2px",
-                          boxShadow: "0 0.5rem 1rem rgba(0,0,0,0.15)",
+                        className="border rounded mt-1 bg-white position-absolute w-100"
+                        style={{ maxHeight: "220px", zIndex: 1000, overflowY: "auto" }}
+                        onScroll={(e) => {
+                          if (e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight) {
+                            loadMoreItems();
+                          }
                         }}
                       >
-                        {batchOptions.length > 0 ? (
-                          batchOptions.map((batch, index) => (
-                            <div
-                              key={index}
-                              className="dropdown-item"
-                              style={{
-                                padding: "0.375rem 0.75rem",
-                                cursor: "pointer",
-                                borderBottom: index < batchOptions.length - 1 ? "1px solid #f0f0f0" : "none",
-                                backgroundColor: batch.batchName === batchNo ? "#e9ecef" : "transparent",
-                              }}
-                              onClick={() => handleBatchSelect(batch)}
-                              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f8f9fa"}
-                              onMouseLeave={(e) => {
-                                if (batch.batchName !== batchNo) {
-                                  e.currentTarget.style.backgroundColor = "transparent";
-                                }
-                              }}
-                            >
-                              <div style={{ fontWeight: "500" }}>{batch.batchName}</div>
-                              <div style={{ fontSize: "0.8em", color: "#6c757d" }}>
-                                MFG: {formatDate(batch.dom)} | EXP: {formatDate(batch.doe)}
+                        {itemDropdown.length > 0 ? (
+                          <>
+                            {itemDropdown.map((item) => (
+                              <div
+                                key={item.itemId}
+                                className="p-2 cursor-pointer hover-bg-light"
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  handleItemSelect(item);
+                                }}
+                                style={{ cursor: 'pointer', borderBottom: '1px solid #f0f0f0' }}
+                              >
+                                <div className="fw-bold">{item.nomenclature}</div>
+                                <small className="text-muted">PVMS: {item.pvmsNo}</small>
                               </div>
-                            </div>
-                          ))
+                            ))}
+
+                            {!itemLastPage && (
+                              <div className="text-center p-2 text-primary small">
+                                Scroll to load more...
+                              </div>
+                            )}
+                          </>
                         ) : (
-                          <div className="p-2 text-muted text-center">No batches available</div>
+                          <div className="p-2 text-muted text-center">No items found</div>
                         )}
                       </div>
                     )}
+                  </div>
 
-                    {/* Loading spinner inside the field */}
-                    {isBatchLoading && (
-                      <div className="position-absolute end-0 top-50 translate-middle-y me-3" style={{ zIndex: 5 }}>
-                        <div className="spinner-border spinner-border-sm text-primary" role="status">
-                          <span className="visually-hidden">Loading...</span>
-                        </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Batch No <span className="text-danger">*</span></label>
+                    <div className="position-relative" ref={batchDropdownRef}>
+                      {/* Custom Batch Dropdown */}
+                      <div
+                        className="d-flex align-items-center justify-content-between customDropdown"
+                        style={{
+                          cursor: (!selectedItem || isBatchLoading) ? "not-allowed" : "pointer",
+                          opacity: (!selectedItem || isBatchLoading) ? 0.65 : 1,                          
+                        }}
+                        onClick={() => {
+                          if (!selectedItem || isBatchLoading || batchOptions.length === 0) return;
+                          setBatchDropdownOpen(!batchDropdownOpen);
+                        }}
+                      >
+                        <span className="text-truncate" style={{ flex: 1 }}>
+                          {batchNo ? (
+                            <>
+                              <div style={{ fontWeight: "500" }}>
+                                {batchNo}
+                              </div>
+                              {(() => {
+                                const selectedBatch = batchOptions.find(b => b.batchName === batchNo);
+                                if (selectedBatch) {
+                                  return (
+                                    <div style={{ fontSize: "0.8em", color: "#6c757d" }}>
+                                      MFG: {formatDate(selectedBatch.dom)} | EXP: {formatDate(selectedBatch.doe)}
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              })()}
+                            </>
+                          ) : (
+                            <span className="text-muted">
+                              {isBatchLoading ? "Loading batches..." :
+                                !selectedItem ? "Select item first" :
+                                  batchOptions.length === 0 ? "No batches available" :
+                                    "--Select Batch--"}
+                            </span>
+                          )}
+                        </span>
+                        <span style={{ position: "absolute", right: "0.75rem", top: "50%", transform: "translateY(-50%)" }}>
+                          <i className="fa fa-chevron-down" />
+                        </span>
                       </div>
+
+                      {/* Batch Dropdown Options */}
+                      {batchDropdownOpen && (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "100%",
+                            left: 0,
+                            right: 0,
+                            zIndex: 1000,
+                            backgroundColor: "#fff",
+                            border: "1px solid #ced4da",
+                            borderRadius: "0.25rem",
+                            maxHeight: "220px",
+                            overflowY: "auto",
+                            marginTop: "2px",
+                            boxShadow: "0 0.5rem 1rem rgba(0,0,0,0.15)",
+                          }}
+                        >
+                          {batchOptions.length > 0 ? (
+                            batchOptions.map((batch, index) => (
+                              <div
+                                key={index}
+                                className="dropdown-item"
+                                style={{
+                                  padding: "0.375rem 0.75rem",
+                                  cursor: "pointer",
+                                  borderBottom: index < batchOptions.length - 1 ? "1px solid #f0f0f0" : "none",
+                                  backgroundColor: batch.batchName === batchNo ? "#e9ecef" : "transparent",
+                                }}
+                                onClick={() => handleBatchSelect(batch)}
+                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f8f9fa"}
+                                onMouseLeave={(e) => {
+                                  if (batch.batchName !== batchNo) {
+                                    e.currentTarget.style.backgroundColor = "transparent";
+                                  }
+                                }}
+                              >
+                                <div style={{ fontWeight: "500" }}>{batch.batchName}</div>
+                                <div style={{ fontSize: "0.8em", color: "#6c757d" }}>
+                                  MFG: {formatDate(batch.dom)} | EXP: {formatDate(batch.doe)}
+                                </div>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="p-2 text-muted text-center">No batches available</div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Loading spinner inside the field */}
+                      {isBatchLoading && (
+                        <div className="position-absolute end-0 top-50 translate-middle-y me-3" style={{ zIndex: 5 }}>
+                          <div className="spinner-border spinner-border-sm text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {selectedItem && batchOptions.length === 0 && !isBatchLoading && (
+                      <small className="text-muted">No batches available for this item</small>
                     )}
                   </div>
-                  
-                  {selectedItem && batchOptions.length === 0 && !isBatchLoading && (
-                    <small className="text-muted">No batches available for this item</small>
-                  )}
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="row">
-                <div className="col-12 d-flex justify-content-between">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleSearch}
-                    disabled={searchLoading || isSearching || !isSearchEnabled()}
-                  >
-                    {isSearching ? (
-                      <>
-                        <span className="spinner-border spinner-border-sm me-2" />
-                        Searching...
-                      </>
-                    ) : (
-                      <>
-                        <i className="fa  me-2"></i>
-                        SEARCH
-                      </>
-                    )}
-                  </button>
-                  
-                  <div className="d-flex gap-2">
+                  <div className="col-md-3 d-flex align-items-end gap-2">
                     <button
                       type="button"
-                      className="btn btn-success btn-sm"
-                      onClick={handleViewReport}
-                      disabled={searchLoading || isSearching || isViewLoading || !isSearchEnabled()}
-                    >
-                      {isViewLoading ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" />
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                          <i className="fa fa-eye me-2"></i>
-                          VIEW / DOWNLOAD
-                        </>
-                      )}
-                    </button>
-                    
-                    <button
-                      type="button"
-                      className="btn btn-warning btn-sm"
-                      onClick={handlePrintReport}
-                      disabled={searchLoading || isSearching || isPrintLoading || !isSearchEnabled()}
-                    >
-                      {isPrintLoading ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" />
-                          Printing...
-                        </>
-                      ) : (
-                        <>
-                          <i className="fa fa-print me-2"></i>
-                          PRINT
-                        </>
-                      )}
-                    </button>
-                    
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
+                      className="btn btn-secondary"
                       onClick={handleReset}
                       disabled={searchLoading || isSearching}
+                    >Reset</button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={handleSearch}
+                      disabled={searchLoading || isSearching || !isSearchEnabled()}
                     >
-                      Reset
+                      {isSearching ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" />
+                          Searching...
+                        </>
+                      ) : (
+                        <>
+                          <i className="fa  me-2"></i>
+                          Search
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
-              </div>
 
-              {/* Loading Indicator - Removed LoadingScreen and added condition to show report only when not searching */}
-              {!searchLoading && !isSearching && showReport && (
-                <div className="row mt-4">
-                  <div className="col-12">
-                    <div className="card">
-                      <div className="card-header d-flex justify-content-between align-items-center">
-                        <h5 className="card-title mb-0">
-                          Store Stock Ledger Report 
-                          {selectedItem && (
-                            <small className="text-muted ms-2">
-                              - {selectedItem.nomenclature}
-                              {batchNo && ` (Batch: ${batchNo})`}
-                            </small>
-                          )}
-                        </h5>
-                      </div>
-                      <div className="card-body">
-                        <div className="table-responsive">
-                          <table className="table table-bordered table-hover">
-                            <thead>
-                              <tr>
-                                <th>Date</th>
-                                <th>Transaction Type</th>
-                                <th style={{ width: "120px" }}>Reference No</th>
-                                <th style={{ width: "80px" }}>Transaction Reason / Source</th>
-                                <th style={{ width: "50px" }}>Qty Before</th>
-                                <th>Qty In</th>
-                                <th>Qty Out</th>
-                                <th style={{ width: "50px" }}>Qty After</th>
-                                <th>Remarks</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {reportData.length > 0 ? (
-                                reportData.map((row) => (
-                                  <tr key={row.id}>
-                                    <td>{row.date}</td>
-                                    <td>{row.transactionType}</td>
-                                    <td>{row.referenceNo}</td>
-                                    <td>{row.transactionReason}</td>
-                                    <td className="text-end">{row.qtyBefore}</td>
-                                    <td className="text-end">{row.qtyIn}</td>
-                                    <td className="text-end">{row.qtyOut}</td>
-                                    <td className="text-end">{row.qtyAfter}</td>
-                                    <td>{row.remarks}</td>
-                                  </tr>
-                                ))
-                              ) : (
-                                <tr>
-                                  <td colSpan="9" className="text-center py-4">
-                                    No Stock Ledger Records Found
-                                  </td>
-                                </tr>
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                        
-                        {/* Pagination */}
-                        {reportData.length > 0 && totalPages > 0 && (
-                          <Pagination
-                            totalItems={totalElements}
-                            itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                            currentPage={currentPage + 1}
-                            onPageChange={handlePageChange}
-                            totalPages={totalPages}
-                          />
+                {/* Action Buttons */}
+                <div className="row">
+                  <div className="col-12 d-flex justify-content-between">
+                    <div className="">
+
+                    </div>
+
+                    <div className="d-flex gap-2">
+
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        onClick={handleViewReport}
+                        disabled={searchLoading || isSearching || isViewLoading || !isSearchEnabled()}
+                      >
+                        {isViewLoading ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" />
+                            Generating...
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa fa-eye me-2"></i>
+                            View / Download
+                          </>
                         )}
-                      </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn btn-warning btn-sm"
+                        onClick={handlePrintReport}
+                        disabled={searchLoading || isSearching || isPrintLoading || !isSearchEnabled()}
+                      >
+                        {isPrintLoading ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" />
+                            Printing...
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa fa-print me-2"></i>
+                            Print
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
-              )}
+
+                {/* Loading Indicator - Removed LoadingScreen and added condition to show report only when not searching */}
+                {!searchLoading && !isSearching && showReport && (
+                  <div className="row mt-4">
+                    <div className="col-12">
+                      <div className="card">
+                        <div className="card-header d-flex justify-content-between align-items-center">
+                          <h5 className="card-title mb-0">
+                            Store Stock Ledger Report
+                            {selectedItem && (
+                              <small className="text-muted ms-2">
+                                - {selectedItem.nomenclature}
+                                {batchNo && ` (Batch: ${batchNo})`}
+                              </small>
+                            )}
+                          </h5>
+                        </div>
+                        <div className="card-body">
+                          <div className="table-responsive">
+                            <table className="table table-bordered table-hover">
+                              <thead>
+                                <tr>
+                                  <th>Date</th>
+                                  <th>Transaction Type</th>
+                                  <th style={{ width: "120px" }}>Reference No</th>
+                                  <th style={{ width: "80px" }}>Transaction Reason / Source</th>
+                                  <th style={{ width: "50px" }}>Qty Before</th>
+                                  <th>Qty In</th>
+                                  <th>Qty Out</th>
+                                  <th style={{ width: "50px" }}>Qty After</th>
+                                  <th>Remarks</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {reportData.length > 0 ? (
+                                  reportData.map((row) => (
+                                    <tr key={row.id}>
+                                      <td>{row.date}</td>
+                                      <td>{row.transactionType}</td>
+                                      <td>{row.referenceNo}</td>
+                                      <td>{row.transactionReason}</td>
+                                      <td className="text-end">{row.qtyBefore}</td>
+                                      <td className="text-end">{row.qtyIn}</td>
+                                      <td className="text-end">{row.qtyOut}</td>
+                                      <td className="text-end">{row.qtyAfter}</td>
+                                      <td>{row.remarks}</td>
+                                    </tr>
+                                  ))
+                                ) : (
+                                  <tr>
+                                    <td colSpan="9" className="text-center py-4">
+                                      No Stock Ledger Records Found
+                                    </td>
+                                  </tr>
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+
+                          {/* Pagination */}
+                          {reportData.length > 0 && totalPages > 0 && (
+                            <Pagination
+                              totalItems={totalElements}
+                              itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+                              currentPage={currentPage + 1}
+                              onPageChange={handlePageChange}
+                              totalPages={totalPages}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      <style>
+        {`
+          .customDropdown {
+            font-size:14px;
+            padding: 0.375rem 2rem 0.375rem 0.75rem;
+            background-color: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+            min-height: calc(1.5em + 2px + 0.75rem);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            user-select: none;
+            height: 38px; 
+          }
+        `}
+      </style>
+    </>
   );
 };
 

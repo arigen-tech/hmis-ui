@@ -374,16 +374,16 @@ const PatientwiseBilldatails = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">
-                Invoice Report – OPD, Lab, and Radiology
+              <h4 className="card-title p-2 mb-0 ps-0">
+                Invoice Report - OPD, Lab, and Radiology
               </h4>
             </div>
 
-            <div className="card-body">
-              <div className="card-body">
+            <div className="card-body" style={{minHeight:"400px"}}>
+              <div className="">
                 <form>
                   <div className="row g-4 align-items-end">
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Patient Name</label>
                       <input
                         type="text"
@@ -394,7 +394,7 @@ const PatientwiseBilldatails = () => {
                         onChange={handleSearchChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Mobile No.</label>
                       <input
                         type="text"
@@ -405,7 +405,7 @@ const PatientwiseBilldatails = () => {
                         onChange={handleSearchChange}
                       />
                     </div>
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label">Registration No</label>
                       <input
                         type="text"
@@ -417,7 +417,7 @@ const PatientwiseBilldatails = () => {
                       />
                     </div>
                     {/* Custom Service Dropdown */}
-                    <div className="col-md-4" ref={serviceDropdownRef}>
+                    <div className="col-md-3" ref={serviceDropdownRef}>
                       <label className="form-label">Service</label>
                       <div className="dropdown">
                         <button
@@ -465,7 +465,7 @@ const PatientwiseBilldatails = () => {
                         )}
                       </div>
                     </div>
-                    <div className="col-md-4 d-flex">
+                    <div className="col-md-3 d-flex">
                       <button
                         type="button"
                         className="btn btn-primary me-2"

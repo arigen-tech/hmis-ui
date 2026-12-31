@@ -64,8 +64,8 @@ const Addformreports = () => {
         fetchMenuNameOptions()
     }, [])
 
-   
-   // Fetch parent ID options
+
+    // Fetch parent ID options
     useEffect(() => {
         const fetchParentIdOptions = async () => {
             try {
@@ -155,7 +155,7 @@ const Addformreports = () => {
         setIsMenuNameDropdownVisible(true)
     }
 
-   
+
 
     const handleInputChange = (e) => {
         const { id, value } = e.target
@@ -173,22 +173,22 @@ const Addformreports = () => {
     const handleMenuNameSelect = (selectedMenu) => {
         setFormData((prev) => ({
             ...prev,
-            
+
             ...(!isEditMode && { menuId: selectedMenu.id }),
             menuName: selectedMenu.name,
-            
-            ...(isEditMode && { url: selectedMenu.url  }),
-           
-            ...(!isEditMode && { url: selectedMenu.url  }),
+
+            ...(isEditMode && { url: selectedMenu.url }),
+
+            ...(!isEditMode && { url: selectedMenu.url }),
         }))
         setIsMenuNameDropdownVisible(false)
     }
-    
-   
+
+
 
     const handleParentIdChange = (e) => {
         const inputValue = e.target.value
-        
+
         // If user explicitly types "0", set parentId to "0"
         if (inputValue === "0") {
             setFormData((prev) => ({
@@ -227,7 +227,7 @@ const Addformreports = () => {
     const handleAppNameSelect = (selectedApp) => {
         // Find the parent name corresponding to the parent ID
         const parentName = parentIdOptions.find(parent => parent.id === selectedApp.parentId)?.name || '';
-    
+
         setSelectedAppName(selectedApp.name)
         setFormData({
             menuId: selectedApp.id,
@@ -262,16 +262,16 @@ const Addformreports = () => {
         try {
             setLoading(true)
 
-           
+
             const allApplicationsResponse = await getRequest(`${MAS_APPLICATION}/getAll/0`)
 
             if (allApplicationsResponse && allApplicationsResponse.response) {
-                
+
                 const isDuplicate = allApplicationsResponse.response.some(app =>
                     app.name.toLowerCase() === formData.menuName.toLowerCase() &&
-                    
+
                     (app.parentId || '') === (isEditMode ? originalParentId : (formData.parentId || '')) &&
-                    
+
                     (!isEditMode || app.appId.toString() !== formData.menuId)
                 )
 
@@ -317,7 +317,7 @@ const Addformreports = () => {
                     // Reset form and states
                     resetForm()
                 } else {
-                    
+
                     console.error('Unexpected response structure:', response)
                     showPopup(
                         isEditMode
@@ -330,14 +330,14 @@ const Addformreports = () => {
                 showPopup("No response received from server", "error")
             }
         } catch (err) {
-            
+
             console.error("Full error details:", {
                 message: err.message,
                 response: err.response,
                 stack: err.stack
             })
 
-           
+
             const errorMessage =
                 err.response?.data?.message ||
                 err.message ||
@@ -349,7 +349,7 @@ const Addformreports = () => {
         }
     }
 
-   
+
     const resetForm = () => {
         setFormData({
             menuId: "",
@@ -360,7 +360,7 @@ const Addformreports = () => {
             status: "active", // Reset with default active
         })
 
-        
+
         setIsEditDataLoaded(false)
         setSelectedAppName("")
         setOriginalParentId("")
@@ -368,205 +368,219 @@ const Addformreports = () => {
 
     return (
         <div className="content-wrapper">
-            <div className="row">
-                <div className="col-12 grid-margin stretch-card">
-                    <div className="card form-card">
-                        <div className="card-body">
-                            {loading ? (
-                                <LoadingScreen />
-                            ) : (
-                                <form className="forms row" onSubmit={handleSubmit}>
-                                    <h5 className="  p-3 rounded">{isEditMode ? "Edit" : "Add"} Forms/Reports</h5>
-
-                                    {isEditMode && (
-                                        <div className="row mb-3">
-                                            <div className="form-group col-12 position-relative">
-                                                <label className="me-2 mb-0">
-                                                    APP Name <span className="text-danger">*</span>
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control mt-1"
-                                                    id="appName"
-                                                    placeholder="Search Application Name"
-                                                    value={selectedAppName}
-                                                    onChange={handleAppNameChange}
-                                                    autoComplete="off"
-                                                    required
-                                                    disabled={isEditDataLoaded}
-                                                />
-                                                {isAppNameDropdownVisible && selectedAppName && (
-                                                    <ul className="list-group position-absolute w-100 mt-1" style={{ zIndex: 1000 }}>
-                                                        {appNameOptions
-                                                            .filter((app) => app.name.toLowerCase().includes(selectedAppName.toLowerCase()))
-                                                            .map((app) => (
-                                                                <li
-                                                                    key={app.id}
-                                                                    className="list-group-item list-group-item-action"
-                                                                    onClick={() => handleAppNameSelect(app)}
-                                                                >
-                                                                    {app.name} (Parent: {app.parentId})
-                                                                </li>
-                                                            ))}
-                                                    </ul>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    <div className="form-group col-md-4 position-relative">
-                                        <label>
-                                            Menu Name <span className="text-danger">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className="form-control mt-1"
-                                            id="menuName"
-                                            placeholder="Search Menu Name"
-                                            value={formData.menuName}
-                                            onChange={handleMenuNameChange}
-                                            autoComplete="off"
-                                            required
-                                            disabled={isEditMode && !isEditDataLoaded}
-                                        />
-                                        {isMenuNameDropdownVisible && formData.menuName && (
-                                            <ul className="list-group position-absolute w-100 mt-1" style={{ zIndex: 1000 }}>
-                                                {menuNameOptions
-                                                    .filter((menu) => menu.name.toLowerCase().includes(formData.menuName.toLowerCase()))
-                                                    .map((menu) => (
-                                                        <li
-                                                            key={menu.id}
-                                                            className="list-group-item list-group-item-action"
-                                                            onClick={() => handleMenuNameSelect(menu)}
-                                                        >
-                                                            {menu.name}
-                                                        </li>
-                                                    ))}
-                                            </ul>
-                                        )}
-                                    </div>
-
-                                    <div className="form-group col-md-4">
-                                        <label>
-                                            Menu ID <span className="text-danger">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className="form-control mt-1"
-                                            id="menuId"
-                                            placeholder="Menu ID"
-                                            value={formData.menuId}
-                                            onChange={handleInputChange}
-                                            required
-                                            readOnly
-                                            disabled={isEditMode}
-                                        />
-                                    </div>
-
-                                    <div className="form-group col-md-4 position-relative">
-                                        <label>Parent ID</label>
-                                        <input
-                                            type="text"
-                                            className="form-control mt-1"
-                                            id="parentName"
-                                            placeholder="Search Parent ID"
-                                            value={
-                                                isEditMode 
-                                                    ? (formData.parentId ? `${formData.parentId} - ${formData.parentName}` : formData.parentName)
-                                                    : formData.parentName
-                                            }
-                                            onChange={handleParentIdChange}
-                                            autoComplete="off"
-                                            disabled={isEditMode}
-                                        />
-                                        {isParentIdDropdownVisible && formData.parentName && !isEditMode && (
-                                            <ul className="list-group position-absolute w-100 mt-1" style={{ zIndex: 1000 }}>
-                                                {parentIdOptions
-                                                    .filter((parent) => parent.name.toLowerCase().includes(formData.parentName.toLowerCase()))
-                                                    .map((parent) => (
-                                                        <li
-                                                            key={parent.id}
-                                                            className="list-group-item list-group-item-action"
-                                                            onClick={() => handleParentIdSelect(parent)}
-                                                        >
-                                                            {parent.name} (ID: {parent.id})
-                                                        </li>
-                                                    ))}
-                                            </ul>
-                                        )}
-                                        <input type="hidden" id="parentId" value={formData.parentId} />
-                                    </div>
-
-                                    <div className="form-group col-md-4">
-                                        <label>
-                                            URL <span className="text-danger">*</span>
-                                        </label>
-                                        <input
-                                            type="text"
-                                            className="form-control mt-1"
-                                            id="url"
-                                            placeholder="URL"
-                                            value={formData.url}
-                                            onChange={handleInputChange}
-                                            required
-                                            readOnly={!isEditMode}
-                                            disabled={isEditMode && !isEditDataLoaded}
-                                        />
-                                    </div>
-
-                                    {/* Status field has been removed */}
-
-                                    <div className="form-group col-md-12 d-flex justify-content-end mt-3">
-                                        {isEditMode ? (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setIsEditMode(false)
-                                                        setIsEditDataLoaded(false)
-                                                        setSelectedAppName("")
-                                                        setOriginalParentId("")
-                                                        setFormData({
-                                                            menuId: "",
-                                                            menuName: "",
-                                                            parentId: "",
-                                                            parentName: "",
-                                                            url: "",
-                                                            status: "active", // Reset with default active
-                                                        })
-                                                    }}
-                                                    className="btn btn-secondary me-2"
-                                                >
-                                                    Back
-                                                </button>
-                                                <button type="submit" className="btn btn-primary" disabled={!isEditDataLoaded}>
-                                                    Update
-                                                </button>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <button type="submit" className="btn btn-primary me-2">
-                                                    Add
-                                                </button>
-                                                <button type="button" onClick={() => setIsEditMode(true)} className="btn btn-secondary">
-                                                    Edit
-                                                </button>
-                                            </>
-                                        )}
-                                    </div>
-                                </form>
-                            )}
-
-                            {/* Popup Component */}
-                            {showModal && popupMessage && (
-                                <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />
-                            )}
+            <div className="card">
+                {loading ? (
+                    <LoadingScreen />
+                ) : (
+                    <form onSubmit={handleSubmit}>
+                        <div className="card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                {isEditMode ? (<button class="btn-back" title="Back" onClick={() => {
+                                                setIsEditMode(false)
+                                                setIsEditDataLoaded(false)
+                                                setSelectedAppName("")
+                                                setOriginalParentId("")
+                                                setFormData({
+                                                    menuId: "",
+                                                    menuName: "",
+                                                    parentId: "",
+                                                    parentName: "",
+                                                    url: "",
+                                                    status: "active", // Reset with default active
+                                                })
+                                            }}><i class="icofont-arrow-left"></i></button>) : ""}
+                                <h4 class="card-title p-2 mb-0 ps-0">{isEditMode ? "Edit" : "Add"} Forms/Reports</h4>
+                            </div>
                         </div>
-                    </div>
-                </div>
+
+                        <div className="card-body">
+                            {isEditMode && (
+                                <div className="row mb-3">
+                                    <div className="form-group col-md-3 position-relative">
+                                        <label className="form-label">
+                                            APP Name <span className="text-danger">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            className="form-control"
+                                            id="appName"
+                                            placeholder="Search Application Name"
+                                            value={selectedAppName}
+                                            onChange={handleAppNameChange}
+                                            autoComplete="off"
+                                            required
+                                            disabled={isEditDataLoaded}
+                                        />
+                                        {isAppNameDropdownVisible && selectedAppName && (
+                                            <ul className="list-group position-absolute w-100 mt-1" style={{ zIndex: 1000 }}>
+                                                {appNameOptions
+                                                    .filter((app) => app.name.toLowerCase().includes(selectedAppName.toLowerCase()))
+                                                    .map((app) => (
+                                                        <li
+                                                            key={app.id}
+                                                            className="list-group-item list-group-item-action"
+                                                            onClick={() => handleAppNameSelect(app)}
+                                                        >
+                                                            {app.name} (Parent: {app.parentId})
+                                                        </li>
+                                                    ))}
+                                            </ul>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="row mb-3">
+                                <div className="form-group col-md-3 position-relative">
+                                    <label className="form-label">
+                                        Menu Name <span className="text-danger">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="menuName"
+                                        placeholder="Search Menu Name"
+                                        value={formData.menuName}
+                                        onChange={handleMenuNameChange}
+                                        autoComplete="off"
+                                        required
+                                        disabled={isEditMode && !isEditDataLoaded}
+                                    />
+                                    {isMenuNameDropdownVisible && formData.menuName && (
+                                        <ul className="list-group position-absolute w-100 mt-1" style={{ zIndex: 1000 }}>
+                                            {menuNameOptions
+                                                .filter((menu) => menu.name.toLowerCase().includes(formData.menuName.toLowerCase()))
+                                                .map((menu) => (
+                                                    <li
+                                                        key={menu.id}
+                                                        className="list-group-item list-group-item-action"
+                                                        onClick={() => handleMenuNameSelect(menu)}
+                                                    >
+                                                        {menu.name}
+                                                    </li>
+                                                ))}
+                                        </ul>
+                                    )}
+                                </div>
+
+                                <div className="form-group col-md-3">
+                                    <label className="form-label">
+                                        Menu ID <span className="text-danger">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="menuId"
+                                        placeholder="Menu ID"
+                                        value={formData.menuId}
+                                        onChange={handleInputChange}
+                                        required
+                                        readOnly
+                                        disabled={isEditMode}
+                                    />
+                                </div>
+
+                                <div className="form-group col-md-3 position-relative">
+                                    <label className="form-label">Parent ID</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="parentName"
+                                        placeholder="Search Parent ID"
+                                        value={
+                                            isEditMode
+                                                ? (formData.parentId ? `${formData.parentId} - ${formData.parentName}` : formData.parentName)
+                                                : formData.parentName
+                                        }
+                                        onChange={handleParentIdChange}
+                                        autoComplete="off"
+                                        disabled={isEditMode}
+                                    />
+                                    {isParentIdDropdownVisible && formData.parentName && !isEditMode && (
+                                        <ul className="list-group position-absolute w-100 mt-1" style={{ zIndex: 1000 }}>
+                                            {parentIdOptions
+                                                .filter((parent) => parent.name.toLowerCase().includes(formData.parentName.toLowerCase()))
+                                                .map((parent) => (
+                                                    <li
+                                                        key={parent.id}
+                                                        className="list-group-item list-group-item-action"
+                                                        onClick={() => handleParentIdSelect(parent)}
+                                                    >
+                                                        {parent.name} (ID: {parent.id})
+                                                    </li>
+                                                ))}
+                                        </ul>
+                                    )}
+                                    <input type="hidden" id="parentId" value={formData.parentId} />
+                                </div>
+
+                                <div className="form-group col-md-3">
+                                    <label className="form-label">
+                                        URL <span className="text-danger">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="url"
+                                        placeholder="URL"
+                                        value={formData.url}
+                                        onChange={handleInputChange}
+                                        required
+                                        readOnly={!isEditMode}
+                                        disabled={isEditMode && !isEditDataLoaded}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Status field has been removed */}
+
+                            <div className="form-group col-md-12 d-flex justify-content-end mt-3">
+                                {isEditMode ? (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setIsEditMode(false)
+                                                setIsEditDataLoaded(false)
+                                                setSelectedAppName("")
+                                                setOriginalParentId("")
+                                                setFormData({
+                                                    menuId: "",
+                                                    menuName: "",
+                                                    parentId: "",
+                                                    parentName: "",
+                                                    url: "",
+                                                    status: "active", // Reset with default active
+                                                })
+                                            }}
+                                            className="btn btn-secondary me-2"
+                                        >Back</button>
+                                        <button type="submit" className="btn btn-primary" disabled={!isEditDataLoaded}>
+                                            Update
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button type="submit" className="btn btn-primary me-2">
+                                            Add
+                                        </button>
+                                        <button type="button" onClick={() => setIsEditMode(true)} className="btn btn-secondary">
+                                            Edit
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </form>
+                )}
+
+                {/* Popup Component */}
+                {showModal && popupMessage && (
+                    <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />
+                )}
             </div>
         </div>
     )
 }
 
-export default Addformreports
+export default Addformreports;

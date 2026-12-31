@@ -27,11 +27,11 @@ jobs:
 
     - name: Verify API_HOST configuration
       run: |
-        if grep -q "^export const API_HOST = 'https://api.arigenhmis.com/hims';" src/config/apiConfig.js; then
+        if grep -q "^export const API_HOST = 'https://api.arigenhmis.com';" src/config/apiConfig.js; then
           echo "✅ API_HOST is correctly set for the dev branch."
         else
           echo "❌ ERROR: API_HOST is incorrectly configured in src/config/apiConfig.js!"
-          echo "Please ensure it is set to: export const API_HOST = 'https://api.arigenhmis.com/hims';"
+          echo "Please ensure it is set to: export const API_HOST = 'https://api.arigenhmis.com';"
           exit 1
         fi
 

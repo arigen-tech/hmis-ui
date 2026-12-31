@@ -42,15 +42,12 @@ const InsuranceResponse = () => {
   return (
     <div className="row mb-3">
       <div className="col-sm-12">
-        <div className="card shadow mb-3">
-          <div className="card-header border-bottom-1 py-3">
-            <h6 className="fw-bold mb-0">
-              Insurance Response
-             
-            </h6>
+        <div className="card mb-3">
+          <div className="card-header border-bottom-1">
+            <h4 className="card-title p-1 mb-0 ps-0">Insurance Response</h4>
           </div>
           <div className="card-body">
-            <div className="row g-3">
+            <div className="row g-3 mb-2">
               <div className="col-md-3">
                 <label className="form-label">Preauth No <span className="text-danger"> *</span></label>
                 <input

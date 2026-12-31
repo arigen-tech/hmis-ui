@@ -1434,40 +1434,31 @@ const RadiologyBookingRegisteredPatient = () => {
   // Show FORM VIEW when patient is selected
   if (showPatientDetails) {
     return (
-      <div className="body d-flex py-3">
-        {popupMessage && (
-          <Popup
-            message={popupMessage.message}
-            type={popupMessage.type}
-            onClose={popupMessage.onClose}
-          />
-        )}
+      
+      <>
+        <div className="content-wrapper">
+          {popupMessage && (
+            <Popup
+              message={popupMessage.message}
+              type={popupMessage.type}
+              onClose={popupMessage.onClose}
+            />
+          )}
 
-        <div className="container-fluid">
-          <div className="row align-items-center">
-            <div className="border-0 mb-4">
-              <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-                <div className="d-flex align-items-center w-100">
-                  <h3 className="fw-bold mb-0">
-                    Radiology Booking for Registered Patient{" "}
-                  </h3>
+          <div className="card">
 
-                  <button
-                    className="btn btn-secondary ms-auto me-3"
-                    onClick={handleBackToList}
-                  >
-                    <i className="icofont-arrow-left me-1"></i> Back to Search
-                  </button>
-                </div>
+            <div className="card-header">
+              <div class="d-flex align-items-center gap-1">
+                <button class="btn-back" title="Back to Search" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                <h4 class="card-title p-2 mb-0">Radiology Booking for Registered Patient</h4>
               </div>
             </div>
-          </div>
 
-          {/* Patient Personal Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
+            <div className="card-body innerCard">
+
+              {/* Patient Personal Details */}
+              <div className="card mb-3">
+                <div className="card-header py-2 border-bottom-1">
                   <h6 className="mb-0 fw-bold">Personal Details</h6>
                 </div>
                 <div className="card-body">
@@ -1678,10 +1669,10 @@ const RadiologyBookingRegisteredPatient = () => {
                               height="150"
                               style={{ display: "none" }}
                             ></canvas>
-                            <div className="mt-2">
+                            <div className="btnCamera">
                               <button
                                 type="button"
-                                className="btn btn-primary me-2 mb-2"
+                                className="btn btn-primary btn-sm"
                                 onClick={startCamera}
                                 disabled={isCameraOn}
                               >
@@ -1690,7 +1681,7 @@ const RadiologyBookingRegisteredPatient = () => {
                               {isCameraOn && (
                                 <button
                                   type="button"
-                                  className="btn btn-success me-2 mb-2"
+                                  className="btn btn-success btn-sm"
                                   onClick={capturePhoto}
                                 >
                                   Take Photo
@@ -1698,7 +1689,7 @@ const RadiologyBookingRegisteredPatient = () => {
                               )}
                               <button
                                 type="button"
-                                className="btn btn-danger mb-2"
+                                className="btn btn-danger btn-sm"
                                 onClick={clearPhoto}
                               >
                                 Clear Photo
@@ -1711,20 +1702,16 @@ const RadiologyBookingRegisteredPatient = () => {
                   </form>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Patient address */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
+              {/* Patient address */}
+              <div className="card mb-3">
+                <div className="card-header py-2 border-bottom-1">
                   <h6 className="mb-0 fw-bold">Patient Address</h6>
                 </div>
                 <div className="card-body">
                   <form>
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Address 1</label>
                         <input
                           type="text"
@@ -1735,7 +1722,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           placeholder="Enter Address 1"
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Address 2</label>
                         <input
                           type="text"
@@ -1746,7 +1733,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           placeholder="Enter Address 2"
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Country</label>
                         <select
                           className="form-select"
@@ -1765,7 +1752,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">State</label>
                         <select
                           className="form-select"
@@ -1784,7 +1771,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">District</label>
                         <select
                           className="form-select"
@@ -1802,7 +1789,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">City</label>
                         <input
                           type="text"
@@ -1813,7 +1800,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           placeholder="Enter City"
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Pin Code</label>
                         <input
                           type="text"
@@ -1838,20 +1825,16 @@ const RadiologyBookingRegisteredPatient = () => {
                   </form>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* NOK Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
+              {/* NOK Details */}
+              <div className="card mb-3">
+                <div className="card-header py-2 border-bottom-1">
                   <h6 className="mb-0 fw-bold">NOK Details</h6>
                 </div>
                 <div className="card-body">
                   <form>
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">First Name</label>
                         <input
                           type="text"
@@ -1862,7 +1845,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Middle Name</label>
                         <input
                           type="text"
@@ -1873,7 +1856,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Last Name</label>
                         <input
                           type="text"
@@ -1884,7 +1867,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Email</label>
                         <input
                           type="email"
@@ -1895,7 +1878,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Mobile No.</label>
                         <input
                           type="text"
@@ -1915,7 +1898,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           </div>
                         )}
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Address 1</label>
                         <input
                           type="text"
@@ -1926,7 +1909,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Address 2</label>
                         <input
                           type="text"
@@ -1937,7 +1920,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Country</label>
                         <select
                           className="form-select"
@@ -1956,7 +1939,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">State</label>
                         <select
                           className="form-select"
@@ -1975,7 +1958,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">District</label>
                         <select
                           className="form-select"
@@ -1993,7 +1976,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           ))}
                         </select>
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">City</label>
                         <input
                           type="text"
@@ -2004,7 +1987,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Pin Code</label>
                         <input
                           type="text"
@@ -2029,20 +2012,16 @@ const RadiologyBookingRegisteredPatient = () => {
                   </form>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Emergency Contact Details Section */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header py-3   border-bottom-1">
+              {/* Emergency Contact Details Section */}
+              <div className="card mb-3">
+                <div className="card-header py-2 border-bottom-1">
                   <h6 className="mb-0 fw-bold">Emergency Contact Details</h6>
                 </div>
                 <div className="card-body">
                   <form>
                     <div className="row g-3">
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">First Name</label>
                         <input
                           type="text"
@@ -2053,7 +2032,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Last Name</label>
                         <input
                           type="text"
@@ -2064,7 +2043,7 @@ const RadiologyBookingRegisteredPatient = () => {
                           onChange={handleChange}
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3">
                         <label className="form-label">Mobile No.</label>
                         <input
                           type="text"
@@ -2089,14 +2068,10 @@ const RadiologyBookingRegisteredPatient = () => {
                   </form>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Lab Investigation/Package Details */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header   border-bottom-1 py-3">
+              {/* Lab Investigation/Package Details */}
+              <div className="card mb-3">
+                <div className="card-header border-bottom-1 py-2">
                   <h6 className="fw-bold mb-0">
                     {formData.type === "investigation"
                       ? "Investigation Details"
@@ -2104,7 +2079,7 @@ const RadiologyBookingRegisteredPatient = () => {
                   </h6>
                 </div>
                 <div className="card-body">
-                  <div className="mb-3">
+                  <div className="d-flex mb-3">
                     <div className="form-check form-check-inline">
                       <input
                         className="form-check-input"
@@ -2154,7 +2129,7 @@ const RadiologyBookingRegisteredPatient = () => {
                         </th>
                         <th>Discount Amount</th>
                         <th>Net Amount</th>
-                        <th>Action</th>
+                        <th className="text-center">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2250,153 +2225,27 @@ const RadiologyBookingRegisteredPatient = () => {
                                     >
                                       {formData.type === "investigation"
                                         ? investigationItems
-                                            .filter((item) =>
-                                              (item.investigationName || "")
-                                                .toLowerCase()
-                                                .includes(
-                                                  (
-                                                    row.name || ""
-                                                  ).toLowerCase(),
-                                                ),
-                                            )
-                                            .map((item, i) => {
-                                              const hasDiscount =
-                                                item.disc && item.disc > 0;
-                                              const displayPrice =
-                                                item.price || 0;
-                                              const discountAmount = hasDiscount
-                                                ? item.disc
-                                                : 0;
-                                              const finalPrice = hasDiscount
-                                                ? displayPrice - discountAmount
-                                                : displayPrice;
-                                              return (
-                                                <li
-                                                  key={i}
-                                                  className="list-group-item list-group-item-action"
-                                                  style={{
-                                                    backgroundColor: "#e3e8e6",
-                                                    cursor: "pointer",
-                                                  }}
-                                                  onClick={() => {
-                                                    if (
-                                                      item.price === null ||
-                                                      item.price === 0 ||
-                                                      item.price === "0"
-                                                    ) {
-                                                      showPopup(
-                                                        INV_PRICE_WARNING_MSG,
-                                                        "warning",
-                                                      );
-                                                    } else {
-                                                      const currentRowDate =
-                                                        row.date ||
-                                                        new Date()
-                                                          .toISOString()
-                                                          .split("T")[0];
-
-                                                      // Check for duplicates
-                                                      if (
-                                                        isInvestigationInSelectedPackages(
-                                                          item.investigationId,
-                                                          currentRowDate,
-                                                        )
-                                                      ) {
-                                                        showPopup(
-                                                          DUPLICATE_INV_INCLUDE_PACKAGE,
-                                                          "warning",
-                                                        );
-                                                        return;
-                                                      }
-
-                                                      if (
-                                                        isInvestigationAlreadySelected(
-                                                          item.investigationId,
-                                                          currentRowDate,
-                                                        )
-                                                      ) {
-                                                        showPopup(
-                                                          DUPLICATE_INV,
-                                                          "warning",
-                                                        );
-                                                        return;
-                                                      }
-
-                                                      handleRowChange(
-                                                        index,
-                                                        "name",
-                                                        item.investigationName,
-                                                      );
-                                                      handleRowChange(
-                                                        index,
-                                                        "itemId",
-                                                        item.investigationId,
-                                                      );
-                                                      handleRowChange(
-                                                        index,
-                                                        "originalAmount",
-                                                        displayPrice,
-                                                      );
-                                                      handleRowChange(
-                                                        index,
-                                                        "discountAmount",
-                                                        discountAmount,
-                                                      );
-                                                      handleRowChange(
-                                                        index,
-                                                        "netAmount",
-                                                        finalPrice,
-                                                      );
-                                                      handleRowChange(
-                                                        index,
-                                                        "type",
-                                                        formData.type,
-                                                      );
-                                                      setActiveRowIndex(null);
-                                                    }
-                                                  }}
-                                                >
-                                                  <div>
-                                                    <strong>
-                                                      {item.investigationName}
-                                                    </strong>
-                                                    <div className="d-flex justify-content-between">
-                                                      <span>
-                                                        {item.price === null
-                                                          ? "Price not configured"
-                                                          : `₹${finalPrice.toFixed(2)}`}
-                                                      </span>
-                                                      {hasDiscount && (
-                                                        <span className="text-success">
-                                                          (Discount: ₹
-                                                          {discountAmount.toFixed(
-                                                            2,
-                                                          )}
-                                                          )
-                                                        </span>
-                                                      )}
-                                                    </div>
-                                                    {item.investigationType && (
-                                                      <small className="text-muted">
-                                                        Type:{" "}
-                                                        {item.investigationType}
-                                                      </small>
-                                                    )}
-                                                  </div>
-                                                </li>
-                                              );
-                                            })
-                                        : packageItems
-                                            .filter((item) =>
-                                              (item.packName || "")
-                                                .toLowerCase()
-                                                .includes(
-                                                  (
-                                                    row.name || ""
-                                                  ).toLowerCase(),
-                                                ),
-                                            )
-                                            .map((item, i) => (
+                                          .filter((item) =>
+                                            (item.investigationName || "")
+                                              .toLowerCase()
+                                              .includes(
+                                                (
+                                                  row.name || ""
+                                                ).toLowerCase(),
+                                              ),
+                                          )
+                                          .map((item, i) => {
+                                            const hasDiscount =
+                                              item.disc && item.disc > 0;
+                                            const displayPrice =
+                                              item.price || 0;
+                                            const discountAmount = hasDiscount
+                                              ? item.disc
+                                              : 0;
+                                            const finalPrice = hasDiscount
+                                              ? displayPrice - discountAmount
+                                              : displayPrice;
+                                            return (
                                               <li
                                                 key={i}
                                                 className="list-group-item list-group-item-action"
@@ -2404,132 +2253,45 @@ const RadiologyBookingRegisteredPatient = () => {
                                                   backgroundColor: "#e3e8e6",
                                                   cursor: "pointer",
                                                 }}
-                                                onClick={async () => {
-                                                  const currentRowDate =
-                                                    row.date ||
-                                                    new Date()
-                                                      .toISOString()
-                                                      .split("T")[0];
-
-                                                  // Check for duplicate package
+                                                onClick={() => {
                                                   if (
-                                                    isPackageAlreadySelected(
-                                                      item.packageId,
-                                                      currentRowDate,
-                                                    )
+                                                    item.price === null ||
+                                                    item.price === 0 ||
+                                                    item.price === "0"
                                                   ) {
                                                     showPopup(
-                                                      DUPLICATE_PACKAGE_WARN_MSG,
-                                                      "warning",
-                                                    );
-                                                    return;
-                                                  }
-
-                                                  const priceDetails =
-                                                    await fetchPackagePrice(
-                                                      item.packName,
-                                                    );
-                                                  if (
-                                                    !priceDetails ||
-                                                    !priceDetails.actualCost
-                                                  ) {
-                                                    showPopup(
-                                                      PACKAGE_PRICE_WARNING_MSG,
+                                                      INV_PRICE_WARNING_MSG,
                                                       "warning",
                                                     );
                                                   } else {
-                                                    const investigationIds =
-                                                      await getInvestigationIdsFromPackage(
-                                                        item.packageId,
-                                                        item.packName,
-                                                      );
+                                                    const currentRowDate =
+                                                      row.date ||
+                                                      new Date()
+                                                        .toISOString()
+                                                        .split("T")[0];
 
-                                                    // Check if investigations in this package are already selected individually
-                                                    const alreadySelectedInvestigations =
-                                                      [];
-                                                    investigationIds.forEach(
-                                                      (invId) => {
-                                                        if (
-                                                          isInvestigationAlreadySelected(
-                                                            invId,
-                                                            currentRowDate,
-                                                          )
-                                                        ) {
-                                                          const invItem =
-                                                            investigationItems.find(
-                                                              (inv) =>
-                                                                inv.investigationId ===
-                                                                invId,
-                                                            );
-                                                          if (invItem) {
-                                                            alreadySelectedInvestigations.push(
-                                                              invItem.investigationName,
-                                                            );
-                                                          }
-                                                        }
-                                                      },
-                                                    );
-
+                                                    // Check for duplicates
                                                     if (
-                                                      alreadySelectedInvestigations.length >
-                                                      0
+                                                      isInvestigationInSelectedPackages(
+                                                        item.investigationId,
+                                                        currentRowDate,
+                                                      )
                                                     ) {
                                                       showPopup(
-                                                        DUPLICATE_PACKAGE_WRT_INV,
+                                                        DUPLICATE_INV_INCLUDE_PACKAGE,
                                                         "warning",
                                                       );
                                                       return;
                                                     }
 
-                                                    // Check if investigations in this package are already in other packages
-                                                    const alreadyInOtherPackage =
-                                                      [];
-                                                    investigationIds.forEach(
-                                                      (invId) => {
-                                                        if (
-                                                          isInvestigationInSelectedPackages(
-                                                            invId,
-                                                            currentRowDate,
-                                                          )
-                                                        ) {
-                                                          const containingPackage =
-                                                            formData.rows.find(
-                                                              (row, idx) =>
-                                                                checkedRows[
-                                                                  idx
-                                                                ] &&
-                                                                row.type ===
-                                                                  "package" &&
-                                                                row.investigationIds &&
-                                                                row.investigationIds.includes(
-                                                                  invId,
-                                                                ),
-                                                            );
-                                                          if (
-                                                            containingPackage
-                                                          ) {
-                                                            const invItem =
-                                                              investigationItems.find(
-                                                                (inv) =>
-                                                                  inv.investigationId ===
-                                                                  invId,
-                                                              );
-                                                            if (invItem) {
-                                                              alreadyInOtherPackage.push(
-                                                                `${invItem.investigationName} (in package: ${containingPackage.name})`,
-                                                              );
-                                                            }
-                                                          }
-                                                        }
-                                                      },
-                                                    );
-
                                                     if (
-                                                      alreadyInOtherPackage.length >
-                                                      0
+                                                      isInvestigationAlreadySelected(
+                                                        item.investigationId,
+                                                        currentRowDate,
+                                                      )
                                                     ) {
                                                       showPopup(
-                                                        COMMON_INV_IN_PACKAGES,
+                                                        DUPLICATE_INV,
                                                         "warning",
                                                       );
                                                       return;
@@ -2538,39 +2300,32 @@ const RadiologyBookingRegisteredPatient = () => {
                                                     handleRowChange(
                                                       index,
                                                       "name",
-                                                      item.packName,
+                                                      item.investigationName,
                                                     );
                                                     handleRowChange(
                                                       index,
                                                       "itemId",
-                                                      item.packageId ||
-                                                        priceDetails.packId,
+                                                      item.investigationId,
                                                     );
                                                     handleRowChange(
                                                       index,
                                                       "originalAmount",
-                                                      priceDetails.baseCost ||
-                                                        priceDetails.actualCost,
+                                                      displayPrice,
                                                     );
                                                     handleRowChange(
                                                       index,
                                                       "discountAmount",
-                                                      priceDetails.disc || 0,
+                                                      discountAmount,
                                                     );
                                                     handleRowChange(
                                                       index,
                                                       "netAmount",
-                                                      priceDetails.actualCost,
+                                                      finalPrice,
                                                     );
                                                     handleRowChange(
                                                       index,
                                                       "type",
                                                       formData.type,
-                                                    );
-                                                    handleRowChange(
-                                                      index,
-                                                      "investigationIds",
-                                                      investigationIds,
                                                     );
                                                     setActiveRowIndex(null);
                                                   }
@@ -2578,19 +2333,239 @@ const RadiologyBookingRegisteredPatient = () => {
                                               >
                                                 <div>
                                                   <strong>
-                                                    {item.packName}
+                                                    {item.investigationName}
                                                   </strong>
                                                   <div className="d-flex justify-content-between">
                                                     <span>
-                                                      ₹
-                                                      {item.actualCost.toFixed(
-                                                        2,
-                                                      )}
+                                                      {item.price === null
+                                                        ? "Price not configured"
+                                                        : `₹${finalPrice.toFixed(2)}`}
                                                     </span>
+                                                    {hasDiscount && (
+                                                      <span className="text-success">
+                                                        (Discount: ₹
+                                                        {discountAmount.toFixed(
+                                                          2,
+                                                        )}
+                                                        )
+                                                      </span>
+                                                    )}
                                                   </div>
+                                                  {item.investigationType && (
+                                                    <small className="text-muted">
+                                                      Type:{" "}
+                                                      {item.investigationType}
+                                                    </small>
+                                                  )}
                                                 </div>
                                               </li>
-                                            ))}
+                                            );
+                                          })
+                                        : packageItems
+                                          .filter((item) =>
+                                            (item.packName || "")
+                                              .toLowerCase()
+                                              .includes(
+                                                (
+                                                  row.name || ""
+                                                ).toLowerCase(),
+                                              ),
+                                          )
+                                          .map((item, i) => (
+                                            <li
+                                              key={i}
+                                              className="list-group-item list-group-item-action"
+                                              style={{
+                                                backgroundColor: "#e3e8e6",
+                                                cursor: "pointer",
+                                              }}
+                                              onClick={async () => {
+                                                const currentRowDate =
+                                                  row.date ||
+                                                  new Date()
+                                                    .toISOString()
+                                                    .split("T")[0];
+
+                                                // Check for duplicate package
+                                                if (
+                                                  isPackageAlreadySelected(
+                                                    item.packageId,
+                                                    currentRowDate,
+                                                  )
+                                                ) {
+                                                  showPopup(
+                                                    DUPLICATE_PACKAGE_WARN_MSG,
+                                                    "warning",
+                                                  );
+                                                  return;
+                                                }
+
+                                                const priceDetails =
+                                                  await fetchPackagePrice(
+                                                    item.packName,
+                                                  );
+                                                if (
+                                                  !priceDetails ||
+                                                  !priceDetails.actualCost
+                                                ) {
+                                                  showPopup(
+                                                    PACKAGE_PRICE_WARNING_MSG,
+                                                    "warning",
+                                                  );
+                                                } else {
+                                                  const investigationIds =
+                                                    await getInvestigationIdsFromPackage(
+                                                      item.packageId,
+                                                      item.packName,
+                                                    );
+
+                                                  // Check if investigations in this package are already selected individually
+                                                  const alreadySelectedInvestigations =
+                                                    [];
+                                                  investigationIds.forEach(
+                                                    (invId) => {
+                                                      if (
+                                                        isInvestigationAlreadySelected(
+                                                          invId,
+                                                          currentRowDate,
+                                                        )
+                                                      ) {
+                                                        const invItem =
+                                                          investigationItems.find(
+                                                            (inv) =>
+                                                              inv.investigationId ===
+                                                              invId,
+                                                          );
+                                                        if (invItem) {
+                                                          alreadySelectedInvestigations.push(
+                                                            invItem.investigationName,
+                                                          );
+                                                        }
+                                                      }
+                                                    },
+                                                  );
+
+                                                  if (
+                                                    alreadySelectedInvestigations.length >
+                                                    0
+                                                  ) {
+                                                    showPopup(
+                                                      DUPLICATE_PACKAGE_WRT_INV,
+                                                      "warning",
+                                                    );
+                                                    return;
+                                                  }
+
+                                                  // Check if investigations in this package are already in other packages
+                                                  const alreadyInOtherPackage =
+                                                    [];
+                                                  investigationIds.forEach(
+                                                    (invId) => {
+                                                      if (
+                                                        isInvestigationInSelectedPackages(
+                                                          invId,
+                                                          currentRowDate,
+                                                        )
+                                                      ) {
+                                                        const containingPackage =
+                                                          formData.rows.find(
+                                                            (row, idx) =>
+                                                              checkedRows[
+                                                              idx
+                                                              ] &&
+                                                              row.type ===
+                                                              "package" &&
+                                                              row.investigationIds &&
+                                                              row.investigationIds.includes(
+                                                                invId,
+                                                              ),
+                                                          );
+                                                        if (
+                                                          containingPackage
+                                                        ) {
+                                                          const invItem =
+                                                            investigationItems.find(
+                                                              (inv) =>
+                                                                inv.investigationId ===
+                                                                invId,
+                                                            );
+                                                          if (invItem) {
+                                                            alreadyInOtherPackage.push(
+                                                              `${invItem.investigationName} (in package: ${containingPackage.name})`,
+                                                            );
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                  );
+
+                                                  if (
+                                                    alreadyInOtherPackage.length >
+                                                    0
+                                                  ) {
+                                                    showPopup(
+                                                      COMMON_INV_IN_PACKAGES,
+                                                      "warning",
+                                                    );
+                                                    return;
+                                                  }
+
+                                                  handleRowChange(
+                                                    index,
+                                                    "name",
+                                                    item.packName,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "itemId",
+                                                    item.packageId ||
+                                                    priceDetails.packId,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "originalAmount",
+                                                    priceDetails.baseCost ||
+                                                    priceDetails.actualCost,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "discountAmount",
+                                                    priceDetails.disc || 0,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "netAmount",
+                                                    priceDetails.actualCost,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "type",
+                                                    formData.type,
+                                                  );
+                                                  handleRowChange(
+                                                    index,
+                                                    "investigationIds",
+                                                    investigationIds,
+                                                  );
+                                                  setActiveRowIndex(null);
+                                                }
+                                              }}
+                                            >
+                                              <div>
+                                                <strong>
+                                                  {item.packName}
+                                                </strong>
+                                                <div className="d-flex justify-content-between">
+                                                  <span>
+                                                    ₹
+                                                    {item.actualCost.toFixed(
+                                                      2,
+                                                    )}
+                                                  </span>
+                                                </div>
+                                              </div>
+                                            </li>
+                                          ))}
                                     </ul>
                                   )}
                               </div>
@@ -2646,15 +2621,10 @@ const RadiologyBookingRegisteredPatient = () => {
                           </td>
                           <td>
                             <div className="d-flex align-item-center gap-2">
-                              <div className="form-check form-check-muted m-0"></div>
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() => removeRow(index)}
-                                disabled={formData.rows.length === 1}
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeRow(index)}
+                              disabled={formData.rows.length === 1}><i class="icofont-trash"></i></button>
+                            </div>
                             </div>
                           </td>
                         </tr>
@@ -2687,39 +2657,19 @@ const RadiologyBookingRegisteredPatient = () => {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Enhanced Payment Summary Section */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div
-                className="card shadow mb-3"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                  border: "none",
-                }}
-              >
-                <div
-                  className="card-header py-3 text-white"
-                  style={{
-                    background: "rgba(255,255,255,0.1)",
-                    border: "none",
-                  }}
-                >
+              {/* Enhanced Payment Summary Section */}
+              <div className="card mb-3">
+                <div className="card-header py-3 text-white" style={{ border: "none" }}>
                   <div className="d-flex align-items-center gap-3">
-                    <div
-                      className="p-2 bg-white rounded"
-                      style={{ opacity: 0.9 }}
-                    >
+                    <div className="p-2 bg-white rounded" style={{ opacity: 0.9 }}>
                       <i className="fa fa-calculator text-primary"></i>
                     </div>
                     <div>
                       <h5 className="mb-0 fw-bold text-white">
                         Payment Summary
                       </h5>
-                      <small className="text-white" style={{ opacity: 0.8 }}>
+                      <small className="text-white" style={{ opacity: 0.8, fontSize:"12px" }}>
                         {paymentBreakdown.itemCount} item
                         {paymentBreakdown.itemCount !== 1 ? "s" : ""} selected
                       </small>
@@ -2732,21 +2682,18 @@ const RadiologyBookingRegisteredPatient = () => {
                       <div
                         className="card h-100"
                         style={{
-                          background: "rgba(255,255,255,0.15)",
-                          border: "1px solid rgba(255,255,255,0.2)",
+                          background: "#e8f1ff",
+                          border: "1px solid #d6e5ff",
                         }}
                       >
                         <div className="card-body text-center">
                           <div className="mb-2">
-                            <i
-                              className="fa fa-receipt fa-2x text-white"
-                              style={{ opacity: 0.8 }}
-                            ></i>
+                            <i class="icofont-wallet fa-2x" style={{ color: "#2864bd" }}></i>
                           </div>
-                          <h6 className="card-title text-white mb-1">
+                          <h6 className="card-title mb-1">
                             Total Amount
                           </h6>
-                          <h4 className="text-white fw-bold">
+                          <h4 className="fw-bold text-primary">
                             ₹{paymentBreakdown.totalOriginalAmount}
                           </h4>
                         </div>
@@ -2756,15 +2703,16 @@ const RadiologyBookingRegisteredPatient = () => {
                       <div
                         className="card h-100"
                         style={{
-                          background: "rgba(40,167,69,0.2)",
-                          border: "1px solid rgba(40,167,69,0.3)",
+                          background: "#d9f0df",
+                          border: "1px solid #9bd7ad",
+                          color: "#176b43"
                         }}
                       >
                         <div className="card-body text-center">
                           <div className="mb-2">
                             <i className="fa fa-percent fa-2x text-success"></i>
                           </div>
-                          <h6 className="card-title text-white mb-1">
+                          <h6 className="card-title mb-1">
                             Total Discount
                           </h6>
                           <h4 className="text-success fw-bold">
@@ -2784,12 +2732,12 @@ const RadiologyBookingRegisteredPatient = () => {
                         >
                           <div className="card-body text-center">
                             <div className="mb-2">
-                              <i className="fa fa-file-invoice fa-2x text-warning"></i>
+                              <i className="icofont-file-alt fa-2x" style={{color:"#D97706"}}></i>
                             </div>
-                            <h6 className="card-title text-white mb-1">
+                            <h6 className="card-title mb-1">
                               Tax ({paymentBreakdown.gstPercent}% GST)
                             </h6>
-                            <h4 className="text-warning fw-bold">
+                            <h4 className="fw-bold" style={{color:"#D97706"}}>
                               ₹{paymentBreakdown.totalGstAmount}
                             </h4>
                           </div>
@@ -2820,15 +2768,10 @@ const RadiologyBookingRegisteredPatient = () => {
                       </div>
                     </div>
                   </div>
-                  <div
-                    className="card"
-                    style={{
-                      background: "rgba(255,255,255,0.95)",
-                      border: "none",
-                    }}
-                  >
-                    <div className="card-body">
-                      <h6 className="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+
+
+                  <div className="">
+                      <h6 className="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
                         <i className="fa fa-list-alt text-primary"></i>
                         Payment Breakdown
                       </h6>
@@ -2870,7 +2813,7 @@ const RadiologyBookingRegisteredPatient = () => {
                               </span>
                             </div>
                           )}
-                          <div className="d-flex justify-content-between py-3 border-top">
+                          <div className="d-flex justify-content-between py-3 border-top pb-0">
                             <span className="h5 fw-bold text-dark">
                               Total Payable
                             </span>
@@ -2881,17 +2824,17 @@ const RadiologyBookingRegisteredPatient = () => {
                         </div>
                         <div className="col-md-4">
                           <div className="d-flex flex-wrap gap-2">
-                            <span className="badge bg-secondary px-3 py-2">
+                            <span className="badge bg-secondary px-3 py-2 fs-12">
                               {paymentBreakdown.itemCount} Items Selected
                             </span>
                             {Number(paymentBreakdown.totalDiscountAmount) >
                               0 && (
-                              <span className="badge bg-success px-3 py-2">
-                                Discount Applied
-                              </span>
-                            )}
+                                <span className="badge bg-success px-3 py-2 fs-12">
+                                  Discount Applied
+                                </span>
+                              )}
                             {paymentBreakdown.gstApplicable && (
-                              <span className="badge bg-info px-3 py-2">
+                              <span className="badge bg-info px-3 py-2 fs-12">
                                 GST Included
                               </span>
                             )}
@@ -2899,53 +2842,55 @@ const RadiologyBookingRegisteredPatient = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  
+                  
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Submit and Reset Buttons */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-body">
-                  <div className="row g-3">
-                    <div className="mt-4">
-                      <button
-                        type="button"
-                        className="btn btn-primary me-2"
-                        disabled={isSubmitting}
-                        onClick={async () => {
-                          const missingFields = getMissingMandatoryFields();
-                          if (isSubmitting) return;
-                          if (missingFields.length > 0) {
-                            showPopup(MISSING_MANDOTORY_FIELD_MSG, "warning");
-                            return;
-                          }
-                          try {
-                            console.log("Pay Now button clicked");
-                            await handleSubmit(true);
-                          } catch (error) {
-                            console.error("Error in payment flow:", error);
-                          }
-                        }}
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-2" />
-                            {radioBillingEnabled ? "Paying..." : "Booking..."}
-                          </>
-                        ) : (
-                          <>
-                            <i className="fa fa-credit-card me-1"></i>
-                            {radioBillingEnabled
-                              ? `Pay Now - ₹${paymentBreakdown.finalAmount}`
-                              : "Book"}
-                          </>
-                        )}
-                      </button>
-                      {/* <button
+              {/* Submit and Reset Buttons */}
+              <div className="d-flex justify-content-end">
+                <button
+                  type="button me-2"
+                  className="btn btn-secondary me-2"
+                  onClick={handleBackToList}
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={isSubmitting}
+                  onClick={async () => {
+                    const missingFields = getMissingMandatoryFields();
+                    if (isSubmitting) return;
+                    if (missingFields.length > 0) {
+                      showPopup(MISSING_MANDOTORY_FIELD_MSG, "warning");
+                      return;
+                    }
+                    try {
+                      console.log("Pay Now button clicked");
+                      await handleSubmit(true);
+                    } catch (error) {
+                      console.error("Error in payment flow:", error);
+                    }
+                  }}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" />
+                      {radioBillingEnabled ? "Paying..." : "Booking..."}
+                    </>
+                  ) : (
+                    <>
+                      <i className="fa fa-credit-card me-1"></i>
+                      {radioBillingEnabled
+                        ? `Pay Now - ₹${paymentBreakdown.finalAmount}`
+                        : "Book"}
+                    </>
+                  )}
+                </button>
+                {/* <button
                         type="button"
                         className="btn btn-secondary me-2"
                         onClick={() => handleSubmit(false)}
@@ -2953,28 +2898,42 @@ const RadiologyBookingRegisteredPatient = () => {
                       >
                         {loading ? "Processing..." : "Confirm Lab Booking"}
                       </button> */}
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary"
-                        onClick={handleBackToList}
-                        disabled={isSubmitting}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                </div>
+
               </div>
+
             </div>
           </div>
         </div>
-      </div>
+
+        <style>
+          {`
+          .fs-12 {
+            font-size: 12px;
+          }
+          .btnCamera{
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px
+          }
+          .btnCamera button{
+            width: 48%
+          }
+          .img-fluid{
+            border-radius: 8px;
+          }
+
+        `}
+        </style>
+
+      </>
     );
   }
 
   // Show SEARCH VIEW (default)
   return (
-    <div className="body d-flex py-3">
+    <div className="content-wrapper">
       {popupMessage && (
         <Popup
           message={popupMessage.message}
@@ -2983,157 +2942,149 @@ const RadiologyBookingRegisteredPatient = () => {
         />
       )}
 
-      <div className="container-fluid">
-        <div className="row align-items-center">
-          <div className="border-0 mb-4">
-            <div className="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-              <h3 className="fw-bold mb-0">
-                Radiology Booking for Registered Patient
-              </h3>
-            </div>
-          </div>
+      <div className="card">
+        <div className="card-header">
+          <h4 class="card-title p-2 mb-0 ps-0">Radiology Booking for Registered Patient</h4>
         </div>
 
-        {/* Patient Search */}
-        <div className="row mb-3">
-          <div className="col-sm-12">
-            <div className="card shadow mb-3">
-              <div className="card-header py-3   border-bottom-1">
-                <h6 className="mb-0 fw-bold">Search Patient</h6>
+        <div className="card-body">
+          {/* Patient Search */}
+          <div className="subTitle">
+            <h4 className="mb-0">Search Patient</h4>
+          </div>
+
+          <div className="">
+            <form>
+              <div className="row g-3 align-items-end mb-4">
+                <div className="col-md-3">
+                  <label className="form-label">Mobile No.</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter Mobile No."
+                    name="mobileNo"
+                    value={searchFormData.mobileNo}
+                    maxLength={10}
+                    inputMode="numeric"
+                    onChange={(e) => {
+                      // allow only digits
+                      const value = e.target.value.replace(/\D/g, "");
+                      e.target.value = value;
+                      handleSearchChange(e);
+                    }}
+                  />
+                </div>
+
+                <div className="col-md-3">
+                  <label className="form-label">Patient Name</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter Patient Name"
+                    name="patientName"
+                    value={searchFormData.patientName}
+                    onChange={handleSearchChange}
+                  />
+                </div>
+                <div className="col-md-3">
+                  <button
+                    type="button"
+                    className="btn btn-primary me-2"
+                    onClick={handleSearchClick}
+                    disabled={searchLoading || tableLoading}
+                  >
+                    {searchLoading ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2"></span>
+                        Searching...
+                      </>
+                    ) : (
+                      "Search"
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleReset}
+                  >
+                    Reset
+                  </button>
+                </div>
               </div>
-              <div className="card-body">
-                <form>
-                  <div className="row g-3">
-                    <div className="col-md-3">
-                      <label className="form-label">Mobile No.</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Mobile No."
-                        name="mobileNo"
-                        value={searchFormData.mobileNo}
-                        maxLength={10}
-                        inputMode="numeric"
-                        onChange={(e) => {
-                          // allow only digits
-                          const value = e.target.value.replace(/\D/g, "");
-                          e.target.value = value;
-                          handleSearchChange(e);
+
+              {patients.length > 0 && (
+                <div className="col-md-12">
+                  <div className="table-responsive packagelist position-relative">
+                    {tableLoading && ( // Add loading overlay
+                      <div
+                        className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+                        style={{
+                          backgroundColor: "rgba(255,255,255,0.72)",
+                          zIndex: 2,
                         }}
-                      />
-                    </div>
-
-                    <div className="col-md-3">
-                      <label className="form-label">Patient Name</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Enter Patient Name"
-                        name="patientName"
-                        value={searchFormData.patientName}
-                        onChange={handleSearchChange}
-                      />
-                    </div>
-                  </div>
-                  <div className="mt-3 mb-3">
-                    <button
-                      type="button"
-                      className="btn btn-primary me-2"
-                      onClick={handleSearchClick}
-                      disabled={searchLoading || tableLoading}
-                    >
-                      {searchLoading ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2"></span>
-                          Searching...
-                        </>
-                      ) : (
-                        "Search"
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={handleReset}
-                    >
-                      Reset
-                    </button>
-                  </div>
-
-                  {patients.length > 0 && (
-                    <div className="col-md-12">
-                      <div className="table-responsive packagelist position-relative">
-                        {tableLoading && ( // Add loading overlay
+                      >
+                        <div className="text-center">
                           <div
-                            className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
-                            style={{
-                              backgroundColor: "rgba(255,255,255,0.72)",
-                              zIndex: 2,
-                            }}
-                          >
-                            <div className="text-center">
-                              <div
-                                className="spinner-border text-primary"
-                                role="status"
-                              />
-                              <div className="mt-2 text-muted">
-                                Searching...
-                              </div>
-                            </div>
+                            className="spinner-border text-primary"
+                            role="status"
+                          />
+                          <div className="mt-2 text-muted">
+                            Searching...
                           </div>
-                        )}
-                        <table className="table table-bordered table-hover align-middle">
-                          <thead className="table-light">
-                            <tr>
-                              <th>Patient Name</th>
-                              <th>Mobile No.</th>
-                              <th>UHID No.</th>
-                              <th>Age</th>
-                              <th>Gender</th>
-                              <th>Email</th>
-                              <th>Action</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {patients.map((p) => (
-                              <tr key={p.id}>
-                                <td>{p.fullName}</td>
-                                <td>{p.patientMobileNumber}</td>
-                                <td>{p.uhidNo}</td>
-                                <td>{p.patientAge}</td>
-                                <td>{p.gender}</td>
-                                <td>{p.patientEmailId}</td>
-                                <td>
-                                  <button
-                                    type="button"
-                                    className="btn btn-success btn-sm d-flex align-items-center gap-2"
-                                    onClick={() => handleBook(p)}
-                                    disabled={tableLoading} // Add disabled state
-                                  >
-                                    Book
-                                    <i className="icofont-calendar"></i>
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </form>
+                    )}
+                    <table className="table table-bordered table-hover align-middle">
+                      <thead className="table-light">
+                        <tr>
+                          <th>Patient Name</th>
+                          <th>Mobile No.</th>
+                          <th>UHID No.</th>
+                          <th>Age</th>
+                          <th>Gender</th>
+                          <th>Email</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {patients.map((p) => (
+                          <tr key={p.id}>
+                            <td>{p.fullName}</td>
+                            <td>{p.patientMobileNumber}</td>
+                            <td>{p.uhidNo}</td>
+                            <td>{p.patientAge}</td>
+                            <td>{p.gender}</td>
+                            <td>{p.patientEmailId}</td>
+                            <td>
+                              <button
+                                type="button"
+                                className="btn btn-success btn-sm d-flex align-items-center gap-2"
+                                onClick={() => handleBook(p)}
+                                disabled={tableLoading} // Add disabled state
+                              >
+                                Book
+                                <i className="icofont-calendar"></i>
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </form>
 
-                {/* Pagination */}
-                <Pagination
-                  currentPage={currentPage}
-                  totalItems={totalElements}
-                  itemsPerPage={itemsPerPage}
-                  onPageChange={handlePageChange}
-                />
-              </div>
-            </div>
+            {/* Pagination */}
+            <Pagination
+              currentPage={currentPage}
+              totalItems={totalElements}
+              itemsPerPage={itemsPerPage}
+              onPageChange={handlePageChange}
+            />
           </div>
         </div>
+
       </div>
     </div>
   );

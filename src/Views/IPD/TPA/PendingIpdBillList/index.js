@@ -247,7 +247,7 @@ const PendingIpdBillList = () => {
   const handleRowClick = (item) => {
     setSelectedAdmission(item);
     setCollectionDate(new Date().toISOString().split("T")[0]);
-    
+
     if (item.billStatus === "FINAL") {
       setCollectionType("Final");
       setPaymentRows([
@@ -306,12 +306,12 @@ const PendingIpdBillList = () => {
         setReportPdfUrl(fileURL);
       } catch (error) {
         console.error("Error generating report:", error);
-        showConfirmationPopup("Failed to generate report", "error", () => {}, null, "OK", "");
+        showConfirmationPopup("Failed to generate report", "error", () => { }, null, "OK", "");
       } finally {
         setIsGeneratingReport(false);
       }
     } else {
-      showConfirmationPopup("Receipt ID not found", "error", () => {}, null, "OK", "");
+      showConfirmationPopup("Receipt ID not found", "error", () => { }, null, "OK", "");
     }
   };
 
@@ -326,12 +326,12 @@ const PendingIpdBillList = () => {
         setReportPdfUrl(fileURL);
       } catch (error) {
         console.error("Error generating report:", error);
-        showConfirmationPopup("Failed to generate report", "error", () => {}, null, "OK", "");
+        showConfirmationPopup("Failed to generate report", "error", () => { }, null, "OK", "");
       } finally {
         setIsGeneratingReport(false);
       }
     } else {
-      showConfirmationPopup("Patient ID not found", "error", () => {}, null, "OK", "");
+      showConfirmationPopup("Patient ID not found", "error", () => { }, null, "OK", "");
     }
   };
 
@@ -346,12 +346,12 @@ const PendingIpdBillList = () => {
         setReportPdfUrl(fileURL);
       } catch (error) {
         console.error("Error generating report:", error);
-        showConfirmationPopup("Failed to generate report", "error", () => {}, null, "OK", "");
+        showConfirmationPopup("Failed to generate report", "error", () => { }, null, "OK", "");
       } finally {
         setIsGeneratingReport(false);
       }
     } else {
-      showConfirmationPopup("Patient ID not found", "error", () => {}, null, "OK", "");
+      showConfirmationPopup("Patient ID not found", "error", () => { }, null, "OK", "");
     }
   };
 
@@ -443,18 +443,13 @@ const PendingIpdBillList = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2 mb-0">
-                {showDetails ? "Pending IPD Bill Details" : "Pending Tracking - IPD Bill List"}
-              </h4>
-              {showDetails && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  Back to list
-                </button>
-              )}
+
+              <div class="d-flex align-items-center gap-2">
+                {showDetails && (
+                  <button class="btn-back" title="Back to list" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                )}
+                <h4 class="card-title p-1 mb-0 ps-0">{showDetails ? "Pending IPD Bill Details" : "Pending Tracking - IPD Bill List"}</h4>
+              </div>
             </div>
 
             <div className="card-body">
@@ -462,8 +457,8 @@ const PendingIpdBillList = () => {
               {!showDetails && (
                 <>
                   {/* Filters */}
-                  <div className="row mb-3">
-                    <div className="col-md-4">
+                  <div className="row mb-4">
+                    <div className="col-md-3">
                       <label className="form-label fw-bold">Ward</label>
                       <select
                         className="form-select"
@@ -479,7 +474,7 @@ const PendingIpdBillList = () => {
                       </select>
                     </div>
 
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label fw-bold">Bill Type</label>
                       <select
                         className="form-select"
@@ -495,7 +490,7 @@ const PendingIpdBillList = () => {
                       </select>
                     </div>
 
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                       <label className="form-label fw-bold">Outstanding Amount</label>
                       <div className="d-flex">
                         <select
@@ -527,10 +522,7 @@ const PendingIpdBillList = () => {
                         )}
                       </div>
                     </div>
-                  </div>
-
-                  <div className="row mb-4">
-                    <div className="col-md-12 d-flex align-items-end">
+                    <div className="col-md-3 d-flex align-items-end">
                       <button
                         type="button"
                         className="btn btn-primary me-2"
@@ -570,10 +562,9 @@ const PendingIpdBillList = () => {
                           "Show All"
                         )}
                       </button>
-
-
                     </div>
                   </div>
+
 
                   {/* Table */}
                   <div style={{ position: "relative", minHeight: "200px" }}>
@@ -613,8 +604,8 @@ const PendingIpdBillList = () => {
                             <th>Total Amount</th>
                             <th>Patient Paid</th>
                             <th>Outstanding Amount</th>
-                            <th>Bill Status</th>
-                            <th>Payment Status</th>
+                            <th className="text-center">Bill Status</th>
+                            <th className="text-center">Payment Status</th>
                             <th className="text-center">Report Summary</th>
                             <th className="text-center">Detailed Report</th>
                           </tr>
@@ -646,7 +637,7 @@ const PendingIpdBillList = () => {
                                 <td>₹{item.totalAmount}</td>
                                 <td>
                                   <span
-                                    className="d-inline-block rounded-circle me-2"
+                                    className="d-inline-block rounded-circle me-1"
                                     style={{
                                       width: "10px",
                                       height: "10px",
@@ -656,7 +647,7 @@ const PendingIpdBillList = () => {
                                   ₹{item.patientPaid}
                                 </td>
                                 <td>₹{item.outStandingAmount}</td>
-                                <td>
+                                <td className="text-center">
                                   <span
                                     className="badge"
                                     style={{
@@ -667,7 +658,7 @@ const PendingIpdBillList = () => {
                                     {item.billStatus || "N/A"}
                                   </span>
                                 </td>
-                                <td>
+                                <td className="text-center">
                                   <span
                                     className="badge"
                                     style={{
@@ -681,24 +672,24 @@ const PendingIpdBillList = () => {
                                 <td className="text-center" onClick={(e) => e.stopPropagation()}>
                                   <button
                                     type="button"
-                                    className="btn btn-sm btn-danger"
+                                    className="btn btn-sm btn-primary"
                                     title="View Report Summary"
                                     onClick={() => handleReportSummaryClick(item)}
                                     disabled={isGeneratingReport}
                                   >
-                                    View
+                                    <span className="me-1">View</span>
                                     <i className="fa fa-file-pdf-o ms-1"></i>
                                   </button>
                                 </td>
                                 <td className="text-center" onClick={(e) => e.stopPropagation()}>
                                   <button
                                     type="button"
-                                    className="btn btn-sm btn-danger"
+                                    className="btn btn-sm btn-primary"
                                     title="View Detailed Report"
                                     onClick={() => handleDetailedReportClick(item)}
                                     disabled={isGeneratingReport}
                                   >
-                                    View
+                                    <span className="me-1">View</span>
                                     <i className="fa fa-file-pdf-o ms-1"></i>
                                   </button>
                                 </td>
@@ -724,106 +715,102 @@ const PendingIpdBillList = () => {
               {showDetails && selectedAdmission && (
                 <>
                   {/* Admission / Patient Details */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header py-3 border-bottom-1">
-                          <h6 className="mb-0 fw-bold">Admission Details</h6>
-                        </div>
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="form-group col-md-4">
-                              <label>Admission No</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.admissionNo || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Patient Name</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.patientName || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>UHID</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.uhid || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Age / Gender</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={`${selectedAdmission.age || ""} / ${selectedAdmission.gender || ""}`}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Mobile No</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.mobileNo || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Admission Date</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={formatDate(selectedAdmission.admissionDateTime) || ""}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Ward / Room / Bed</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={`${selectedAdmission.ward || "N/A"} / ${selectedAdmission.room || "N/A"} / ${selectedAdmission.bed || "N/A"}`}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Attending Doctor</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.attendingDoctor || "N/A"}
-                                readOnly
-                              />
-                            </div>
-                            <div className="form-group col-md-4">
-                              <label>Billing Type</label>
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={selectedAdmission.billingType || ""}
-                                readOnly
-                              />
-                            </div>
-                          </div>
-                        </div>
+                  <div className="mb-4">
+
+                    <div className="subTitle mb-2">
+                      <h4>Admission Details</h4>
+                    </div>
+                    <div className="row g-3">
+                      <div className="form-group col-md-3">
+                        <label>Admission No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.admissionNo || ""}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Patient Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.patientName || ""}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>UHID</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.uhid || ""}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Age / Gender</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={`${selectedAdmission.age || ""} / ${selectedAdmission.gender || ""}`}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Mobile No</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.mobileNo || ""}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Admission Date</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={formatDate(selectedAdmission.admissionDateTime) || ""}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Ward / Room / Bed</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={`${selectedAdmission.ward || "N/A"} / ${selectedAdmission.room || "N/A"} / ${selectedAdmission.bed || "N/A"}`}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Attending Doctor</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.attendingDoctor || "N/A"}
+                          readOnly
+                        />
+                      </div>
+                      <div className="form-group col-md-3">
+                        <label>Billing Type</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={selectedAdmission.billingType || ""}
+                          readOnly
+                        />
                       </div>
                     </div>
+
                   </div>
                   {/* Billing Summary Section */}
                   <div className="row mb-3">
                     <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header py-3 border-bottom-1 d-flex justify-content-between align-items-center">
-                          <h6 className="mb-0 fw-bold">Billing Summary</h6>
+                      <div className="card mb-3">
+                        <div className="subTitle mb-0">
+                          <h4 className="mb-0 fw-bold">Billing Summary</h4>
                           {selectedAdmission.billStatus && (
                             <span
                               className="badge"
@@ -892,9 +879,9 @@ const PendingIpdBillList = () => {
                   {/* Payment History Section */}
                   <div className="row mb-3">
                     <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header py-3 border-bottom-1 d-flex justify-content-between align-items-center">
-                          <h6 className="mb-0 fw-bold">Payment History</h6>
+                      <div className="card mb-3">
+                        <div className="subTitle mb-0">
+                          <h4 className="mb-0 fw-bold">Payment History</h4>
                           {paymentHistory.length > 0 && (
                             <span className="badge bg-primary">{paymentHistory.length} entries</span>
                           )}
@@ -923,7 +910,7 @@ const PendingIpdBillList = () => {
                                     <th>Payment Type</th>
                                     <th>Payment Mode</th>
                                     <th className="text-end">Amount</th>
-                                    <th style={{ width: "100px" }}>Action</th>
+                                    <th className="text-center" style={{ width: "100px" }}>Action</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -957,13 +944,13 @@ const PendingIpdBillList = () => {
                   {/* Collection Details Section */}
                   <div className="row mb-3">
                     <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">Collection Details</h6>
+                      <div className="card mb-3">
+                        <div className="subTitle mb-0">
+                          <h4 className="fw-bold mb-0">Collection Details</h4>
                         </div>
                         <div className="card-body">
                           <div className="row g-3 mb-3">
-                            <div className="form-group col-md-4">
+                            <div className="form-group col-md-3">
                               <label>Collection Date</label>
                               <input
                                 type="date"
@@ -972,7 +959,7 @@ const PendingIpdBillList = () => {
                                 onChange={(e) => setCollectionDate(e.target.value)}
                               />
                             </div>
-                            <div className="form-group col-md-4">
+                            <div className="form-group col-md-3">
                               <label>Collection Type</label>
                               <select
                                 className="form-select"
@@ -991,7 +978,7 @@ const PendingIpdBillList = () => {
                           <div className="d-flex justify-content-end mb-2">
                             <button
                               type="button"
-                              className="btn btn-success"
+                              className="btn btn-success btn-sm"
                               onClick={addPaymentRow}
                             >
                               Add Row +
@@ -1003,7 +990,7 @@ const PendingIpdBillList = () => {
                               <tr>
                                 <th>Payment Mode</th>
                                 <th>Amount</th>
-                                <th style={{ width: "80px" }}>Action</th>
+                                <th className="text-center" style={{ width: "80px" }}>Action</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -1039,15 +1026,10 @@ const PendingIpdBillList = () => {
                                     />
                                   </td>
                                   <td className="text-center">
-                                    <button
-                                      type="button"
-                                      className="btn btn-danger btn-sm"
-                                      onClick={() => removePaymentRow(row.id)}
-                                      disabled={paymentRows.length === 1}
-                                      title="Remove payment row"
-                                    >
-                                      <i className="icofont-close"></i>
-                                    </button>
+                                    <div className="btnCenter">
+                                      <button type="button" className="btn btn-outline-danger btnDel" title="Remove payment row" onClick={() => removePaymentRow(row.id)}
+                                        disabled={paymentRows.length === 1}><i class="icofont-trash"></i></button>
+                                    </div>
                                   </td>
                                 </tr>
                               ))}

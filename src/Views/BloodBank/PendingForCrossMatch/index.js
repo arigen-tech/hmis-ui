@@ -879,511 +879,513 @@ const PendingForCrossMatch = () => {
   // Detail View (Cross-match entry screen)
   if (currentView === "detail" && selectedRequest) {
     return (
-      <div className="content-wrapper">
-        <ConfirmationPopup
-          show={confirmationPopup !== null}
-          message={confirmationPopup?.message || ""}
-          type={confirmationPopup?.type || "info"}
-          onConfirm={confirmationPopup?.onConfirm || (() => { })}
-          onCancel={confirmationPopup?.onCancel}
-          confirmText={confirmationPopup?.confirmText || "OK"}
-          cancelText={confirmationPopup?.cancelText}
-        />
-
-        {popupMessage && (
-          <Popup
-            message={popupMessage.message}
-            type={popupMessage.type}
-            onClose={popupMessage.onClose}
+      <>
+        <div className="content-wrapper">
+          <ConfirmationPopup
+            show={confirmationPopup !== null}
+            message={confirmationPopup?.message || ""}
+            type={confirmationPopup?.type || "info"}
+            onConfirm={confirmationPopup?.onConfirm || (() => { })}
+            onCancel={confirmationPopup?.onCancel}
+            confirmText={confirmationPopup?.confirmText || "OK"}
+            cancelText={confirmationPopup?.cancelText}
           />
-        )}
 
-        <div className="row">
-          <div className="col-12 grid-margin stretch-card">
-            <div className="card form-card">
-              <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title p-2 mb-0">Cross-Match Entry</h4>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                  disabled={isSaving}
-                >
-                  Back to List
-                </button>
-              </div>
+          {popupMessage && (
+            <Popup
+              message={popupMessage.message}
+              type={popupMessage.type}
+              onClose={popupMessage.onClose}
+            />
+          )}
 
-              <div className="card-body">
-                {/* Patient Details Section (Read-only) */}
-                <div className="card shadow mb-4">
-                  <div className="card-header py-3" style={{ backgroundColor: "#f8f9fa" }}>
-                    <h6 className="mb-0 fw-bold">Patient Details</h6>
-                  </div>
-                  <div className="card-body">
-                    <div className="row g-3">
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Request No</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.requestNo || ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Inpatient No</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.inpatientNo || ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Patient Name</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.patientName || ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Age / Gender</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.ageGender || ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Blood Group</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.bloodGroup || ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Request Dept</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.requestDept || selectedRequest.ward || ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Urgency</label>
-                        <div>
-                          {getUrgencyBadge(selectedRequest.urgency)}
-                        </div>
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Requested On</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={formatDateTime(selectedRequest.requestedOn)}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Required By</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={formatDateTime(selectedRequest.requiredBy)}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Component</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.component || ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Units Required</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.unitsReq ?? selectedRequest.unitsRequired ?? ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Units Allocated</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={selectedRequest.unitsAlloc ?? selectedRequest.unitsAllocated ?? ""}
-                          readOnly
-                          style={{ backgroundColor: "#f8f9fa" }}
-                        />
-                      </div>
-                    </div>
+          <div className="row">
+            <div className="col-12 grid-margin stretch-card">
+              <div className="card form-card">
+                <div className="card-header d-flex justify-content-between align-items-center">
+
+                  <div class="d-flex align-items-center gap-2">
+                    <button class="btn-back" title="Back to List" onClick={handleBackToList} disabled={isSaving}><i class="icofont-arrow-left"></i></button>
+                    <h4 class="card-title p-1 mb-0 ps-0">Cross-Match Entry</h4>
                   </div>
                 </div>
 
-                {/* Patient Sample Details */}
-                <div className="card shadow mb-4">
-                  <div className="card-header py-3" style={{ backgroundColor: "#f8f9fa" }}>
-                    <h6 className="mb-0 fw-bold">Patient Sample Details</h6>
-                  </div>
-                  <div className="card-body">
-                    <div className="row g-3 align-items-end">
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">
-                          Sample Collected from Patient
-                        </label>
-                        <div className="form-check mt-1">
+                <div className="card-body">
+                  {/* Patient Details Section (Read-only) */}
+                  <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                      <h4>Patient Details</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Request No</label>
                           <input
-                            type="checkbox"
-                            className="form-check-input"
-                            id="sampleCollected"
-                            checked={sampleCollected}
-                            onChange={(e) =>
-                              handleSampleCollectedChange(e.target.checked)
-                            }
-                            style={{ width: "18px", height: "18px", cursor: "pointer" }}
-                            disabled={isSaving}
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.requestNo || ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
                           />
-                          <label
-                            className="form-check-label ms-2"
-                            htmlFor="sampleCollected"
-                          >
-                            Collected
-                          </label>
                         </div>
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">
-                          Sample Collected Date & Time
-                        </label>
-                        <input
-                          type="datetime-local"
-                          className="form-control"
-                          value={sampleCollectedDateTime}
-                          onChange={(e) =>
-                            setSampleCollectedDateTime(e.target.value)
-                          }
-                          disabled={!sampleCollected || isSaving}
-                          style={
-                            !sampleCollected
-                              ? { backgroundColor: "#f8f9fa" }
-                              : {}
-                          }
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">Sample Received By</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={sampleReceivedBy}
-                          onChange={(e) => setSampleReceivedBy(e.target.value)}
-                          placeholder="Enter name"
-                          disabled={!sampleCollected || isSaving}
-                          style={
-                            !sampleCollected
-                              ? { backgroundColor: "#f8f9fa" }
-                              : {}
-                          }
-                        />
-                      </div>
-                      <div className="col-md-3">
-                        <label className="form-label fw-bold">
-                          Crossmatch Type <span className="text-danger">*</span>
-                        </label>
-                        <select
-                          className="form-select"
-                          value={selectedCrossMatchTypeId}
-                          onChange={(e) => setSelectedCrossMatchTypeId(e.target.value)}
-                          disabled={!sampleCollected || isSaving}
-                          style={
-                            !sampleCollected
-                              ? { backgroundColor: "#f8f9fa" }
-                              : {}
-                          }
-                        >
-                          <option value="">Select Crossmatch Type</option>
-                          {crossMatchTypes.map((type) => {
-                            const typeId = type.id || type.crossMatchTypeId;
-                            const typeName =
-                              type.crossMatchName ||
-                              type.crossMatchTypeName ||
-                              type.crossMatchType ||
-                              type.name ||
-                              "";
-                            const code = type.crossMatchCode ? ` (${type.crossMatchCode})` : "";
-                            return (
-                              <option key={typeId} value={typeId}>
-                                {typeName}{code}
-                              </option>
-                            );
-                          })}
-                        </select>
-                      </div>
-                      <div className="col-md-12">
-                        <label className="form-label fw-bold">Overall Remarks</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={overallRemarks}
-                          onChange={(e) => setOverallRemarks(e.target.value)}
-                          placeholder="Optional overall remarks for cross-match"
-                          disabled={!sampleCollected || isSaving}
-                          style={
-                            !sampleCollected
-                              ? { backgroundColor: "#f8f9fa" }
-                              : {}
-                          }
-                        />
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Inpatient No</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.inpatientNo || ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Patient Name</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.patientName || ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Age / Gender</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.ageGender || ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Blood Group</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.bloodGroup || ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Request Dept</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.requestDept || selectedRequest.ward || ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Urgency</label>
+                          <div className="urgencyStatus">
+                            {getUrgencyBadge(selectedRequest.urgency)}
+                          </div>
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Requested On</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={formatDateTime(selectedRequest.requestedOn)}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Required By</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={formatDateTime(selectedRequest.requiredBy)}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Component</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.component || ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Units Required</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.unitsReq ?? selectedRequest.unitsRequired ?? ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Units Allocated</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={selectedRequest.unitsAlloc ?? selectedRequest.unitsAllocated ?? ""}
+                            readOnly
+                            style={{ backgroundColor: "#f8f9fa" }}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Allocated Units – Cross-Match Grid */}
-                <div className="card shadow mb-4">
-                  <div className="card-header py-3" style={{ backgroundColor: "#f8f9fa" }}>
-                    <h6 className="mb-0 fw-bold">Allocated Units – Cross-Match Grid</h6>
+                  {/* Patient Sample Details */}
+                  <div className="card mb-4">
+                    <div className="subTitle mb-0">
+                      <h4>Patient Sample Details</h4>
+                    </div>
+                    <div className="card-body">
+                      <div className="row g-3">
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">
+                            Sample Collected from Patient
+                          </label>
+                          <div className="form-check mt-1">
+                            <input
+                              type="checkbox"
+                              className="form-check-input"
+                              id="sampleCollected"
+                              checked={sampleCollected}
+                              onChange={(e) =>
+                                handleSampleCollectedChange(e.target.checked)
+                              }
+                              disabled={isSaving}
+                            />
+                            <label htmlFor="sampleCollected" className="form-check-label">Collected</label>
+                          </div>
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">
+                            Sample Collected Date & Time
+                          </label>
+                          <input
+                            type="datetime-local"
+                            className="form-control"
+                            value={sampleCollectedDateTime}
+                            onChange={(e) =>
+                              setSampleCollectedDateTime(e.target.value)
+                            }
+                            disabled={!sampleCollected || isSaving}
+                            style={
+                              !sampleCollected
+                                ? { backgroundColor: "#f8f9fa" }
+                                : {}
+                            }
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">Sample Received By</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={sampleReceivedBy}
+                            onChange={(e) => setSampleReceivedBy(e.target.value)}
+                            placeholder="Enter name"
+                            disabled={!sampleCollected || isSaving}
+                            style={
+                              !sampleCollected
+                                ? { backgroundColor: "#f8f9fa" }
+                                : {}
+                            }
+                          />
+                        </div>
+                        <div className="col-md-3">
+                          <label className="form-label fw-bold">
+                            Crossmatch Type <span className="text-danger">*</span>
+                          </label>
+                          <select
+                            className="form-select"
+                            value={selectedCrossMatchTypeId}
+                            onChange={(e) => setSelectedCrossMatchTypeId(e.target.value)}
+                            disabled={!sampleCollected || isSaving}
+                            style={
+                              !sampleCollected
+                                ? { backgroundColor: "#f8f9fa" }
+                                : {}
+                            }
+                          >
+                            <option value="">Select Crossmatch Type</option>
+                            {crossMatchTypes.map((type) => {
+                              const typeId = type.id || type.crossMatchTypeId;
+                              const typeName =
+                                type.crossMatchName ||
+                                type.crossMatchTypeName ||
+                                type.crossMatchType ||
+                                type.name ||
+                                "";
+                              const code = type.crossMatchCode ? ` (${type.crossMatchCode})` : "";
+                              return (
+                                <option key={typeId} value={typeId}>
+                                  {typeName}{code}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+                        <div className="col-md-6">
+                          <label className="form-label fw-bold">Overall Remarks</label>
+                          <input
+                            type="text"
+                            className="form-control"
+                            value={overallRemarks}
+                            onChange={(e) => setOverallRemarks(e.target.value)}
+                            placeholder="Optional overall remarks for cross-match"
+                            disabled={!sampleCollected || isSaving}
+                            style={
+                              !sampleCollected
+                                ? { backgroundColor: "#f8f9fa" }
+                                : {}
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="card-body">
-                    <div
-                      className="table-wrapper"
-                      style={{ overflowX: "auto", overflowY: "visible", maxWidth: "100%", position: "relative", zIndex: 1 }}
-                    >
-                      <table
-                        className="table table-bordered table-hover align-middle"
-                        style={{ minWidth: "1000px", position: "relative", zIndex: 1 }}
+
+                  {/* Allocated Units – Cross-Match Grid */}
+                  <div className="card mb-3">
+                    <div className="subTitle mb-0">
+                      <h4>Allocated Units – Cross-Match Grid</h4>
+                    </div>
+                    <div className="card-body">
+                      <div
+                        className="table-wrapper"
+                        style={{ overflowX: "auto", overflowY: "visible", maxWidth: "100%", position: "relative", zIndex: 1 }}
                       >
-                        <thead className="table-light">
-                          <tr>
-                            <th style={{ width: "150px" }}>Unit No</th>
-                            <th style={{ width: "100px" }}>Blood Group</th>
-                            <th style={{ width: "80px" }}>Volume</th>
-                            <th style={{ width: "100px" }}>Expiry</th>
-                            <th style={{ width: "150px" }}>
-                              Cross-Match Result <span className="text-danger">*</span>
-                            </th>
-                            <th style={{ width: "120px" }}>
-                              Test Date <span className="text-danger">*</span>
-                            </th>
-                            <th style={{ width: "220px" }}>
-                              Remarks{" "}
-                              {crossMatchEntries.some(
-                                (e) =>
-                                  String(e.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
-                                  String(e.crossMatchResult || "").trim().toLowerCase() ===
-                                    CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()
-                              ) && <span className="text-danger">*</span>}
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {crossMatchEntries.length === 0 ? (
+                        <table
+                          className="table table-bordered table-hover align-middle"
+                          style={{ minWidth: "1000px", position: "relative", zIndex: 1 }}
+                        >
+                          <thead className="table-light">
                             <tr>
-                              <td colSpan={7} className="text-center text-muted py-3">
-                                No allocated units found for this request
-                              </td>
+                              <th style={{ width: "150px" }}>Unit No</th>
+                              <th style={{ width: "100px" }}>Blood Group</th>
+                              <th style={{ width: "80px" }}>Volume</th>
+                              <th style={{ width: "100px" }}>Expiry</th>
+                              <th style={{ width: "150px" }}>
+                                Cross-Match Result <span className="text-danger">*</span>
+                              </th>
+                              <th style={{ width: "120px" }}>
+                                Test Date <span className="text-danger">*</span>
+                              </th>
+                              <th style={{ width: "220px" }}>
+                                Remarks{" "}
+                                {crossMatchEntries.some(
+                                  (e) =>
+                                    String(e.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
+                                    String(e.crossMatchResult || "").trim().toLowerCase() ===
+                                    CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()
+                                ) && <span className="text-danger">*</span>}
+                              </th>
                             </tr>
-                          ) : (
-                            crossMatchEntries.map((entry, index) => (
-                              <tr key={index}>
-                                <td>
-                                  <input
-                                    type="text"
-                                    className="form-control form-control-sm"
-                                    value={entry.unitNo}
-                                    readOnly
-                                    style={{ backgroundColor: "#f8f9fa" }}
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="text"
-                                    className="form-control form-control-sm"
-                                    value={entry.bloodGroup}
-                                    readOnly
-                                    style={{ backgroundColor: "#f8f9fa" }}
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="text"
-                                    className="form-control form-control-sm"
-                                    value={entry.volume}
-                                    readOnly
-                                    style={{ backgroundColor: "#f8f9fa" }}
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    type="text"
-                                    className="form-control form-control-sm"
-                                    value={entry.expiry}
-                                    readOnly
-                                    style={{ backgroundColor: "#f8f9fa" }}
-                                  />
-                                </td>
-                                <td>
-                                  <select
-                                    className="form-select form-select-sm"
-                                    value={entry.crossMatchResult}
-                                    onChange={(e) =>
-                                      handleCrossMatchEntryChange(
-                                        index,
-                                        "crossMatchResult",
-                                        e.target.value
-                                      )
-                                    }
-                                    disabled={!sampleCollected || isSaving}
-                                    style={
-                                      !sampleCollected
-                                        ? { backgroundColor: "#f8f9fa", cursor: "not-allowed" }
-                                        : {}
-                                    }
-                                  >
-                                    {CROSS_MATCH_RESULT_OPTIONS.map((opt) => (
-                                      <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </td>
-                                <td>
-                                  <input
-                                    type="date"
-                                    className="form-control form-control-sm"
-                                    value={entry.testDate}
-                                    onChange={(e) =>
-                                      handleCrossMatchEntryChange(
-                                        index,
-                                        "testDate",
-                                        e.target.value
-                                      )
-                                    }
-                                    disabled={!sampleCollected || isSaving}
-                                    style={
-                                      !sampleCollected
-                                        ? { backgroundColor: "#f8f9fa", cursor: "not-allowed" }
-                                        : {}
-                                    }
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    id={`remarks-input-${index}`}
-                                    type="text"
-                                    className={`form-control form-control-sm ${(String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
-                                        String(entry.crossMatchResult || "").trim().toLowerCase() ===
-                                          CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()) &&
-                                      !entry.remarks?.trim()
-                                        ? "border-danger"
-                                        : ""
-                                    }`}
-                                    value={entry.remarks}
-                                    onChange={(e) =>
-                                      handleCrossMatchEntryChange(
-                                        index,
-                                        "remarks",
-                                        e.target.value
-                                      )
-                                    }
-                                    placeholder={
-                                      !sampleCollected
-                                        ? "Sample collection required"
-                                        : String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
-                                          String(entry.crossMatchResult || "").trim().toLowerCase() ===
-                                            CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()
-                                          ? "Mandatory: Reason for incompatibility *"
-                                          : "Optional"
-                                    }
-                                    disabled={!sampleCollected || isSaving}
-                                    style={
-                                      !sampleCollected
-                                        ? { backgroundColor: "#f8f9fa", cursor: "not-allowed" }
-                                        : (String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
-                                            String(entry.crossMatchResult || "").trim().toLowerCase() ===
-                                              CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()) &&
-                                          !entry.remarks?.trim()
-                                          ? { borderColor: "#dc3545", backgroundColor: "#fff5f5" }
-                                          : {}
-                                    }
-                                  />
-                                  {(String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
-                                    String(entry.crossMatchResult || "").trim().toLowerCase() ===
-                                      CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()) &&
-                                    !entry.remarks?.trim() && (
-                                      <small
-                                        className="text-danger fw-semibold"
-                                        style={{ fontSize: "11px", display: "block", marginTop: "3px" }}
-                                      >
-                                        Remarks is mandatory *
-                                      </small>
-                                    )}
+                          </thead>
+                          <tbody>
+                            {crossMatchEntries.length === 0 ? (
+                              <tr>
+                                <td colSpan={7} className="text-center text-muted py-3">
+                                  No allocated units found for this request
                                 </td>
                               </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
+                            ) : (
+                              crossMatchEntries.map((entry, index) => (
+                                <tr key={index}>
+                                  <td>
+                                    <input
+                                      type="text"
+                                      className="form-control form-control-sm"
+                                      value={entry.unitNo}
+                                      readOnly
+                                      style={{ backgroundColor: "#f8f9fa" }}
+                                    />
+                                  </td>
+                                  <td>
+                                    <input
+                                      type="text"
+                                      className="form-control form-control-sm"
+                                      value={entry.bloodGroup}
+                                      readOnly
+                                      style={{ backgroundColor: "#f8f9fa" }}
+                                    />
+                                  </td>
+                                  <td>
+                                    <input
+                                      type="text"
+                                      className="form-control form-control-sm"
+                                      value={entry.volume}
+                                      readOnly
+                                      style={{ backgroundColor: "#f8f9fa" }}
+                                    />
+                                  </td>
+                                  <td>
+                                    <input
+                                      type="text"
+                                      className="form-control form-control-sm"
+                                      value={entry.expiry}
+                                      readOnly
+                                      style={{ backgroundColor: "#f8f9fa" }}
+                                    />
+                                  </td>
+                                  <td>
+                                    <select
+                                      className="form-select form-select-sm"
+                                      value={entry.crossMatchResult}
+                                      onChange={(e) =>
+                                        handleCrossMatchEntryChange(
+                                          index,
+                                          "crossMatchResult",
+                                          e.target.value
+                                        )
+                                      }
+                                      disabled={!sampleCollected || isSaving}
+                                      style={
+                                        !sampleCollected
+                                          ? { backgroundColor: "#f8f9fa", cursor: "not-allowed" }
+                                          : {}
+                                      }
+                                    >
+                                      {CROSS_MATCH_RESULT_OPTIONS.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                          {opt.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </td>
+                                  <td>
+                                    <input
+                                      type="date"
+                                      className="form-control form-control-sm"
+                                      value={entry.testDate}
+                                      onChange={(e) =>
+                                        handleCrossMatchEntryChange(
+                                          index,
+                                          "testDate",
+                                          e.target.value
+                                        )
+                                      }
+                                      disabled={!sampleCollected || isSaving}
+                                      style={
+                                        !sampleCollected
+                                          ? { backgroundColor: "#f8f9fa", cursor: "not-allowed" }
+                                          : {}
+                                      }
+                                    />
+                                  </td>
+                                  <td>
+                                    <input
+                                      id={`remarks-input-${index}`}
+                                      type="text"
+                                      className={`form-control form-control-sm ${(String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
+                                        String(entry.crossMatchResult || "").trim().toLowerCase() ===
+                                        CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()) &&
+                                        !entry.remarks?.trim()
+                                        ? "border-danger"
+                                        : ""
+                                        }`}
+                                      value={entry.remarks}
+                                      onChange={(e) =>
+                                        handleCrossMatchEntryChange(
+                                          index,
+                                          "remarks",
+                                          e.target.value
+                                        )
+                                      }
+                                      placeholder={
+                                        !sampleCollected
+                                          ? "Sample collection required"
+                                          : String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
+                                            String(entry.crossMatchResult || "").trim().toLowerCase() ===
+                                            CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()
+                                            ? "Mandatory: Reason for incompatibility *"
+                                            : "Optional"
+                                      }
+                                      disabled={!sampleCollected || isSaving}
+                                      style={
+                                        !sampleCollected
+                                          ? { backgroundColor: "#f8f9fa", cursor: "not-allowed" }
+                                          : (String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
+                                            String(entry.crossMatchResult || "").trim().toLowerCase() ===
+                                            CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()) &&
+                                            !entry.remarks?.trim()
+                                            ? { borderColor: "#dc3545", backgroundColor: "#fff5f5" }
+                                            : {}
+                                      }
+                                    />
+                                    {(String(entry.crossMatchResult || "").trim().toLowerCase() === "incompatible" ||
+                                      String(entry.crossMatchResult || "").trim().toLowerCase() ===
+                                      CROSS_MATCH_RESULTS.INCOMPATIBLE?.toLowerCase()) &&
+                                      !entry.remarks?.trim() && (
+                                        <small
+                                          className="text-danger fw-semibold"
+                                          style={{ fontSize: "11px", display: "block", marginTop: "3px" }}
+                                        >
+                                          Remarks is mandatory *
+                                        </small>
+                                      )}
+                                  </td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Action Buttons */}
-                <div className="d-flex justify-content-end gap-2 mt-4">
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={handleSave}
-                    disabled={isSaving}
-                  >
-                    {isSaving ? (
-                      <>
-                        <span
-                          className="spinner-border spinner-border-sm me-2"
-                          role="status"
-                          aria-hidden="true"
-                        ></span>
-                        Saving...
-                      </>
-                    ) : (
-                      "Save Cross-Match"
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleBackToList}
-                    disabled={isSaving}
-                  >
-                    Cancel
-                  </button>
+                  {/* Action Buttons */}
+                  <div className="d-flex justify-content-end gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={handleBackToList}
+                      disabled={isSaving}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn  ${isSaving ? "btn-success" : "btn-primary"}`}
+                      onClick={handleSave}
+                      disabled={isSaving}
+                    >
+                      {isSaving ? (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm"
+                            role="status"
+                            aria-hidden="true"
+                          ></span>
+                          Saving...
+                        </>
+                      ) : (
+                        "Save Cross-Match"
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+
+        <style>
+          {`
+          .urgencyStatus .badge {
+              padding: 10px 20px;
+              border-radius: 30px;
+              font-size: 12px;
+            }
+        `}
+        </style>
+      </>
     );
   }
 
@@ -1412,145 +1414,142 @@ const PendingForCrossMatch = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Pending for Cross Match</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Pending for Cross Match</h4>
             </div>
 
             <div className="card-body">
               {/* Search Section */}
-              <div className="card-body">
-                <div className="row g-3 align-items-end">
-                  <div className="col-md-4">
-                    <label className="form-label fw-bold">Patient Name</label>
-                    <div className="dropdown-search-container">
-                      <input
-                        ref={patientInputRef}
-                        type="text"
-                        className="form-control"
-                        name="patientName"
-                        value={searchFilters.patientName}
-                        autoComplete="off"
-                        onChange={(e) => handlePatientNameSearch(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            setShowPatientDropdown(false);
-                            handleSearch();
-                          }
-                        }}
-                        placeholder="Type patient name..."
-                        disabled={isSaving || isSearching || isResetting || isTableLoading}
-                      />
+              <div className="row g-3 align-items-end mb-4">
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Patient Name</label>
+                  <div className="dropdown-search-container">
+                    <input
+                      ref={patientInputRef}
+                      type="text"
+                      className="form-control"
+                      name="patientName"
+                      value={searchFilters.patientName}
+                      autoComplete="off"
+                      onChange={(e) => handlePatientNameSearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          setShowPatientDropdown(false);
+                          handleSearch();
+                        }
+                      }}
+                      placeholder="Type patient name..."
+                      disabled={isSaving || isSearching || isResetting || isTableLoading}
+                    />
 
-                      <PortalDropdown
-                        anchorRef={patientInputRef}
-                        show={showPatientDropdown}
-                      >
-                        {isPatientLoading && patientDropdown.length === 0 ? (
-                          <div className="text-center p-3">
-                            <div className="spinner-border spinner-border-sm text-primary" role="status">
-                              <span className="visually-hidden">Loading...</span>
-                            </div>
+                    <PortalDropdown
+                      anchorRef={patientInputRef}
+                      show={showPatientDropdown}
+                    >
+                      {isPatientLoading && patientDropdown.length === 0 ? (
+                        <div className="text-center p-3">
+                          <div className="spinner-border spinner-border-sm text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
                           </div>
-                        ) : patientDropdown.length > 0 ? (
-                          patientDropdown.map((patient, idx) => (
-                            <div
-                              key={idx}
-                              className="p-2"
-                              onMouseDown={(e) => {
-                                e.preventDefault()
-                                handlePatientSelect(patient)
-                              }}
-                              style={{
-                                cursor: "pointer",
-                                borderBottom: "1px solid #f0f0f0",
-                              }}
-                              onMouseEnter={(e) =>
-                                (e.currentTarget.style.backgroundColor = "#f8f9fa")
-                              }
-                              onMouseLeave={(e) =>
-                                (e.currentTarget.style.backgroundColor = "transparent")
-                              }
-                            >
-                              <div className="fw-bold">{patient.patientName}</div>
-                              <small className="text-muted">
-                                {patient.inpatientNo} | {patient.bloodGroup} | {patient.ageGender}
-                              </small>
-                            </div>
-                          ))
-                        ) : (
-                          <div className="p-2 text-muted text-center">No patients found</div>
-                        )}
-                      </PortalDropdown>
-                    </div>
-                  </div>
-
-                  <div className="col-md-4">
-                    <label className="form-label fw-bold">Ward</label>
-                    <select
-                      className="form-select"
-                      name="wardId"
-                      value={searchFilters.wardId}
-                      onChange={handleSearchChange}
-                      disabled={isSaving || isSearching || isResetting || isTableLoading}
-                    >
-                      <option value="">All Wards</option>
-                      {allWardOptions.map((opt) => (
-                        <option key={opt.id} value={opt.id}>{opt.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-4 gap-2 d-flex">
-                    <button
-                      type="button"
-                      className="btn btn-primary d-inline-flex align-items-center justify-content-center"
-                      onClick={handleSearch}
-                      disabled={isSaving || isSearching || isResetting || isTableLoading}
-                      style={{ minWidth: "110px" }}
-                    >
-                      {isSearching ? (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
-                          />
-                          Searching...
-                        </>
+                        </div>
+                      ) : patientDropdown.length > 0 ? (
+                        patientDropdown.map((patient, idx) => (
+                          <div
+                            key={idx}
+                            className="p-2"
+                            onMouseDown={(e) => {
+                              e.preventDefault()
+                              handlePatientSelect(patient)
+                            }}
+                            style={{
+                              cursor: "pointer",
+                              borderBottom: "1px solid #f0f0f0",
+                            }}
+                            onMouseEnter={(e) =>
+                              (e.currentTarget.style.backgroundColor = "#f8f9fa")
+                            }
+                            onMouseLeave={(e) =>
+                              (e.currentTarget.style.backgroundColor = "transparent")
+                            }
+                          >
+                            <div className="fw-bold">{patient.patientName}</div>
+                            <small className="text-muted">
+                              {patient.inpatientNo} | {patient.bloodGroup} | {patient.ageGender}
+                            </small>
+                          </div>
+                        ))
                       ) : (
-                        "Search"
+                        <div className="p-2 text-muted text-center">No patients found</div>
                       )}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary d-inline-flex align-items-center justify-content-center"
-                      onClick={handleReset}
-                      disabled={isSaving || isSearching || isResetting || isTableLoading}
-                      style={{ minWidth: "100px" }}
-                    >
-                      {isResetting ? (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
-                          />
-                          Resetting...
-                        </>
-                      ) : (
-                        "Reset"
-                      )}
-                    </button>
+                    </PortalDropdown>
                   </div>
-
-
                 </div>
+
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Ward</label>
+                  <select
+                    className="form-select"
+                    name="wardId"
+                    value={searchFilters.wardId}
+                    onChange={handleSearchChange}
+                    disabled={isSaving || isSearching || isResetting || isTableLoading}
+                  >
+                    <option value="">All Wards</option>
+                    {allWardOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>{opt.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-md-3 gap-2 d-flex">
+                  <button
+                    type="button"
+                    className="btn btn-primary d-inline-flex align-items-center justify-content-center"
+                    onClick={handleSearch}
+                    disabled={isSaving || isSearching || isResetting || isTableLoading}
+                    style={{ minWidth: "110px" }}
+                  >
+                    {isSearching ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                          role="status"
+                          aria-hidden="true"
+                        />
+                        Searching...
+                      </>
+                    ) : (
+                      "Search"
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary d-inline-flex align-items-center justify-content-center"
+                    onClick={handleReset}
+                    disabled={isSaving || isSearching || isResetting || isTableLoading}
+                    style={{ minWidth: "100px" }}
+                  >
+                    {isResetting ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                          role="status"
+                          aria-hidden="true"
+                        />
+                        Resetting...
+                      </>
+                    ) : (
+                      "Reset"
+                    )}
+                  </button>
+                </div>
+
+
               </div>
 
               {/* Request List Table */}
 
-              <div className="card-body">
-
+              <div className="">
                 <table
                   className="table table-bordered table-hover align-middle"
                 >

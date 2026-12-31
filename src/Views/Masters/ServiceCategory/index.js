@@ -234,7 +234,7 @@ const ServiceCategoryMaster = () => {
     setCurrentPage(1)
     fetchServicecategoryData()
   }
-    
+
   return (
     <div className="content-wrapper">
       <div className="row">
@@ -244,12 +244,25 @@ const ServiceCategoryMaster = () => {
               <LoadingScreen />
             )}
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">Service Category Master</h4>
+              <div className="d-flex align-items-center gap-2">
+                {showForm && <button className="btn-back" title="Back" onClick={() => {
+                  setShowForm(false);
+                  setFormData({
+                    serviceCatName: "",
+                    sacCode: "",
+                    gstApplicable: false,
+                    registrationCost: "",
+                    gstPercent: ""
+                  });
+                  setEditingService(null);
+                }}><i className="icofont-arrow-left"></i></button>}
+                <h4 className="card-title p-1 mb-0 ps-0">Service Category Master</h4>
+              </div>
 
               <div className="d-flex justify-content-between align-items-center">
                 {!showForm && (
                   <>
-                    <form className="d-inline-block searchform me-4" role="search">
+                    <form className="d-inline-block searchform me-2" role="search">
                       <div className="input-group searchinput">
                         <input
                           type="search"
@@ -264,7 +277,7 @@ const ServiceCategoryMaster = () => {
                         </span>
                       </div>
                     </form>
-                    <button type="button" className="btn btn-success me-2" onClick={() => {
+                    <button type="button" className="btn btn-success btn-sm me-2" onClick={() => {
                       setEditingService(null);
                       setFormData({
                         serviceCatName: "",
@@ -277,7 +290,7 @@ const ServiceCategoryMaster = () => {
                     }}>
                       <i className="mdi mdi-plus"></i> Add
                     </button>
-                    <button type="button" className="btn btn-success me-2" onClick={handleRefresh}>
+                    <button type="button" className="btn btn-success btn-sm" onClick={handleRefresh}>
                       <i className="mdi mdi-refresh"></i> Show All
                     </button>
                   </>
@@ -295,7 +308,7 @@ const ServiceCategoryMaster = () => {
                         <th>SAC Code</th>
                         <th>Last Changed Date</th>
                         <th>Status</th>
-                        <th>Edit</th>
+                        <th className="text-center">Edit</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -307,25 +320,25 @@ const ServiceCategoryMaster = () => {
                             <td>{item.sacCode}</td>
                             <td>{new Date(item.lastChgDt).toLocaleDateString()}</td>
                             <td>
-                              <div className="form-check form-switch">
+                              <div className="form-check form-switch">                                
+                                <label
+                                  className="form-check-label ps-1"
+                                  htmlFor={`switch-${item.id}`}
+                                >
                                 <input
-                                  className="form-check-input"
+                                  className="form-check-input me-0 ps-1"
                                   type="checkbox"
                                   checked={item.status?.toLowerCase() === "y"}
                                   onChange={() => handleSwitchChange(item.id, item.serviceCatName, item.status?.toLowerCase() === "y" ? "n" : "y")}
                                   id={`switch-${item.id}`}
                                 />
-                                <label
-                                  className="form-check-label px-0"
-                                  htmlFor={`switch-${item.id}`}
-                                >
                                   {item.status?.toLowerCase() === "y" ? "Active" : "Deactivated"}
                                 </label>
                               </div>
                             </td>
-                            <td>
+                            <td className="text-center">
                               <button
-                                className="btn btn-sm btn-success me-2"
+                                className="btn btn-sm btn-outline-primary"
                                 onClick={() => handleEdit(item)}
                                 disabled={item.status?.toLowerCase() !== "y"}
                               >
@@ -348,24 +361,9 @@ const ServiceCategoryMaster = () => {
                 </div>
               ) : (
                 <form className="forms row" onSubmit={handleSave}>
-                  <div className="d-flex justify-content-end">
-                    <button type="button" className="btn btn-secondary" onClick={() => {
-                      setShowForm(false);
-                      setFormData({
-                        serviceCatName: "",
-                        sacCode: "",
-                        gstApplicable: false,
-                        registrationCost: "",
-                        gstPercent: ""
-                      });
-                      setEditingService(null);
-                    }}>
-                      <i className="mdi mdi-arrow-left"></i> Back
-                    </button>
-                  </div>
-                  <div className="row">
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                  <div className="row align-items-end">
+                    <div className="form-group col-md-3 mb-3">
+                      <label className="form-label">
                         Service Category Name <span className="text-danger">*</span>
                       </label>
                       <input
@@ -378,8 +376,8 @@ const ServiceCategoryMaster = () => {
                         required
                       />
                     </div>
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="form-group col-md-3 mb-3">
+                      <label className="form-label">
                         SAC Code <span className="text-danger">*</span>
                       </label>
                       <input
@@ -393,8 +391,8 @@ const ServiceCategoryMaster = () => {
                       />
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="form-group col-md-3 mb-3">
+                      <label className="form-label">
                         GST Applicable <span className="text-danger">*</span>
                       </label>
                       <select
@@ -412,8 +410,8 @@ const ServiceCategoryMaster = () => {
                       </select>
                     </div>
                     {formData.gstApplicable === true && (
-                      <div className="form-group col-md-4 mt-3">
-                        <label>
+                      <div className="form-group col-md-3 mb-3">
+                        <label className="form-label">
                           GST Percent <span className="text-danger">*</span>
                         </label>
                         <input
@@ -429,30 +427,29 @@ const ServiceCategoryMaster = () => {
                         />
                       </div>
                     )}
-                  {formData.sacCode === SAC_CODE_REGISTRATION && (
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
-                        Registration Cost <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        type="number"
-                        step="1"
-                        min="0"
-                        className="form-control"
-                        id="registrationCost"
-                        placeholder="Registration Amount"
-                        onChange={handleInputChange}
-                        value={formData.registrationCost}
-                        required
-                      />
-                    </div>
-                  )}
-                  </div>
+                    {formData.sacCode === SAC_CODE_REGISTRATION && (
+                      <div className="form-group col-md-3 mb-3">
+                        <label className="form-label">
+                          Registration Cost <span className="text-danger">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          step="1"
+                          min="0"
+                          className="form-control"
+                          id="registrationCost"
+                          placeholder="Registration Amount"
+                          onChange={handleInputChange}
+                          value={formData.registrationCost}
+                          required
+                        />
+                      </div>
+                    )}
 
-                  <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                    <button
+                    <div className="col-md-3 mb-3">
+                      <button
                       type="submit"
-                      className="btn btn-primary me-2"
+                      className={`btn me-2 ${editingService ? "btn-success" : "btn-primary"}`}
                       disabled={process || !isFormValid}
                     >
                       {editingService ? 'Update' : 'Save'}
@@ -460,7 +457,7 @@ const ServiceCategoryMaster = () => {
 
                     <button
                       type="button"
-                      className="btn btn-danger"
+                      className="btn btn-secondary"
                       onClick={() => {
                         setShowForm(false);
                         setFormData({
@@ -476,6 +473,7 @@ const ServiceCategoryMaster = () => {
                     >
                       Cancel
                     </button>
+                    </div>
                   </div>
                 </form>
               )}
@@ -491,7 +489,7 @@ const ServiceCategoryMaster = () => {
                         <button type="button" className="btn-close" onClick={() => handleConfirm(false)} aria-label="Close"></button>
                       </div>
                       <div className="modal-body">
-                        <p>
+                        <p className="mt-2" style={{ fontSize: "14px" }}>
                           Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
                           <strong>
                             {currentItem}

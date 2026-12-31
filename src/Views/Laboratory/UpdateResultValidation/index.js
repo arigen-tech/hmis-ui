@@ -554,55 +554,52 @@ const UpdateResultValidation = () => {
             <div className="card form-card">
               <div className="card-header">
                 <div className="d-flex justify-content-between align-items-center">
-                  <h4 className="card-title p-2">UPDATE RESULT ENTRY</h4>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    <i className="mdi mdi-arrow-left"></i> Back to List
-                  </button>
+                <div class="d-flex align-items-center gap-1">
+     <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+     <h4 class="card-title p-2 mb-0">Update Result Entry</h4>
+   </div>
+
                 </div>
               </div>
 
               <div className="card-body">
                 {/* Patient Details */}
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">PATIENT DETAILS</h5>
+                <div className="mb-3">
+                  <div className="subTitle">
+                    <h4 className="mb-0">Patient Details</h4>
                   </div>
-                  <div className="card-body">
                     <div className="row">
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-3">
                         <label className="form-label fw-bold">Patient Name</label>
                         <input type="text" className="form-control" value={selectedHeader.patientName || ""} readOnly />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-3">
                         <label className="form-label fw-bold">Mobile No.</label>
                         <input type="text" className="form-control" value={selectedHeader.patientPhnNum || ""} readOnly />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-3">
                         <label className="form-label fw-bold">Relation</label>
                         <input type="text" className="form-control" value={selectedHeader.patientRelation || ""} readOnly />
                       </div>
-                    </div>
-                    <div className="row mt-3">
-                      <div className="col-md-4">
+
+                      <div className="col-md-3 mb-3">
                         <label className="form-label fw-bold">Age</label>
                         <input type="text" className="form-control" value={selectedHeader.patientAge || ""} readOnly />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-3">
                         <label className="form-label fw-bold">Gender</label>
                         <input type="text" className="form-control" value={selectedHeader.patientGender || ""} readOnly />
                       </div>
                     </div>
-                  </div>
                 </div>
 
                 {/* Order Details */}
-                <div className="card mb-4">
-                  <div className="card-header">
-                    <h5 className="mb-0">ORDER DETAILS</h5>
+                <div className="mb-3">
+                  <div className="subTitle mb-2">
+                    <h4 className="mb-0">Order Details</h4>
                   </div>
-                  <div className="card-body">
                     <div className="row">
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-3">
                         <label className="form-label fw-bold">Order Date/Time</label>
                         <input
                           type="text"
@@ -611,12 +608,11 @@ const UpdateResultValidation = () => {
                           readOnly
                         />
                       </div>
-                      <div className="col-md-4">
+                      <div className="col-md-3 mb-3">
                         <label className="form-label fw-bold">Order Number</label>
                         <input type="text" className="form-control" value={selectedHeader.orderNo || ""} readOnly />
                       </div>
                     </div>
-                  </div>
                 </div>
 
                 {/* Investigations Table */}
@@ -692,24 +688,27 @@ const UpdateResultValidation = () => {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="text-end mt-4">
-                  <button
-                    className="btn btn-warning me-3"
-                    onClick={handleUpdate}
-                    disabled={loading || detailLoading || editableRows.length === 0}
-                  >
-                    UPDATE
-                  </button>
-                  <button
-                    className="btn btn-secondary me-3"
+                <div className="d-flex justify-content-between mt-3">
+                <div className="">
+                  <button class="btn btnOutline" onClick={handleBackToList}><i class="icofont-arrow-left"></i> <span>Back</span></button>
+                </div>
+                <div className="d-flex gap-2">
+                <button
+                    className="btn btn-secondary"
                     onClick={handleReset}
                     disabled={loading || detailLoading}
                   >
-                    RESET
+                    Reset
                   </button>
-                  <button className="btn btn-secondary" onClick={handleBackToList}>
-                    BACK
-                  </button>
+                  <button
+                    className="btn btn-warning"
+                    onClick={handleUpdate}
+                    disabled={loading || detailLoading || editableRows.length === 0}
+                  >
+                    Update
+                  </button>                  
+                </div>
+                  
                 </div>
               </div>
             </div>
@@ -731,7 +730,7 @@ const UpdateResultValidation = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">UPDATE RESULT ENTRY</h4>
+              <h4 className="card-title p-2 mb-0 ps-0">Update Result Entry</h4>
             </div>
 
             <div className="card-body">

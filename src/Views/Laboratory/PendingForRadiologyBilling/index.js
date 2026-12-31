@@ -926,11 +926,11 @@ const PendingForRadiologyBilling = () => {
     const totalGstAmount =
       gstConfig.gstApplicable && gstConfig.gstPercent > 0
         ? checkedItems.reduce((sum, item) => {
-            const net =
-              Number(item.originalAmount || 0) -
-              Number(item.discountAmount || 0);
-            return sum + (net * gstConfig.gstPercent) / 100;
-          }, 0)
+          const net =
+            Number(item.originalAmount || 0) -
+            Number(item.discountAmount || 0);
+          return sum + (net * gstConfig.gstPercent) / 100;
+        }, 0)
         : 0;
 
     const finalAmount = totalNetAmount + totalGstAmount;
@@ -966,16 +966,13 @@ const PendingForRadiologyBilling = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title p-2">Radiology Billing</h4>
-              {showPatientDetails && (
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleBackToList}
-                >
-                  <i className="icofont-arrow-left me-1"></i> Back to List
-                </button>
-              )}
+
+              <div class="d-flex align-items-center gap-3">
+                {showPatientDetails && (
+                  <button class="btn-back" title="Back to List" onClick={handleBackToList}><i class="icofont-arrow-left"></i></button>
+                )}
+                <h4 class="card-title p-2 mb-0 ps-0">Radiology Billing</h4>
+              </div>
             </div>
 
             <div className="card-body">
@@ -983,78 +980,76 @@ const PendingForRadiologyBilling = () => {
               {!showPatientDetails && (
                 <>
                   <div className="mb-4">
-                    <div className="card-body">
-                      <div className="row g-4 align-items-end">
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">
-                            Patient Name
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="patientName"
-                            placeholder="Enter patient name"
-                            value={searchData.patientName}
-                            onChange={handleSearchChange}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">
-                            Mobile No.
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="mobileNo"
-                            placeholder="Enter Mobile number"
-                            value={searchData.mobileNo}
-                            onChange={handleSearchChange}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <label className="form-label fw-semibold">
-                            Registration No.
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="registrationNo"
-                            placeholder="Enter Registration number"
-                            value={searchData.registrationNo}
-                            onChange={handleSearchChange}
-                          />
-                        </div>
-                        <div className="col-md-3">
-                          <div className="d-flex gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-primary flex-fill"
-                              onClick={handleSearch}
-                              disabled={searchLoading}
-                            >
-                              {searchLoading ? (
-                                <>
-                                  <span
-                                    className="spinner-border spinner-border-sm me-2"
-                                    role="status"
-                                    aria-hidden="true"
-                                  ></span>
-                                  Searching...
-                                </>
-                              ) : (
-                                <>
-                                  <i className="mdi mdi-magnify"></i> Search
-                                </>
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary flex-fill"
-                              onClick={handleReset}
-                            >
-                              Show All
-                            </button>
-                          </div>
+                    <div className="row g-4 align-items-end">
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">
+                          Patient Name
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="patientName"
+                          placeholder="Enter patient name"
+                          value={searchData.patientName}
+                          onChange={handleSearchChange}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">
+                          Mobile No.
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="mobileNo"
+                          placeholder="Enter Mobile number"
+                          value={searchData.mobileNo}
+                          onChange={handleSearchChange}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label fw-semibold">
+                          Registration No.
+                        </label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="registrationNo"
+                          placeholder="Enter Registration number"
+                          value={searchData.registrationNo}
+                          onChange={handleSearchChange}
+                        />
+                      </div>
+                      <div className="col-md-3">
+                        <div className="d-flex gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary flex-fill"
+                            onClick={handleSearch}
+                            disabled={searchLoading}
+                          >
+                            {searchLoading ? (
+                              <>
+                                <span
+                                  className="spinner-border spinner-border-sm me-2"
+                                  role="status"
+                                  aria-hidden="true"
+                                ></span>
+                                Searching...
+                              </>
+                            ) : (
+                              <>
+                                <i className="mdi mdi-magnify"></i> Search
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary flex-fill"
+                            onClick={handleReset}
+                          >
+                            Show All
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -1075,7 +1070,7 @@ const PendingForRadiologyBilling = () => {
                             <th>Order Date</th>
                             <th>Appointment Date</th>
                             <th>Amount</th>
-                            <th>Billing Status</th>
+                            <th className="text-center">Billing Status</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1108,7 +1103,7 @@ const PendingForRadiologyBilling = () => {
                                   ? item.amount.toFixed(2)
                                   : item.amount}
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
                                   className="btn btn-warning btn-sm"
                                   onClick={(e) => {
@@ -1118,9 +1113,6 @@ const PendingForRadiologyBilling = () => {
                                   style={{
                                     cursor: "pointer",
                                     border: "none",
-                                    background: "transparent",
-                                    color: "#ff6b35",
-                                    textDecoration: "underline",
                                   }}
                                   aria-label={`Open ${item.patientName} billing details`}
                                 >
@@ -1154,656 +1146,633 @@ const PendingForRadiologyBilling = () => {
               {/* Patient Details Sections - Shows only when a patient is selected */}
               {showPatientDetails && selectedPatient && (
                 <>
-                  {/* Patient Personal Details */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header py-3 border-bottom-1">
-                          <h6 className="mb-0 fw-bold">Personal Details</h6>
-                        </div>
-                        <div className="card-body">
-                          <form>
-                            <div className="row g-3">
-                              <div className="col-md-12">
-                                <div className="row">
-                                  <div className="form-group col-md-4 mt-3">
-                                    <label>Patient Name</label>
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      value={formData.patientName}
-                                      readOnly
-                                    />
-                                  </div>
-
-                                  <div className="form-group col-md-4 mt-3">
-                                    <label>Age</label>
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      value={formData.age}
-                                      readOnly
-                                    />
-                                  </div>
-
-                                  <div className="form-group col-md-4 mt-3">
-                                    <label>Mobile No.</label>
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      value={formData.mobileNo}
-                                      readOnly
-                                    />
-                                  </div>
-
-                                  <div className="form-group col-md-4 mt-3">
-                                    <label>Gender</label>
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      value={formData.gender}
-                                      readOnly
-                                    />
-                                  </div>
-
-                                  <div className="form-group col-md-4 mt-3">
-                                    <label>Relation</label>
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      value={formData.relation}
-                                      readOnly
-                                    />
-                                  </div>
-
-                                  <div className="form-group col-md-4 mt-3">
-                                    <label>Patient ID</label>
-                                    <input
-                                      type="text"
-                                      className="form-control"
-                                      value={formData.patientId}
-                                      readOnly
-                                    />
-                                  </div>
-
-                                  <div className="form-group col-md-12 mt-3">
-                                    <label>Address</label>
-                                    <textarea
-                                      className="form-control"
-                                      value={formData.address}
-                                      readOnly
-                                    />
-                                  </div>
-                                </div>
-                              </div>
+                  <div className="innerCard">
+                    {/* Patient Personal Details */}
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <h4 className="mb-0 fw-bold">Personal Details</h4>
+                      </div>
+                      <div className="card-body">
+                        <form>
+                          <div className="row">
+                            <div className="form-group col-md-3 mb-3">
+                              <label>Patient Name</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={formData.patientName}
+                                readOnly
+                              />
                             </div>
-                          </form>
-                        </div>
+
+                            <div className="form-group col-md-3 mb-3">
+                              <label>Age</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={formData.age}
+                                readOnly
+                              />
+                            </div>
+
+                            <div className="form-group col-md-3 mb-3">
+                              <label>Mobile No.</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={formData.mobileNo}
+                                readOnly
+                              />
+                            </div>
+
+                            <div className="form-group col-md-3 mb-3">
+                              <label>Gender</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={formData.gender}
+                                readOnly
+                              />
+                            </div>
+
+                            <div className="form-group col-md-3 mb-3">
+                              <label>Relation</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={formData.relation}
+                                readOnly
+                              />
+                            </div>
+
+                            <div className="form-group col-md-3 mb-3">
+                              <label>Patient ID</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={formData.patientId}
+                                readOnly
+                              />
+                            </div>
+
+                            <div className="form-group col-md-6 mb-3">
+                              <label>Address</label>
+                              <textarea
+                                className="form-control"
+                                value={formData.address}
+                                readOnly
+                              />
+                            </div>
+                          </div>
+                        </form>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Lab Investigation/Package Details */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-header border-bottom-1 py-3">
-                          <h6 className="fw-bold mb-0">
-                            Investigation or Package Details
-                          </h6>
-                        </div>
-                        <div className="card-body">
-                          <div className="mb-3"></div>
-
-                          <table className="table table-bordered">
-                            <thead>
-                              <tr>
-                                <th>
-                                  {formData.type === "investigation"
-                                    ? "Investigation Name"
-                                    : "Package Name"}{" "}
-                                  <span className="text-danger">*</span>
-                                </th>
-                                <th>
-                                  Date <span className="text-danger">*</span>
-                                </th>
-                                <th>
-                                  Original Amount{" "}
-                                  <span className="text-danger">*</span>
-                                </th>
-                                <th>Discount Amount</th>
-                                <th>Net Amount</th>
-                                <th>Action</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {formData.rows.map((row, index) => (
-                                <tr key={index}>
-                                  <td>
-                                    <div className="d-flex align-items-center gap-2">
+                    {/* Lab Investigation/Package Details */}
+                    <div className="card mb-3">
+                      <div className="subTitle mb-0">
+                        <h4 className="fw-bold mb-0">
+                          Investigation or Package Details
+                        </h4>
+                      </div>
+                      <div className="card-body">
+                        <table className="table table-bordered">
+                          <thead>
+                            <tr>
+                              <th>
+                                {formData.type === "investigation"
+                                  ? "Investigation Name"
+                                  : "Package Name"}{" "}
+                                <span className="text-danger">*</span>
+                              </th>
+                              <th>
+                                Date <span className="text-danger">*</span>
+                              </th>
+                              <th>
+                                Original Amount{" "}
+                                <span className="text-danger">*</span>
+                              </th>
+                              <th>Discount Amount</th>
+                              <th>Net Amount</th>
+                              <th>Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {formData.rows.map((row, index) => (
+                              <tr key={index}>
+                                <td>
+                                  <div className="d-flex align-items-center gap-2">
+                                    <input
+                                      type="checkbox"
+                                      className="form-check-input"
+                                      checked={checkedRows[index] || false}
+                                      onChange={(e) => {
+                                        const updated = [...checkedRows];
+                                        updated[index] = e.target.checked;
+                                        setCheckedRows(updated);
+                                      }}
+                                    />
+                                    <div className="dropdown-search-container position-relative flex-grow-1">
                                       <input
-                                        type="checkbox"
-                                        style={{
-                                          width: "20px",
-                                          height: "20px",
-                                          border: "2px solid black",
-                                        }}
-                                        className="form-check-input"
-                                        checked={checkedRows[index] || false}
+                                        type="text"
+                                        className="form-control"
+                                        value={row.name}
+                                        autoComplete="on"
+                                        disabled
+                                        placeholder={
+                                          formData.type === "investigation"
+                                            ? "Investigation Name"
+                                            : "Package Name"
+                                        }
                                         onChange={(e) => {
-                                          const updated = [...checkedRows];
-                                          updated[index] = e.target.checked;
-                                          setCheckedRows(updated);
+                                          handleRowChange(
+                                            index,
+                                            "name",
+                                            e.target.value,
+                                          );
+                                          if (e.target.value.trim() !== "") {
+                                            setActiveRowIndex(index);
+                                          } else {
+                                            setActiveRowIndex(null);
+                                          }
                                         }}
+                                        onFocus={() => {
+                                          if (row.name.trim() !== "") {
+                                            setActiveRowIndex(index);
+                                          }
+                                        }}
+                                        onBlur={() =>
+                                          setTimeout(
+                                            () => setActiveRowIndex(null),
+                                            200,
+                                          )
+                                        }
                                       />
-                                      <div className="dropdown-search-container position-relative flex-grow-1">
-                                        <input
-                                          type="text"
-                                          className="form-control"
-                                          value={row.name}
-                                          autoComplete="on"
-                                          disabled
-                                          placeholder={
-                                            formData.type === "investigation"
-                                              ? "Investigation Name"
-                                              : "Package Name"
-                                          }
-                                          onChange={(e) => {
-                                            handleRowChange(
-                                              index,
-                                              "name",
-                                              e.target.value,
-                                            );
-                                            if (e.target.value.trim() !== "") {
-                                              setActiveRowIndex(index);
-                                            } else {
-                                              setActiveRowIndex(null);
-                                            }
-                                          }}
-                                          onFocus={() => {
-                                            if (row.name.trim() !== "") {
-                                              setActiveRowIndex(index);
-                                            }
-                                          }}
-                                          onBlur={() =>
-                                            setTimeout(
-                                              () => setActiveRowIndex(null),
-                                              200,
-                                            )
-                                          }
-                                        />
-                                        {activeRowIndex === index &&
-                                          row.name.trim() !== "" && (
-                                            <ul
-                                              className="list-group position-absolute w-100 mt-1"
-                                              style={{
-                                                zIndex: 1000,
-                                                maxHeight: "200px",
-                                                overflowY: "auto",
-                                                backgroundColor: "#fff",
-                                                border: "1px solid #ccc",
-                                              }}
-                                            >
-                                              {formData.type === "investigation"
-                                                ? investigationItems
-                                                    .filter((item) =>
-                                                      item.investigationName
-                                                        .toLowerCase()
-                                                        .includes(
-                                                          row.name.toLowerCase(),
-                                                        ),
-                                                    )
-                                                    .map((item, i) => {
-                                                      const hasDiscount =
-                                                        item.disc &&
-                                                        item.disc > 0;
-                                                      const displayPrice =
-                                                        item.price || 0;
-                                                      const discountAmount =
-                                                        hasDiscount
-                                                          ? item.disc
-                                                          : 0;
-                                                      const finalPrice =
-                                                        hasDiscount
-                                                          ? displayPrice -
-                                                            discountAmount
-                                                          : displayPrice;
+                                      {activeRowIndex === index &&
+                                        row.name.trim() !== "" && (
+                                          <ul
+                                            className="list-group position-absolute w-100 mt-1"
+                                            style={{
+                                              zIndex: 1000,
+                                              maxHeight: "200px",
+                                              overflowY: "auto",
+                                              backgroundColor: "#fff",
+                                              border: "1px solid #ccc",
+                                            }}
+                                          >
+                                            {formData.type === "investigation"
+                                              ? investigationItems
+                                                .filter((item) =>
+                                                  item.investigationName
+                                                    .toLowerCase()
+                                                    .includes(
+                                                      row.name.toLowerCase(),
+                                                    ),
+                                                )
+                                                .map((item, i) => {
+                                                  const hasDiscount =
+                                                    item.disc &&
+                                                    item.disc > 0;
+                                                  const displayPrice =
+                                                    item.price || 0;
+                                                  const discountAmount =
+                                                    hasDiscount
+                                                      ? item.disc
+                                                      : 0;
+                                                  const finalPrice =
+                                                    hasDiscount
+                                                      ? displayPrice -
+                                                      discountAmount
+                                                      : displayPrice;
 
-                                                      return (
-                                                        <li
-                                                          key={i}
-                                                          className="list-group-item list-group-item-action"
-                                                          style={{
-                                                            backgroundColor:
-                                                              "#e3e8e6",
-                                                            cursor: "pointer",
-                                                          }}
-                                                          onClick={() => {
-                                                            const currentRowDate =
-                                                              row.date ||
-                                                              new Date()
-                                                                .toISOString()
-                                                                .split("T")[0];
+                                                  return (
+                                                    <li
+                                                      key={i}
+                                                      className="list-group-item list-group-item-action"
+                                                      style={{
+                                                        backgroundColor:
+                                                          "#e3e8e6",
+                                                        cursor: "pointer",
+                                                      }}
+                                                      onClick={() => {
+                                                        const currentRowDate =
+                                                          row.date ||
+                                                          new Date()
+                                                            .toISOString()
+                                                            .split("T")[0];
 
-                                                            if (
-                                                              isInvestigationInSelectedPackages(
-                                                                item.investigationId,
-                                                                currentRowDate,
-                                                              )
-                                                            ) {
-                                                              showPopup(
-                                                                DUPLICATE_INV_INCLUDE_PACKAGE,
-                                                                "warning",
-                                                              );
-                                                              return;
-                                                            }
-
-                                                            if (
-                                                              isInvestigationAlreadySelected(
-                                                                item.investigationId,
-                                                                currentRowDate,
-                                                              )
-                                                            ) {
-                                                              showPopup(
-                                                                DUPLICATE_INV_INCLUDE_PACKAGE,
-                                                                "warning",
-                                                              );
-                                                              return;
-                                                            }
-                                                            if (
-                                                              item.price ===
-                                                                null ||
-                                                              item.price ===
-                                                                0 ||
-                                                              item.price === "0"
-                                                            ) {
-                                                              showPopup(
-                                                                "Price not configured for this investigation",
-                                                                "warning",
-                                                              );
-                                                            } else {
-                                                              const hasDiscount =
-                                                                item.disc &&
-                                                                item.disc > 0;
-                                                              const displayPrice =
-                                                                item.price || 0;
-                                                              const discountAmount =
-                                                                hasDiscount
-                                                                  ? item.disc
-                                                                  : 0;
-                                                              const finalPrice =
-                                                                hasDiscount
-                                                                  ? displayPrice -
-                                                                    discountAmount
-                                                                  : displayPrice;
-
-                                                              handleRowChange(
-                                                                index,
-                                                                "name",
-                                                                item.investigationName,
-                                                              );
-                                                              handleRowChange(
-                                                                index,
-                                                                "itemId",
-                                                                item.investigationId,
-                                                              );
-                                                              handleRowChange(
-                                                                index,
-                                                                "originalAmount",
-                                                                displayPrice,
-                                                              );
-                                                              handleRowChange(
-                                                                index,
-                                                                "discountAmount",
-                                                                discountAmount,
-                                                              );
-                                                              handleRowChange(
-                                                                index,
-                                                                "netAmount",
-                                                                finalPrice,
-                                                              );
-                                                              handleRowChange(
-                                                                index,
-                                                                "type",
-                                                                formData.type,
-                                                              );
-                                                              setActiveRowIndex(
-                                                                null,
-                                                              );
-                                                            }
-                                                          }}
-                                                        >
-                                                          <div>
-                                                            <strong>
-                                                              {
-                                                                item.investigationName
-                                                              }
-                                                            </strong>
-                                                            <div className="d-flex justify-content-between">
-                                                              <span>
-                                                                {item.price ===
-                                                                null
-                                                                  ? "Price not configured"
-                                                                  : `₹${finalPrice.toFixed(2)}`}
-                                                              </span>
-                                                              {hasDiscount && (
-                                                                <span className="text-success">
-                                                                  (Discount: ₹
-                                                                  {discountAmount.toFixed(
-                                                                    2,
-                                                                  )}
-                                                                  )
-                                                                </span>
-                                                              )}
-                                                            </div>
-                                                            {item.investigationType && (
-                                                              <small className="text-muted">
-                                                                Type:{" "}
-                                                                {
-                                                                  item.investigationType
-                                                                }
-                                                              </small>
-                                                            )}
-                                                          </div>
-                                                        </li>
-                                                      );
-                                                    })
-                                                : packageItems
-                                                    .filter((item) =>
-                                                      item.packName
-                                                        .toLowerCase()
-                                                        .includes(
-                                                          row.name.toLowerCase(),
-                                                        ),
-                                                    )
-                                                    .map((item, i) => (
-                                                      <li
-                                                        key={i}
-                                                        className="list-group-item list-group-item-action"
-                                                        disabled
-                                                        style={{
-                                                          backgroundColor:
-                                                            "#e3e8e6",
-                                                          cursor: "pointer",
-                                                        }}
-                                                        onClick={async () => {
-                                                          const currentRowDate =
-                                                            row.date ||
-                                                            new Date()
-                                                              .toISOString()
-                                                              .split("T")[0];
-
-                                                          // Check for duplicate package
-                                                          if (
-                                                            isPackageAlreadySelected(
-                                                              item.packageId,
-                                                              currentRowDate,
-                                                            )
-                                                          ) {
-                                                            showPopup(
-                                                              DUPLICATE_PACKAGE_WARN_MSG,
-                                                              "warning",
-                                                            );
-                                                            return;
-                                                          }
-
-                                                          const priceDetails =
-                                                            await fetchPackagePrice(
-                                                              item.packName,
-                                                            );
-                                                          if (
-                                                            !priceDetails ||
-                                                            !priceDetails.actualCost
-                                                          ) {
-                                                            showPopup(
-                                                              "Price not configured for this package",
-                                                              "warning",
-                                                            );
-                                                            return;
-                                                          }
-
-                                                          const investigationIds =
-                                                            await getInvestigationIdsFromPackage(
-                                                              item.packageId,
-                                                              item.packName,
-                                                            );
-
-                                                          // Check if investigations in this package are already selected individually FOR THE SAME DATE
-                                                          const alreadySelectedInvestigations =
-                                                            [];
-                                                          investigationIds.forEach(
-                                                            (invId) => {
-                                                              if (
-                                                                isInvestigationAlreadySelected(
-                                                                  invId,
-                                                                  currentRowDate,
-                                                                )
-                                                              ) {
-                                                                const invItem =
-                                                                  investigationItems.find(
-                                                                    (inv) =>
-                                                                      inv.investigationId ===
-                                                                      invId,
-                                                                  );
-                                                                if (invItem) {
-                                                                  alreadySelectedInvestigations.push(
-                                                                    invItem.investigationName,
-                                                                  );
-                                                                }
-                                                              }
-                                                            },
+                                                        if (
+                                                          isInvestigationInSelectedPackages(
+                                                            item.investigationId,
+                                                            currentRowDate,
+                                                          )
+                                                        ) {
+                                                          showPopup(
+                                                            DUPLICATE_INV_INCLUDE_PACKAGE,
+                                                            "warning",
                                                           );
+                                                          return;
+                                                        }
 
-                                                          if (
-                                                            alreadySelectedInvestigations.length >
-                                                            0
-                                                          ) {
-                                                            showPopup(
-                                                              `${DUPLICATE_PACKAGE_WRT_INV}\n\nDuplicate investigations: ${alreadySelectedInvestigations.join(", ")}`,
-                                                              "warning",
-                                                            );
-                                                            return;
-                                                          }
-
-                                                          // Check if investigations in this package are already in other packages FOR THE SAME DATE
-                                                          const alreadyInOtherPackage =
-                                                            [];
-                                                          investigationIds.forEach(
-                                                            (invId) => {
-                                                              if (
-                                                                isInvestigationInSelectedPackages(
-                                                                  invId,
-                                                                  currentRowDate,
-                                                                )
-                                                              ) {
-                                                                const containingPackage =
-                                                                  formData.rows.find(
-                                                                    (
-                                                                      row,
-                                                                      idx,
-                                                                    ) =>
-                                                                      checkedRows[
-                                                                        idx
-                                                                      ] &&
-                                                                      row.type ===
-                                                                        "package" &&
-                                                                      row.investigationIds &&
-                                                                      row.investigationIds.includes(
-                                                                        invId,
-                                                                      ) &&
-                                                                      row.date ===
-                                                                        currentRowDate,
-                                                                  );
-                                                                if (
-                                                                  containingPackage
-                                                                ) {
-                                                                  const invItem =
-                                                                    investigationItems.find(
-                                                                      (inv) =>
-                                                                        inv.investigationId ===
-                                                                        invId,
-                                                                    );
-                                                                  if (invItem) {
-                                                                    alreadyInOtherPackage.push(
-                                                                      `${invItem.investigationName} (in package: ${containingPackage.name})`,
-                                                                    );
-                                                                  }
-                                                                }
-                                                              }
-                                                            },
+                                                        if (
+                                                          isInvestigationAlreadySelected(
+                                                            item.investigationId,
+                                                            currentRowDate,
+                                                          )
+                                                        ) {
+                                                          showPopup(
+                                                            DUPLICATE_INV_INCLUDE_PACKAGE,
+                                                            "warning",
                                                           );
-
-                                                          if (
-                                                            alreadyInOtherPackage.length >
-                                                            0
-                                                          ) {
-                                                            showPopup(
-                                                              `${COMMON_INV_IN_PACKAGES}\n\nInvestigations already in packages: ${alreadyInOtherPackage.join(", ")}`,
-                                                              "warning",
-                                                            );
-                                                            return;
-                                                          }
+                                                          return;
+                                                        }
+                                                        if (
+                                                          item.price ===
+                                                          null ||
+                                                          item.price ===
+                                                          0 ||
+                                                          item.price === "0"
+                                                        ) {
+                                                          showPopup(
+                                                            "Price not configured for this investigation",
+                                                            "warning",
+                                                          );
+                                                        } else {
+                                                          const hasDiscount =
+                                                            item.disc &&
+                                                            item.disc > 0;
+                                                          const displayPrice =
+                                                            item.price || 0;
+                                                          const discountAmount =
+                                                            hasDiscount
+                                                              ? item.disc
+                                                              : 0;
+                                                          const finalPrice =
+                                                            hasDiscount
+                                                              ? displayPrice -
+                                                              discountAmount
+                                                              : displayPrice;
 
                                                           handleRowChange(
                                                             index,
                                                             "name",
-                                                            item.packName,
+                                                            item.investigationName,
                                                           );
                                                           handleRowChange(
                                                             index,
                                                             "itemId",
-                                                            item.packageId ||
-                                                              priceDetails.packId,
+                                                            item.investigationId,
                                                           );
                                                           handleRowChange(
                                                             index,
                                                             "originalAmount",
-                                                            priceDetails.baseCost ||
-                                                              priceDetails.actualCost,
+                                                            displayPrice,
                                                           );
                                                           handleRowChange(
                                                             index,
                                                             "discountAmount",
-                                                            priceDetails.disc ||
-                                                              0,
+                                                            discountAmount,
                                                           );
                                                           handleRowChange(
                                                             index,
                                                             "netAmount",
-                                                            priceDetails.actualCost,
+                                                            finalPrice,
                                                           );
                                                           handleRowChange(
                                                             index,
                                                             "type",
                                                             formData.type,
                                                           );
-                                                          handleRowChange(
-                                                            index,
-                                                            "investigationIds",
-                                                            investigationIds,
-                                                          );
                                                           setActiveRowIndex(
                                                             null,
                                                           );
-                                                        }}
-                                                      >
-                                                        <div>
-                                                          <strong>
-                                                            {item.packName}
-                                                          </strong>
-                                                          <div className="d-flex justify-content-between">
-                                                            <span>
-                                                              ₹
-                                                              {item.actualCost.toFixed(
+                                                        }
+                                                      }}
+                                                    >
+                                                      <div>
+                                                        <strong>
+                                                          {
+                                                            item.investigationName
+                                                          }
+                                                        </strong>
+                                                        <div className="d-flex justify-content-between">
+                                                          <span>
+                                                            {item.price ===
+                                                              null
+                                                              ? "Price not configured"
+                                                              : `₹${finalPrice.toFixed(2)}`}
+                                                          </span>
+                                                          {hasDiscount && (
+                                                            <span className="text-success">
+                                                              (Discount: ₹
+                                                              {discountAmount.toFixed(
                                                                 2,
                                                               )}
+                                                              )
                                                             </span>
-                                                          </div>
+                                                          )}
                                                         </div>
-                                                      </li>
-                                                    ))}
-                                            </ul>
-                                          )}
-                                      </div>
-                                    </div>
-                                  </td>
-                                  <td>
-                                    <input
-                                      type="date"
-                                      className="form-control"
-                                      value={row.date || ""}
-                                      disabled
-                                      onChange={(e) =>
-                                        handleDateChange(index, e.target.value)
-                                      }
-                                      min={
-                                        new Date().toISOString().split("T")[0]
-                                      }
-                                    />
-                                  </td>
-                                  <td>
-                                    <input
-                                      type="number"
-                                      className="form-control"
-                                      value={row.originalAmount}
-                                      disabled
-                                      onChange={(e) =>
-                                        handleRowChange(
-                                          index,
-                                          "originalAmount",
-                                          e.target.value,
-                                        )
-                                      }
-                                      min="0"
-                                      step="0.01"
-                                    />
-                                  </td>
-                                  <td>
-                                    <input
-                                      type="number"
-                                      className="form-control"
-                                      value={row.discountAmount}
-                                      disabled
-                                      onChange={(e) =>
-                                        handleRowChange(
-                                          index,
-                                          "discountAmount",
-                                          e.target.value,
-                                        )
-                                      }
-                                      min="0"
-                                      step="0.01"
-                                    />
-                                  </td>
-                                  <td>
-                                    <div className="font-weight-bold text-success">
-                                      ₹{row.netAmount || "0.00"}
-                                    </div>
-                                  </td>
-                                  <td>
-                                    <div className="d-flex align-item-center gap-2">
-                                      <div className="form-check form-check-muted m-0"></div>
-                                      <button
-                                        type="button"
-                                        className="btn btn-danger"
-                                        onClick={() => removeRow(index)}
-                                        disabled={
-                                          formData.rows.length === 1 ||
-                                          row.type === "investigation" ||
-                                          row.type === "package"
-                                        }
-                                      >
-                                        <i className="icofont-close"></i>
-                                      </button>
-                                    </div>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                                                        {item.investigationType && (
+                                                          <small className="text-muted">
+                                                            Type:{" "}
+                                                            {
+                                                              item.investigationType
+                                                            }
+                                                          </small>
+                                                        )}
+                                                      </div>
+                                                    </li>
+                                                  );
+                                                })
+                                              : packageItems
+                                                .filter((item) =>
+                                                  item.packName
+                                                    .toLowerCase()
+                                                    .includes(
+                                                      row.name.toLowerCase(),
+                                                    ),
+                                                )
+                                                .map((item, i) => (
+                                                  <li
+                                                    key={i}
+                                                    className="list-group-item list-group-item-action"
+                                                    disabled
+                                                    style={{
+                                                      backgroundColor:
+                                                        "#e3e8e6",
+                                                      cursor: "pointer",
+                                                    }}
+                                                    onClick={async () => {
+                                                      const currentRowDate =
+                                                        row.date ||
+                                                        new Date()
+                                                          .toISOString()
+                                                          .split("T")[0];
 
-                          <div className="d-flex justify-content-between align-items-center">
-                            {/* <button
+                                                      // Check for duplicate package
+                                                      if (
+                                                        isPackageAlreadySelected(
+                                                          item.packageId,
+                                                          currentRowDate,
+                                                        )
+                                                      ) {
+                                                        showPopup(
+                                                          DUPLICATE_PACKAGE_WARN_MSG,
+                                                          "warning",
+                                                        );
+                                                        return;
+                                                      }
+
+                                                      const priceDetails =
+                                                        await fetchPackagePrice(
+                                                          item.packName,
+                                                        );
+                                                      if (
+                                                        !priceDetails ||
+                                                        !priceDetails.actualCost
+                                                      ) {
+                                                        showPopup(
+                                                          "Price not configured for this package",
+                                                          "warning",
+                                                        );
+                                                        return;
+                                                      }
+
+                                                      const investigationIds =
+                                                        await getInvestigationIdsFromPackage(
+                                                          item.packageId,
+                                                          item.packName,
+                                                        );
+
+                                                      // Check if investigations in this package are already selected individually FOR THE SAME DATE
+                                                      const alreadySelectedInvestigations =
+                                                        [];
+                                                      investigationIds.forEach(
+                                                        (invId) => {
+                                                          if (
+                                                            isInvestigationAlreadySelected(
+                                                              invId,
+                                                              currentRowDate,
+                                                            )
+                                                          ) {
+                                                            const invItem =
+                                                              investigationItems.find(
+                                                                (inv) =>
+                                                                  inv.investigationId ===
+                                                                  invId,
+                                                              );
+                                                            if (invItem) {
+                                                              alreadySelectedInvestigations.push(
+                                                                invItem.investigationName,
+                                                              );
+                                                            }
+                                                          }
+                                                        },
+                                                      );
+
+                                                      if (
+                                                        alreadySelectedInvestigations.length >
+                                                        0
+                                                      ) {
+                                                        showPopup(
+                                                          `${DUPLICATE_PACKAGE_WRT_INV}\n\nDuplicate investigations: ${alreadySelectedInvestigations.join(", ")}`,
+                                                          "warning",
+                                                        );
+                                                        return;
+                                                      }
+
+                                                      // Check if investigations in this package are already in other packages FOR THE SAME DATE
+                                                      const alreadyInOtherPackage =
+                                                        [];
+                                                      investigationIds.forEach(
+                                                        (invId) => {
+                                                          if (
+                                                            isInvestigationInSelectedPackages(
+                                                              invId,
+                                                              currentRowDate,
+                                                            )
+                                                          ) {
+                                                            const containingPackage =
+                                                              formData.rows.find(
+                                                                (
+                                                                  row,
+                                                                  idx,
+                                                                ) =>
+                                                                  checkedRows[
+                                                                  idx
+                                                                  ] &&
+                                                                  row.type ===
+                                                                  "package" &&
+                                                                  row.investigationIds &&
+                                                                  row.investigationIds.includes(
+                                                                    invId,
+                                                                  ) &&
+                                                                  row.date ===
+                                                                  currentRowDate,
+                                                              );
+                                                            if (
+                                                              containingPackage
+                                                            ) {
+                                                              const invItem =
+                                                                investigationItems.find(
+                                                                  (inv) =>
+                                                                    inv.investigationId ===
+                                                                    invId,
+                                                                );
+                                                              if (invItem) {
+                                                                alreadyInOtherPackage.push(
+                                                                  `${invItem.investigationName} (in package: ${containingPackage.name})`,
+                                                                );
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                      );
+
+                                                      if (
+                                                        alreadyInOtherPackage.length >
+                                                        0
+                                                      ) {
+                                                        showPopup(
+                                                          `${COMMON_INV_IN_PACKAGES}\n\nInvestigations already in packages: ${alreadyInOtherPackage.join(", ")}`,
+                                                          "warning",
+                                                        );
+                                                        return;
+                                                      }
+
+                                                      handleRowChange(
+                                                        index,
+                                                        "name",
+                                                        item.packName,
+                                                      );
+                                                      handleRowChange(
+                                                        index,
+                                                        "itemId",
+                                                        item.packageId ||
+                                                        priceDetails.packId,
+                                                      );
+                                                      handleRowChange(
+                                                        index,
+                                                        "originalAmount",
+                                                        priceDetails.baseCost ||
+                                                        priceDetails.actualCost,
+                                                      );
+                                                      handleRowChange(
+                                                        index,
+                                                        "discountAmount",
+                                                        priceDetails.disc ||
+                                                        0,
+                                                      );
+                                                      handleRowChange(
+                                                        index,
+                                                        "netAmount",
+                                                        priceDetails.actualCost,
+                                                      );
+                                                      handleRowChange(
+                                                        index,
+                                                        "type",
+                                                        formData.type,
+                                                      );
+                                                      handleRowChange(
+                                                        index,
+                                                        "investigationIds",
+                                                        investigationIds,
+                                                      );
+                                                      setActiveRowIndex(
+                                                        null,
+                                                      );
+                                                    }}
+                                                  >
+                                                    <div>
+                                                      <strong>
+                                                        {item.packName}
+                                                      </strong>
+                                                      <div className="d-flex justify-content-between">
+                                                        <span>
+                                                          ₹
+                                                          {item.actualCost.toFixed(
+                                                            2,
+                                                          )}
+                                                        </span>
+                                                      </div>
+                                                    </div>
+                                                  </li>
+                                                ))}
+                                          </ul>
+                                        )}
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <input
+                                    type="date"
+                                    className="form-control"
+                                    value={row.date || ""}
+                                    disabled
+                                    onChange={(e) =>
+                                      handleDateChange(index, e.target.value)
+                                    }
+                                    min={
+                                      new Date().toISOString().split("T")[0]
+                                    }
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    type="number"
+                                    className="form-control"
+                                    value={row.originalAmount}
+                                    disabled
+                                    onChange={(e) =>
+                                      handleRowChange(
+                                        index,
+                                        "originalAmount",
+                                        e.target.value,
+                                      )
+                                    }
+                                    min="0"
+                                    step="0.01"
+                                  />
+                                </td>
+                                <td>
+                                  <input
+                                    type="number"
+                                    className="form-control"
+                                    value={row.discountAmount}
+                                    disabled
+                                    onChange={(e) =>
+                                      handleRowChange(
+                                        index,
+                                        "discountAmount",
+                                        e.target.value,
+                                      )
+                                    }
+                                    min="0"
+                                    step="0.01"
+                                  />
+                                </td>
+                                <td>
+                                  <div className="font-weight-bold text-success">
+                                    ₹{row.netAmount || "0.00"}
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="btnCenter">
+                                    <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeRow(index)}
+                                      disabled={
+                                        formData.rows.length === 1 ||
+                                        row.type === "investigation" ||
+                                        row.type === "package"
+                                      }><i class="icofont-trash"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+
+                        <div className="d-flex justify-content-between align-items-center">
+                          {/* <button
                               type="button"
                               className="btn btn-success"
                               onClick={(e) => addRow(e, formData.type)}
@@ -1815,293 +1784,268 @@ const PendingForRadiologyBilling = () => {
                               +
                             </button> */}
 
-                            <div className="d-flex">
-                              <input
-                                type="text"
-                                className="form-control me-2"
-                                placeholder="Enter Coupon Code"
-                                style={{ width: "200px" }}
-                              />
-                              <button
-                                type="button"
-                                className="btn btn-primary me-2"
-                              >
-                                <i className="icofont-ticket me-1"></i> Apply
-                                Coupon
-                              </button>
-                            </div>
+                          <div className="d-flex">
+                            <input
+                              type="text"
+                              className="form-control me-2"
+                              placeholder="Enter Coupon Code"
+                              style={{ width: "200px" }}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-primary me-2"
+                            >
+                              <i className="icofont-ticket me-1"></i> Apply
+                              Coupon
+                            </button>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Enhanced Payment Summary Section */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
+                    {/* Enhanced Payment Summary Section */}
+                    <div className="card mb-3">
                       <div
-                        className="card shadow mb-3"
+                        className="card-header py-3 text-white"
                         style={{
-                          background:
-                            "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                          background: "rgba(255,255,255,0.1)",
                           border: "none",
                         }}
                       >
-                        <div
-                          className="card-header py-3 text-white"
-                          style={{
-                            background: "rgba(255,255,255,0.1)",
-                            border: "none",
-                          }}
-                        >
-                          <div className="d-flex align-items-center gap-3">
-                            <div
-                              className="p-2 bg-white rounded"
-                              style={{ opacity: 0.9 }}
-                            >
-                              <i className="fa fa-calculator text-primary"></i>
-                            </div>
-                            <div>
-                              <h5 className="mb-0 fw-bold text-white">
-                                Payment Summary
-                              </h5>
-                              <small
-                                className="text-white"
-                                style={{ opacity: 0.8 }}
-                              >
-                                {paymentBreakdown.itemCount} item
-                                {paymentBreakdown.itemCount !== 1
-                                  ? "s"
-                                  : ""}{" "}
-                                selected
-                              </small>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="card-body text-white">
-                          <div className="row g-3 mb-4">
-                            <div className="col-md-3">
-                              <div
-                                className="card h-100"
-                                style={{
-                                  background: "rgba(255,255,255,0.15)",
-                                  border: "1px solid rgba(255,255,255,0.2)",
-                                }}
-                              >
-                                <div className="card-body text-center">
-                                  <div className="mb-2">
-                                    <i
-                                      className="fa fa-receipt fa-2x text-white"
-                                      style={{ opacity: 0.8 }}
-                                    ></i>
-                                  </div>
-                                  <h6 className="card-title text-white mb-1">
-                                    Total Amount
-                                  </h6>
-                                  <h4 className="text-white fw-bold">
-                                    ₹{paymentBreakdown.totalOriginalAmount}
-                                  </h4>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="col-md-3">
-                              <div
-                                className="card h-100"
-                                style={{
-                                  background: "rgba(40,167,69,0.2)",
-                                  border: "1px solid rgba(40,167,69,0.3)",
-                                }}
-                              >
-                                <div className="card-body text-center">
-                                  <div className="mb-2">
-                                    <i className="fa fa-percent fa-2x text-success"></i>
-                                  </div>
-                                  <h6 className="card-title text-white mb-1">
-                                    Total Discount
-                                  </h6>
-                                  <h4 className="text-success fw-bold">
-                                    ₹{paymentBreakdown.totalDiscountAmount}
-                                  </h4>
-                                </div>
-                              </div>
-                            </div>
-
-                            {paymentBreakdown.gstApplicable && (
-                              <div className="col-md-3">
-                                <div
-                                  className="card h-100"
-                                  style={{
-                                    background: "rgba(255,193,7,0.2)",
-                                    border: "1px solid rgba(255,193,7,0.3)",
-                                  }}
-                                >
-                                  <div className="card-body text-center">
-                                    <div className="mb-2">
-                                      <i className="fa fa-file-invoice fa-2x text-warning"></i>
-                                    </div>
-                                    <h6 className="card-title text-white mb-1">
-                                      Tax ({paymentBreakdown.gstPercent}% GST)
-                                    </h6>
-                                    <h4 className="text-warning fw-bold">
-                                      ₹{paymentBreakdown.totalGstAmount}
-                                    </h4>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-
-                            <div className="col-md-3">
-                              <div
-                                className="card h-100"
-                                style={{
-                                  background:
-                                    "linear-gradient(45deg, #28a745, #20c997)",
-                                  border: "none",
-                                  boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
-                                }}
-                              >
-                                <div className="card-body text-center">
-                                  <div className="mb-2">
-                                    <i className="fa fa-credit-card fa-2x text-white"></i>
-                                  </div>
-                                  <h6 className="card-title text-white mb-1">
-                                    Final Amount
-                                  </h6>
-                                  <h4 className="text-white fw-bold">
-                                    ₹{paymentBreakdown.finalAmount}
-                                  </h4>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
+                        <div className="d-flex align-items-center gap-3">
                           <div
-                            className="card"
-                            style={{
-                              background: "rgba(255,255,255,0.95)",
-                              border: "none",
-                            }}
+                            className="p-2 bg-white rounded"
+                            style={{ opacity: 0.9}}
                           >
-                            <div className="card-body">
-                              <h6 className="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                                <i className="fa fa-list-alt text-primary"></i>
-                                Payment Breakdown
-                              </h6>
-                              <div className="row">
-                                <div className="col-md-8">
-                                  <div className="d-flex justify-content-between py-2 border-bottom">
-                                    <span className="text-muted">
-                                      Subtotal ({paymentBreakdown.itemCount}{" "}
-                                      items)
-                                    </span>
-                                    <span className="fw-medium text-dark">
-                                      ₹{paymentBreakdown.totalOriginalAmount}
-                                    </span>
-                                  </div>
-                                  {Number(
-                                    paymentBreakdown.totalDiscountAmount,
-                                  ) > 0 && (
-                                    <div className="d-flex justify-content-between py-2 border-bottom">
-                                      <span className="text-success">
-                                        Discount Applied
-                                      </span>
-                                      <span className="fw-medium text-success">
-                                        -₹{paymentBreakdown.totalDiscountAmount}
-                                      </span>
-                                    </div>
-                                  )}
-                                  <div className="d-flex justify-content-between py-2 border-bottom">
-                                    <span className="text-muted">
-                                      Amount after Discount
-                                    </span>
-                                    <span className="fw-medium text-dark">
-                                      ₹{paymentBreakdown.totalNetAmount}
-                                    </span>
-                                  </div>
-                                  {paymentBreakdown.gstApplicable && (
-                                    <div className="d-flex justify-content-between py-2 border-bottom">
-                                      <span className="text-muted">
-                                        GST ({paymentBreakdown.gstPercent}%)
-                                      </span>
-                                      <span className="fw-medium text-warning">
-                                        +₹{paymentBreakdown.totalGstAmount}
-                                      </span>
-                                    </div>
-                                  )}
-                                  <div className="d-flex justify-content-between py-3 border-top">
-                                    <span className="h5 fw-bold text-dark">
-                                      Total Payable
-                                    </span>
-                                    <span className="h4 fw-bold text-primary">
-                                      ₹{paymentBreakdown.finalAmount}
-                                    </span>
-                                  </div>
+                            <i className="fa fa-calculator text-primary"></i>
+                          </div>
+                          <div>
+                            <h5 className="mb-0 fw-bold text-white">
+                              Payment Summary
+                            </h5>
+                            <small
+                              className="text-white"
+                              style={{ opacity: 0.8, fontSize: "12px" }}
+                            >
+                              {paymentBreakdown.itemCount} item
+                              {paymentBreakdown.itemCount !== 1
+                                ? "s"
+                                : ""}{" "}
+                              selected
+                            </small>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="card-body text-white">
+                        <div className="row g-3 mb-4">
+                          <div className="col-md-3">
+                            <div
+                              className="card h-100"
+                              style={{
+                                background: "#e8f1ff",
+                                border: "1px solid #d6e5ff",
+                              }}
+                            >
+                              <div className="card-body text-center">
+                                <div className="mb-2">
+                                  <i class="icofont-wallet fa-2x" style={{ color: "#2864bd" }}></i>
                                 </div>
-                                <div className="col-md-4">
-                                  <div className="d-flex flex-wrap gap-2">
-                                    <span className="badge bg-secondary px-3 py-2">
-                                      {paymentBreakdown.itemCount} Items
-                                      Selected
-                                    </span>
-                                    {Number(
-                                      paymentBreakdown.totalDiscountAmount,
-                                    ) > 0 && (
-                                      <span className="badge bg-success px-3 py-2">
-                                        Discount Applied
-                                      </span>
-                                    )}
-                                    {paymentBreakdown.gstApplicable && (
-                                      <span className="badge bg-info px-3 py-2">
-                                        GST Included
-                                      </span>
-                                    )}
-                                  </div>
+                                <h6 className="card-title mb-1">
+                                  Total Amount
+                                </h6>
+                                <h4 className="fw-bold text-primary">
+                                  ₹{paymentBreakdown.totalOriginalAmount}
+                                </h4>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="col-md-3">
+                            <div
+                              className="card h-100"
+                              style={{
+                                background: "#d9f0df",
+                                border: "1px solid #9bd7ad",
+                                color: "#176b43"
+                              }}
+                            >
+                              <div className="card-body text-center">
+                                <div className="mb-2">
+                                  <i className="fa fa-percent fa-2x text-success"></i>
                                 </div>
+                                <h6 className="card-title mb-1">
+                                  Total Discount
+                                </h6>
+                                <h4 className="text-success fw-bold">
+                                  ₹{paymentBreakdown.totalDiscountAmount}
+                                </h4>
+                              </div>
+                            </div>
+                          </div>
+
+                          {paymentBreakdown.gstApplicable && (
+                            <div className="col-md-3">
+                              <div
+                                className="card h-100"
+                                style={{
+                                  background: "rgba(255,193,7,0.2)",
+                                  border: "1px solid rgba(255,193,7,0.3)",
+                                }}
+                              >
+                                <div className="card-body text-center">
+                                  <div className="mb-2">
+                                    <i className="icofont-file-alt fa-2x" style={{ color: "#D97706" }}></i>
+                                  </div>
+                                  <h6 className="card-title mb-1">
+                                    Tax ({paymentBreakdown.gstPercent}% GST)
+                                  </h6>
+                                  <h4 className="fw-bold" style={{ color: "#D97706" }}>
+                                    ₹{paymentBreakdown.totalGstAmount}
+                                  </h4>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="col-md-3">
+                            <div className="card h-100"
+                              style={{
+                                background:
+                                  "linear-gradient(45deg, #28a745, #20c997)",
+                                border: "none",
+                                boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
+                              }}
+                            >
+                              <div className="card-body text-center">
+                                <div className="mb-2">
+                                  <i className="fa fa-credit-card fa-2x text-white"></i>
+                                </div>
+                                <h6 className="card-title text-white mb-1">
+                                  Final Amount
+                                </h6>
+                                <h4 className="text-white fw-bold">
+                                  ₹{paymentBreakdown.finalAmount}
+                                </h4>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="">
+                          <h6 className="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
+                            <i className="fa fa-list-alt text-primary"></i>
+                            Payment Breakdown
+                          </h6>
+                          <div className="row">
+                            <div className="col-md-8">
+                              <div className="d-flex justify-content-between py-2 border-bottom">
+                                <span className="text-muted">
+                                  Subtotal ({paymentBreakdown.itemCount}{" "}
+                                  items)
+                                </span>
+                                <span className="fw-medium text-dark">
+                                  ₹{paymentBreakdown.totalOriginalAmount}
+                                </span>
+                              </div>
+                              {Number(
+                                paymentBreakdown.totalDiscountAmount,
+                              ) > 0 && (
+                                  <div className="d-flex justify-content-between py-2 border-bottom">
+                                    <span className="text-success">
+                                      Discount Applied
+                                    </span>
+                                    <span className="fw-medium text-success">
+                                      -₹{paymentBreakdown.totalDiscountAmount}
+                                    </span>
+                                  </div>
+                                )}
+                              <div className="d-flex justify-content-between py-2 border-bottom">
+                                <span className="text-muted">
+                                  Amount after Discount
+                                </span>
+                                <span className="fw-medium text-dark">
+                                  ₹{paymentBreakdown.totalNetAmount}
+                                </span>
+                              </div>
+                              {paymentBreakdown.gstApplicable && (
+                                <div className="d-flex justify-content-between py-2 border-bottom">
+                                  <span className="text-muted">
+                                    GST ({paymentBreakdown.gstPercent}%)
+                                  </span>
+                                  <span className="fw-medium text-warning">
+                                    +₹{paymentBreakdown.totalGstAmount}
+                                  </span>
+                                </div>
+                              )}
+                              <div className="d-flex justify-content-between py-3 border-top pb-0">
+                                <span className="h5 fw-bold text-dark mb-0">
+                                  Total Payable
+                                </span>
+                                <span className="h4 fw-bold text-primary mb-0">
+                                  ₹{paymentBreakdown.finalAmount}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="col-md-4">
+                              <div className="d-flex flex-wrap gap-2">
+                                <span className="badge bg-secondary px-3 py-2 fs-12">
+                                  {paymentBreakdown.itemCount} Items
+                                  Selected
+                                </span>
+                                {Number(
+                                  paymentBreakdown.totalDiscountAmount,
+                                ) > 0 && (
+                                    <span className="badge bg-success px-3 py-2 fs-12">
+                                      Discount Applied
+                                    </span>
+                                  )}
+                                {paymentBreakdown.gstApplicable && (
+                                  <span className="badge bg-info px-3 py-2 fs-12">
+                                    GST Included
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Submit and Reset Buttons */}
-                  <div className="row mb-3">
-                    <div className="col-sm-12">
-                      <div className="card shadow mb-3">
-                        <div className="card-body">
-                          <div className="row g-3">
-                            <div className="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
-                              {/* Right side */}
-                              <button
-                                type="button"
-                                className="btn btn-primary"
-                                onClick={handleSave}
-                                disabled={!isAnyRowSelected}
-                                title={
-                                  !isAnyRowSelected
-                                    ? "Select at least one item"
-                                    : ""
-                                }
-                              >
-                                Pay Now - ₹{paymentBreakdown.finalAmount}
-                              </button>
+                    {/* Submit and Reset Buttons */}
+                    <div className="d-flex justify-content-between align-items-center mt-1">
+                      {/* Right side */}
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleSave}
+                        disabled={!isAnyRowSelected}
+                        title={
+                          !isAnyRowSelected
+                            ? "Select at least one item"
+                            : ""
+                        }
+                      >
+                        Pay Now - ₹{paymentBreakdown.finalAmount}
+                      </button>
 
-                              {/* Left side */}
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                onClick={handleDetailsReset}
-                              >
-                                Show All
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                      {/* Left side */}
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={handleDetailsReset}
+                      >
+                        Show All
+                      </button>
                     </div>
                   </div>
+
+                  <style>
+                    {`
+                      .fs-12 {
+                        font-size: 12px;
+                      } 
+                    `}
+                  </style>
                 </>
               )}
             </div>

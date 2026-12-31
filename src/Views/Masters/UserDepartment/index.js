@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import Popup from "../../../Components/popup";
 import LoadingScreen from "../../../Components/Loading";
 import axios from "axios";
-import { API_HOST,MAS_DEPARTMENT,MAS_USER_DEPARTMENT } from "../../../config/apiConfig";
+import { API_HOST, MAS_DEPARTMENT, MAS_USER_DEPARTMENT } from "../../../config/apiConfig";
 import { postRequest, putRequest, getRequest } from "../../../service/apiService";
 import {
     FETCH_USER_DEPARTMENT_ERR_MSG,
@@ -37,7 +37,7 @@ const Userdepartment = () => {
     const [loading, setLoading] = useState(true);
     const [pageInput, setPageInput] = useState("");
 
-    
+
     const [users, setUsers] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [userDepartmentData, setUserDepartmentData] = useState([]);
@@ -52,13 +52,13 @@ const Userdepartment = () => {
     }, []);
 
     useEffect(() => {
-    const filtered = userDepartmentData.filter(userDept =>
-        (userDept.userName?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
-        (userDept.departmentName?.toLowerCase() || "").includes(searchQuery.toLowerCase())
-    );
-    setTotalFilteredProducts(filtered.length);
-    setFilteredTotalPages(Math.ceil(filtered.length / itemsPerPage));
-}, [userDepartmentData, searchQuery]);
+        const filtered = userDepartmentData.filter(userDept =>
+            (userDept.userName?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
+            (userDept.departmentName?.toLowerCase() || "").includes(searchQuery.toLowerCase())
+        );
+        setTotalFilteredProducts(filtered.length);
+        setFilteredTotalPages(Math.ceil(filtered.length / itemsPerPage));
+    }, [userDepartmentData, searchQuery]);
 
 
     const fetchUserDepartmentData = async () => {
@@ -75,7 +75,7 @@ const Userdepartment = () => {
                     departmentName: userDept.departmentName,
 
                 }));
-setUserDepartmentData([...transformedData].reverse());
+                setUserDepartmentData([...transformedData].reverse());
                 // setTotalFilteredProducts(transformedData.length);
                 // setFilteredTotalPages(Math.ceil(transformedData.length / itemsPerPage));
             }
@@ -134,10 +134,10 @@ setUserDepartmentData([...transformedData].reverse());
         setSearchQuery(e.target.value);
         setCurrentPage(1);
         const filtered = userDepartmentData.filter(userDept =>
-        (userDept.userName?.toLowerCase() || "").includes(e.target.value.toLowerCase()) ||
-        (userDept.departmentName?.toLowerCase() || "").includes(e.target.value.toLowerCase())
-    );
-    setFilteredTotalPages(Math.ceil(filtered.length / itemsPerPage));
+            (userDept.userName?.toLowerCase() || "").includes(e.target.value.toLowerCase()) ||
+            (userDept.departmentName?.toLowerCase() || "").includes(e.target.value.toLowerCase())
+        );
+        setFilteredTotalPages(Math.ceil(filtered.length / itemsPerPage));
     };
 
     const filteredUserDepartmentData = userDepartmentData.filter(userDept =>
@@ -146,7 +146,7 @@ setUserDepartmentData([...transformedData].reverse());
 
     );
 
-   
+
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = filteredUserDepartmentData.slice(indexOfFirstItem, indexOfLastItem);
@@ -163,205 +163,205 @@ setUserDepartmentData([...transformedData].reverse());
         setShowForm(true);
     };
 
-   
-   const handleSave = async (e) => {
-    e.preventDefault();
 
-    if (!isFormValid) return;
+    const handleSave = async (e) => {
+        e.preventDefault();
 
-    try {
-        setLoading(true);
+        if (!isFormValid) return;
 
-        if (editingDepartment) {
+        try {
+            setLoading(true);
 
-            const isDuplicate = userDepartmentData.some(
-                (userDept) =>
-                    String(userDept.userId) === String(formData.userId) &&
-                    String(userDept.departmentId) === String(formData.departmentId) &&
-                    userDept.id !== editingDepartment.id
-            );
+            if (editingDepartment) {
 
-            if (isDuplicate) {
-                showPopup(DUPLICATE_USER_DEPARTMENT, "error");
-                setLoading(false);
-                return;
-            }
+                const isDuplicate = userDepartmentData.some(
+                    (userDept) =>
+                        String(userDept.userId) === String(formData.userId) &&
+                        String(userDept.departmentId) === String(formData.departmentId) &&
+                        userDept.id !== editingDepartment.id
+                );
 
-            const response = await putRequest(
-                `${MAS_USER_DEPARTMENT}/updateById/${editingDepartment.id}`,
-                {
-                    id: editingDepartment.id,
-                    userId: formData.userId,
-                    departmentId: formData.departmentId,
-                    status: editingDepartment.status
+                if (isDuplicate) {
+                    showPopup(DUPLICATE_USER_DEPARTMENT, "error");
+                    setLoading(false);
+                    return;
                 }
-            );
 
-           if (response?.status === 200) {
-
-    showPopup(
-        UPDATE_USER_DEPARTMENT_SUCC_MSG,
-        "success",
-        async () => {
-
-           
-            await setCurrentPage(1);
-            setEditingDepartment(null);
-
-            setFormData({
-                userId: "",
-                userName: "",
-                departmentId: "",
-                departmentName: ""
-            });
-
-            setShowForm(false);
-        }
-    );
-}
-
-        } else {
-
-            const isDuplicate = userDepartmentData.some(
-                (userDept) =>
-                    String(userDept.userId) === String(formData.userId) &&
-                    String(userDept.departmentId) === String(formData.departmentId)
-            );
-
-            if (isDuplicate) {
-                showPopup(DUPLICATE_USER_DEPARTMENT, "error");
-                setLoading(false);
-                return;
-            }
-
-            const response = await postRequest(
-                `${MAS_USER_DEPARTMENT}/create`,
-                {
-                    userId: formData.userId,
-                    departmentId: formData.departmentId,
-                }
-            );
-
-            if (response && response.response) {
-
-                showPopup(
-                    ADD_USER_DEPARTMENT_SUCC_MSG,
-                    "success",
-                    async () => {
-                        
-                        await setCurrentPage(1);
-
-                        setEditingDepartment(null);
-
-                        setFormData({
-                            userId: "",
-                            userName: "",
-                            departmentId: "",
-                            departmentName: ""
-                        });
-
-                        setShowForm(false);
+                const response = await putRequest(
+                    `${MAS_USER_DEPARTMENT}/updateById/${editingDepartment.id}`,
+                    {
+                        id: editingDepartment.id,
+                        userId: formData.userId,
+                        departmentId: formData.departmentId,
+                        status: editingDepartment.status
                     }
                 );
+
+                if (response?.status === 200) {
+
+                    showPopup(
+                        UPDATE_USER_DEPARTMENT_SUCC_MSG,
+                        "success",
+                        async () => {
+
+
+                            await setCurrentPage(1);
+                            setEditingDepartment(null);
+
+                            setFormData({
+                                userId: "",
+                                userName: "",
+                                departmentId: "",
+                                departmentName: ""
+                            });
+
+                            setShowForm(false);
+                        }
+                    );
+                }
+
+            } else {
+
+                const isDuplicate = userDepartmentData.some(
+                    (userDept) =>
+                        String(userDept.userId) === String(formData.userId) &&
+                        String(userDept.departmentId) === String(formData.departmentId)
+                );
+
+                if (isDuplicate) {
+                    showPopup(DUPLICATE_USER_DEPARTMENT, "error");
+                    setLoading(false);
+                    return;
+                }
+
+                const response = await postRequest(
+                    `${MAS_USER_DEPARTMENT}/create`,
+                    {
+                        userId: formData.userId,
+                        departmentId: formData.departmentId,
+                    }
+                );
+
+                if (response && response.response) {
+
+                    showPopup(
+                        ADD_USER_DEPARTMENT_SUCC_MSG,
+                        "success",
+                        async () => {
+
+                            await setCurrentPage(1);
+
+                            setEditingDepartment(null);
+
+                            setFormData({
+                                userId: "",
+                                userName: "",
+                                departmentId: "",
+                                departmentName: ""
+                            });
+
+                            setShowForm(false);
+                        }
+                    );
+                }
             }
+
+        } catch (err) {
+
+            console.error("Error saving user department data:", err);
+            showPopup(FAIL_TO_SAVE_CHANGES, "error");
+
+        } finally {
+
+            setLoading(false);
         }
+    };
 
-    } catch (err) {
+    const showPopup = (message, type = "info", callback = null) => {
+        setPopupMessage({
+            message,
+            type,
+            onClose: async () => {
+                setPopupMessage(null);
 
-        console.error("Error saving user department data:", err);
-        showPopup(FAIL_TO_SAVE_CHANGES, "error");
-
-    } finally {
-
-        setLoading(false);
-    }
-};
-
-   const showPopup = (message, type = "info", callback = null) => {
-    setPopupMessage({
-        message,
-        type,
-        onClose: async () => {
-            setPopupMessage(null);
-
-            if (callback) {
-                await callback();
+                if (callback) {
+                    await callback();
+                }
             }
-        }
-    });
-};
+        });
+    };
 
-        const handlePageNavigation = () => {
+    const handlePageNavigation = () => {
         const pageNumber = parseInt(pageInput);
         if (pageNumber >= 1 && pageNumber <= filteredTotalPages) {
             setCurrentPage(pageNumber);
         } else {
-           
+
             showPopup(INVALID_PAGE_NO_WARN_MSG, "error");
         }
     };
 
-    
-   const handleUserSelect = (user) => {
 
-    const updatedFormData = {
-        ...formData,
-        userId: user.userId,
-        userName: user.userName
+    const handleUserSelect = (user) => {
+
+        const updatedFormData = {
+            ...formData,
+            userId: user.userId,
+            userName: user.userName
+        };
+
+        setFormData(updatedFormData);
+
+        setIsDropdownVisible(false);
+
+        setIsFormValid(
+            updatedFormData.userId !== "" &&
+            updatedFormData.departmentId !== ""
+        );
     };
 
-    setFormData(updatedFormData);
+    const handleDepartmentChange = (e) => {
 
-    setIsDropdownVisible(false);
+        const selectedDepartmentId = e.target.value;
 
-    setIsFormValid(
-        updatedFormData.userId !== "" &&
-        updatedFormData.departmentId !== ""
-    );
-};
+        const selectedDepartment = departments.find(
+            dept => dept.id.toString() === selectedDepartmentId
+        );
 
-   const handleDepartmentChange = (e) => {
+        const updatedFormData = {
+            ...formData,
+            departmentId: selectedDepartmentId,
+            departmentName: selectedDepartment
+                ? selectedDepartment.departmentName
+                : ""
+        };
 
-    const selectedDepartmentId = e.target.value;
+        setFormData(updatedFormData);
 
-    const selectedDepartment = departments.find(
-        dept => dept.id.toString() === selectedDepartmentId
-    );
-
-    const updatedFormData = {
-        ...formData,
-        departmentId: selectedDepartmentId,
-        departmentName: selectedDepartment
-            ? selectedDepartment.departmentName
-            : ""
+        setIsFormValid(
+            updatedFormData.userId !== "" &&
+            updatedFormData.departmentId !== ""
+        );
     };
-
-    setFormData(updatedFormData);
-
-    setIsFormValid(
-        updatedFormData.userId !== "" &&
-        updatedFormData.departmentId !== ""
-    );
-};
 
     const handleRefresh = () => {
         setSearchQuery("");
         setCurrentPage(1);
-        fetchUserDepartmentData(0); 
+        fetchUserDepartmentData(0);
     };
 
     const renderPagination = () => {
         const pageNumbers = [];
-        const maxVisiblePages = 5; 
-        
+        const maxVisiblePages = 5;
+
         let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
         let endPage = Math.min(filteredTotalPages, startPage + maxVisiblePages - 1);
-        
+
         // Adjust startPage if we're near the end
         if (endPage - startPage + 1 < maxVisiblePages) {
             startPage = Math.max(1, endPage - maxVisiblePages + 1);
         }
-        
+
         // First page
         if (startPage > 1) {
             pageNumbers.push(
@@ -373,7 +373,7 @@ setUserDepartmentData([...transformedData].reverse());
                 pageNumbers.push(<li key="ellipsis1" className="page-item disabled"><span className="page-link">...</span></li>);
             }
         }
-        
+
         // Page numbers
         for (let i = startPage; i <= endPage; i++) {
             pageNumbers.push(
@@ -382,7 +382,7 @@ setUserDepartmentData([...transformedData].reverse());
                 </li>
             );
         }
-        
+
         // Last page
         if (endPage < filteredTotalPages) {
             if (endPage < filteredTotalPages - 1) {
@@ -394,23 +394,28 @@ setUserDepartmentData([...transformedData].reverse());
                 </li>
             );
         }
-        
+
         return pageNumbers;
     };
 
-    
-    
-   
+
+
+
     return (
         <div className="content-wrapper">
             <div className="row">
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <h4 className="card-title">User Department Master</h4>
+                            <div className="d-flex align-items-center gap-2">
+                                {showForm && <button className="btn-back" title="Back" onClick={() => setShowForm(false)}><i className="icofont-arrow-left"></i></button>}
+                                <h4 className="card-title p-1 mb-0 ps-0">User Department Master</h4>
+                            </div>
+
+
                             <div className="d-flex justify-content-between align-items-center">
                                 {!showForm && (
-                                    <form className="d-inline-block searchform me-4" role="search">
+                                    <form className="d-inline-block searchform me-2" role="search">
                                         <div className="input-group searchinput">
                                             <input
                                                 type="search"
@@ -432,7 +437,7 @@ setUserDepartmentData([...transformedData].reverse());
                                         <>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2"
+                                                className="btn btn-success btn-sm me-2"
                                                 onClick={() => {
                                                     setEditingDepartment(null);
                                                     setFormData({
@@ -449,17 +454,13 @@ setUserDepartmentData([...transformedData].reverse());
                                             </button>
                                             <button
                                                 type="button"
-                                                className="btn btn-success me-2 flex-shrink-0"
+                                                className="btn btn-success btn-sm"
                                                 onClick={handleRefresh}
                                             >
                                                 <i className="mdi mdi-refresh"></i> Show All
                                             </button>
                                         </>
-                                    ) : (
-                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
-                                            <i className="mdi mdi-arrow-left"></i> Back
-                                        </button>
-                                    )}
+                                    ) : ""}
                                 </div>
                             </div>
                         </div>
@@ -474,7 +475,7 @@ setUserDepartmentData([...transformedData].reverse());
                                                 <th>User Name</th>
                                                 <th>Department Name</th>
                                                 {/* <th>Status</th> */}
-                                                <th>Edit</th>
+                                                <th className="text-center">Edit</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -500,9 +501,9 @@ setUserDepartmentData([...transformedData].reverse());
                                                                 </label>
                                                             </div>
                                                         </td> */}
-                                                        <td>
+                                                        <td className="text-center">
                                                             <button
-                                                                className="btn btn-sm btn-success me-2"
+                                                                className="btn btn-sm btn-outline-primary"
                                                                 onClick={() => handleEdit(userDept)}
                                                             // disabled={userDept.status?.toLowerCase() !== "y"}
                                                             >
@@ -519,7 +520,7 @@ setUserDepartmentData([...transformedData].reverse());
                                         </tbody>
                                     </table>
 
-                                     {filteredUserDepartmentData.length > 0 && (
+                                    {filteredUserDepartmentData.length > 0 && (
                                         <nav className="d-flex justify-content-between align-items-center mt-3">
                                             <div>
                                                 <span>
@@ -566,15 +567,15 @@ setUserDepartmentData([...transformedData].reverse());
                                             </div>
                                         </nav>
                                     )}
-                                   
+
                                 </div>
                             ) : (
-                                <form className="forms row" onSubmit={handleSave}>
-                                    <div className="form-group col-md-4 position-relative">
-                                        <label>User Name <span className="text-danger">*</span></label>
+                                <form className="forms row align-items-end" onSubmit={handleSave}>
+                                    <div className="col-md-3 position-relative">
+                                        <label className="form-label">User Name <span className="text-danger">*</span></label>
                                         <input
                                             type="text"
-                                            className="form-control mt-1"
+                                            className="form-control"
                                             id="userName"
                                             placeholder="Search User"
                                             value={formData.userName}
@@ -607,10 +608,10 @@ setUserDepartmentData([...transformedData].reverse());
                                         )}
                                     </div>
 
-                                    <div className="form-group col-md-4">
-                                        <label>Department <span className="text-danger">*</span></label>
+                                    <div className="col-md-3">
+                                        <label className="form-label">Department <span className="text-danger">*</span></label>
                                         <select
-                                            className="form-control mt-1"
+                                            className="form-control"
                                             id="departmentId"
                                             value={formData.departmentId}
                                             onChange={handleDepartmentChange}
@@ -625,11 +626,11 @@ setUserDepartmentData([...transformedData].reverse());
                                         </select>
                                     </div>
 
-                                    <div className="form-group col-md-12 d-flex justify-content-end mt-2">
-                                        <button type="submit" className="btn btn-primary me-2" disabled={!isFormValid}>
-                                                          {editingDepartment ? "Update" : "Save"}
+                                    <div className="col-md-3">
+                                        <button type="submit" className={`btn me-2 ${editingDepartment ? "btn-success" : "btn-primary"}`} disabled={!isFormValid}>
+                                            {editingDepartment ? "Update" : "Save"}
                                         </button>
-                                        <button type="button" className="btn btn-danger" onClick={() => setShowForm(false)}>
+                                        <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>
                                             Cancel
                                         </button>
                                     </div>

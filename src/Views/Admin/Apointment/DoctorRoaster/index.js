@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MAS_DEPARTMENT, DOCTOR, DOCTOR_ROSTER, APPOINTMENT , FILTER_OPD_DEPT, GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL, REQUEST_PARAM_DEPARTMENT_TYPE_CODE} from "../../../../config/apiConfig";
+import { MAS_DEPARTMENT, DOCTOR, DOCTOR_ROSTER, APPOINTMENT, FILTER_OPD_DEPT, GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL, REQUEST_PARAM_DEPARTMENT_TYPE_CODE } from "../../../../config/apiConfig";
 import { getRequest, putRequest, postRequest } from "../../../../service/apiService";
 import LoadingScreen from "../../../../Components/Loading";
 import Popup from "../../../../Components/popup";
@@ -17,7 +17,7 @@ const DoctorRoaster = () => {
   const [popup, setPopup] = useState("");
   const [popupMessage, setPopupMessage] = useState("");
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [originalRosterData, setOriginalRosterData] = useState(null); 
+  const [originalRosterData, setOriginalRosterData] = useState(null);
   const [loadedDepartment, setLoadedDepartment] = useState(null);
 
   const jwtToken = sessionStorage.getItem("token") || localStorage.getItem("token");
@@ -55,25 +55,25 @@ const DoctorRoaster = () => {
 
 
 
-   const fetchDepartmentData = async () => {
-      setLoading(true);
-      try {
-        const data = await getRequest(`${GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL}?${REQUEST_PARAM_DEPARTMENT_TYPE_CODE}=${FILTER_OPD_DEPT}`);
-        if (data.status === 200 && Array.isArray(data.response)) {
-          const filteredDepartments = data.response;
-          setRowDepartmentData(data.response);
-          setDepartmentData(filteredDepartments);
-        } else {
-          console.error("Unexpected API response format:", data);
-          setRowDepartmentData([]);
-          setDepartmentData([]);
-        }
-      } catch (error) {
-        console.error("Error fetching Department data:", error);
-      } finally {
-        setLoading(false);
+  const fetchDepartmentData = async () => {
+    setLoading(true);
+    try {
+      const data = await getRequest(`${GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL}?${REQUEST_PARAM_DEPARTMENT_TYPE_CODE}=${FILTER_OPD_DEPT}`);
+      if (data.status === 200 && Array.isArray(data.response)) {
+        const filteredDepartments = data.response;
+        setRowDepartmentData(data.response);
+        setDepartmentData(filteredDepartments);
+      } else {
+        console.error("Unexpected API response format:", data);
+        setRowDepartmentData([]);
+        setDepartmentData([]);
       }
-    };
+    } catch (error) {
+      console.error("Error fetching Department data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchDoctorData = async () => {
     try {
@@ -93,26 +93,26 @@ const DoctorRoaster = () => {
 
   const generateDatesFromSelectedDate = () => {
     if (!fromDate) return [];
-  
-   const startDate = new Date(fromDate); 
+
+    const startDate = new Date(fromDate);
     const today = new Date();
-    today.setHours(0, 0, 0, 0); 
-  
+    today.setHours(0, 0, 0, 0);
+
     const dates = [];
-  
+
     for (let i = 0; i < 7; i++) {
       const currentDate = new Date(startDate);
       currentDate.setDate(startDate.getDate() + i);
-      currentDate.setHours(0, 0, 0, 0); 
-  
-        const formattedDate = `${currentDate.getDate().toString().padStart(2, '0')}/${(currentDate.getMonth() + 1).toString().padStart(2, '0')}/${currentDate.getFullYear()}`;
-        
-        dates.push(formattedDate);
-  
+      currentDate.setHours(0, 0, 0, 0);
+
+      const formattedDate = `${currentDate.getDate().toString().padStart(2, '0')}/${(currentDate.getMonth() + 1).toString().padStart(2, '0')}/${currentDate.getFullYear()}`;
+
+      dates.push(formattedDate);
+
     }
-  
+
     let doctorsToUse = [];
-  
+
     if (doctor) {
       const selectedDoctor = doctorData.find(doc => doc.userId === parseInt(doctor));
       if (selectedDoctor) {
@@ -127,11 +127,11 @@ const DoctorRoaster = () => {
         id: doc.userId
       }));
     }
-  
-    const generatedDates = doctorsToUse.flatMap(doctorInfo => 
+
+    const generatedDates = doctorsToUse.flatMap(doctorInfo =>
       dates.map(date => ({
         dates: date,
-        rosterVale: "YY", 
+        rosterVale: "YY",
         doctorId: doctorInfo.id,
         id: null,
         fromDatabase: false,
@@ -139,7 +139,7 @@ const DoctorRoaster = () => {
         eveningModified: false
       }))
     );
-  
+
     return generatedDates;
   };
 
@@ -181,7 +181,7 @@ const DoctorRoaster = () => {
         mergedDates = generatedDates.map(genDate => {
           const key = `${genDate.doctorId}-${genDate.dates}`;
           const existingDate = existingDatesMap.get(key);
-          
+
           return existingDate || genDate;
         });
 
@@ -203,7 +203,7 @@ const DoctorRoaster = () => {
 
       const originalData = JSON.parse(JSON.stringify(rosterData));
       setOriginalRosterData(originalData);
-      
+
       setRosterDoctorData(rosterData);
     } catch (error) {
       console.error("Error preparing roster data:", error);
@@ -220,7 +220,7 @@ const DoctorRoaster = () => {
     const updatedDates = rosterDoctorData.dates.map(item => {
       if (item.doctorId === doctorId && item.dates === date) {
         let newRosterValue;
-        switch(item.rosterVale) {
+        switch (item.rosterVale) {
           case "YY":
             newRosterValue = session === 'morning' ? "NY" : "YN";
             break;
@@ -237,29 +237,29 @@ const DoctorRoaster = () => {
             newRosterValue = "YY";
         }
 
-        const originalItem = originalRosterData?.dates.find(orig => 
+        const originalItem = originalRosterData?.dates.find(orig =>
           orig.doctorId === doctorId && orig.dates === date
         );
-        
+
         if (originalItem && item.fromDatabase) {
           const originalValue = originalItem.rosterVale;
-          
-          const morningModified = session === 'morning' ? 
-            originalValue.charAt(0) !== newRosterValue.charAt(0) : 
+
+          const morningModified = session === 'morning' ?
+            originalValue.charAt(0) !== newRosterValue.charAt(0) :
             item.morningModified;
-            
-          const eveningModified = session === 'evening' ? 
-            originalValue.charAt(1) !== newRosterValue.charAt(1) : 
+
+          const eveningModified = session === 'evening' ?
+            originalValue.charAt(1) !== newRosterValue.charAt(1) :
             item.eveningModified;
-          
-          return { 
-            ...item, 
+
+          return {
+            ...item,
             rosterVale: newRosterValue,
             morningModified,
             eveningModified
           };
         }
-        
+
         return { ...item, rosterVale: newRosterValue };
       }
       return item;
@@ -300,12 +300,12 @@ const DoctorRoaster = () => {
 
     try {
       const endpoint = `${DOCTOR_ROSTER}/createDoctorRoster`;
-      
+
       const dataToSend = {
         ...rosterDoctorData,
         dates: rosterDoctorData.dates.map(({ fromDatabase, morningModified, eveningModified, ...rest }) => rest)
       };
-      
+
       const response = await postRequest(endpoint, dataToSend);
 
       if (response.status === 200) {
@@ -334,19 +334,19 @@ const DoctorRoaster = () => {
   const getMorningCheckboxStyle = (dateItem) => {
     if (dateItem.fromDatabase && dateItem.morningModified) {
       return { backgroundColor: "#ffd24d", borderColor: "#ffd24d" };
-    } 
+    }
     else if (dateItem.fromDatabase) {
-      return { backgroundColor: "#55bf70", borderColor: "#55bf70" }; 
+      return { backgroundColor: "#55bf70", borderColor: "#55bf70" };
     }
     return {};
   };
-  
+
   const getEveningCheckboxStyle = (dateItem) => {
     if (dateItem.fromDatabase && dateItem.eveningModified) {
-      return { backgroundColor: "#ffd24d", borderColor: "#ffd24d" }; 
-    } 
+      return { backgroundColor: "#ffd24d", borderColor: "#ffd24d" };
+    }
     else if (dateItem.fromDatabase) {
-      return { backgroundColor: "#55bf70", borderColor: "#55bf70" }; 
+      return { backgroundColor: "#55bf70", borderColor: "#55bf70" };
     }
     return {};
   };
@@ -369,10 +369,10 @@ const DoctorRoaster = () => {
     });
 
     return (
-      <div className="col-12 mt-4">
-        <div className="card shadow">
-          <div className="card-header py-3 d-flex align-items-center">
-            <h6 className="mb-0 fw-bold">DOCTOR ROSTER SCHEDULE</h6>
+      <>
+        <div className="card mt-2">
+          <div className="subTitle mb-0">
+            <h4>Doctor Roster Schedule</h4>
           </div>
           <div className="card-body">
             <div className="table-responsive">
@@ -400,7 +400,7 @@ const DoctorRoaster = () => {
                         <td className="fw-bold">{doctorName}</td>
                         {allDates.map(date => {
                           const dateItem = doctorDates.find(d => d.dates === date);
-                          
+
                           if (!dateItem) {
                             return (
                               <td key={date} className="text-center text-muted">
@@ -430,7 +430,7 @@ const DoctorRoaster = () => {
                                       cursor: isDisabled ? "not-allowed" : "pointer"
                                     }}
                                   />
-                                  <label 
+                                  <label
                                     className={`form-check-label ms-1 ${isDisabled ? 'text-muted' : ''}`}
                                     htmlFor={`morning-${doctorId}-${date}`}
                                   >
@@ -452,7 +452,7 @@ const DoctorRoaster = () => {
                                       cursor: isDisabled ? "not-allowed" : "pointer"
                                     }}
                                   />
-                                  <label 
+                                  <label
                                     className={`form-check-label ms-1 ${isDisabled ? 'text-muted' : ''}`}
                                     htmlFor={`evening-${doctorId}-${date}`}
                                   >
@@ -469,33 +469,51 @@ const DoctorRoaster = () => {
                 </tbody>
               </table>
             </div>
-            
+
             {/* Legend */}
-            <div className="mt-3 p-3 bg-light rounded">
-              <div className="row">
-                <div className="col-md-4">
-                  <div className="d-flex align-items-center mb-2">
-                    <div style={{width: '24px', height: '24px', backgroundColor: '#55bf70', marginRight: '10px', borderRadius: '4px'}}></div>
-                    <span className="fw-bold">Data from database</span>
-                  </div>
+            <div className="d-flex gap-5">
+              <div className="">
+                <div className="legendWp">
+                  <div style={{backgroundColor: '#55bf70'}}></div>
+                  <span>Data from database</span>
                 </div>
-                <div className="col-md-4">
-                  <div className="d-flex align-items-center mb-2">
-                    <div style={{width: '24px', height: '24px', backgroundColor: '#ffd24d', marginRight: '10px', borderRadius: '4px'}}></div>
-                    <span className="fw-bold">Modified database data</span>
-                  </div>
+              </div>
+              <div className="">
+                <div className="legendWp">
+                  <div style={{ backgroundColor: '#ffd24d'}}></div>
+                  <span>Modified database data</span>
                 </div>
-                <div className="col-md-4">
-                  <div className="d-flex align-items-center">
-                    <div style={{width: '24px', height: '24px', backgroundColor: '#0d6efd', marginRight: '10px', borderRadius: '4px'}}></div>
-                    <span className="fw-bold">New data</span>
-                  </div>
+              </div>
+              <div className="">
+                <div className="legendWp">
+                  <div style={{ backgroundColor: '#0d6efd'}}></div>
+                  <span>New data</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+
+        <style>
+          {`
+          .legendWp {
+            display: flex;
+            align-items: center;
+          }
+          .legendWp > div{
+            width: 16px;
+            height: 16px;
+            margin-right: 6px;
+            border-radius: 30px;
+          }
+          .legendWp span{
+            font-weight:600;
+            color: rgb(0 0 0/ 0.80);
+          }
+
+        `}
+        </style>
+      </>
     );
   };
 
@@ -510,119 +528,101 @@ const DoctorRoaster = () => {
       )}
       {loading && <LoadingScreen />}
 
-      <div className="body d-flex py-3">
-        <div className="container-fluid">
-          <div className="row align-items-center">
-            <div className="border-0 mb-4">
-              <div className="card-header py-3 bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
-                <h3 className="fw-bold mb-0">Doctor Roster</h3>
-              </div>
-            </div>
+        <div className="card">
+          <div className="card-header">
+            <h4 class="card-title p-1 mb-0 ps-0">Doctor Roster</h4>
           </div>
 
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow">
-                <div className="card-header py-3 d-flex align-items-center">
-                  <h6 className="mb-0 fw-bold">ROSTER DETAILS</h6>
+          <div className="card-body">
+            <div className="subTitle">
+              <h4>Roster Details</h4>
+            </div>
+            <form onSubmit={handleSubmit}>
+              <div className="row align-items-end g-4">
+                <div className="col-md-3 mb-3">
+                  <label className="form-label fw-bold">Department <span className="text-danger">*</span></label>
+                  <select
+                    className="form-select"
+                    value={department}
+                    onChange={(e) => setDepartment(parseInt(e.target.value))}
+                    required
+                  >
+                    <option value="" disabled>Select Department</option>
+                    {departmentData.map((dept) => (
+                      <option key={dept.id} value={dept.id}>
+                        {dept.departmentName}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <div className="card-body">
-                  <form onSubmit={handleSubmit}>
-                    <div className="row g-4">
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Department <span className="text-danger">*</span></label>
-                        <select
-                          className="form-select"
-                          value={department}
-                          onChange={(e) => setDepartment(parseInt(e.target.value))}
-                          required
-                        >
-                          <option value="" disabled>Select Department</option>
-                          {departmentData.map((dept) => (
-                            <option key={dept.id} value={dept.id}>
-                              {dept.departmentName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
 
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">Doctor <span className="text-muted">(Optional)</span></label>
-                        <select
-                          className="form-select"
-                          value={doctor}
-                          onChange={(e) => setDoctor(e.target.value)}
-                          disabled={!department}
-                        >
-                          <option value="">All Doctors</option>
-                          {doctorData.map((doc) => (
-                            <option key={doc.userId} value={doc.userId}>
-                              {doc.firstName} {doc.middleName} {doc.lastName}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                <div className="col-md-3 mb-3">
+                  <label className="form-label fw-bold">Doctor <span className="text-muted">(Optional)</span></label>
+                  <select
+                    className="form-select"
+                    value={doctor}
+                    onChange={(e) => setDoctor(e.target.value)}
+                    disabled={!department}
+                  >
+                    <option value="">All Doctors</option>
+                    {doctorData.map((doc) => (
+                      <option key={doc.userId} value={doc.userId}>
+                        {doc.firstName} {doc.middleName} {doc.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                      <div className="col-md-4">
-                        <label className="form-label fw-bold">From Date <span className="text-danger">*</span></label>
-                        <input
-                          type="date"
-                          className="form-control"
-                          value={fromDate}
-                          onChange={(e) => setFromDate(e.target.value)}
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    {rosterLoading ? (
-                      <div className="col-12 mt-4">
-                        <div className="card shadow">
-                          <div className="card-body text-center p-5">
-                            <div className="spinner-border text-primary" role="status">
-                              <span className="visually-hidden">Loading...</span>
-                            </div>
-                            <div className="mt-2 text-muted fw-bold">Loading Roster Schedule...</div>
-                          </div>
-                        </div>
-                      </div>
+                <div className="col-md-3 mb-3">
+                  <label className="form-label fw-bold">From Date <span className="text-danger">*</span></label>
+                  <input
+                    type="date"
+                    className="form-control"
+                    value={fromDate}
+                    onChange={(e) => setFromDate(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="col-md-3 mb-3">
+                  <button
+                    type="submit"
+                    className="btn btn-primary me-2"
+                    disabled={loading || !rosterDoctorData}
+                  >
+                    {loading ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        Processing...
+                      </>
                     ) : (
-                      rosterDoctorData && renderRosterTable()
+                      <>
+                        <span>Save Roster</span>
+                      </>
                     )}
-
-                    <div className="mt-4 d-flex justify-content-end gap-2">
-                      <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={loading || !rosterDoctorData}
-                      >
-                        {loading ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            <i className="mdi mdi-content-save me-2"></i>Save Roster
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={handleReset}
-                        disabled={loading}
-                      >
-                        <i className="mdi mdi-refresh me-2"></i>Reset
-                      </button>
-                    </div>
-                  </form>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleReset}
+                    disabled={loading}
+                  >Reset</button>
                 </div>
               </div>
-            </div>
+
+              {rosterLoading ? (
+                <div className="card-body text-center p-5">
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                  <div className="mt-2 text-muted fw-bold">Loading Roster Schedule...</div>
+                </div>
+              ) : (
+                rosterDoctorData && renderRosterTable()
+              )}
+
+            </form>
           </div>
         </div>
-      </div>
     </div>
   );
 };

@@ -39,10 +39,10 @@ const RadiologyInvestigationMaster = () => {
     sampleName: "",
     containerId: "",
     containerName: "",
-    categoryId:"",
-    categoryName:"",
-    methodId:"",
-    methodName:"",
+    categoryId: "",
+    categoryName: "",
+    methodId: "",
+    methodName: "",
     uomId: "",
     uomName: "",
     Type: "Select",
@@ -55,7 +55,7 @@ const RadiologyInvestigationMaster = () => {
     pandemic: false,
     pandemicCases: "",
     status: "n",
-    interpretation:"",
+    interpretation: "",
     preparationRequired: "",
     turnaroundTime: "",
     estimatedDays: "",
@@ -72,8 +72,8 @@ const RadiologyInvestigationMaster = () => {
     samples: [],
     containers: [],
     uoms: [],
-    categories:[],
-    methodologies:[],
+    categories: [],
+    methodologies: [],
   })
   const [popupMessage, setPopupMessage] = useState(null)
 
@@ -128,17 +128,17 @@ const RadiologyInvestigationMaster = () => {
         setLoading(true)
 
         // Fetch all data in parallel
-        const [investigationsRes, departmentsRes, modalitiesRes, samplesRes, containersRes, uomsRes,methodologiesRes,categoriesRes] =
-            await Promise.all([
-              getRequest(`${MAS_INVESTIGATION}/getAll/0?mainChargeCodeId=${REDIOLOGY_MAIN_CHARGECODE_ID}`),
-              getRequest(`${MAS_MAIN_CHARGE_CODE}/getAll/1`),
-              getRequest(`${MAS_SUB_CHARGE_CODE}/getAll/1`),
-              getRequest(`${MAS_DG_SAMPLE}/getAll/1`),
-              getRequest(`${DG_MAS_COLLECTION}/getAll/1`),
-              getRequest(`${DG_UOM}/getAll/1`),
-              getRequest(`${DG_MAS_INVESTIGATION_METHODOLOGY}/findAll`),
-              getRequest(`${DG_MAS_INVESTIGATION_CATEGORY}/findAll`),
-            ])
+        const [investigationsRes, departmentsRes, modalitiesRes, samplesRes, containersRes, uomsRes, methodologiesRes, categoriesRes] =
+          await Promise.all([
+            getRequest(`${MAS_INVESTIGATION}/getAll/0?mainChargeCodeId=${REDIOLOGY_MAIN_CHARGECODE_ID}`),
+            getRequest(`${MAS_MAIN_CHARGE_CODE}/getAll/1`),
+            getRequest(`${MAS_SUB_CHARGE_CODE}/getAll/1`),
+            getRequest(`${MAS_DG_SAMPLE}/getAll/1`),
+            getRequest(`${DG_MAS_COLLECTION}/getAll/1`),
+            getRequest(`${DG_UOM}/getAll/1`),
+            getRequest(`${DG_MAS_INVESTIGATION_METHODOLOGY}/findAll`),
+            getRequest(`${DG_MAS_INVESTIGATION_CATEGORY}/findAll`),
+          ])
 
         // Set investigations data
         if (investigationsRes && investigationsRes.response) {
@@ -147,41 +147,41 @@ const RadiologyInvestigationMaster = () => {
 
         setDropdownOptions({
           departments:
-              departmentsRes?.response?.map((dept) => ({
-                id: dept.chargecodeId,
-                name: dept.chargecodeName,
-              })) || [],
+            departmentsRes?.response?.map((dept) => ({
+              id: dept.chargecodeId,
+              name: dept.chargecodeName,
+            })) || [],
           modalities:
-              modalitiesRes?.response?.map((mod) => ({
-                id: mod.subId,
-                name: mod.subName,
-                mainChargeId: mod.mainChargeId,
-              })) || [],
+            modalitiesRes?.response?.map((mod) => ({
+              id: mod.subId,
+              name: mod.subName,
+              mainChargeId: mod.mainChargeId,
+            })) || [],
           samples:
-              samplesRes?.response?.map((sample) => ({
-                id: sample.Id || sample.id || sample.sampleId,
-                name: sample.sampleDescription || sample.name || sample.sampleName,
-              })) || [],
+            samplesRes?.response?.map((sample) => ({
+              id: sample.Id || sample.id || sample.sampleId,
+              name: sample.sampleDescription || sample.name || sample.sampleName,
+            })) || [],
           containers:
-              containersRes?.response?.map((cont) => ({
-                id: cont.collectionId || cont.id,
-                name: cont.collectionName || cont.name,
-              })) || [],
+            containersRes?.response?.map((cont) => ({
+              id: cont.collectionId || cont.id,
+              name: cont.collectionName || cont.name,
+            })) || [],
           uoms:
-              uomsRes?.response?.map((uom) => ({
-                id: uom.id,
-                name: uom.name,
-              })) || [],
+            uomsRes?.response?.map((uom) => ({
+              id: uom.id,
+              name: uom.name,
+            })) || [],
           methodologies:
-              methodologiesRes?.response?.map((method) => ({
-                id: method.methodId,
-                name: method.methodName,
-              })) || [],
+            methodologiesRes?.response?.map((method) => ({
+              id: method.methodId,
+              name: method.methodName,
+            })) || [],
           categories:
-              categoriesRes?.response?.map((category) => ({
-                id: category.categoryId,
-                name: category.categoryName,
-              })) || [],
+            categoriesRes?.response?.map((category) => ({
+              id: category.categoryId,
+              name: category.categoryName,
+            })) || [],
         })
       } catch (error) {
         console.error("Error fetching data:", error)
@@ -269,8 +269,8 @@ const RadiologyInvestigationMaster = () => {
       }
 
       setFormData(updatedFormData)
-    }else if(name === "resultType"){
-      formData.investigationType=value.toString().slice(0,1).toLowerCase();
+    } else if (name === "resultType") {
+      formData.investigationType = value.toString().slice(0, 1).toLowerCase();
       setFormData({
         ...formData,
         [name]: type === "checkbox" ? checked : value,
@@ -295,10 +295,10 @@ const RadiologyInvestigationMaster = () => {
       sampleName: "",
       containerId: "",
       containerName: "",
-      categoryId:"",
-      categoryName:"",
-      methodId:"",
-      methodName:"",
+      categoryId: "",
+      categoryName: "",
+      methodId: "",
+      methodName: "",
       uomId: "",
       uomName: "",
       resultType: "Select",
@@ -311,7 +311,7 @@ const RadiologyInvestigationMaster = () => {
       pandemic: false,
       pandemicCases: "",
       status: "n",
-      interpretation:"",
+      interpretation: "",
       preparationRequired: "",
       turnaroundTime: "",
       estimatedDays: "",
@@ -354,8 +354,8 @@ const RadiologyInvestigationMaster = () => {
           }
 
           showPopup(
-              `Investigation ${confirmDialog.newStatus === "y" ? "activated" : "deactivated"} successfully!`,
-              "success",
+            `Investigation ${confirmDialog.newStatus === "y" ? "activated" : "deactivated"} successfully!`,
+            "success",
           )
         } else {
           throw new Error(response?.message || "Failed to update status")
@@ -385,7 +385,7 @@ const RadiologyInvestigationMaster = () => {
 
     setSelectedInvestigation(investigation)
     setFormData({
-      contrastRequired: investigation.contrastRequired|| "Select",
+      contrastRequired: investigation.contrastRequired || "Select",
       investigationName: investigation.investigationName || "",
       departmentId: investigation.mainChargeCodeId || "",
       departmentName: investigation.mainChargeCodeName || "",
@@ -401,7 +401,7 @@ const RadiologyInvestigationMaster = () => {
       categoryName: investigation.categoryName || '',
       uomId: investigation.uomId || "",
       uomName: investigation.uomName || "",
-      investigationType:investigation.investigationType,
+      investigationType: investigation.investigationType,
       resultType: mapInvestigationTypeToResultType(investigation.investigationType) || "Select",
       minimumValue: investigation.minNormalValue || "",
       maximumValue: investigation.maxNormalValue || "",
@@ -461,15 +461,15 @@ const RadiologyInvestigationMaster = () => {
       // Prepare the common request payload with correct API field names
       const commonPayload = {
         investigationName: formData.investigationName,
-        investigationType:formData.investigationType,
+        investigationType: formData.investigationType,
         mainChargeCodeId: Number.parseInt(formData.departmentId) || 0,
         subChargeCodeId: Number.parseInt(formData.modalityId) || 0,
         multipleResults: formData.resultType === "Multiple" ? "y" : "n",
         hicCode: formData.loincCode,
         confidential: formData.confidential ? "y" : "n",
         status: formData.status,
-        contrastRequired:formData.contrastRequired,
-        genderApplicable:formData.genderApplicable.slice(0,1).toLowerCase(),
+        contrastRequired: formData.contrastRequired,
+        genderApplicable: formData.genderApplicable.slice(0, 1).toLowerCase(),
         preparationRequired: formData.preparationRequired || null,
         estimatedDays: formData.estimatedDays || null,
         tatHours: formData.turnaroundTime || null,
@@ -483,8 +483,8 @@ const RadiologyInvestigationMaster = () => {
       if (selectedInvestigation) {
         // Update existing investigation
         response = await putRequest(
-            `${MAS_INVESTIGATION}/update-single-investigation/${selectedInvestigation.investigationId}`,
-            commonPayload
+          `${MAS_INVESTIGATION}/update-single-investigation/${selectedInvestigation.investigationId}`,
+          commonPayload
         )
       } else {
         // Create new investigation
@@ -592,11 +592,11 @@ const RadiologyInvestigationMaster = () => {
   }
 
   const filteredInvestigations = investigations.filter(
-      (item) =>
-          item.investigationName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.subChargeCodeName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.sampleName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.uomName?.toLowerCase().includes(searchQuery.toLowerCase()),
+    (item) =>
+      item.investigationName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.subChargeCodeName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.sampleName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.uomName?.toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
   const indexOfLast = currentPage * DEFAULT_ITEMS_PER_PAGE;
@@ -608,58 +608,58 @@ const RadiologyInvestigationMaster = () => {
   }
 
   return (
-      <div className="content-wrapper">
-        {popupMessage && <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />}
-        {loading && <LoadingScreen overlay />}
+    <div className="content-wrapper">
+      {popupMessage && <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />}
+      {loading && <LoadingScreen overlay />}
 
-        <div className="row">
-          <div className="col-12 grid-margin stretch-card">
-            <div className="card form-card">
-              <div className="card-header d-flex justify-content-between align-items-center">
-                <h4 className="card-title">Radiology Investigation Master</h4>
-                <div className="d-flex justify-content-between align-items-center">
-                  <form className="d-inline-block searchform me-4" role="search">
-                    <div className="input-group searchinput">
-                      <input
-                          type="search"
-                          className="form-control"
-                          placeholder="Search "
-                          aria-label="Search"
-                          value={searchQuery}
-                          onChange={handleSearchChange}
-                      />
-                      <span className="input-group-text" id="search-icon">
+      <div className="row">
+        <div className="col-12 grid-margin stretch-card">
+          <div className="card form-card">
+            <div className="card-header d-flex justify-content-between align-items-center">
+              <h4 className="card-title mb-0">Radiology Investigation Master</h4>
+              <div className="d-flex justify-content-between align-items-center">
+                <form className="d-inline-block searchform me-4" role="search">
+                  <div className="input-group searchinput">
+                    <input
+                      type="search"
+                      className="form-control"
+                      placeholder="Search "
+                      aria-label="Search"
+                      value={searchQuery}
+                      onChange={handleSearchChange}
+                    />
+                    <span className="input-group-text" id="search-icon">
                       <i className="fa fa-search"></i>
                     </span>
-                    </div>
-                  </form>
-
-                  <div className="d-flex align-items-center">
-                    <button
-                        type="button"
-                        className="btn btn-success me-2"
-                        onClick={handleSearch}
-                    >
-                      <i className="mdi mdi-magnify"></i> Search
-                    </button>
-                    <button
-                        type="button"
-                        className="btn btn-success me-2 flex-shrink-0"
-                        onClick={handleRefresh}
-                    >
-                      <i className="mdi mdi-refresh"></i> Show All
-                    </button>
-                    <button type="button" className="btn btn-success d-flex align-items-center">
-                      <i className="mdi mdi-file-export d-sm-inlined-sm-inline ms-1"></i> Generate Report
-                    </button>
                   </div>
+                </form>
+
+                <div className="d-flex align-items-center">
+                  <button
+                    type="button"
+                    className="btn btn-success me-2"
+                    onClick={handleSearch}
+                  >
+                    <i className="mdi mdi-magnify"></i> Search
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-success me-2 flex-shrink-0"
+                    onClick={handleRefresh}
+                  >
+                    <i className="mdi mdi-refresh"></i> Show All
+                  </button>
+                  <button type="button" className="btn btn-success d-flex align-items-center">
+                    <i className="mdi mdi-file-export d-sm-inlined-sm-inline ms-1"></i> Generate Report
+                  </button>
                 </div>
               </div>
+            </div>
 
-              <div className="card-body">
-                <div className="table-responsive packagelist">
-                  <table className="table table-bordered table-hover align-middle">
-                    <thead className="table-light">
+            <div className="card-body">
+              <div className="table-responsive packagelist">
+                <table className="table table-bordered table-hover align-middle">
+                  <thead className="table-light">
                     <tr>
                       <th>Investigation Name</th>
                       <th>Modality</th>
@@ -668,145 +668,143 @@ const RadiologyInvestigationMaster = () => {
                       <th>Report Ready</th>
                       <th>Status</th>
                     </tr>
-                    </thead>
-                    <tbody>
+                  </thead>
+                  <tbody>
                     {currentItems.length > 0 ? (
-                        currentItems.map((item) => (
-                            <tr
-                                key={item.investigationId}
-                                onClick={() => handleRowClick(item)}
-                                className={
-                                  selectedInvestigation && selectedInvestigation.investigationId === item.investigationId
-                                      ? "table-primary"
-                                      : ""
-                                }
-                                style={{ cursor: "pointer" }}
-                            >
-                              <td>{item.investigationName}</td>
-                              <td>{item.subChargeCodeName || "-"}</td>
-                              <td>{item.contrastRequired || "-"}</td>
-                              <td>{item.tatHours || "-"}</td>
-                              <td>{item.estimatedDays || "-"}</td>
-                              <td onClick={(e) => e.stopPropagation()}>
-                                <div className="form-check form-switch">
-                                  <input
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      checked={item.status === "y"}
-                                      onChange={() => handleStatusToggle(item.investigationId)}
-                                      id={`switch-${item.investigationId}`}
-                                  />
-                                  <label className="form-check-label" htmlFor={`switch-${item.investigationId}`}>
-                                    {item.status === "y" ? "Active" : "Deactivated"}
-                                  </label>
-                                </div>
-                              </td>
-                            </tr>
-                        ))
-                    ) : (
-                        <tr>
-                          <td colSpan="6" className="text-center py-4">
-                            {loading ? "Loading..." : "No investigations found"}
+                      currentItems.map((item) => (
+                        <tr
+                          key={item.investigationId}
+                          onClick={() => handleRowClick(item)}
+                          className={
+                            selectedInvestigation && selectedInvestigation.investigationId === item.investigationId
+                              ? "table-primary"
+                              : ""
+                          }
+                          style={{ cursor: "pointer" }}
+                        >
+                          <td>{item.investigationName}</td>
+                          <td>{item.subChargeCodeName || "-"}</td>
+                          <td>{item.contrastRequired || "-"}</td>
+                          <td>{item.tatHours || "-"}</td>
+                          <td>{item.estimatedDays || "-"}</td>
+                          <td onClick={(e) => e.stopPropagation()}>
+                            <div className="form-check form-switch">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                checked={item.status === "y"}
+                                onChange={() => handleStatusToggle(item.investigationId)}
+                                id={`switch-${item.investigationId}`}
+                              />
+                              <label className="form-check-label" htmlFor={`switch-${item.investigationId}`}>
+                                {item.status === "y" ? "Active" : "Deactivated"}
+                              </label>
+                            </div>
                           </td>
                         </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="6" className="text-center py-4">
+                          {loading ? "Loading..." : "No investigations found"}
+                        </td>
+                      </tr>
                     )}
-                    </tbody>
-                  </table>
-                  {/* PAGINATION USING REUSABLE COMPONENT */}
-                  {filteredInvestigations.length > 0 && (
-                      <Pagination
-                          totalItems={filteredInvestigations.length}
-                          itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                          currentPage={currentPage}
-                          onPageChange={setCurrentPage}
+                  </tbody>
+                </table>
+                {/* PAGINATION USING REUSABLE COMPONENT */}
+                {filteredInvestigations.length > 0 && (
+                  <Pagination
+                    totalItems={filteredInvestigations.length}
+                    itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+                    currentPage={currentPage}
+                    onPageChange={setCurrentPage}
+                  />
+                )}
+              </div>
+
+              <hr />
+
+              {/* Form Section */}
+              <div className="row- mb-3">
+
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Investigation Name<span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        name="investigationName"
+                        value={formData.investigationName}
+                        onChange={handleInputChange}
                       />
-                  )}
-                </div>
-
-
-
-                {/* Form Section */}
-                <div className="row mb-3 mt-3">
-                  <div className="col-sm-12">
-                    <div className="card shadow mb-3">
-                      <div className="card-body">
-                        <div className="row g-3 align-items-center">
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Investigation Name<span className="text-danger">*</span>
-                              </label>
-                              <input
-                                  type="text"
-                                  className="form-control"
-                                  name="investigationName"
-                                  value={formData.investigationName}
-                                  onChange={handleInputChange}
-                              />
-                            </div>
-                          </div>
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Department<span className="text-danger">*</span>
-                              </label>
-                              <select
-                                  className="form-select"
-                                  name="departmentId"
-                                  value={formData.departmentId}
-                                  onChange={handleInputChange}
-                              >
-                                <option value="">Select Department</option>
-                                {dropdownOptions.departments.map((dept) => (
-                                    <option key={dept.id} value={dept.id}>
-                                      {dept.name}
-                                    </option>
-                                ))}
-                              </select>
-                            </div>
-                          </div>
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Modality<span className="text-danger">*</span>
-                              </label>
-                              <select
-                                  className="form-select"
-                                  name="modalityId"
-                                  value={formData.modalityId}
-                                  onChange={handleInputChange}
-                              >
-                                 <option value="">Select Modality</option>
-                                 {dropdownOptions.modalities
-                                   .filter((mod) => !formData.departmentId || String(mod.mainChargeId) === String(formData.departmentId))
-                                   .map((mod) => (
-                                     <option key={mod.id} value={mod.id}>
-                                       {mod.name}
-                                     </option>
-                                   ))}
-                              </select>
-                            </div>
-                          </div>
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Contrast Required<span className="text-danger">*</span>
-                              </label>
-                              <select
-                                  className="form-select"
-                                  name="contrastRequired"
-                                  value={formData.contrastRequired}
-                                  onChange={handleInputChange}
-                              >
-                                <option value="Select">Select</option>
-                                <option value="Yes">Yes</option>
-                                <option value="No">No</option>
-                                <option value="Conditional">Conditional</option>
-                              </select>
-                            </div>
-                          </div>
-                          {/*
-                          <div className="col-md-4">
+                    </div>
+                  </div>
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Department<span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className="form-select"
+                        name="departmentId"
+                        value={formData.departmentId}
+                        onChange={handleInputChange}
+                      >
+                        <option value="">Select Department</option>
+                        {dropdownOptions.departments.map((dept) => (
+                          <option key={dept.id} value={dept.id}>
+                            {dept.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Modality<span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className="form-select"
+                        name="modalityId"
+                        value={formData.modalityId}
+                        onChange={handleInputChange}
+                      >
+                        <option value="">Select Modality</option>
+                        {dropdownOptions.modalities
+                          .filter((mod) => !formData.departmentId || String(mod.mainChargeId) === String(formData.departmentId))
+                          .map((mod) => (
+                            <option key={mod.id} value={mod.id}>
+                              {mod.name}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Contrast Required<span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className="form-select"
+                        name="contrastRequired"
+                        value={formData.contrastRequired}
+                        onChange={handleInputChange}
+                      >
+                        <option value="Select">Select</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                        <option value="Conditional">Conditional</option>
+                      </select>
+                    </div>
+                  </div>
+                  {/*
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label fw-bold mb-1">
                                 Sample<span className="text-danger">*</span>
@@ -826,7 +824,7 @@ const RadiologyInvestigationMaster = () => {
                               </select>
                             </div>
                           </div>
-                          <div className="col-md-4">
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label fw-bold mb-1">
                                 Container<span className="text-danger">*</span>
@@ -848,7 +846,7 @@ const RadiologyInvestigationMaster = () => {
                           </div>
 
 
-                          <div className="col-md-4">
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label fw-bold mb-1">
                                 Methodology <span className="text-danger">*</span>
@@ -870,7 +868,7 @@ const RadiologyInvestigationMaster = () => {
                             </div>
                           </div>
 
-                          <div className="col-md-4">
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label fw-bold mb-1">
                                 Category <span className="text-danger">*</span>
@@ -893,7 +891,7 @@ const RadiologyInvestigationMaster = () => {
                           </div>
 
 
-                          <div className="col-md-4">
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label fw-bold mb-1">
                                 UOM
@@ -917,38 +915,38 @@ const RadiologyInvestigationMaster = () => {
                           </div>
 */}
 
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Result Type<span className="text-danger">*</span>
-                              </label>
-                              <div className="d-flex align-items-center">
-                                <select
-                                    className="form-select flex-grow-1"
-                                    name="resultType"
-                                    value={formData.resultType}
-                                    onChange={handleInputChange}
-                                >
-                                  <option value="Select">Select</option>
-                                  <option value="Multiple">Multiple</option>
-                                  <option value="Single">Single</option>
-                                  <option value="Range">Range</option>
-                                </select>
-                                {selectedInvestigation && formData.resultType === "Multiple" && (
-                                    <button
-                                        type="button"
-                                        className="btn btn-success ms-2"
-                                        onClick={handleNavigateToSubInvestigations}
-                                    >
-                                      Add
-                                    </button>
-                                )}
-                              </div>
-                            </div>
-                          </div>
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Result Type<span className="text-danger">*</span>
+                      </label>
+                      <div className="d-flex align-items-center">
+                        <select
+                          className="form-select flex-grow-1"
+                          name="resultType"
+                          value={formData.resultType}
+                          onChange={handleInputChange}
+                        >
+                          <option value="Select">Select</option>
+                          <option value="Multiple">Multiple</option>
+                          <option value="Single">Single</option>
+                          <option value="Range">Range</option>
+                        </select>
+                        {selectedInvestigation && formData.resultType === "Multiple" && (
+                          <button
+                            type="button"
+                            className="btn btn-success ms-2"
+                            onClick={handleNavigateToSubInvestigations}
+                          >
+                            Add
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
 
-                          {/*
-                          <div className="col-md-4">
+                  {/*
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label mb-1">Minimum Value</label>
                               <input
@@ -961,7 +959,7 @@ const RadiologyInvestigationMaster = () => {
                               />
                             </div>
                           </div>
-                          <div className="col-md-4">
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label mb-1">Maximum Value</label>
                               <input
@@ -974,88 +972,88 @@ const RadiologyInvestigationMaster = () => {
                               />
                             </div>
                           </div>*/}
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Gender Applicable<span className="text-danger">*</span>
-                              </label>
-                              <select
-                                  className="form-select"
-                                  name="genderApplicable"
-                                  value={formData.genderApplicable}
-                                  onChange={handleInputChange}
-                              >
-                                <option value="Select">Select Gender</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                                <option value="Common">Common</option>
-                              </select>
-                            </div>
-                          </div>
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Gender Applicable<span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className="form-select"
+                        name="genderApplicable"
+                        value={formData.genderApplicable}
+                        onChange={handleInputChange}
+                      >
+                        <option value="Select">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Common">Common</option>
+                      </select>
+                    </div>
+                  </div>
 
 
-                          {/* Preparation Required Section - After Gender Applicable */}
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Preparation Required
-                              </label>
-                              <div className="d-flex align-items-center gap-2">
-                              <textarea
-                                  className="form-control"
-                                  name="preparationRequired"
-                                  value={formData.preparationRequired}
-                                  onChange={handleInputChange}
-                                  placeholder="Select from preparation list"
-                                  rows="2"
-                              />
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-primary"
-                                    onClick={handleOpenPreparationModal}
-                                    title="Select Preparation"
-                                >
-                                  <i className="icofont-search"></i>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
+                  {/* Preparation Required Section - After Gender Applicable */}
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Preparation Required
+                      </label>
+                      <div className="d-flex align-items-center gap-2">
+                        <textarea
+                          className="form-control"
+                          name="preparationRequired"
+                          value={formData.preparationRequired}
+                          onChange={handleInputChange}
+                          placeholder="Select from preparation list"
+                          rows="2"
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary"
+                          onClick={handleOpenPreparationModal}
+                          title="Select Preparation"
+                        >
+                          <i className="icofont-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
 
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Turnaround Time (hours)
-                              </label>
-                              <input
-                                  type="number"
-                                  className="form-control"
-                                  name="turnaroundTime"
-                                  value={formData.turnaroundTime}
-                                  onChange={handleInputChange}
-                                  placeholder="Enter hours"
-                                  min="0"
-                              />
-                            </div>
-                          </div>
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Turnaround Time (hours)
+                      </label>
+                      <input
+                        type="number"
+                        className="form-control"
+                        name="turnaroundTime"
+                        value={formData.turnaroundTime}
+                        onChange={handleInputChange}
+                        placeholder="Enter hours"
+                        min="0"
+                      />
+                    </div>
+                  </div>
 
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label fw-bold mb-1">
-                                Estimated Days (days)
-                              </label>
-                              <input
-                                  type="number"
-                                  className="form-control"
-                                  name="estimatedDays"
-                                  value={formData.estimatedDays}
-                                  onChange={handleInputChange}
-                                  placeholder="Enter days"
-                                  min="0"
-                              />
-                            </div>
-                          </div>
-                          {/*
-                          <div className="col-md-4">
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label fw-bold mb-1">
+                        Estimated Days (days)
+                      </label>
+                      <input
+                        type="number"
+                        className="form-control"
+                        name="estimatedDays"
+                        value={formData.estimatedDays}
+                        onChange={handleInputChange}
+                        placeholder="Enter days"
+                        min="0"
+                      />
+                    </div>
+                  </div>
+                  {/*
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label mb-1">LOINC Code</label>
                               <input
@@ -1068,7 +1066,7 @@ const RadiologyInvestigationMaster = () => {
                               />
                             </div>
                           </div>
-                          <div className="col-md-4">
+                          <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label fw-bold mb-1">Flag</label>
                               <select
@@ -1084,24 +1082,24 @@ const RadiologyInvestigationMaster = () => {
                             </div>
                           </div>*/}
 
-                          <div className="col-md-4">
-                            <div className="mb-2">
-                              <label className="form-label mb-1">Options</label>
-                              <div className="form-control d-flex align-items-center">
-                                <div className="form-check me-4">
-                                  <input
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      id="confidential"
-                                      name="confidential"
-                                      checked={formData.confidential}
-                                      onChange={handleInputChange}
-                                  />
-                                  <label className="form-check-label" htmlFor="confidential">
-                                    Confidential
-                                  </label>
-                                </div>
-                                {/*<div className="form-check">
+                  <div className="col-md-3">
+                    <div className="mb-2">
+                      <label className="form-label mb-1">Options</label>
+                      <div className="form-control d-flex align-items-center">
+                        <div className="form-check me-4">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            id="confidential"
+                            name="confidential"
+                            checked={formData.confidential}
+                            onChange={handleInputChange}
+                          />
+                          <label className="form-check-label" htmlFor="confidential">
+                            Confidential
+                          </label>
+                        </div>
+                        {/*<div className="form-check">
                                   <input
                                       className="form-check-input"
                                       type="checkbox"
@@ -1114,10 +1112,10 @@ const RadiologyInvestigationMaster = () => {
                                     Pandemic
                                   </label>
                                 </div>*/}
-                              </div>
-                            </div>
-                          </div>
-                          {/* <div className="col-md-4">
+                      </div>
+                    </div>
+                  </div>
+                  {/* <div className="col-md-3">
                             <div className="mb-2">
                               <label className="form-label mb-1">Pandemic Cases</label>
                               <input
@@ -1147,73 +1145,69 @@ const RadiologyInvestigationMaster = () => {
                           </div>*/}
 
 
-                          <div className="col-12 text-end mt-2 mb-3">
-                            <button className="btn btn-success me-2" onClick={handleSubmit} disabled={loading}>
-                              {loading ? "Saving..." : selectedInvestigation ? "Update" : "Save"}
-                            </button>
-                            <button className="btn btn-secondary" onClick={handleReset} disabled={loading}>
-                              Reset
-                            </button>
-                          </div>
-                        </div>
+                  <div className="col-12 text-end mt-2">
+                    <button className="btn btn-secondary me-2" onClick={handleReset} disabled={loading}>Reset</button>
+                    <button className="btn btn-success" onClick={handleSubmit} disabled={loading}>
+                      {loading ? "Saving..." : selectedInvestigation ? "Update" : "Save"}
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Confirmation Modal */}
+              {confirmDialog.isOpen && (
+                <div
+                  className="modal d-block"
+                  tabIndex="-1"
+                  role="dialog"
+                  style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+                >
+                  <div className="modal-dialog" role="document">
+                    <div className="modal-content">
+                      <div className="modal-header">
+                        <h5 className="modal-title">Confirm Status Change</h5>
+                        <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
+                      </div>
+                      <div className="modal-body">
+                        <p>
+                          Are you sure you want to {confirmDialog.newStatus === "y" ? "activate" : "deactivate"}{" "}
+                          <strong>
+                            {
+                              investigations.find((item) => item.investigationId === confirmDialog.investigationId)
+                                ?.investigationName
+                            }
+                          </strong>
+                          ?
+                        </p>
+                      </div>
+                      <div className="modal-footer">
+                        <button type="button" className="btn btn-secondary" onClick={() => handleConfirm(false)}>
+                          Cancel
+                        </button>
+                        <button type="button" className="btn btn-primary" onClick={() => handleConfirm(true)}>
+                          Confirm
+                        </button>
                       </div>
                     </div>
                   </div>
                 </div>
-
-                {/* Confirmation Modal */}
-                {confirmDialog.isOpen && (
-                    <div
-                        className="modal d-block"
-                        tabIndex="-1"
-                        role="dialog"
-                        style={{backgroundColor: "rgba(0,0,0,0.5)"}}
-                    >
-                      <div className="modal-dialog" role="document">
-                        <div className="modal-content">
-                          <div className="modal-header">
-                            <h5 className="modal-title">Confirm Status Change</h5>
-                            <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
-                          </div>
-                          <div className="modal-body">
-                            <p>
-                            Are you sure you want to {confirmDialog.newStatus === "y" ? "activate" : "deactivate"}{" "}
-                              <strong>
-                                {
-                                  investigations.find((item) => item.investigationId === confirmDialog.investigationId)
-                                      ?.investigationName
-                                }
-                              </strong>
-                              ?
-                            </p>
-                          </div>
-                          <div className="modal-footer">
-                            <button type="button" className="btn btn-secondary" onClick={() => handleConfirm(false)}>
-                              Cancel
-                            </button>
-                            <button type="button" className="btn btn-primary" onClick={() => handleConfirm(true)}>
-                              Confirm
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                )}
+              )}
 
 
-              </div>
             </div>
           </div>
         </div>
-
-        {/* Preparation Required Modal */}
-        <RadiologyMasPreparationModel
-            show={showPreparationModal}
-            onClose={handleClosePreparationModal}
-            onOk={handlePreparationOk}
-            selectedItems={[]}
-        />
       </div>
+
+      {/* Preparation Required Modal */}
+      <RadiologyMasPreparationModel
+        show={showPreparationModal}
+        onClose={handleClosePreparationModal}
+        onOk={handlePreparationOk}
+        selectedItems={[]}
+      />
+    </div>
   )
 }
 

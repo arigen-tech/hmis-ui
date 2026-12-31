@@ -370,14 +370,12 @@ const StockStatusReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title mb-0">
-                Stock Status Report
-              </h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Stock Status Report</h4>
             </div>
             <div className="card-body">
 
               {/* Filters Section */}
-              <div className="row mb-4">
+              <div className="row mb-2">
                 <div className="col-md-3">
                   <label className="form-label">Item Type</label>
                   <select
@@ -531,9 +529,7 @@ const StockStatusReport = () => {
                 </div>
               </div>
 
-              {/* Report Type Selection + Action Buttons */}
-              <div className="row mb-4">
-                <div className="col-md-6">
+              <div className="d-flex align-items-center mb-3">
                   <div className="form-check form-check-inline">
                     <input
                       className="form-check-input"
@@ -547,9 +543,7 @@ const StockStatusReport = () => {
                         setReportGenerated(false);
                       }}
                     />
-                    <label className="form-check-label" htmlFor="summary">
-                      Summary
-                    </label>
+                    <label className="form-check-label" htmlFor="summary">Summary</label>
                   </div>
                   <div className="form-check form-check-inline">
                     <input
@@ -564,16 +558,26 @@ const StockStatusReport = () => {
                         setReportGenerated(false);
                       }}
                     />
-                    <label className="form-check-label" htmlFor="details">
-                      Detail
-                    </label>
+                    <label className="form-check-label" htmlFor="details">Detail</label>
                   </div>
                 </div>
 
-                <div className="col-md-6 d-flex justify-content-end align-items-end">
+              {/* Report Type Selection + Action Buttons */}
+              <div className="d-flex justify-content-between align-items-end mb-1">
+              <div className="">
+                <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleReset}
+                  >
+                    Reset
+                  </button>
+              </div>                
+
+                <div className="d-flex gap-2">
                   <button
                     type="button"
-                    className="btn btn-primary me-2"
+                    className="btn btn-primary"
                     onClick={handleGenerateReport}
                     disabled={isSearching}
                   >
@@ -583,19 +587,10 @@ const StockStatusReport = () => {
                         Searching...
                       </>
                     ) : "Search"}
-                  </button>
-
+                  </button>  
                   <button
                     type="button"
-                    className="btn btn-secondary me-2"
-                    onClick={handleReset}
-                  >
-                    Reset
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn btn-success me-2"
+                    className="btn btn-success"
                     onClick={handleViewDownload}
                     disabled={isGeneratingPDF || stocks.length === 0}
                   >
@@ -605,10 +600,9 @@ const StockStatusReport = () => {
                         Generating...
                       </>
                     ) : (
-                      <><i className="fa fa-eye me-2"></i> VIEW/DOWNLOAD</>
+                      <><i className="fa fa-eye me-2"></i> View/Download</>
                     )}
                   </button>
-
                   <button
                     type="button"
                     className="btn btn-warning"
@@ -621,7 +615,7 @@ const StockStatusReport = () => {
                         Printing...
                       </>
                     ) : (
-                      <><i className="fa fa-print me-2"></i> PRINT</>
+                      <><i className="fa fa-print me-2"></i> Print</>
                     )}
                   </button>
                 </div>

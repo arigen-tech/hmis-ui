@@ -308,264 +308,260 @@ const DrugExpiry = () => {
 
   return (
     <div className="content-wrapper">
-      <div className="row">
-        <div className="col-12 grid-margin stretch-card">
-          <div className="card form-card">
-            <div className="card-header" >
-              <h4 className="card-title p-2 mb-0">Drug Expiry Report</h4>
+      <div className="card form-card">
+        <div className="card-header" >
+          <h4 className="card-title p-1 mb-0 ps-0">Drug Expiry Report</h4>
+        </div>
+        {pdfUrl && (
+          <PdfViewer
+            pdfUrl={pdfUrl}
+            onClose={() => setPdfUrl(null)}
+            name={"Drug Expiry Report"}
+          />
+        )}
+        {loading && <LoadingScreen />}
+
+        <div className="card-body">
+          <form className="forms row" onSubmit={handleSearchSubmit}>
+            <div className="row">
+              <div className="col-md-3">
+                <label>
+                  Select Days <span className="text-danger">*</span>
+                </label>
+                <select
+                  className="form-select"
+                  id="daysOption"
+                  onChange={handleSearchInputChange}
+                  value={searchFormData.daysOption}
+                  required
+                >
+                  <option value="">Select Days</option>
+                  <option value="30">30 Days</option>
+                  <option value="60">60 Days</option>
+                  <option value="90">90 Days</option>
+                  <option value="120">120 Days</option>
+                  <option value="other">Other Dates</option>
+                </select>
+              </div>
+
+              <div className="col-md-3">
+                <label>
+                  From Date <span className="text-danger">*</span>
+                </label>
+                <input
+                  type="date"
+                  className="form-control"
+                  id="fromDate"
+                  onChange={handleSearchInputChange}
+                  value={searchFormData.fromDate}
+                  max={searchFormData.toDate || new Date().toISOString().split("T")[0]}
+                  required
+                  disabled={!dateFieldsEnabled}
+                />
+              </div>
+              <div className="col-md-3">
+                <label>
+                  To Date <span className="text-danger">*</span>
+                </label>
+                <input
+                  type="date"
+                  className="form-control"
+                  id="toDate"
+                  onChange={handleSearchInputChange}
+                  value={searchFormData.toDate}
+                  min={searchFormData.fromDate}
+                  required
+                  disabled={!dateFieldsEnabled}
+                />
+              </div>
+              <div className="col-md-3 position-relative">
+                <label>
+                  Drug Code
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  id="drugCode"
+                  placeholder="Search Drug Code"
+                  onChange={handleDrugCodeSearch}
+                  value={drugCodeQuery}
+                  onFocus={() => setShowCodeDropdown(true)}
+                />
+                {showCodeDropdown && drugCodeQuery && filteredDrugList.length > 0 && (
+                  <ul
+                    className="list-group position-absolute w-100 mt-1"
+                    style={{ zIndex: 1050, maxHeight: "250px", overflowY: "auto" }}
+                  >
+                    {filteredDrugList.map((drug) => (
+                      <li
+                        key={drug.code}
+                        className="list-group-item list-group-item-action"
+                        onClick={() => handleDrugSelection(drug)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        <strong>{drug.code}</strong> - {drug.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="col-md-3 mt-3 position-relative">
+                <label>Drug Name</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  id="drugName"
+                  placeholder="Search Drug Name"
+                  onChange={handleDrugNameSearch}
+                  value={drugNameQuery}
+                  onFocus={() => setShowNameDropdown(true)}
+                />
+                {showNameDropdown && drugNameQuery && filteredDrugList.length > 0 && (
+                  <ul
+                    className="list-group position-absolute w-100 mt-1"
+                    style={{ zIndex: 1050, maxHeight: "250px", overflowY: "auto" }}
+                  >
+                    {filteredDrugList.map((drug) => (
+                      <li
+                        key={drug.code}
+                        className="list-group-item list-group-item-action"
+                        onClick={() => handleDrugSelection(drug)}
+                        style={{ cursor: "pointer" }}
+                      >
+                        <strong>{drug.code}</strong> - {drug.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="form-group col-md-3 mt-3 d-flex align-items-end">
+                <button
+                  type="submit"
+                  className="btn btn-primary me-2"
+                  disabled={isSearching}
+                >
+                  {isSearching ? (
+                    <>
+                      <span
+                        className="spinner-border spinner-border-sm me-2"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      Searching...
+                    </>
+                  ) : (
+                    "Search"
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-secondary me-2"
+                  onClick={handleReset}
+                >
+                  Reset
+                </button>
+              </div>
             </div>
-            {pdfUrl && (
-              <PdfViewer
-                pdfUrl={pdfUrl}
-                onClose={() => setPdfUrl(null)}
-                name={"Drug Expiry Report"}
-              />
-            )}
-            {loading && <LoadingScreen />}
+          </form>
 
-            <div className="card-body">
-              <form className="forms row" onSubmit={handleSearchSubmit}>
-                <div className="row">
-                  <div className="form-group col-md-4 mt-3">
-                    <label>
-                      Select Days <span className="text-danger">*</span>
-                    </label>
-                    <select
-                      className="form-select"
-                      id="daysOption"
-                      onChange={handleSearchInputChange}
-                      value={searchFormData.daysOption}
-                      required
-                    >
-                      <option value="">Select Days</option>
-                      <option value="30">30 Days</option>
-                      <option value="60">60 Days</option>
-                      <option value="90">90 Days</option>
-                      <option value="120">120 Days</option>
-                      <option value="other">Other Dates</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group col-md-4 mt-3">
-                    <label>
-                      From Date <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      id="fromDate"
-                      onChange={handleSearchInputChange}
-                      value={searchFormData.fromDate}
-                      max={searchFormData.toDate || new Date().toISOString().split("T")[0]}
-                      required
-                      disabled={!dateFieldsEnabled}
-                    />
-                  </div>
-                  <div className="form-group col-md-4 mt-3">
-                    <label>
-                      To Date <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      id="toDate"
-                      onChange={handleSearchInputChange}
-                      value={searchFormData.toDate}
-                      min={searchFormData.fromDate}
-                      required
-                      disabled={!dateFieldsEnabled}
-                    />
-                  </div>
-                  <div className="form-group col-md-4 mt-3 position-relative">
-                    <label>
-                      Drug Code
-                    </label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="drugCode"
-                      placeholder="Search Drug Code"
-                      onChange={handleDrugCodeSearch}
-                      value={drugCodeQuery}
-                      onFocus={() => setShowCodeDropdown(true)}
-                    />
-                    {showCodeDropdown && drugCodeQuery && filteredDrugList.length > 0 && (
-                      <ul
-                        className="list-group position-absolute w-100 mt-1"
-                        style={{ zIndex: 1050, maxHeight: "250px", overflowY: "auto" }}
-                      >
-                        {filteredDrugList.map((drug) => (
-                          <li
-                            key={drug.code}
-                            className="list-group-item list-group-item-action"
-                            onClick={() => handleDrugSelection(drug)}
-                            style={{ cursor: "pointer" }}
-                          >
-                            <strong>{drug.code}</strong> - {drug.name}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div className="form-group col-md-4 mt-3 position-relative">
-                    <label>Drug Name</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="drugName"
-                      placeholder="Search Drug Name"
-                      onChange={handleDrugNameSearch}
-                      value={drugNameQuery}
-                      onFocus={() => setShowNameDropdown(true)}
-                    />
-                    {showNameDropdown && drugNameQuery && filteredDrugList.length > 0 && (
-                      <ul
-                        className="list-group position-absolute w-100 mt-1"
-                        style={{ zIndex: 1050, maxHeight: "250px", overflowY: "auto" }}
-                      >
-                        {filteredDrugList.map((drug) => (
-                          <li
-                            key={drug.code}
-                            className="list-group-item list-group-item-action"
-                            onClick={() => handleDrugSelection(drug)}
-                            style={{ cursor: "pointer" }}
-                          >
-                            <strong>{drug.code}</strong> - {drug.name}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div className="form-group col-md-4 mt-3 d-flex align-items-end">
-                    <button
-                      type="submit"
-                      className="btn btn-primary me-2"
-                      disabled={isSearching}
-                    >
-                      {isSearching ? (
-                        <>
-                          <span
-                            className="spinner-border spinner-border-sm me-2"
-                            role="status"
-                            aria-hidden="true"
-                          ></span>
-                          Searching...
-                        </>
+          {showResults && (
+            <>
+              <div className="mt-4">
+                <div className="table-responsive">
+                  <table className="table table-bordered table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th>Drug Code</th>
+                        <th>Drug Name</th>
+                        <th>A/U</th>
+                        <th>Batch No.</th>
+                        <th>Closing Stock</th>
+                        <th>Expiry Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredResults.length > 0 ? (
+                        currentItems.map((item) => (
+                          <tr key={item.stockId}>
+                            <td>{item.itemCode}</td>
+                            <td>{item.itemName}</td>
+                            <td>{item.unitAu}</td>
+                            <td>{item.batchNo}</td>
+                            <td>{item.closingQty}</td>
+                            <td>{new Date(item.doe).toLocaleDateString('en-GB')}</td>
+                          </tr>
+                        ))
                       ) : (
-                        "Search"
+                        <tr>
+                          <td colSpan="6" className="text-center text-danger">
+                            No records found.
+                          </td>
+                        </tr>
                       )}
-                    </button>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
+              {filteredResults.length > 0 && (
+                <>
+                  {/* PAGINATION USING REUSABLE COMPONENT */}
+                  <Pagination
+                    totalItems={filteredResults.length}
+                    itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
+                    currentPage={currentPage}
+                    onPageChange={setCurrentPage}
+                  />
+
+                  <div className="d-flex justify-content-end mt-3 gap-2">
                     <button
                       type="button"
-                      className="btn btn-primary me-2"
-                      onClick={handleReset}
+                      className="btn btn-success btn-sm"
+                      onClick={handleGenerate}
+                      disabled={isGeneratingPDF || filteredResults.length === 0}
                     >
-                      Reset
+                      {isGeneratingPDF ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <i className="fa fa-eye me-2"></i>
+                          VIEW / DOWNLOAD
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-warning btn-sm"
+                      onClick={handlePrintReport}
+                      disabled={isPrintingPDF || filteredResults.length === 0}
+                    >
+                      {isPrintingPDF ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                          Printing...
+                        </>
+                      ) : (
+                        <>
+                          <i className="fa fa-print me-2"></i>
+                          PRINT
+                        </>
+                      )}
                     </button>
                   </div>
-                </div>
-              </form>
-
-              {showResults && (
-                <>
-                  <div className="mt-4">
-                    <div className="table-responsive">
-                      <table className="table table-bordered table-hover align-middle">
-                        <thead>
-                          <tr>
-                            <th>Drug Code</th>
-                            <th>Drug Name</th>
-                            <th>A/U</th>
-                            <th>Batch No.</th>
-                            <th>Closing Stock</th>
-                            <th>Expiry Date</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {filteredResults.length > 0 ? (
-                            currentItems.map((item) => (
-                              <tr key={item.stockId}>
-                                <td>{item.itemCode}</td>
-                                <td>{item.itemName}</td>
-                                <td>{item.unitAu}</td>
-                                <td>{item.batchNo}</td>
-                                <td>{item.closingQty}</td>
-                                <td>{new Date(item.doe).toLocaleDateString('en-GB')}</td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan="6" className="text-center text-danger">
-                                No records found.
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  {filteredResults.length > 0 && (
-                    <>
-                      {/* PAGINATION USING REUSABLE COMPONENT */}
-                      <Pagination
-                        totalItems={filteredResults.length}
-                        itemsPerPage={DEFAULT_ITEMS_PER_PAGE}
-                        currentPage={currentPage}
-                        onPageChange={setCurrentPage}
-                      />
-                      
-                      <div className="d-flex justify-content-end mt-3 gap-2">
-                        <button
-                          type="button"
-                          className="btn btn-success btn-sm"
-                          onClick={handleGenerate}
-                          disabled={isGeneratingPDF || filteredResults.length === 0}
-                        >
-                          {isGeneratingPDF ? (
-                            <>
-                              <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                              Generating...
-                            </>
-                          ) : (
-                            <>
-                              <i className="fa fa-eye me-2"></i>
-                              VIEW / DOWNLOAD
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-warning btn-sm"
-                          onClick={handlePrintReport}
-                          disabled={isPrintingPDF || filteredResults.length === 0}
-                        >
-                          {isPrintingPDF ? (
-                            <>
-                              <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                              Printing...
-                            </>
-                          ) : (
-                            <>
-                              <i className="fa fa-print me-2"></i>
-                              PRINT
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </>
-                  )}
                 </>
               )}
+            </>
+          )}
 
-              {popupMessage && (
-                <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />
-              )}
-            </div>
-          </div>
+          {popupMessage && (
+            <Popup message={popupMessage.message} type={popupMessage.type} onClose={popupMessage.onClose} />
+          )}
         </div>
       </div>
     </div>

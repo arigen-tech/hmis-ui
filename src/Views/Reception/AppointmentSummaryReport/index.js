@@ -4,7 +4,7 @@ import Pagination, { DEFAULT_ITEMS_PER_PAGE } from "../../../Components/Paginati
 import Popup from "../../../Components/popup";
 import PdfViewer from "../../../Components/PdfViewModel/PdfViewer";
 import { getRequest } from "../../../service/apiService";
-import { DOCTOR_BY_SPECIALITY, FILTER_OPD_DEPT, GET_APPOINTMENT_SUMMARY_REPORT_END_URL,REQUEST_PARAM_HOSPITAL_ID,REQUEST_PARAM_DOCTOR_ID,REQUEST_PARAM_DEPARTMENT_ID,REQUEST_PARAM_TO_DATE,REQUEST_PARAM_FROM_DATE, REQUEST_PARAM_FLAG, APPOINTMENT_SUMMARY_DOCTOR_REPORT_END_URL, APPOINTMENT_SUMMARY_DEPT_REPORT_END_URL, STATUS_D, STATUS_P, REQUEST_PARAM_DEPARTMENT_TYPE_CODE, GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL } from "../../../config/apiConfig";
+import { DOCTOR_BY_SPECIALITY, FILTER_OPD_DEPT, GET_APPOINTMENT_SUMMARY_REPORT_END_URL, REQUEST_PARAM_HOSPITAL_ID, REQUEST_PARAM_DOCTOR_ID, REQUEST_PARAM_DEPARTMENT_ID, REQUEST_PARAM_TO_DATE, REQUEST_PARAM_FROM_DATE, REQUEST_PARAM_FLAG, APPOINTMENT_SUMMARY_DOCTOR_REPORT_END_URL, APPOINTMENT_SUMMARY_DEPT_REPORT_END_URL, STATUS_D, STATUS_P, REQUEST_PARAM_DEPARTMENT_TYPE_CODE, GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL } from "../../../config/apiConfig";
 import { DATA_NOT_FOUND_WRT_SELECTION_CRITERIA_WARN_MSG, EXCEDED_MONTH_SELECTION_WARN, FAIL_TO_LOAD_APPOINTMENT_SUMMARY_ERR_MSG, FAIL_TO_LOAD_DEPARTMENTS, FAIL_TO_LOAD_DOCTORS_ERR_MSG, INVALID_DATE_PICK_WARN_MSG, MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT, REPORT_GENERATION_ERR_MSG, SELECT_DATE_WARN_MSG, SELECT_REPORT_TYPE_WARN_MSG } from "../../../config/constants";
 
 const AppointmentSummaryReport = () => {
@@ -13,38 +13,38 @@ const AppointmentSummaryReport = () => {
   const [selectedDepartment, setSelectedDepartment] = useState("");
   const [selectedDoctor, setSelectedDoctor] = useState("");
   const [reportType, setReportType] = useState(""); // summary, doctor, department
-  
+
   const [departmentOptions, setDepartmentOptions] = useState([]);
   const [filteredDoctorOptions, setFilteredDoctorOptions] = useState([]);
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [popupMessage, setPopupMessage] = useState(null);
   const [reportData, setReportData] = useState([]);
-  
+
   const [pdfUrl, setPdfUrl] = useState(null);
   const [isViewLoading, setIsViewLoading] = useState(false);
   const [isPrintLoading, setIsPrintLoading] = useState(false);
 
-  const hospitalId = sessionStorage.getItem("hospitalId"); 
+  const hospitalId = sessionStorage.getItem("hospitalId");
 
   useEffect(() => {
     const today = new Date();
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(today.getMonth() - MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT);
-    
+
     const formatDate = (date) => {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
     };
-    
+
     setFromDate(formatDate(sixMonthsAgo));
     setToDate(formatDate(today));
-    
+
     // Fetch departments on component mount
     fetchDepartments();
   }, []);
@@ -111,13 +111,13 @@ const AppointmentSummaryReport = () => {
   const handleFromDateChange = (e) => {
     const newFromDate = e.target.value;
     setFromDate(newFromDate);
-    
+
     if (toDate) {
       const from = new Date(newFromDate);
       const to = new Date(toDate);
-      const monthsDiff = (to.getFullYear() - from.getFullYear()) * 12 + 
-                         (to.getMonth() - from.getMonth());
-      
+      const monthsDiff = (to.getFullYear() - from.getFullYear()) * 12 +
+        (to.getMonth() - from.getMonth());
+
       if (monthsDiff > MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT) {
         showPopup(EXCEDED_MONTH_SELECTION_WARN(MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT), "warning");
         const maxToDate = new Date(from);
@@ -133,13 +133,13 @@ const AppointmentSummaryReport = () => {
   const handleToDateChange = (e) => {
     const newToDate = e.target.value;
     setToDate(newToDate);
-    
+
     if (fromDate) {
       const from = new Date(fromDate);
       const to = new Date(newToDate);
-      const monthsDiff = (to.getFullYear() - from.getFullYear()) * 12 + 
-                         (to.getMonth() - from.getMonth());
-      
+      const monthsDiff = (to.getFullYear() - from.getFullYear()) * 12 +
+        (to.getMonth() - from.getMonth());
+
       if (monthsDiff > MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT) {
         showPopup(EXCEDED_MONTH_SELECTION_WARN(MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT), "warning");
         const minFromDate = new Date(to);
@@ -173,18 +173,18 @@ const AppointmentSummaryReport = () => {
       showPopup(SELECT_DATE_WARN_MSG, "warning");
       return false;
     }
-    
+
     const from = new Date(fromDate);
     const to = new Date(toDate);
-    
+
     if (from > to) {
       showPopup(INVALID_DATE_PICK_WARN_MSG, "warning");
       return false;
     }
-    
-    const monthsDiff = (to.getFullYear() - from.getFullYear()) * 12 + 
-                       (to.getMonth() - from.getMonth());
-    
+
+    const monthsDiff = (to.getFullYear() - from.getFullYear()) * 12 +
+      (to.getMonth() - from.getMonth());
+
     if (monthsDiff > MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT) {
       showPopup(EXCEDED_MONTH_SELECTION_WARN(MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT), "warning");
       return false;
@@ -195,16 +195,16 @@ const AppointmentSummaryReport = () => {
       showPopup(SELECT_REPORT_TYPE_WARN_MSG, "warning");
       return false;
     }
-    
+
     return true;
   };
 
   const fetchAppointmentSummary = async () => {
     if (!validateFilters()) return;
-    
+
     try {
       setIsSearching(true);
-      
+
       let flag = 0; // Default for department wise
       if (reportType === "doctor") {
         flag = 1; // Doctor wise
@@ -223,10 +223,10 @@ const AppointmentSummaryReport = () => {
       params.append(REQUEST_PARAM_FLAG, flag);
 
       const response = await getRequest(`${GET_APPOINTMENT_SUMMARY_REPORT_END_URL}?${params.toString()}`);
-      
+
       if (response?.status === 200 && response?.response) {
         let data = response.response;
-        
+
         // Format the data based on report type
         if (reportType === "doctor") {
           data = data.map(item => ({
@@ -249,7 +249,7 @@ const AppointmentSummaryReport = () => {
             pending: item.pendingCount
           }));
         }
-        
+
         setReportData(data);
         setShowReport(true);
       } else {
@@ -257,7 +257,7 @@ const AppointmentSummaryReport = () => {
         setShowReport(true);
         showPopup(DATA_NOT_FOUND_WRT_SELECTION_CRITERIA_WARN_MSG, "info");
       }
-      
+
     } catch (error) {
       console.error("Error fetching appointment summary:", error);
       showPopup(FAIL_TO_LOAD_APPOINTMENT_SUMMARY_ERR_MSG, "error");
@@ -276,14 +276,14 @@ const AppointmentSummaryReport = () => {
     } else if (flag === STATUS_P) {
       setIsPrintLoading(true);
     }
-    
+
     setPdfUrl(null);
 
     try {
       const params = new URLSearchParams();
       params.append(`${REQUEST_PARAM_HOSPITAL_ID}`, hospitalId);
       params.append(`${REQUEST_PARAM_FLAG}`, flag);
-      
+
       if (selectedDepartment) {
         params.append(`${REQUEST_PARAM_DEPARTMENT_ID}`, selectedDepartment);
       }
@@ -299,7 +299,7 @@ const AppointmentSummaryReport = () => {
         url = `${APPOINTMENT_SUMMARY_DOCTOR_REPORT_END_URL}?${params.toString()}`;
       } else if (reportType === "department") {
         url = `${APPOINTMENT_SUMMARY_DEPT_REPORT_END_URL}?${params.toString()}`;
-      } 
+      }
 
       const response = await fetch(url, {
         method: "GET",
@@ -347,14 +347,14 @@ const AppointmentSummaryReport = () => {
     const today = new Date();
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(today.getMonth() - MONTH_RANGE_FOR_APPOINTMENT_SUMMARY_REPORT);
-    
+
     const formatDate = (date) => {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
     };
-    
+
     setFromDate(formatDate(sixMonthsAgo));
     setToDate(formatDate(today));
     setSelectedDepartment("");
@@ -371,15 +371,15 @@ const AppointmentSummaryReport = () => {
   const currentItems = reportData.slice(indexOfFirst, indexOfLast);
 
   const getReportColumns = () => {
-    switch(reportType) {
+    switch (reportType) {
       case "summary":
-        return ["Date", "Booked","Pending", "Completed", "Cancelled", "No-Show"];
+        return ["Date", "Booked", "Pending", "Completed", "Cancelled", "No-Show"];
       case "doctor":
-        return ["Doctor Name", "Booked","Pending", "Completed", "Cancelled", "No-Show"];
+        return ["Doctor Name", "Booked", "Pending", "Completed", "Cancelled", "No-Show"];
       case "department":
-        return ["Department", "Booked","Pending", "Completed", "Cancelled", "No-Show"];
+        return ["Department", "Booked", "Pending", "Completed", "Cancelled", "No-Show"];
       default:
-        return ["Date", "Booked","Pending", "Completed", "Cancelled", "No-Show"];
+        return ["Date", "Booked", "Pending", "Completed", "Cancelled", "No-Show"];
     }
   };
 
@@ -407,11 +407,11 @@ const AppointmentSummaryReport = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header">
-              <h4 className="card-title p-2 mb-0">Appointment Summary Report</h4>
+              <h4 className="card-title p-1 mb-0 ps-0">Appointment Summary Report</h4>
             </div>
             <div className="card-body">
-              <div className="row mb-4">
-                <div className="col-md-4 mb-3">
+              <div className="row align-items-end">
+                <div className="col-md-3 mb-3">
                   <label className="form-label fw-bold">From Date <span className="text-danger">*</span></label>
                   <input
                     type="date"
@@ -421,8 +421,8 @@ const AppointmentSummaryReport = () => {
                     max={toDate}
                   />
                 </div>
-                
-                <div className="col-md-4 mb-3">
+
+                <div className="col-md-3 mb-3">
                   <label className="form-label fw-bold">To Date <span className="text-danger">*</span></label>
                   <input
                     type="date"
@@ -432,12 +432,12 @@ const AppointmentSummaryReport = () => {
                     min={fromDate}
                   />
                 </div>
-                
-                <div className="col-md-4 mb-3">
+
+                <div className="col-md-3 mb-3">
                   <label className="form-label fw-bold">Department</label>
-                  <select 
-                    className="form-select mt-1" 
-                    value={selectedDepartment} 
+                  <select
+                    className="form-select mt-1"
+                    value={selectedDepartment}
                     onChange={handleDepartmentChange}
                   >
                     <option value="">All Departments</option>
@@ -448,12 +448,12 @@ const AppointmentSummaryReport = () => {
                     ))}
                   </select>
                 </div>
-                
-                <div className="col-md-4 mb-3">
+
+                <div className="col-md-3 mb-3">
                   <label className="form-label fw-bold">Doctor</label>
-                  <select 
-                    className="form-select mt-1" 
-                    value={selectedDoctor} 
+                  <select
+                    className="form-select mt-1"
+                    value={selectedDoctor}
                     onChange={handleDoctorChange}
                     disabled={!selectedDepartment}
                   >
@@ -465,8 +465,8 @@ const AppointmentSummaryReport = () => {
                     ))}
                   </select>
                 </div>
-                
-                <div className="col-12 mb-3">
+
+                <div className="col-md-3 mb-3">
                   <label className="form-label fw-bold d-block mb-2">Report Type <span className="text-danger">*</span></label>
                   <div className="d-flex flex-wrap gap-3">
                     <div className="form-check">
@@ -499,15 +499,12 @@ const AppointmentSummaryReport = () => {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="row">
-                <div className="col-12 d-flex justify-content-between">
+                <div className="col-md-3 mb-3">
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary me-2"
                     onClick={handleSearch}
-                    disabled={!areMandatoryFieldsSelected() || isSearching }
+                    disabled={!areMandatoryFieldsSelected() || isSearching}
                   >
                     {isSearching ? (
                       <>
@@ -518,69 +515,60 @@ const AppointmentSummaryReport = () => {
                       "Search"
                     )}
                   </button>
-                  
-                  <div className="d-flex gap-2">
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={handleViewReport}
-                      disabled={!areMandatoryFieldsSelected() || isSearching || isViewLoading }
-                    >
-                      {isViewLoading ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                      <i className="fa fa-eye me-2"></i>
-                      VIEW / DOWNLOAD
-                    </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-warning btn-sm"
-                      onClick={handlePrintReport}
-                      disabled={!areMandatoryFieldsSelected() || isSearching || isPrintLoading }
-                    >
-                      {isPrintLoading ? (
-                        <>
-                          <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                          Printing...
-                        </>
-                      ) : (
-                        <>
-                      <i className="fa fa-print me-2"></i>
-                      PRINT
-                    </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={handleReset}
-                      disabled={isSearching}
-                    >
-                      Reset
-                    </button>
-                  </div>
+                  <button type="button" className="btn btn-secondary" onClick={handleReset} disabled={isSearching}>Reset</button>
                 </div>
               </div>
 
+              <div className="d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={handleViewReport}
+                  disabled={!areMandatoryFieldsSelected() || isSearching || isViewLoading}
+                >
+                  {isViewLoading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fa fa-eye me-2"></i>
+                      VIEW / DOWNLOAD
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-warning btn-sm"
+                  onClick={handlePrintReport}
+                  disabled={!areMandatoryFieldsSelected() || isSearching || isPrintLoading}
+                >
+                  {isPrintLoading ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                      Printing...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fa fa-print me-2"></i>
+                      PRINT
+                    </>
+                  )}
+                </button>
+              </div>
+
               {(isLoading) && (
-                
-                  <LoadingScreen />
+
+                <LoadingScreen />
               )}
 
-              {!isSearching  && showReport && (
-                <div className="row mt-4">
-                  <div className="col-12">
-                    <div className="card">
-                      <div className="card-header">
-                        <h5 className="card-title mb-0">
+              {!isSearching && showReport && (
+                    <div className="card mt-4">
+                      <div className="subTitle mb-0">
+                        <h4>
                           Appointment Summary Report - {reportType === "doctor" ? "Doctor Wise" : "Department Wise"}
-                        </h5>
+                        </h4>
                       </div>
                       <div className="card-body">
                         <div className="table-responsive">
@@ -604,7 +592,7 @@ const AppointmentSummaryReport = () => {
                                         <td className="text-end">{row.completed}</td>
                                         <td className="text-end">{row.cancelled}</td>
                                         <td className="text-end">{row.noShow}</td>
-                                        
+
                                       </>
                                     )}
                                     {reportType === "department" && (
@@ -615,7 +603,7 @@ const AppointmentSummaryReport = () => {
                                         <td className="text-end">{row.completed}</td>
                                         <td className="text-end">{row.cancelled}</td>
                                         <td className="text-end">{row.noShow}</td>
-                                        
+
                                       </>
                                     )}
                                   </tr>
@@ -630,7 +618,7 @@ const AppointmentSummaryReport = () => {
                             </tbody>
                           </table>
                         </div>
-                        
+
                         {reportData.length > 0 && (
                           <Pagination
                             totalItems={reportData.length}
@@ -641,8 +629,6 @@ const AppointmentSummaryReport = () => {
                         )}
                       </div>
                     </div>
-                  </div>
-                </div>
               )}
             </div>
           </div>

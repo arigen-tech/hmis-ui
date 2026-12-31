@@ -343,9 +343,8 @@ const RoomTariffMaster = () => {
 
         if (response && response.status === 200) {
           setPopupMessage({
-            message: `Tariff for "${confirmDialog.name}" ${
-              isStatusActive(confirmDialog.newStatus) ? "activated" : "deactivated"
-            } successfully!`,
+            message: `Tariff for "${confirmDialog.name}" ${isStatusActive(confirmDialog.newStatus) ? "activated" : "deactivated"
+              } successfully!`,
             type: "success",
             onClose: () => {
               setPopupMessage(null);
@@ -396,11 +395,19 @@ const RoomTariffMaster = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Room Tariff Master</h4>
+
+              <div className="d-flex align-items-center gap-2">
+                {showForm && <button className="btn-back" title="Back" onClick={() => {
+                  resetForm();
+                  setShowForm(false);
+                }}><i className="icofont-arrow-left"></i></button>}
+                <h4 className="card-title p-1 mb-0 ps-0">Room Tariff Master</h4>
+              </div>
+
               <div className="d-flex align-items-center">
                 {!showForm && (
                   <>
-                  
+
                     <input
                       className="form-control w-50 me-2"
                       placeholder="Search"
@@ -409,6 +416,7 @@ const RoomTariffMaster = () => {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1);
                       }}
+                      style={{height:"31px"}}
                     />
                   </>
                 )}
@@ -416,7 +424,7 @@ const RoomTariffMaster = () => {
                 {!showForm ? (
                   <>
                     <button
-                      className="btn btn-success me-2"
+                      className="btn btn-success btn-sm me-2"
                       onClick={() => {
                         resetForm();
                         setShowForm(true);
@@ -424,21 +432,11 @@ const RoomTariffMaster = () => {
                     >
                       Add
                     </button>
-                    <button className="btn btn-success flex-shrink-0" onClick={handleRefresh}>
+                    <button className="btn btn-success btn-sm" onClick={handleRefresh}>
                       Show All
                     </button>
                   </>
-                ) : (
-                  <button
-                    className="btn btn-secondary"
-                    onClick={() => {
-                      resetForm();
-                      setShowForm(false);
-                    }}
-                  >
-                    Back
-                  </button>
-                )}
+                ) : ""}
               </div>
             </div>
 
@@ -457,7 +455,7 @@ const RoomTariffMaster = () => {
                           <th>From Date</th>
                           <th>To date</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -470,9 +468,13 @@ const RoomTariffMaster = () => {
                               <td>{formatDate(item.effectiveFrom)}</td>
                               <td>{formatDate(item.effectiveTo)}</td>
                               <td>
-                                <div className="form-check form-switch">
+                                <div className="form-check form-switch">                                  
+                                  <label
+                                    className="form-check-label ps-1"
+                                    htmlFor={`switch-${item.id}`}
+                                  >
                                   <input
-                                    className="form-check-input"
+                                    className="form-check-input me-0"
                                     type="checkbox"
                                     checked={isStatusActive(item.status)}
                                     onChange={() =>
@@ -480,17 +482,13 @@ const RoomTariffMaster = () => {
                                     }
                                     id={`switch-${item.id}`}
                                   />
-                                  <label
-                                    className="form-check-label ms-2"
-                                    htmlFor={`switch-${item.id}`}
-                                  >
                                     {isStatusActive(item.status) ? "Active" : "Inactive"}
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-success btn-sm"
+                                  className="btn btn-outline-primary btn-sm"
                                   onClick={() => handleEdit(item)}
                                   disabled={!isStatusActive(item.status)}
                                 >
@@ -520,13 +518,13 @@ const RoomTariffMaster = () => {
               )}
 
               {showForm && (
-                <form className="row" onSubmit={handleSave}>
-                  <div className="form-group col-md-4">
-                    <label>
+                <form className="row align-items-end" onSubmit={handleSave}>
+                  <div className="col-md-3 mb-3">
+                    <label className="form-label">
                       Ward <span className="text-danger">*</span>
                     </label>
                     <select
-                      className="form-select mt-1"
+                      className="form-select"
                       id="wardId"
                       name="wardId"
                       value={formData.wardId}
@@ -543,12 +541,12 @@ const RoomTariffMaster = () => {
                     </select>
                   </div>
 
-                  <div className="form-group col-md-4">
-                    <label>
+                  <div className="col-md-3 mb-3">
+                    <label className="form-label">
                       Room <span className="text-danger">*</span>
                     </label>
                     <select
-                      className="form-select mt-1"
+                      className="form-select"
                       id="roomId"
                       name="roomId"
                       value={formData.roomId}
@@ -565,15 +563,15 @@ const RoomTariffMaster = () => {
                     </select>
                   </div>
 
-                  <div className="form-group col-md-4">
-                    <label>
+                  <div className="col-md-3 mb-3">
+                    <label className="form-label">
                       Tariff (₹) <span className="text-danger">*</span>
                     </label>
                     <input
                       type="number"
                       step="0.01"
                       min="0"
-                      className="form-control mt-1"
+                      className="form-control"
                       id="tariff"
                       name="tariff"
                       placeholder="Enter tariff amount"
@@ -583,13 +581,13 @@ const RoomTariffMaster = () => {
                     />
                   </div>
 
-                  <div className="form-group col-md-4 mt-3">
-                    <label>
+                  <div className="col-md-3 mb-3">
+                    <label className="form-label">
                       From Date <span className="text-danger">*</span>
                     </label>
                     <input
                       type="date"
-                      className="form-control mt-1"
+                      className="form-control"
                       id="effectiveFrom"
                       name="effectiveFrom"
                       value={formData.effectiveFrom}
@@ -598,13 +596,13 @@ const RoomTariffMaster = () => {
                     />
                   </div>
 
-                  <div className="form-group col-md-4 mt-3">
-                    <label>
+                  <div className="col-md-3 mb-3">
+                    <label className="form-label">
                       To date <span className="text-danger">*</span>
                     </label>
                     <input
                       type="date"
-                      className="form-control mt-1"
+                      className="form-control"
                       id="effectiveTo"
                       name="effectiveTo"
                       value={formData.effectiveTo}
@@ -613,23 +611,17 @@ const RoomTariffMaster = () => {
                     />
                   </div>
 
-                  {dateError && (
-                    <div className="col-md-12 mt-2">
-                      <p className="text-danger mb-0">{dateError}</p>
-                    </div>
-                  )}
-
-                  <div className="form-group col-md-12 mt-3 d-flex justify-content-end">
+                  <div className="col-md-3 mb-3">
                     <button
                       type="submit"
-                      className="btn btn-primary me-2"
+                      className={`btn me-2 ${editingTariff ? "btn-success" : "btn-primary"}`}
                       disabled={!isFormValid || saving}
                     >
                       {saving ? "Saving..." : editingTariff ? "Update" : "Save"}
                     </button>
                     <button
                       type="button"
-                      className="btn btn-danger"
+                      className="btn btn-secondary"
                       onClick={() => {
                         resetForm();
                         setShowForm(false);
@@ -638,6 +630,12 @@ const RoomTariffMaster = () => {
                       Cancel
                     </button>
                   </div>
+
+                  {dateError && (
+                    <div className="col-md-12 mt-2">
+                      <p className="text-danger mb-0">{dateError}</p>
+                    </div>
+                  )}                  
                 </form>
               )}
 
@@ -650,13 +648,17 @@ const RoomTariffMaster = () => {
               )}
 
               {confirmDialog.isOpen && (
-                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
-                  <div className="modal-dialog">
+                <div className="modal d-block" tabIndex="-1" role="dialog" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                  <div className="modal-dialog modal-dialog-centered">
                     <div className="modal-content">
+                    <div className="modal-header">
+                        <h5 className="modal-title">Confirm Status Change</h5>
+                        <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
+                      </div>
                       <div className="modal-body">
-                        Are you sure you want to{" "}
-                        {isStatusActive(confirmDialog.newStatus) ? "activate" : "deactivate"}{" "}
-                        the tariff for <strong>{confirmDialog.name}</strong>?
+                        <p className="mt-2" style={{ fontSize: "14px" }}>Are you sure you want to
+                        {isStatusActive(confirmDialog.newStatus) ? "activate" : "deactivate"}
+                        the tariff for <strong>{confirmDialog.name}</strong>?</p>
                       </div>
                       <div className="modal-footer">
                         <button className="btn btn-secondary" onClick={() => handleConfirm(false)}>

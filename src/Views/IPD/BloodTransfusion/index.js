@@ -9,6 +9,9 @@ import {
   GET_BLOOD_REQUEST_TRACKING,
   ACKNOWLEDGE_BLOOD_REQUEST,
 } from "../../../config/apiConfig"
+import ViewTransfusionDetails from "./ViewTransfusionDetails"
+import StartTransfusion from "./StartTransfusion"
+import MonitorTransfusion from "./MonitorTransfusion"
 
 /* ------------------------------------------------------------------ */
 /*  Static options                                                     */
@@ -79,9 +82,46 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
   const [remarks, setRemarks] = useState("")
   const [isSubmittingAck, setIsSubmittingAck] = useState(false)
 
+  const [isTransfusionGrid, setIsTransfusionGrid] = useState(true);
+  const [isTransfusionAction, setIsTransfusionAction] = useState("");
+
   /* ---------------- placeholders ---------------- */
-  const [pendingUnits] = useState([])
-  const [receivedUnits] = useState([])
+  const [pendingUnits] = useState([]);
+  const [receivedUnits] = useState([
+    {
+      requestId: "BRQ11",
+      requestNo: "BRQ/26-27/22",
+      component: "PRBC",
+      group: "B+",
+      bagNo: "BB-1021",
+      expiry: "28/12/2026",
+      receivedAt: "12/12/2026 09:00",
+      status: "Pending",
+      action: "Start Transfusion",
+    },
+    {
+      requestId: "BRQ12",
+      requestNo: "BRQ/26-27/22",
+      component: "PRBC",
+      group: "B+",
+      bagNo: "BB-1022",
+      expiry: "28/12/2026",
+      receivedAt: "12/12/2026 09:00",
+      status: "In Progress",
+      action: "Monitor",
+    },
+    {
+      requestId: "BRQ13",
+      requestNo: "BRQ/26-27/22",
+      component: "PRBC",
+      group: "B+",
+      bagNo: "BB-1023",
+      expiry: "28/12/2026",
+      receivedAt: "12/12/2026 09:00",
+      status: "Completed",
+      action: "View Details",
+    },
+  ])
 
   /* ================================================================ */
   /*  Fetch masters                                                    */
@@ -224,12 +264,12 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
         Array.isArray(request.allocationIds) && request.allocationIds.length > 0
           ? request.allocationIds.map((id) => Number(id)).filter((id) => !Number.isNaN(id))
           : request.allocationId != null
-          ? [Number(request.allocationId)]
-          : request.bloodAllocationId != null
-          ? [Number(request.bloodAllocationId)]
-          : request.requestDtId != null
-          ? [Number(request.requestDtId)]
-          : []
+            ? [Number(request.allocationId)]
+            : request.bloodAllocationId != null
+              ? [Number(request.bloodAllocationId)]
+              : request.requestDtId != null
+                ? [Number(request.requestDtId)]
+                : []
 
       if (allocationIds.length === 0) {
         throw new Error("No allocation ID found for this blood request.")
@@ -254,8 +294,8 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
       if (!isSuccess && response?.status >= 400) {
         throw new Error(
           response?.data?.message ||
-            response?.message ||
-            "Failed to acknowledge blood request.",
+          response?.message ||
+          "Failed to acknowledge blood request.",
         )
       }
 
@@ -340,16 +380,37 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
   /*  Auto-select the patient's blood group when available             */
   /* ================================================================ */
   useEffect(() => {
-    if (!selectedPatient?.bloodGroup || bloodGroupOptions.length === 0) return
-    const match = bloodGroupOptions.find(
-      (bg) =>
-        String(bg.bloodGroupName || bg.bloodGroupCode || "")
-          .trim()
-          .toLowerCase() ===
-        String(selectedPatient.bloodGroup).trim().toLowerCase(),
+    const hasBloodGroupId =
+      selectedPatient?.bloodGroupId !== null &&
+      selectedPatient?.bloodGroupId !== undefined &&
+      selectedPatient?.bloodGroupId !== ""
+    const hasBloodGroupName = Boolean(
+      selectedPatient?.bloodGroup && String(selectedPatient.bloodGroup).trim(),
     )
-    if (match) setBloodGroupId(String(match.bloodGroupId))
-  }, [selectedPatient?.bloodGroup, bloodGroupOptions])
+
+    if (!hasBloodGroupId && !hasBloodGroupName) {
+      setBloodGroupId("")
+      return
+    }
+    if (bloodGroupOptions.length === 0) return
+
+    let match = null
+    if (hasBloodGroupId) {
+      match = bloodGroupOptions.find(
+        (bg) => Number(bg.bloodGroupId) === Number(selectedPatient.bloodGroupId),
+      )
+    }
+    if (!match && hasBloodGroupName) {
+      match = bloodGroupOptions.find(
+        (bg) =>
+          String(bg.bloodGroupName || bg.bloodGroupCode || "")
+            .trim()
+            .toLowerCase() ===
+          String(selectedPatient.bloodGroup).trim().toLowerCase(),
+      )
+    }
+    setBloodGroupId(match ? String(match.bloodGroupId) : "")
+  }, [selectedPatient?.bloodGroupId, selectedPatient?.bloodGroup, bloodGroupOptions])
 
   /* ================================================================ */
   /*  Row handlers                                                     */
@@ -390,7 +451,7 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
     const wardIdNum = Number(selectedWard?.wardId)
     const requestDepartment = Number(
       sessionStorage.getItem("departmentId") ||
-        localStorage.getItem("departmentId"),
+      localStorage.getItem("departmentId"),
     )
     const selectedBloodGroupId = Number(bloodGroupId)
 
@@ -538,58 +599,68 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
 
   const getTransfusionBadge = (status) => {
     const map = {
-      "Received in Ward": "info",
-      "Transfusion Started": "warning",
-      "Transfusion Completed": "success",
+      "Pending": "badge text-bg-warning",
+      "In Progress": "primary",
+      "Completed": "success",
     }
     return map[status] || "secondary"
   }
+
+  const handleTransfusionClick = () => {
+    setIsTransfusionGrid(false);
+  }
+
+  const handleTransfusionBack = () => {
+    setIsTransfusionGrid(true);
+    setIsTransfusionAction("");
+  }
+
 
   /* ================================================================ */
   /*  Render                                                           */
   /* ================================================================ */
   return (
-    <div>
+    <div className="">
       <div className="d-flex gap-2 mb-3 flex-wrap">
         <button
           className={`btn btn-sm ${activeView === "request" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveView("request")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
         >
           Blood Request
         </button>
         <button
           className={`btn btn-sm ${activeView === "tracking" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveView("tracking")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
         >
           Tracking Request ({trackingTotal})
         </button>
         <button
           className={`btn btn-sm ${activeView === "pending" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveView("pending")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
         >
           Pending for Receiving ({pendingUnits.length})
         </button>
         <button
           className={`btn btn-sm ${activeView === "transfusion" ? "btn-primary" : "btn-outline-primary"}`}
           onClick={() => setActiveView("transfusion")}
-          style={{ fontSize: "0.65rem", padding: "0.1rem 0.3rem" }}
+          style={{ fontSize: "11px", padding: "0.1rem 0.3rem" }}
         >
-          Transfusion ({receivedUnits.length})
+          Transfusion  ({receivedUnits.length})
         </button>
       </div>
 
       {/* ============================ BLOOD REQUEST ============================ */}
       {activeView === "request" && (
         <div className="card">
-          <div className="card-header bg-primary text-white py-2">
-            <strong style={{ fontSize: "0.8rem" }}>Blood Requirement Details</strong>
+          <div className="subTitle mb-0">
+            <h4>Blood Requirement Details</h4>
           </div>
           <div className="card-body">
             <div className="row g-2 mb-3">
-              <div className="col-md-4">
+              <div className="col-md-3">
                 <label className="form-label mb-1" style={{ fontSize: "0.7rem" }}>
                   Blood Group <span className="text-danger">*</span>
                 </label>
@@ -619,7 +690,7 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
                     <th>Required Date &amp; Time <span className="text-danger">*</span></th>
                     <th>Indication <span className="text-danger">*</span></th>
                     <th>Remarks</th>
-                    <th>Action</th>
+                    <th className="text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -704,14 +775,10 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
                         />
                       </td>
                       <td className="text-center">
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleRemoveRow(row.id)}
-                          disabled={requestRows.length === 1 || isSubmitting}
-                        >
-                          ✕
-                        </button>
+                        <div className="btnCenter">
+                          <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => handleRemoveRow(row.id)}
+                            disabled={requestRows.length === 1 || isSubmitting}><i className="icofont-trash"></i></button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -719,24 +786,26 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
               </table>
             </div>
 
-            <button
-              className="btn btn-success btn-sm mb-3"
-              onClick={handleAddRow}
-              disabled={isSubmitting}
-            >
-              + Add Another Component
-            </button>
+            <div className="mb-2">
+              <button
+                className="btn btn-success btn-sm"
+                onClick={handleAddRow}
+                disabled={isSubmitting}
+              >
+                + Add Another Component
+              </button>
+            </div>
 
             <div className="d-flex justify-content-end gap-2">
               <button
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary"
                 onClick={handleResetForm}
                 disabled={isSubmitting}
               >
                 Reset
               </button>
               <button
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary"
                 onClick={handleSubmitRequest}
                 disabled={isSubmitting}
               >
@@ -816,8 +885,8 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
                           {request.fulfilledUnits != null
                             ? request.fulfilledUnits
                             : request.issuedUnits != null
-                            ? request.issuedUnits
-                            : 0}
+                              ? request.issuedUnits
+                              : 0}
                         </td>
                         <td className="text-center fw-bold">
                           {request.acknowledgedUnits != null
@@ -853,11 +922,10 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
                           ) : (
                             <button
                               type="button"
-                              className={`btn btn-sm ${
-                                canAck
-                                  ? "btn-primary shadow-sm"
-                                  : "btn-outline-secondary opacity-60"
-                              }`}
+                              className={`btn btn-sm ${canAck
+                                ? "btn-primary shadow-sm"
+                                : "btn-outline-secondary opacity-60"
+                                }`}
                               style={{
                                 fontSize: "12px",
                                 padding: "4px 10px",
@@ -946,42 +1014,109 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
 
       {/* ============================ TRANSFUSION (placeholder) ============================ */}
       {activeView === "transfusion" && (
-        <div className="table-responsive">
-          <table className="table table-bordered table-sm table-hover" style={{ fontSize: "0.72rem" }}>
-            <thead className="table-light">
-              <tr>
-                <th>Component</th>
-                <th>Group</th>
-                <th>Unit / Bag No</th>
-                <th>Expiry</th>
-                <th>Received At</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {receivedUnits.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="text-center py-3 text-muted">No received blood units yet.</td>
-                </tr>
-              ) : (
-                receivedUnits.map((u) => (
-                  <tr key={u.id}>
-                    <td>{u.component}</td>
-                    <td>{u.group}</td>
-                    <td>{u.unitNo}</td>
-                    <td>{u.expiry}</td>
-                    <td>{u.receivedAt}</td>
-                    <td>
-                      <span className={`badge bg-${getTransfusionBadge(u.status)}`}>{u.status}</span>
-                    </td>
-                    <td>—</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        <>
+
+          {isTransfusionGrid && (
+            <>
+              <div className="mb-3">
+                <h4>Filter by status</h4>
+                <div className="d-flex gap-2 btnFilter">
+                  <button type="button" className="btn btn-outline-secondary btn-secondary btn-sm">All (3) </button>
+                  <button type="button" className="btn btn-outline-secondary btn-sm"><span className="pending"></span>Pending (1)</button>
+                  <button type="button" className="btn btn-outline-secondary btn-sm"><span className="inProgress"></span> In Progress (1)</button>
+                  <button type="button" className="btn btn-outline-secondary btn-sm"><span className="completed"></span> Completed (1)</button>
+                </div>
+              </div>
+
+              {/* Old Table here */}
+              {/* <div className="">
+                <div className="table-responsive">
+                  <table className="table table-bordered table-sm table-hover" style={{ fontSize: "0.72rem" }}>
+                    <thead className="table-light">
+                      <tr>
+                        <th>Component</th>
+                        <th>Group</th>
+                        <th>Unit / Bag No</th>
+                        <th>Expiry</th>
+                        <th>Received At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {receivedUnits.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="text-center py-3 text-muted">No received blood units yet.</td>
+                        </tr>
+                      ) : (
+                        receivedUnits.map((u) => (
+                          <tr key={u.id}>
+                            <td>{u.component}</td>
+                            <td>{u.group}</td>
+                            <td>{u.unitNo}</td>
+                            <td>{u.expiry}</td>
+                            <td>{u.receivedAt}</td>
+                            <td>
+                              <span className={`badge bg-${getTransfusionBadge(u.status)}`}>{u.status}</span>
+                            </td>
+                            <td>—</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div> */}
+
+              <div className="table-responsive">
+                <table className="table table-bordered table-sm table-hover">
+                  <thead className="table-light">
+                    <tr>
+                      <th>Request No.</th>
+                      <th>Component</th>
+                      <th>Group</th>
+                      <th>Bag No.</th>
+                      <th>Expiry</th>
+                      <th>Received At</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {receivedUnits.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="text-center py-3 text-muted">No received blood units yet.</td>
+                      </tr>
+                    ) : (
+                      receivedUnits.map((u) => (
+                        <tr key={u.requestId} style={{ cursor: "pointer" }} onClick={() => { setIsTransfusionAction(u.action); handleTransfusionClick() }}>
+                          <td>{u.requestNo}</td>
+                          <td>{u.component}</td>
+                          <td>{u.group}</td>
+                          <td>{u.bagNo}</td>
+                          <td>{u.expiry}</td>
+                          <td>{u.receivedAt}</td>
+                          <td className="text-center"><span className={`badge bg-${getTransfusionBadge(u.status)}`}>{u.status}</span></td>
+                          <td className="text-center">
+                            <button className="btn btn-outline-primary btn-sm">{u.action}</button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+
+          {isTransfusionAction === "Start Transfusion" && <StartTransfusion onClickBack={() => handleTransfusionBack(true)} />}
+
+          {isTransfusionAction === "Monitor" && <MonitorTransfusion onClickBack={() => handleTransfusionBack(true)} />}
+
+          {isTransfusionAction === "View Details" && <ViewTransfusionDetails onClickBack={() => handleTransfusionBack(true)} />}
+
+        </>
       )}
 
       {/* ============================ ACKNOWLEDGE MODAL ============================ */}
@@ -1193,9 +1328,8 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
                 </button>
                 <button
                   type="button"
-                  className={`btn btn-sm px-3 fw-semibold ${
-                    selectedAction === "Reject" ? "btn-danger" : "btn-success"
-                  }`}
+                  className={`btn btn-sm px-3 fw-semibold ${selectedAction === "Reject" ? "btn-danger" : "btn-success"
+                    }`}
                   style={{ fontSize: "12.5px", borderRadius: "5px" }}
                   onClick={handleModalSubmit}
                   disabled={isSubmittingAck || !selectedAction}
@@ -1225,4 +1359,4 @@ const BloodTransfusion = ({ selectedPatient, selectedWard }) => {
   )
 }
 
-export default BloodTransfusion
+export default BloodTransfusion;

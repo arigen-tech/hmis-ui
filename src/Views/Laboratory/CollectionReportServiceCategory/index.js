@@ -190,7 +190,7 @@ const CollectionReportServiceCategory = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header">
-                            <h4 className="card-title p-2 mb-0">COLLECTION REPORT FOR SERVICE CATEGORY</h4>
+                            <h4 className="card-title p-2 mb-0 ps-0">Collection Report for Service Category</h4>
                         </div>
                         <div className="card-body">
                             <div className="row mb-4">

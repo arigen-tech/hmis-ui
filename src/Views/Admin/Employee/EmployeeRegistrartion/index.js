@@ -21,7 +21,7 @@ import {
   CREATE_APPROVE_EMPLOYEE,
 } from "../../../../config/apiConfig";
 
-import { getRequest ,postRequestWithFormData  } from "../../../../service/apiService";
+import { getRequest, postRequestWithFormData } from "../../../../service/apiService";
 import LoadingScreen from "../../../../Components/Loading";
 import Popup from "../../../../Components/popup";
 import validateUploadedFile from "../../../../Components/FileSize";
@@ -438,18 +438,18 @@ const EmployeeRegistration = () => {
   const filteredSpecialtyCenters =
     specialtySearch && specialtySearch.value
       ? specialtyCenterData.filter((center) => {
-          const centerName = (
-            center.centerName ||
-            center.specialtyCenterName ||
-            ""
-          ).toLowerCase();
-          const centerCode = (center.centerCode || "").toLowerCase();
-          const searchTerm = specialtySearch.value.toLowerCase();
+        const centerName = (
+          center.centerName ||
+          center.specialtyCenterName ||
+          ""
+        ).toLowerCase();
+        const centerCode = (center.centerCode || "").toLowerCase();
+        const searchTerm = specialtySearch.value.toLowerCase();
 
-          return (
-            centerName.includes(searchTerm) || centerCode.includes(searchTerm)
-          );
-        })
+        return (
+          centerName.includes(searchTerm) || centerCode.includes(searchTerm)
+        );
+      })
       : [];
 
   const handleCountryChange = (countryCode, id) => {
@@ -501,12 +501,12 @@ const EmployeeRegistration = () => {
       languages: prev.languages.map((item, i) =>
         i === index
           ? {
-              ...item,
-              [field]: value,
-              ...(field === "languageName" && selectedLanguage
-                ? { languageIdValue: selectedLanguage }
-                : {}),
-            }
+            ...item,
+            [field]: value,
+            ...(field === "languageName" && selectedLanguage
+              ? { languageIdValue: selectedLanguage }
+              : {}),
+          }
           : item,
       ),
     }));
@@ -1380,12 +1380,12 @@ const EmployeeRegistration = () => {
             qualification: prev.qualification.map((item, i) =>
               i === index
                 ? {
-                    ...item,
-                    filePath: file,
-                    filePreview: reader.result,
-                    fileName: file.name,
-                    fileType: file.type,
-                  }
+                  ...item,
+                  filePath: file,
+                  filePreview: reader.result,
+                  fileName: file.name,
+                  fileType: file.type,
+                }
                 : item,
             ),
           }));
@@ -1410,12 +1410,12 @@ const EmployeeRegistration = () => {
             document: prev.document.map((item, i) =>
               i === index
                 ? {
-                    ...item,
-                    filePath: file,
-                    filePreview: reader.result,
-                    fileName: file.name,
-                    fileType: file.type,
-                  }
+                  ...item,
+                  filePath: file,
+                  filePreview: reader.result,
+                  fileName: file.name,
+                  fileType: file.type,
+                }
                 : item,
             ),
           }));
@@ -1852,8 +1852,8 @@ const EmployeeRegistration = () => {
   return (
     <>
       {loading && <LoadingScreen />}
-      <div className="d-flex body py-3">
-        <div className="container-xxl">
+      <div className="content-wrapper">
+        <div className="card">
           {popupMessage && (
             <Popup
               message={popupMessage.message}
@@ -1862,965 +1862,958 @@ const EmployeeRegistration = () => {
             />
           )}
 
-          <div className="row align-items-center">
-            <div className="border-0 mb-4">
-              <div className="d-flex flex-wrap card-header align-items-center bg-transparent border-bottom justify-content-between px-0 py-3">
-                <h3 className="fw-bold mb-0">Register of Employee</h3>
-              </div>
-            </div>
+          <div className="card-header">
+            <h4 class="card-title p-1 mb-0 ps-0">Register of Employee</h4>
           </div>
 
-          {/* Employee Section */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header   border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">Employee Registration</h6>
-                </div>
-                <div className="card-body">
-                  <form>
-                    <div className="g-3 row">
-                      <div className="col-md-9">
-                        <div className="g-3 row">
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              First Name <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.firstName ? "is-invalid" : ""}`}
-                              id="firstName"
-                              placeholder="First Name"
-                              onChange={handleInputChange}
-                              value={formData.firstName}
-                              maxLength={mlenght}
-                            />
-                            {errors.firstName && (
-                              <div className="invalid-feedback">
-                                {errors.firstName}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">Middle Name</label>
-                            <input
-                              type="text"
-                              className="form-control"
-                              id="middleName"
-                              placeholder="Middle Name"
-                              onChange={handleInputChange}
-                              value={formData.middleName}
-                              maxLength={mlenght}
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Last Name <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.lastName ? "is-invalid" : ""}`}
-                              id="lastName"
-                              placeholder="Last Name"
-                              onChange={handleInputChange}
-                              value={formData.lastName}
-                              maxLength={mlenght}
-                            />
-                            {errors.lastName && (
-                              <div className="invalid-feedback">
-                                {errors.lastName}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Date of Birth{" "}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="date"
-                              required
-                              id="dob"
-                              value={formData.dob}
-                              className={`form-control ${errors.dob ? "is-invalid" : ""}`}
-                              max={new Date().toISOString().split("T")[0]}
-                              onChange={handleInputChange}
-                            />
-                            {errors.dob && (
-                              <div className="invalid-feedback">
-                                {errors.dob}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Gender <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.genderId ? "is-invalid" : ""}`}
-                              style={{ paddingRight: "40px" }}
-                              value={formData.genderId}
-                              onChange={(e) =>
-                                handleGenderChange(parseInt(e.target.value, 10))
-                              }
-                              disabled={loading}
-                            >
-                              <option value="">Select Gender</option>
-                              {genderData.map((gender) => (
-                                <option key={gender.id} value={gender.id}>
-                                  {gender.genderName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.genderId && (
-                              <div className="invalid-feedback">
-                                {errors.genderId}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Address <span className="text-danger">*</span>
-                            </label>
-                            <textarea
-                              required
-                              id="address1"
-                              value={formData.address1}
-                              className={`form-control ${errors.address1 ? "is-invalid" : ""}`}
-                              onChange={handleInputChange}
-                              placeholder="Address"
-                            />
-                            {errors.address1 && (
-                              <div className="invalid-feedback">
-                                {errors.address1}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Country <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.countryId ? "is-invalid" : ""}`}
-                              value={formData.countryId}
-                              onChange={(e) => {
-                                const selectedCountry = countryData.find(
-                                  (country) =>
-                                    country.id.toString() === e.target.value,
-                                );
-                                handleCountryChange(
-                                  selectedCountry.countryCode,
-                                  selectedCountry.id,
-                                );
-                                fetchStateData(selectedCountry.id);
-                              }}
-                              disabled={loading}
-                            >
-                              <option value="">Select Country</option>
-                              {countryData.map((country) => (
-                                <option key={country.id} value={country.id}>
-                                  {country.countryName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.countryId && (
-                              <div className="invalid-feedback">
-                                {errors.countryId}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              State <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.stateId ? "is-invalid" : ""}`}
-                              value={formData.stateId}
-                              onChange={(e) => {
-                                const selectedState = stateData.find(
-                                  (state) =>
-                                    state.id.toString() === e.target.value,
-                                );
-                                handleStateChange(
-                                  selectedState.stateCode,
-                                  selectedState.id,
-                                );
-                                setStateIds(selectedState.id);
-                                fetchDistrictData(selectedState.id);
-                              }}
-                              disabled={loading || !formData.countryId}
-                            >
-                              <option value="">Select State</option>
-                              {stateData.map((state) => (
-                                <option key={state.id} value={state.id}>
-                                  {state.stateName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.stateId && (
-                              <div className="invalid-feedback">
-                                {errors.stateId}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              District <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.districtId ? "is-invalid" : ""}`}
-                              value={formData.districtId}
-                              onChange={(e) =>
-                                handleDistrictChange(e.target.value)
-                              }
-                              disabled={loading || !formData.stateId}
-                            >
-                              <option value="">Select District</option>
-                              {districtData.map((dist) => (
-                                <option key={dist.id} value={dist.id}>
-                                  {dist.districtName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.districtId && (
-                              <div className="invalid-feedback">
-                                {errors.districtId}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              City <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.city ? "is-invalid" : ""}`}
-                              id="city"
-                              placeholder="City"
-                              onChange={handleInputChange}
-                              value={formData.city}
-                              maxLength={mlenght}
-                            />
-                            {errors.city && (
-                              <div className="invalid-feedback">
-                                {errors.city}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Pincode <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.pincode ? "is-invalid" : ""}`}
-                              id="pincode"
-                              placeholder="Pincode"
-                              onChange={handleInputMobileChange}
-                              value={formData.pincode}
-                              maxLength={6}
-                              minLength={6}
-                              inputMode="numeric"
-                              pattern="\d*"
-                            />
-                            {errors.pincode && (
-                              <div className="invalid-feedback">
-                                {errors.pincode}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Mobile No. <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.mobileNo ? "is-invalid" : ""}`}
-                              id="mobileNo"
-                              placeholder="Mobile No."
-                              onChange={handleInputMobileChange}
-                              value={formData.mobileNo}
-                              maxLength={10}
-                              minLength={10}
-                              inputMode="numeric"
-                              pattern="\d*"
-                            />
-                            {errors.mobileNo && (
-                              <div className="invalid-feedback">
-                                {errors.mobileNo}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              ID Type <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.identificationType ? "is-invalid" : ""}`}
-                              style={{ paddingRight: "40px" }}
-                              value={formData.identificationType}
-                              onChange={(e) =>
-                                handleIdTypeChange(parseInt(e.target.value, 10))
-                              }
-                              disabled={loading}
-                            >
-                              <option value="">Select ID Type</option>
-                              {idTypeData.map((idType) => (
-                                <option
-                                  key={idType.identificationTypeId}
-                                  value={idType.identificationTypeId}
-                                >
-                                  {idType.identificationName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.identificationType && (
-                              <div className="invalid-feedback">
-                                {errors.identificationType}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              ID Number <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.registrationNo ? "is-invalid" : ""}`}
-                              id="registrationNo"
-                              placeholder="ID Number"
-                              onChange={handleInputChange}
-                              value={formData.registrationNo}
-                              maxLength={mlenght}
-                            />
-                            {errors.registrationNo && (
-                              <div className="invalid-feedback">
-                                {errors.registrationNo}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              ID Upload (JPEG/PDF){" "}
-                              <span className="text-danger">*</span>
-                              <small className="text-muted ms-2">
-                                (Max 1MB)
-                              </small>
-                            </label>
-                            <input
-                              type="file"
-                              id="idDocumentName"
-                              className={`form-control ${errors.idDocumentName ? "is-invalid" : ""}`}
-                              accept=".jpg,.jpeg,.png,.pdf"
-                              onChange={(e) =>
-                                handleFileWithPreview(e, "idDocument")
-                              }
-                              style={{ fontSize: "12px", padding: "4px 8px" }}
-                            />
-                            {errors.idDocumentName && (
-                              <div className="invalid-feedback">
-                                {errors.idDocumentName}
-                              </div>
-                            )}
-                            {formData.idDocumentPreview && (
-                              <div className="mt-1 d-flex align-items-center gap-1">
-                                <small
-                                  className="text-success"
-                                  style={{ fontSize: "11px" }}
-                                >
-                                  <i className="icofont-check-circled me-1"></i>
-                                  {(
-                                    formData.idDocumentName?.name ||
-                                    "ID Document"
-                                  ).substring(0, 10)}
-                                  {(
-                                    formData.idDocumentName?.name ||
-                                    "ID Document"
-                                  ).length > 10
-                                    ? "..."
-                                    : ""}
-                                </small>
-                                <div className="d-flex gap-1 ms-auto">
-                                  <button
-                                    type="button"
-                                    className="btn btn-link p-0"
-                                    onClick={() => {
-                                      openPreview(
-                                        formData.idDocumentPreview,
-                                        formData.idDocumentType ===
-                                          "application/pdf"
-                                          ? "pdf"
-                                          : "image",
-                                        formData.idDocumentName?.name ||
-                                          "ID Document",
-                                        "idDocument",
-                                      );
-                                    }}
-                                    title="Preview"
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#0d6efd",
-                                      width: "20px",
-                                      height: "20px",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                  >
-                                    <i className="icofont-eye"></i>
-                                  </button>
-                                  <a
-                                    href={formData.idDocumentPreview}
-                                    download={formData.idDocumentName?.name}
-                                    className="btn btn-link p-0"
-                                    title="Download"
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#198754",
-                                      width: "20px",
-                                      height: "20px",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                  >
-                                    <i className="icofont-download"></i>
-                                  </a>
-                                  <button
-                                    type="button"
-                                    className="btn btn-link p-0"
-                                    onClick={() => {
-                                      setFormData((prev) => ({
-                                        ...prev,
-                                        idDocumentName: null,
-                                        idDocumentPreview: null,
-                                        idDocumentType: null,
-                                      }));
-                                      document.getElementById(
-                                        "idDocumentName",
-                                      ).value = "";
-                                    }}
-                                    title="Remove"
-                                    style={{
-                                      fontSize: "12px",
-                                      color: "#dc3545",
-                                      width: "20px",
-                                      height: "20px",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                    }}
-                                  >
-                                    <i className="icofont-close"></i>
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
+          <div className="card-body">
+            {/* Employee Section */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <h4>Employee Registration</h4>
+              </div>
+              <div className="card-body">
+                <form>
 
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Total Experience (Years){" "}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="number"
-                              className={`form-control ${errors.totalExperience ? "is-invalid" : ""}`}
-                              id="totalExperience"
-                              value={formData.totalExperience}
-                              placeholder="Enter total experience in years"
-                              min="0"
-                              max="60"
-                              onChange={handleInputChange}
-                              onKeyDown={(e) => {
-                                if (
-                                  e.key === "e" ||
-                                  e.key === "-" ||
-                                  e.key === "+"
-                                ) {
-                                  e.preventDefault();
-                                }
-                              }}
-                            />
-                            {errors.totalExperience && (
-                              <div className="invalid-feedback">
-                                {errors.totalExperience}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Registration Number{" "}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              className={`form-control ${errors.registrationNumber ? "is-invalid" : ""}`}
-                              id="registrationNumber"
-                              placeholder="Registration Number"
-                              onChange={handleInputChange}
-                              value={formData.registrationNumber || ""}
-                              maxLength={mlenght}
-                            />
-                            {errors.registrationNumber && (
-                              <div className="invalid-feedback">
-                                {errors.registrationNumber}
-                              </div>
-                            )}
-                          </div>
-                          {viewDept && (
-                            <div className="col-md-4">
-                              <label className="form-label">
-                                Department Name{" "}
-                                <span className="text-danger">*</span>
-                              </label>
-                              <select
-                                className="form-select"
-                                style={{ paddingRight: "40px" }}
-                                value={formData.departmentId}
-                                onChange={(e) =>
-                                  handleDepartmentChange(
-                                    parseInt(e.target.value, 10),
-                                  )
-                                }
-                                disabled={loading}
-                              >
-                                <option value="">Select Department</option>
-                                {departmentData.map((depa) => (
-                                  <option key={depa.id} value={depa.id}>
-                                    {depa.departmentName}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                          )}
 
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Employee Type{" "}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.employeeTypeId ? "is-invalid" : ""}`}
-                              style={{ paddingRight: "40px" }}
-                              value={formData.employeeTypeId}
-                              onChange={(e) =>
-                                handleEmployeeTypeChange(
-                                  parseInt(e.target.value, 10),
-                                )
-                              }
-                              disabled={loading}
-                            >
-                              <option value="">Select Employee Type</option>
-                              {employeeTypeData.map((empType) => (
-                                <option
-                                  key={empType.userTypeId}
-                                  value={empType.userTypeId}
-                                >
-                                  {empType.userTypeName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.employeeTypeId && (
-                              <div className="invalid-feedback">
-                                {errors.employeeTypeId}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Designation <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.designationId ? "is-invalid" : ""}`}
-                              style={{ paddingRight: "40px" }}
-                              value={formData.designationId}
-                              onChange={(e) =>
-                                handleDesignationChange(
-                                  parseInt(e.target.value, 10),
-                                )
-                              }
-                              disabled={loading}
-                            >
-                              <option value="">Select Designation</option>
-                              {designationData.map((designation) => (
-                                <option
-                                  key={designation.designationId}
-                                  value={designation.designationId}
-                                >
-                                  {designation.designationName}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.designationId && (
-                              <div className="invalid-feedback">
-                                {errors.designationId}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Employment Type{" "}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.employmentTypeId ? "is-invalid" : ""}`}
-                              style={{ paddingRight: "40px" }}
-                              value={formData.employmentTypeId}
-                              onChange={(e) =>
-                                handleEmploymentTypeChange(
-                                  parseInt(e.target.value, 10),
-                                )
-                              }
-                              disabled={loading}
-                            >
-                              <option value="">Select Employment Type</option>
-                              {employmentTypeData.map((emptType) => (
-                                <option key={emptType.id} value={emptType.id}>
-                                  {emptType.employmentType}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.employmentTypeId && (
-                              <div className="invalid-feedback">
-                                {errors.employmentTypeId}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Role <span className="text-danger">*</span>
-                            </label>
-                            <select
-                              className={`form-select ${errors.roleId ? "is-invalid" : ""}`}
-                              style={{ paddingRight: "40px" }}
-                              value={formData.roleId}
-                              onChange={(e) =>
-                                handleRoleChange(parseInt(e.target.value, 10))
-                              }
-                              disabled={loading}
-                            >
-                              <option value="">Select Role</option>
-                              {roleData.map((role) => (
-                                <option key={role.id} value={role.id}>
-                                  {role.roleDesc}
-                                </option>
-                              ))}
-                            </select>
-                            {errors.roleId && (
-                              <div className="invalid-feedback">
-                                {errors.roleId}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Period of Employment From Date
-                            </label>
-                            <input
-                              type="date"
-                              id="fromDate"
-                              value={formData.fromDate}
-                              className="form-control"
-                              onChange={handleInputChange}
-                              min={new Date().toISOString().split("T")[0]}
-                              max={maxDateStr}
-                            />
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Medical Registration Number{" "}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.medicalRegistrationNo ? "is-invalid" : ""}`}
-                              id="medicalRegistrationNo"
-                              placeholder="Medical Registration Number"
-                              onChange={handleInputChange}
-                              value={formData.medicalRegistrationNo}
-                              maxLength={mlenght}
-                            />
-                            {errors.medicalRegistrationNo && (
-                              <div className="invalid-feedback">
-                                {errors.medicalRegistrationNo}
-                              </div>
-                            )}
-                          </div>
-                          <div className="col-md-4">
-                            <label className="form-label">
-                              Qualifications{" "}
-                              <span className="text-danger">*</span>
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              className={`form-control ${errors.qualifications ? "is-invalid" : ""}`}
-                              id="qualifications"
-                              placeholder="Enter qualifications"
-                              onChange={handleInputChange}
-                              value={formData.qualifications}
-                              maxLength={mlenght}
-                            />
-                            {errors.qualifications && (
-                              <div className="invalid-feedback">
-                                {errors.qualifications}
-                              </div>
-                            )}
-                          </div>
+                  <div className="grid">
+                    <div className="">
+                      <label className="form-label">
+                        First Name <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.firstName ? "is-invalid" : ""}`}
+                        id="firstName"
+                        placeholder="First Name"
+                        onChange={handleInputChange}
+                        value={formData.firstName}
+                        maxLength={mlenght}
+                      />
+                      {errors.firstName && (
+                        <div className="invalid-feedback">
+                          {errors.firstName}
                         </div>
-                      </div>
-                      <div className="col-md-3 d-flex flex-column">
-                        <label className="form-label">
-                          Profile Image <span className="text-danger">*</span>
-                          <small className="text-muted ms-2">
-                            (Max 1MB, JPG/PNG)
-                          </small>
-                        </label>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">Middle Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="middleName"
+                        placeholder="Middle Name"
+                        onChange={handleInputChange}
+                        value={formData.middleName}
+                        maxLength={mlenght}
+                      />
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Last Name <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.lastName ? "is-invalid" : ""}`}
+                        id="lastName"
+                        placeholder="Last Name"
+                        onChange={handleInputChange}
+                        value={formData.lastName}
+                        maxLength={mlenght}
+                      />
+                      {errors.lastName && (
+                        <div className="invalid-feedback">
+                          {errors.lastName}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* ******************** */}
+                    <div className="d-flex flex-column row-span-3 forRowPosition">
+                      <label className="form-label">
+                        Profile Image <span className="text-danger">*</span>
+                        <small className="text-muted ms-2">
+                          (Max 1MB, JPG/PNG)
+                        </small>
+                      </label>
+                      <div
+                        className={`d-flex flex-column align-items-center border p-2 ${errors.profilePicName ? "border-danger" : ""}`}
+                      >
+                        {/* ❌ MISSING: Image preview div */}
                         <div
-                          className={`d-flex flex-column align-items-center border p-2 ${errors.profilePicName ? "border-danger" : ""}`}
+                          style={{
+                            width: "100%",
+                            height: "150px",
+                            overflow: "hidden",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            backgroundColor: "#f8f9fa",
+                            cursor: formData.profilePicPreview
+                              ? "pointer"
+                              : "default",
+                          }}
+                          onClick={() => {
+                            if (formData.profilePicPreview) {
+                              openPreview(
+                                formData.profilePicPreview,
+                                formData.profilePicType?.startsWith("image/")
+                                  ? "image"
+                                  : "pdf",
+                                formData.profilePicName?.name ||
+                                "Profile Image",
+                                "profile",
+                              );
+                            }
+                          }}
                         >
-                          {/* ❌ MISSING: Image preview div */}
-                          <div
+                          <img
+                            src={
+                              formData.profilePicPreview || placeholderImage
+                            }
+                            alt="Profile"
                             style={{
-                              width: "100%",
-                              height: "150px",
-                              overflow: "hidden",
-                              display: "flex",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              backgroundColor: "#f8f9fa",
-                              cursor: formData.profilePicPreview
-                                ? "pointer"
-                                : "default",
+                              objectFit: "cover",
+                              maxWidth: "100%",
+                              maxHeight: "100%",
+                              borderRadius: "4px",
                             }}
-                            onClick={() => {
-                              if (formData.profilePicPreview) {
+                          />
+                        </div>
+                        <input
+                          type="file"
+                          id="profilePicName"
+                          className={`form-control mt-2 ${errors.profilePicName ? "is-invalid" : ""}`}
+                          accept="image/*"
+                          onChange={(e) =>
+                            handleFileWithPreview(e, "profile")
+                          }
+                          style={{ fontSize: "12px", padding: "4px 8px", height: "31px" }}
+                        />
+                        {errors.profilePicName && (
+                          <div className="invalid-feedback d-block">
+                            {errors.profilePicName}
+                          </div>
+                        )}
+                        {formData.profilePicPreview && (
+                          <div
+                            className="d-flex gap-1 mt-1"
+                            style={{ width: "100%" }}
+                          >
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-info"
+                              onClick={() => {
                                 openPreview(
                                   formData.profilePicPreview,
-                                  formData.profilePicType?.startsWith("image/")
-                                    ? "image"
-                                    : "pdf",
+                                  "image",
                                   formData.profilePicName?.name ||
-                                    "Profile Image",
+                                  "Profile Image",
                                   "profile",
+                                );
+                              }}
+                              style={{
+                                fontSize: "11px",
+                                padding: "2px 6px",
+                                flex: 1,
+                              }}
+                            >
+                              <i className="icofont-eye me-1"></i> Preview
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  profilePicName: null,
+                                  profilePicPreview: null,
+                                  profilePicType: null,
+                                }));
+                                document.getElementById(
+                                  "profilePicName",
+                                ).value = "";
+                              }}
+                              style={{
+                                fontSize: "11px",
+                                padding: "2px 6px",
+                                flex: 1,
+                              }}
+                            >
+                              <i className="icofont-close me-1"></i> Remove
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {/* ******************* */}
+                    <div className="">
+                      <label className="form-label">
+                        Date of Birth{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        required
+                        id="dob"
+                        value={formData.dob}
+                        className={`form-control ${errors.dob ? "is-invalid" : ""}`}
+                        max={new Date().toISOString().split("T")[0]}
+                        onChange={handleInputChange}
+                      />
+                      {errors.dob && (
+                        <div className="invalid-feedback">
+                          {errors.dob}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Gender <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.genderId ? "is-invalid" : ""}`}
+                        style={{ paddingRight: "40px" }}
+                        value={formData.genderId}
+                        onChange={(e) =>
+                          handleGenderChange(parseInt(e.target.value, 10))
+                        }
+                        disabled={loading}
+                      >
+                        <option value="">Select Gender</option>
+                        {genderData.map((gender) => (
+                          <option key={gender.id} value={gender.id}>
+                            {gender.genderName}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.genderId && (
+                        <div className="invalid-feedback">
+                          {errors.genderId}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Address <span className="text-danger">*</span>
+                      </label>
+                      <textarea
+                        required
+                        id="address1"
+                        value={formData.address1}
+                        className={`form-control ${errors.address1 ? "is-invalid" : ""}`}
+                        onChange={handleInputChange}
+                        placeholder="Address"
+                      />
+                      {errors.address1 && (
+                        <div className="invalid-feedback">
+                          {errors.address1}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Country <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.countryId ? "is-invalid" : ""}`}
+                        value={formData.countryId}
+                        onChange={(e) => {
+                          const selectedCountry = countryData.find(
+                            (country) =>
+                              country.id.toString() === e.target.value,
+                          );
+                          handleCountryChange(
+                            selectedCountry.countryCode,
+                            selectedCountry.id,
+                          );
+                          fetchStateData(selectedCountry.id);
+                        }}
+                        disabled={loading}
+                      >
+                        <option value="">Select Country</option>
+                        {countryData.map((country) => (
+                          <option key={country.id} value={country.id}>
+                            {country.countryName}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.countryId && (
+                        <div className="invalid-feedback">
+                          {errors.countryId}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        State <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.stateId ? "is-invalid" : ""}`}
+                        value={formData.stateId}
+                        onChange={(e) => {
+                          const selectedState = stateData.find(
+                            (state) =>
+                              state.id.toString() === e.target.value,
+                          );
+                          handleStateChange(
+                            selectedState.stateCode,
+                            selectedState.id,
+                          );
+                          setStateIds(selectedState.id);
+                          fetchDistrictData(selectedState.id);
+                        }}
+                        disabled={loading || !formData.countryId}
+                      >
+                        <option value="">Select State</option>
+                        {stateData.map((state) => (
+                          <option key={state.id} value={state.id}>
+                            {state.stateName}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.stateId && (
+                        <div className="invalid-feedback">
+                          {errors.stateId}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        District <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.districtId ? "is-invalid" : ""}`}
+                        value={formData.districtId}
+                        onChange={(e) =>
+                          handleDistrictChange(e.target.value)
+                        }
+                        disabled={loading || !formData.stateId}
+                      >
+                        <option value="">Select District</option>
+                        {districtData.map((dist) => (
+                          <option key={dist.id} value={dist.id}>
+                            {dist.districtName}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.districtId && (
+                        <div className="invalid-feedback">
+                          {errors.districtId}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        City <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.city ? "is-invalid" : ""}`}
+                        id="city"
+                        placeholder="City"
+                        onChange={handleInputChange}
+                        value={formData.city}
+                        maxLength={mlenght}
+                      />
+                      {errors.city && (
+                        <div className="invalid-feedback">
+                          {errors.city}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Pincode <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.pincode ? "is-invalid" : ""}`}
+                        id="pincode"
+                        placeholder="Pincode"
+                        onChange={handleInputMobileChange}
+                        value={formData.pincode}
+                        maxLength={6}
+                        minLength={6}
+                        inputMode="numeric"
+                        pattern="\d*"
+                      />
+                      {errors.pincode && (
+                        <div className="invalid-feedback">
+                          {errors.pincode}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Mobile No. <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.mobileNo ? "is-invalid" : ""}`}
+                        id="mobileNo"
+                        placeholder="Mobile No."
+                        onChange={handleInputMobileChange}
+                        value={formData.mobileNo}
+                        maxLength={10}
+                        minLength={10}
+                        inputMode="numeric"
+                        pattern="\d*"
+                      />
+                      {errors.mobileNo && (
+                        <div className="invalid-feedback">
+                          {errors.mobileNo}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        ID Type <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.identificationType ? "is-invalid" : ""}`}
+                        style={{ paddingRight: "40px" }}
+                        value={formData.identificationType}
+                        onChange={(e) =>
+                          handleIdTypeChange(parseInt(e.target.value, 10))
+                        }
+                        disabled={loading}
+                      >
+                        <option value="">Select ID Type</option>
+                        {idTypeData.map((idType) => (
+                          <option
+                            key={idType.identificationTypeId}
+                            value={idType.identificationTypeId}
+                          >
+                            {idType.identificationName}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.identificationType && (
+                        <div className="invalid-feedback">
+                          {errors.identificationType}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        ID Number <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.registrationNo ? "is-invalid" : ""}`}
+                        id="registrationNo"
+                        placeholder="ID Number"
+                        onChange={handleInputChange}
+                        value={formData.registrationNo}
+                        maxLength={mlenght}
+                      />
+                      {errors.registrationNo && (
+                        <div className="invalid-feedback">
+                          {errors.registrationNo}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        ID Upload (JPEG/PDF){" "}
+                        <span className="text-danger">*</span>
+                        <small className="text-muted ms-2">
+                          (Max 1MB)
+                        </small>
+                      </label>
+                      <input
+                        type="file"
+                        id="idDocumentName"
+                        className={`form-control ${errors.idDocumentName ? "is-invalid" : ""}`}
+                        accept=".jpg,.jpeg,.png,.pdf"
+                        onChange={(e) =>
+                          handleFileWithPreview(e, "idDocument")
+                        }
+                        style={{ fontSize: "12px", padding: "4px 8px" }}
+                      />
+                      {errors.idDocumentName && (
+                        <div className="invalid-feedback">
+                          {errors.idDocumentName}
+                        </div>
+                      )}
+                      {formData.idDocumentPreview && (
+                        <div className="mt-1 d-flex align-items-center gap-1">
+                          <small
+                            className="text-success"
+                            style={{ fontSize: "11px" }}
+                          >
+                            <i className="icofont-check-circled me-1"></i>
+                            {(
+                              formData.idDocumentName?.name ||
+                              "ID Document"
+                            ).substring(0, 10)}
+                            {(
+                              formData.idDocumentName?.name ||
+                              "ID Document"
+                            ).length > 10
+                              ? "..."
+                              : ""}
+                          </small>
+                          <div className="d-flex gap-1 ms-auto">
+                            <button
+                              type="button"
+                              className="btn btn-link p-0"
+                              onClick={() => {
+                                openPreview(
+                                  formData.idDocumentPreview,
+                                  formData.idDocumentType ===
+                                    "application/pdf"
+                                    ? "pdf"
+                                    : "image",
+                                  formData.idDocumentName?.name ||
+                                  "ID Document",
+                                  "idDocument",
+                                );
+                              }}
+                              title="Preview"
+                              style={{
+                                fontSize: "12px",
+                                color: "#0d6efd",
+                                width: "20px",
+                                height: "20px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <i className="icofont-eye"></i>
+                            </button>
+                            <a
+                              href={formData.idDocumentPreview}
+                              download={formData.idDocumentName?.name}
+                              className="btn btn-link p-0"
+                              title="Download"
+                              style={{
+                                fontSize: "12px",
+                                color: "#198754",
+                                width: "20px",
+                                height: "20px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <i className="icofont-download"></i>
+                            </a>
+                            <button
+                              type="button"
+                              className="btn btn-link p-0"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  idDocumentName: null,
+                                  idDocumentPreview: null,
+                                  idDocumentType: null,
+                                }));
+                                document.getElementById(
+                                  "idDocumentName",
+                                ).value = "";
+                              }}
+                              title="Remove"
+                              style={{
+                                fontSize: "12px",
+                                color: "#dc3545",
+                                width: "20px",
+                                height: "20px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <i className="icofont-close"></i>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="">
+                      <label className="form-label">
+                        Total Experience (Years){" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        className={`form-control ${errors.totalExperience ? "is-invalid" : ""}`}
+                        id="totalExperience"
+                        value={formData.totalExperience}
+                        placeholder="Enter total experience in years"
+                        min="0"
+                        max="60"
+                        onChange={handleInputChange}
+                        onKeyDown={(e) => {
+                          if (
+                            e.key === "e" ||
+                            e.key === "-" ||
+                            e.key === "+"
+                          ) {
+                            e.preventDefault();
+                          }
+                        }}
+                      />
+                      {errors.totalExperience && (
+                        <div className="invalid-feedback">
+                          {errors.totalExperience}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Registration Number{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className={`form-control ${errors.registrationNumber ? "is-invalid" : ""}`}
+                        id="registrationNumber"
+                        placeholder="Registration Number"
+                        onChange={handleInputChange}
+                        value={formData.registrationNumber || ""}
+                        maxLength={mlenght}
+                      />
+                      {errors.registrationNumber && (
+                        <div className="invalid-feedback">
+                          {errors.registrationNumber}
+                        </div>
+                      )}
+                    </div>
+                    {viewDept && (
+                      <div className="">
+                        <label className="form-label">
+                          Department Name{" "}
+                          <span className="text-danger">*</span>
+                        </label>
+                        <select
+                          className="form-select"
+                          style={{ paddingRight: "40px" }}
+                          value={formData.departmentId}
+                          onChange={(e) =>
+                            handleDepartmentChange(
+                              parseInt(e.target.value, 10),
+                            )
+                          }
+                          disabled={loading}
+                        >
+                          <option value="">Select Department</option>
+                          {departmentData.map((depa) => (
+                            <option key={depa.id} value={depa.id}>
+                              {depa.departmentName}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    <div className="">
+                      <label className="form-label">
+                        Employee Type{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.employeeTypeId ? "is-invalid" : ""}`}
+                        style={{ paddingRight: "40px" }}
+                        value={formData.employeeTypeId}
+                        onChange={(e) =>
+                          handleEmployeeTypeChange(
+                            parseInt(e.target.value, 10),
+                          )
+                        }
+                        disabled={loading}
+                      >
+                        <option value="">Select Employee Type</option>
+                        {employeeTypeData.map((empType) => (
+                          <option
+                            key={empType.userTypeId}
+                            value={empType.userTypeId}
+                          >
+                            {empType.userTypeName}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.employeeTypeId && (
+                        <div className="invalid-feedback">
+                          {errors.employeeTypeId}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="">
+                      <label className="form-label">
+                        Designation <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.designationId ? "is-invalid" : ""}`}
+                        style={{ paddingRight: "40px" }}
+                        value={formData.designationId}
+                        onChange={(e) =>
+                          handleDesignationChange(
+                            parseInt(e.target.value, 10),
+                          )
+                        }
+                        disabled={loading}
+                      >
+                        <option value="">Select Designation</option>
+                        {designationData.map((designation) => (
+                          <option
+                            key={designation.designationId}
+                            value={designation.designationId}
+                          >
+                            {designation.designationName}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.designationId && (
+                        <div className="invalid-feedback">
+                          {errors.designationId}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="">
+                      <label className="form-label">
+                        Employment Type{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.employmentTypeId ? "is-invalid" : ""}`}
+                        style={{ paddingRight: "40px" }}
+                        value={formData.employmentTypeId}
+                        onChange={(e) =>
+                          handleEmploymentTypeChange(
+                            parseInt(e.target.value, 10),
+                          )
+                        }
+                        disabled={loading}
+                      >
+                        <option value="">Select Employment Type</option>
+                        {employmentTypeData.map((emptType) => (
+                          <option key={emptType.id} value={emptType.id}>
+                            {emptType.employmentType}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.employmentTypeId && (
+                        <div className="invalid-feedback">
+                          {errors.employmentTypeId}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="">
+                      <label className="form-label">
+                        Role <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        className={`form-select ${errors.roleId ? "is-invalid" : ""}`}
+                        style={{ paddingRight: "40px" }}
+                        value={formData.roleId}
+                        onChange={(e) =>
+                          handleRoleChange(parseInt(e.target.value, 10))
+                        }
+                        disabled={loading}
+                      >
+                        <option value="">Select Role</option>
+                        {roleData.map((role) => (
+                          <option key={role.id} value={role.id}>
+                            {role.roleDesc}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.roleId && (
+                        <div className="invalid-feedback">
+                          {errors.roleId}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="">
+                      <label className="form-label">
+                        Period of Employment From Date
+                      </label>
+                      <input
+                        type="date"
+                        id="fromDate"
+                        value={formData.fromDate}
+                        className="form-control"
+                        onChange={handleInputChange}
+                        min={new Date().toISOString().split("T")[0]}
+                        max={maxDateStr}
+                      />
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Medical Registration Number{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.medicalRegistrationNo ? "is-invalid" : ""}`}
+                        id="medicalRegistrationNo"
+                        placeholder="Medical Registration Number"
+                        onChange={handleInputChange}
+                        value={formData.medicalRegistrationNo}
+                        maxLength={mlenght}
+                      />
+                      {errors.medicalRegistrationNo && (
+                        <div className="invalid-feedback">
+                          {errors.medicalRegistrationNo}
+                        </div>
+                      )}
+                    </div>
+                    <div className="">
+                      <label className="form-label">
+                        Qualifications{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={`form-control ${errors.qualifications ? "is-invalid" : ""}`}
+                        id="qualifications"
+                        placeholder="Enter qualifications"
+                        onChange={handleInputChange}
+                        value={formData.qualifications}
+                        maxLength={mlenght}
+                      />
+                      {errors.qualifications && (
+                        <div className="invalid-feedback">
+                          {errors.qualifications}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+
+
+
+                  {/* ********************* */}
+
+                  <div className="g-3 row">
+                    <div className="col-md-12">
+                      <label className="form-label">
+                        Profile Description{" "}
+                        <span className="text-danger">*</span>
+                      </label>
+                      <div className="form-group col-md-12">
+                        <div
+                          className={`form-label ${errors.profileDescription ? "border-danger" : ""}`}
+                          style={{
+                            border: "1px solid #ced4da",
+                            borderRadius: "6px",
+                            padding: "8px",
+                          }}
+                        >
+                          <div ref={profileInclusionRef}></div>
+                          <CKEditor
+                            editor={DecoupledEditor}
+                            data={formData.profileDescription}
+                            config={{
+                              toolbar: { shouldNotGroupWhenFull: true },
+                              alignment: {
+                                options: [
+                                  "left",
+                                  "center",
+                                  "right",
+                                  "justify",
+                                ],
+                              },
+                            }}
+                            onReady={(editor) => {
+                              profileEditorRef.current = editor;
+                              if (profileInclusionRef.current) {
+                                profileInclusionRef.current.innerHTML = "";
+                                profileInclusionRef.current.appendChild(
+                                  editor.ui.view.toolbar.element,
                                 );
                               }
                             }}
-                          >
-                            <img
-                              src={
-                                formData.profilePicPreview || placeholderImage
-                              }
-                              alt="Profile"
-                              style={{
-                                objectFit: "cover",
-                                maxWidth: "100%",
-                                maxHeight: "100%",
-                                borderRadius: "4px",
-                              }}
-                            />
-                          </div>
-                          <input
-                            type="file"
-                            id="profilePicName"
-                            className={`form-control mt-2 ${errors.profilePicName ? "is-invalid" : ""}`}
-                            accept="image/*"
-                            onChange={(e) =>
-                              handleFileWithPreview(e, "profile")
-                            }
-                            style={{ fontSize: "12px", padding: "4px 8px" }}
+                            onChange={handleProfileEditorChange}
                           />
-                          {errors.profilePicName && (
-                            <div className="invalid-feedback d-block">
-                              {errors.profilePicName}
-                            </div>
-                          )}
-                          {formData.profilePicPreview && (
-                            <div
-                              className="d-flex gap-1 mt-1"
-                              style={{ width: "100%" }}
-                            >
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-info"
-                                onClick={() => {
-                                  openPreview(
-                                    formData.profilePicPreview,
-                                    "image",
-                                    formData.profilePicName?.name ||
-                                      "Profile Image",
-                                    "profile",
-                                  );
-                                }}
-                                style={{
-                                  fontSize: "11px",
-                                  padding: "2px 6px",
-                                  flex: 1,
-                                }}
-                              >
-                                <i className="icofont-eye me-1"></i> Preview
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-outline-danger"
-                                onClick={() => {
-                                  setFormData((prev) => ({
-                                    ...prev,
-                                    profilePicName: null,
-                                    profilePicPreview: null,
-                                    profilePicType: null,
-                                  }));
-                                  document.getElementById(
-                                    "profilePicName",
-                                  ).value = "";
-                                }}
-                                style={{
-                                  fontSize: "11px",
-                                  padding: "2px 6px",
-                                  flex: 1,
-                                }}
-                              >
-                                <i className="icofont-close me-1"></i> Remove
-                              </button>
-                            </div>
-                          )}
                         </div>
-                      </div>
-
-                      <div className="col-md-12">
-                        <label className="form-label">
-                          Profile Description{" "}
-                          <span className="text-danger">*</span>
-                        </label>
-                        <div className="form-group col-md-10">
-                          <div
-                            className={`form-label ${errors.profileDescription ? "border-danger" : ""}`}
-                            style={{
-                              border: "1px solid #ced4da",
-                              borderRadius: "6px",
-                              padding: "8px",
-                            }}
-                          >
-                            <div ref={profileInclusionRef}></div>
-                            <CKEditor
-                              editor={DecoupledEditor}
-                              data={formData.profileDescription}
-                              config={{
-                                toolbar: { shouldNotGroupWhenFull: true },
-                                alignment: {
-                                  options: [
-                                    "left",
-                                    "center",
-                                    "right",
-                                    "justify",
-                                  ],
-                                },
-                              }}
-                              onReady={(editor) => {
-                                profileEditorRef.current = editor;
-                                if (profileInclusionRef.current) {
-                                  profileInclusionRef.current.innerHTML = "";
-                                  profileInclusionRef.current.appendChild(
-                                    editor.ui.view.toolbar.element,
-                                  );
-                                }
-                              }}
-                              onChange={handleProfileEditorChange}
-                            />
+                        {errors.profileDescription && (
+                          <div className="invalid-feedback d-block">
+                            {errors.profileDescription}
                           </div>
-                          {errors.profileDescription && (
-                            <div className="invalid-feedback d-block">
-                              {errors.profileDescription}
-                            </div>
-                          )}
-                        </div>
+                        )}
                       </div>
                     </div>
-                  </form>
-                </div>
+                  </div>
+                </form>
               </div>
             </div>
-          </div>
 
-          {/* Educational Qualification Section with Error Handling */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Educational Qualification{" "}
-                    <span className="text-danger">*</span>
-                  </h6>
-                  {errors.qualification && (
-                    <small className="text-danger">
-                      Please fill all qualification fields
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Degree <span className="text-danger">*</span>
-                        </th>
-                        <th>
-                          Name of Institution{" "}
-                          <span className="text-danger">*</span>
-                        </th>
-                        <th>
-                          Year of Completion{" "}
-                          <span className="text-danger">*</span>
-                        </th>
-                        <th>
-                          File Upload <span className="text-danger">*</span>
-                          <small
-                            className="text-muted d-block"
-                            style={{ fontSize: "10px" }}
-                          >
-                            Max 1MB
-                          </small>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.qualification.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("qualification", index, "qualificationName") ? "is-invalid" : ""}`}
-                              value={row.qualificationName}
-                              placeholder="Degree"
-                              onChange={(e) =>
-                                handleQualificationChange(
-                                  index,
-                                  "qualificationName",
-                                  e.target.value,
-                                )
-                              }
-                              maxLength={plength}
-                            />
-                            {hasError(
-                              "qualification",
-                              index,
-                              "qualificationName",
-                            ) && (
+
+            {/* Educational Qualification Section with Error Handling */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <div className="d-flex"><h4>Educational Qualification</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                {errors.qualification && (
+                  <small className="text-danger">
+                    Please fill all qualification fields
+                  </small>
+                )}
+              </div>
+              <div className="card-body">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                      <th>Degree <span className="text-danger">*</span></th>
+                      <th> Name of Institution<span className="text-danger">*</span>
+                      </th>
+                      <th>
+                        Year of Completion
+                        <span className="text-danger">*</span>
+                      </th>
+                      <th>
+                        File Upload <span className="text-danger">*</span>
+                        <small
+                          className="text-muted d-block"
+                          style={{ fontSize: "10px" }}
+                        >
+                          Max 1MB
+                        </small>
+                      </th>
+                      <th className="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.qualification.map((row, index) => (
+                      <tr key={index}>
+                        <td className="text-center">{index + 1}</td>
+                        <td>
+                          <input
+                            type="text"
+                            className={`form-control ${hasError("qualification", index, "qualificationName") ? "is-invalid" : ""}`}
+                            value={row.qualificationName}
+                            placeholder="Degree"
+                            onChange={(e) =>
+                              handleQualificationChange(
+                                index,
+                                "qualificationName",
+                                e.target.value,
+                              )
+                            }
+                            maxLength={plength}
+                          />
+                          {hasError(
+                            "qualification",
+                            index,
+                            "qualificationName",
+                          ) && (
                               <div className="invalid-feedback">
                                 {getErrorMessage(
                                   "qualification",
@@ -2829,27 +2822,27 @@ const EmployeeRegistration = () => {
                                 )}
                               </div>
                             )}
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("qualification", index, "institutionName") ? "is-invalid" : ""}`}
-                              value={row.institutionName}
-                              placeholder="Institution Name"
-                              onChange={(e) =>
-                                handleQualificationChange(
-                                  index,
-                                  "institutionName",
-                                  e.target.value,
-                                )
-                              }
-                              maxLength={plength}
-                            />
-                            {hasError(
-                              "qualification",
-                              index,
-                              "institutionName",
-                            ) && (
+                        </td>
+                        <td>
+                          <input
+                            type="text"
+                            className={`form-control ${hasError("qualification", index, "institutionName") ? "is-invalid" : ""}`}
+                            value={row.institutionName}
+                            placeholder="Institution Name"
+                            onChange={(e) =>
+                              handleQualificationChange(
+                                index,
+                                "institutionName",
+                                e.target.value,
+                              )
+                            }
+                            maxLength={plength}
+                          />
+                          {hasError(
+                            "qualification",
+                            index,
+                            "institutionName",
+                          ) && (
                               <div className="invalid-feedback">
                                 {getErrorMessage(
                                   "qualification",
@@ -2858,30 +2851,30 @@ const EmployeeRegistration = () => {
                                 )}
                               </div>
                             )}
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("qualification", index, "completionYear") ? "is-invalid" : ""}`}
-                              placeholder="YYYY"
-                              value={row.completionYear}
-                              onChange={(e) =>
-                                handleQualificationYearChange(
-                                  index,
-                                  "completionYear",
-                                  e.target.value,
-                                )
-                              }
-                              maxLength={4}
-                              minLength={4}
-                              inputMode="numeric"
-                              pattern="\d{4}"
-                            />
-                            {hasError(
-                              "qualification",
-                              index,
-                              "completionYear",
-                            ) && (
+                        </td>
+                        <td>
+                          <input
+                            type="text"
+                            className={`form-control ${hasError("qualification", index, "completionYear") ? "is-invalid" : ""}`}
+                            placeholder="YYYY"
+                            value={row.completionYear}
+                            onChange={(e) =>
+                              handleQualificationYearChange(
+                                index,
+                                "completionYear",
+                                e.target.value,
+                              )
+                            }
+                            maxLength={4}
+                            minLength={4}
+                            inputMode="numeric"
+                            pattern="\d{4}"
+                          />
+                          {hasError(
+                            "qualification",
+                            index,
+                            "completionYear",
+                          ) && (
                               <div className="invalid-feedback">
                                 {getErrorMessage(
                                   "qualification",
@@ -2890,231 +2883,219 @@ const EmployeeRegistration = () => {
                                 )}
                               </div>
                             )}
-                          </td>
-                          <td>
-                            <div>
-                              <input
-                                type="file"
-                                className={`form-control ${hasError("qualification", index, "filePath") ? "is-invalid" : ""}`}
-                                onChange={(e) =>
-                                  handleFileWithPreview(
-                                    e,
-                                    "qualification",
-                                    index,
-                                  )
-                                }
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                style={{ fontSize: "12px", padding: "4px 8px" }}
-                              />
-                              {hasError("qualification", index, "filePath") && (
-                                <div
-                                  className="invalid-feedback"
-                                  style={{ fontSize: "11px" }}
-                                >
-                                  {getErrorMessage(
-                                    "qualification",
-                                    index,
-                                    "filePath",
-                                  )}
-                                </div>
-                              )}
-                              {row.filePath && (
-                                <div className="mt-1">
-                                  <div className="d-flex align-items-center">
-                                    <small
-                                      className="text-success"
-                                      style={{ fontSize: "10px" }}
+                        </td>
+                        <td>
+                          <div>
+                            <input
+                              type="file"
+                              className={`form-control ${hasError("qualification", index, "filePath") ? "is-invalid" : ""}`}
+                              onChange={(e) =>
+                                handleFileWithPreview(
+                                  e,
+                                  "qualification",
+                                  index,
+                                )
+                              }
+                              accept=".pdf,.jpg,.jpeg,.png"
+                              style={{ fontSize: "12px", padding: "4px 8px" }}
+                            />
+                            {hasError("qualification", index, "filePath") && (
+                              <div
+                                className="invalid-feedback"
+                                style={{ fontSize: "11px" }}
+                              >
+                                {getErrorMessage(
+                                  "qualification",
+                                  index,
+                                  "filePath",
+                                )}
+                              </div>
+                            )}
+                            {row.filePath && (
+                              <div className="mt-1">
+                                <div className="d-flex align-items-center">
+                                  <small
+                                    className="text-success"
+                                    style={{ fontSize: "10px" }}
+                                  >
+                                    <i className="icofont-check-circled me-1"></i>
+                                    {(
+                                      row.fileName || row.filePath.name
+                                    ).substring(0, 10)}
+                                    {(row.fileName || row.filePath.name)
+                                      .length > 10
+                                      ? "..."
+                                      : ""}
+                                  </small>
+                                  <div className="d-flex gap-1 ms-auto">
+                                    <button
+                                      type="button"
+                                      className="btn btn-link p-0"
+                                      onClick={() => {
+                                        openPreview(
+                                          row.filePreview,
+                                          row.fileType === "application/pdf"
+                                            ? "pdf"
+                                            : "image",
+                                          row.fileName || row.filePath.name,
+                                          "qualification",
+                                        );
+                                      }}
+                                      title="Preview file"
+                                      style={{
+                                        fontSize: "11px",
+                                        color: "#0d6efd",
+                                        width: "18px",
+                                        height: "18px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                      }}
                                     >
-                                      <i className="icofont-check-circled me-1"></i>
-                                      {(
+                                      <i className="icofont-eye"></i>
+                                    </button>
+                                    <a
+                                      href={row.filePreview}
+                                      download={
                                         row.fileName || row.filePath.name
-                                      ).substring(0, 10)}
-                                      {(row.fileName || row.filePath.name)
-                                        .length > 10
-                                        ? "..."
-                                        : ""}
-                                    </small>
-                                    <div className="d-flex gap-1 ms-auto">
-                                      <button
-                                        type="button"
-                                        className="btn btn-link p-0"
-                                        onClick={() => {
-                                          openPreview(
-                                            row.filePreview,
-                                            row.fileType === "application/pdf"
-                                              ? "pdf"
-                                              : "image",
-                                            row.fileName || row.filePath.name,
-                                            "qualification",
-                                          );
-                                        }}
-                                        title="Preview file"
-                                        style={{
-                                          fontSize: "11px",
-                                          color: "#0d6efd",
-                                          width: "18px",
-                                          height: "18px",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                        }}
-                                      >
-                                        <i className="icofont-eye"></i>
-                                      </button>
-                                      <a
-                                        href={row.filePreview}
-                                        download={
-                                          row.fileName || row.filePath.name
-                                        }
-                                        className="btn btn-link p-0"
-                                        title="Download file"
-                                        style={{
-                                          fontSize: "11px",
-                                          color: "#198754",
-                                          width: "18px",
-                                          height: "18px",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                        }}
-                                      >
-                                        <i className="icofont-download"></i>
-                                      </a>
-                                      <button
-                                        type="button"
-                                        className="btn btn-link p-0"
-                                        onClick={() => {
-                                          setFormData((prev) => ({
-                                            ...prev,
-                                            qualification:
-                                              prev.qualification.map(
-                                                (item, i) =>
-                                                  i === index
-                                                    ? {
-                                                        ...item,
-                                                        filePath: null,
-                                                        filePreview: null,
-                                                        fileName: "",
-                                                        fileType: "",
-                                                      }
-                                                    : item,
-                                              ),
-                                          }));
-                                        }}
-                                        title="Remove file"
-                                        style={{
-                                          fontSize: "11px",
-                                          color: "#dc3545",
-                                          width: "18px",
-                                          height: "18px",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                        }}
-                                      >
-                                        <i className="icofont-close"></i>
-                                      </button>
-                                    </div>
+                                      }
+                                      className="btn btn-link p-0"
+                                      title="Download file"
+                                      style={{
+                                        fontSize: "11px",
+                                        color: "#198754",
+                                        width: "18px",
+                                        height: "18px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                      }}
+                                    >
+                                      <i className="icofont-download"></i>
+                                    </a>
+                                    <button
+                                      type="button"
+                                      className="btn btn-link p-0"
+                                      onClick={() => {
+                                        setFormData((prev) => ({
+                                          ...prev,
+                                          qualification:
+                                            prev.qualification.map(
+                                              (item, i) =>
+                                                i === index
+                                                  ? {
+                                                    ...item,
+                                                    filePath: null,
+                                                    filePreview: null,
+                                                    fileName: "",
+                                                    fileType: "",
+                                                  }
+                                                  : item,
+                                            ),
+                                        }));
+                                      }}
+                                      title="Remove file"
+                                      style={{
+                                        fontSize: "11px",
+                                        color: "#dc3545",
+                                        width: "18px",
+                                        height: "18px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                      }}
+                                    >
+                                      <i className="icofont-close"></i>
+                                    </button>
                                   </div>
                                 </div>
-                              )}
-                            </div>
-                          </td>
-                          <td>
-                            {formData.qualification.length > 1 && (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() => removeEducationRow(index)}
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              </div>
                             )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={addEducationRow}
-                  >
-                    Add Row +
-                  </button>
-                </div>
+                          </div>
+                        </td>
+                        <td className="text-center">
+                          {formData.qualification.length > 1 && (
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Delete" onClick={() => removeEducationRow(index)}><i class="icofont-trash"></i></button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  onClick={addEducationRow}
+                ><i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Row</button>
               </div>
             </div>
-          </div>
 
-          {/* Specialty Center Name */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Specialty Center Name <span className="text-danger">*</span>
-                  </h6>
-                  {errors.specialtyCenter && (
-                    <small className="text-danger">
-                      Please fill all specialty center fields
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Specialty Center Name{" "}
-                          <span className="text-danger">*</span>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.specialtyCenter.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <div className="position-relative">
-                              <input
-                                type="text"
-                                className={`form-control ${hasError("specialtyCenter", index, "specialtyCenterName") ? "is-invalid" : ""}`}
-                                value={row.specialtyCenterName}
-                                placeholder="Enter speciality details"
-                                onChange={(e) => {
-                                  handleSpecialtyCenterChange(
+            {/* Specialty Center Name */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <div className="d-flex"><h4>Specialty Center Name</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                {errors.specialtyCenter && (
+                  <small className="text-danger">
+                    Please fill all specialty center fields
+                  </small>
+                )}
+              </div>
+              <div className="card-body">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                      <th>
+                        Specialty Center Name{" "}
+                        <span className="text-danger">*</span>
+                      </th>
+                      <th style={{ width: "60px" }} className="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.specialtyCenter.map((row, index) => (
+                      <tr key={index}>
+                        <td className="text-center">{index + 1}</td>
+                        <td>
+                          <div className="position-relative">
+                            <input
+                              type="text"
+                              className={`form-control ${hasError("specialtyCenter", index, "specialtyCenterName") ? "is-invalid" : ""}`}
+                              value={row.specialtyCenterName}
+                              placeholder="Enter speciality details"
+                              onChange={(e) => {
+                                handleSpecialtyCenterChange(
+                                  index,
+                                  "specialtyCenterName",
+                                  e.target.value,
+                                );
+                                // Use row-specific search state
+                                const searchValue = e.target.value;
+                                if (searchValue.length >= 1) {
+                                  setSpecialtySearch({
                                     index,
-                                    "specialtyCenterName",
-                                    e.target.value,
-                                  );
-                                  // Use row-specific search state
-                                  const searchValue = e.target.value;
-                                  if (searchValue.length >= 1) {
-                                    setSpecialtySearch({
-                                      index,
-                                      value: searchValue,
-                                    });
-                                  } else {
-                                    setSpecialtySearch(null);
-                                  }
-                                }}
-                                onBlur={() => {
-                                  // Clear search after a delay when input loses focus
-                                  setTimeout(
-                                    () => setSpecialtySearch(null),
-                                    200,
-                                  );
-                                }}
-                                maxLength={mlenght}
-                              />
-                              {hasError(
-                                "specialtyCenter",
-                                index,
-                                "specialtyCenterName",
-                              ) && (
+                                    value: searchValue,
+                                  });
+                                } else {
+                                  setSpecialtySearch(null);
+                                }
+                              }}
+                              onBlur={() => {
+                                // Clear search after a delay when input loses focus
+                                setTimeout(
+                                  () => setSpecialtySearch(null),
+                                  200,
+                                );
+                              }}
+                              maxLength={mlenght}
+                            />
+                            {hasError(
+                              "specialtyCenter",
+                              index,
+                              "specialtyCenterName",
+                            ) && (
                                 <div className="invalid-feedback">
                                   {getErrorMessage(
                                     "specialtyCenter",
@@ -3124,306 +3105,271 @@ const EmployeeRegistration = () => {
                                 </div>
                               )}
 
-                              {/* Dropdown only shows for the current row being edited */}
-                              {specialtySearch &&
-                                specialtySearch.index === index &&
-                                filteredSpecialtyCenters.length > 0 && (
-                                  <div
-                                    className="dropdown-menu show w-100"
-                                    style={{
-                                      position: "absolute",
-                                      top: "100%",
-                                      left: 0,
-                                      zIndex: 1050,
-                                      maxHeight: "200px",
-                                      overflowY: "auto",
-                                      display: "block",
-                                    }}
-                                  >
-                                    {filteredSpecialtyCenters.map((center) => (
-                                      <button
-                                        key={center.centerId}
-                                        type="button"
-                                        className="dropdown-item"
-                                        onClick={() => {
-                                          handleSpecialtyCenterChange(
-                                            index,
-                                            "specialtyCenterName",
-                                            center.centerName ||
-                                              center.specialtyCenterName ||
-                                              "",
-                                          );
-                                          handleSpecialtyCenterChange(
-                                            index,
-                                            "centerId",
-                                            center.centerId || "",
-                                          );
-                                          setSpecialtySearch(null);
-                                        }}
-                                        style={{ cursor: "pointer" }}
-                                      >
-                                        {center.centerName ||
+                            {/* Dropdown only shows for the current row being edited */}
+                            {specialtySearch &&
+                              specialtySearch.index === index &&
+                              filteredSpecialtyCenters.length > 0 && (
+                                <div
+                                  className="dropdown-menu show w-100"
+                                  style={{
+                                    position: "absolute",
+                                    top: "100%",
+                                    left: 0,
+                                    zIndex: 1050,
+                                    maxHeight: "200px",
+                                    overflowY: "auto",
+                                    display: "block",
+                                  }}
+                                >
+                                  {filteredSpecialtyCenters.map((center) => (
+                                    <button
+                                      key={center.centerId}
+                                      type="button"
+                                      className="dropdown-item"
+                                      onClick={() => {
+                                        handleSpecialtyCenterChange(
+                                          index,
+                                          "specialtyCenterName",
+                                          center.centerName ||
                                           center.specialtyCenterName ||
-                                          ""}
-                                        {center.centerCode &&
-                                          ` (${center.centerCode})`}
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
+                                          "",
+                                        );
+                                        handleSpecialtyCenterChange(
+                                          index,
+                                          "centerId",
+                                          center.centerId || "",
+                                        );
+                                        setSpecialtySearch(null);
+                                      }}
+                                      style={{ cursor: "pointer" }}
+                                    >
+                                      {center.centerName ||
+                                        center.specialtyCenterName ||
+                                        ""}
+                                      {center.centerCode &&
+                                        ` (${center.centerCode})`}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                          </div>
+                          {/* Hidden input for centerId */}
+                          <input
+                            type="hidden"
+                            value={row.centerId || ""}
+                            onChange={(e) =>
+                              handleSpecialtyCenterChange(
+                                index,
+                                "centerId",
+                                e.target.value,
+                              )
+                            }
+                          />
+                          {hasError("specialtyCenter", index, "centerId") && (
+                            <div className="invalid-feedback d-block">
+                              {getErrorMessage(
+                                "specialtyCenter",
+                                index,
+                                "centerId",
+                              )}
                             </div>
-                            {/* Hidden input for centerId */}
-                            <input
-                              type="hidden"
-                              value={row.centerId || ""}
-                              onChange={(e) =>
-                                handleSpecialtyCenterChange(
-                                  index,
-                                  "centerId",
-                                  e.target.value,
-                                )
-                              }
-                            />
-                            {hasError("specialtyCenter", index, "centerId") && (
-                              <div className="invalid-feedback d-block">
-                                {getErrorMessage(
-                                  "specialtyCenter",
-                                  index,
-                                  "centerId",
-                                )}
-                              </div>
-                            )}
-                          </td>
-                          <td>
-                            {formData.specialtyCenter.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() => removeSpecialtyCenterRow(index)}
-                                title="Remove row"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                disabled
-                                title="At least one specialty center is required"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={addSpecialtyCenterRow}
-                  >
-                    Add Row +
-                  </button>
-                </div>
+                          )}
+                        </td>
+                        <td>
+                          {formData.specialtyCenter.length > 1 ? (
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove row" onClick={() => removeSpecialtyCenterRow(index)}><i class="icofont-trash"></i></button>
+                            </div>
+                          ) : (
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" disabled title="At least one specialty center is required"><i class="icofont-trash"></i></button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  onClick={addSpecialtyCenterRow}
+                ><i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Row</button>
               </div>
             </div>
-          </div>
-          {/* Language Known Section */}
-          {/* Language Known Section */}
-          {/* Language Known Section */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Language Known <span className="text-danger">*</span>
-                  </h6>
-                  {errors.languages && (
-                    <small className="text-danger">
-                      Please select all languages
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Language <span className="text-danger">*</span>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.languages.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <select
-                              className={`form-select ${hasError("languages", index, "languageName") ? "is-invalid" : ""}`}
-                              value={row.languageName}
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                if (value) {
-                                  // Find the selected language from languageData
-                                  const selectedLang = languageData.find(
-                                    (lang) =>
-                                      lang.language === value ||
-                                      lang.languageName === value,
-                                  );
 
-                                  if (selectedLang) {
-                                    // Update both languageName AND languageIdValue
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      languages: prev.languages.map(
-                                        (item, i) =>
-                                          i === index
-                                            ? {
-                                                ...item,
-                                                languageName: value,
-                                                languageIdValue:
-                                                  selectedLang.id.toString(),
-                                              }
-                                            : item,
-                                      ),
-                                    }));
-                                  }
-                                } else {
-                                  // Clear both fields if empty selection
+
+            {/* Language Known Section */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <div className="d-flex"><h4>Language Known</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                {errors.languages && (
+                  <small className="text-danger">
+                    Please select all languages
+                  </small>
+                )}
+              </div>
+              <div className="card-body">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                      <th>
+                        Language <span className="text-danger">*</span>
+                      </th>
+                      <th className="text-center" style={{ width: "60px" }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.languages.map((row, index) => (
+                      <tr key={index}>
+                        <td className="text-center">{index + 1}</td>
+                        <td>
+                          <select
+                            className={`form-select ${hasError("languages", index, "languageName") ? "is-invalid" : ""}`}
+                            value={row.languageName}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              if (value) {
+                                // Find the selected language from languageData
+                                const selectedLang = languageData.find(
+                                  (lang) =>
+                                    lang.language === value ||
+                                    lang.languageName === value,
+                                );
+
+                                if (selectedLang) {
+                                  // Update both languageName AND languageIdValue
                                   setFormData((prev) => ({
                                     ...prev,
-                                    languages: prev.languages.map((item, i) =>
-                                      i === index
-                                        ? {
+                                    languages: prev.languages.map(
+                                      (item, i) =>
+                                        i === index
+                                          ? {
                                             ...item,
-                                            languageName: "",
-                                            languageIdValue: "",
+                                            languageName: value,
+                                            languageIdValue:
+                                              selectedLang.id.toString(),
                                           }
-                                        : item,
+                                          : item,
                                     ),
                                   }));
                                 }
-                              }}
-                            >
-                              <option value="">Select Language</option>
-                              {languageData.map((lang) => (
-                                <option
-                                  key={lang.id}
-                                  value={lang.language || lang.languageName}
-                                >
-                                  {lang.language || lang.languageName}
-                                </option>
-                              ))}
-                            </select>
-                            {hasError("languages", index, "languageName") && (
-                              <div className="invalid-feedback">
-                                {getErrorMessage(
-                                  "languages",
-                                  index,
-                                  "languageName",
-                                )}
-                              </div>
-                            )}
-                          </td>
-                          <td>
-                            {formData.languages.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() => removeLanguageRow(index)}
-                                title="Remove language"
+                              } else {
+                                // Clear both fields if empty selection
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  languages: prev.languages.map((item, i) =>
+                                    i === index
+                                      ? {
+                                        ...item,
+                                        languageName: "",
+                                        languageIdValue: "",
+                                      }
+                                      : item,
+                                  ),
+                                }));
+                              }
+                            }}
+                          >
+                            <option value="">Select Language</option>
+                            {languageData.map((lang) => (
+                              <option
+                                key={lang.id}
+                                value={lang.language || lang.languageName}
                               >
-                                <i className="icofont-close"></i>
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                disabled
-                                title="At least one language is required"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={addLanguageRow}
-                  >
-                    <i className="icofont-plus me-1"></i> Add Language
-                  </button>
-                </div>
+                                {lang.language || lang.languageName}
+                              </option>
+                            ))}
+                          </select>
+                          {hasError("languages", index, "languageName") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage(
+                                "languages",
+                                index,
+                                "languageName",
+                              )}
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          {formData.languages.length > 1 ? (
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove language" onClick={() => removeLanguageRow(index)}><i class="icofont-trash"></i></button>
+                            </div>
+                          ) : (
+                            <div className="btnCenter">
+                              <button type="button" className="btn btn-outline-danger btnDel" title="At least one language is required" disabled><i class="icofont-trash"></i></button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  onClick={addLanguageRow}
+                ><i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Language</button>
               </div>
             </div>
-          </div>
-          {/* Work Experience */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Work Experience <span className="text-danger">*</span>
-                  </h6>
-                  {errors.workExperiences && (
-                    <small className="text-danger">
-                      Please fill all work experience fields
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Work Experience <span className="text-danger">*</span>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.workExperiences.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("workExperiences", index, "organizationName") ? "is-invalid" : ""}`}
-                              value={row.organizationName}
-                              placeholder="Enter organization details (e.g., Company Name, Position, Duration)"
-                              onChange={(e) =>
+
+            {/* Work Experience */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <div className="d-flex"><h4>Work Experience</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                {errors.workExperiences && (
+                  <small className="text-danger">
+                    Please fill all work experience fields
+                  </small>
+                )}
+              </div>
+              <div className="card-body">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                      <th>
+                        Work Experience <span className="text-danger">*</span>
+                      </th>
+                      <th className="text-center" style={{ width: "60px" }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.workExperiences.map((row, index) => (
+                      <tr key={index}>
+                        <td className="text-center">{index + 1}</td>
+                        <td>
+                          <input
+                            type="text"
+                            className={`form-control ${hasError("workExperiences", index, "organizationName") ? "is-invalid" : ""}`}
+                            value={row.organizationName}
+                            placeholder="Enter organization details (e.g., Company Name, Position, Duration)"
+                            onChange={(e) =>
+                              handleWorkExperienceChange(
+                                index,
+                                "organizationName",
+                                e.target.value,
+                              )
+                            }
+                            onBlur={(e) => {
+                              // Update experienceSummary for backend
+                              if (e.target.value.trim()) {
                                 handleWorkExperienceChange(
                                   index,
-                                  "organizationName",
+                                  "experienceSummary",
                                   e.target.value,
-                                )
+                                );
                               }
-                              onBlur={(e) => {
-                                // Update experienceSummary for backend
-                                if (e.target.value.trim()) {
-                                  handleWorkExperienceChange(
-                                    index,
-                                    "experienceSummary",
-                                    e.target.value,
-                                  );
-                                }
-                              }}
-                              maxLength={plength}
-                            />
-                            {hasError(
-                              "workExperiences",
-                              index,
-                              "organizationName",
-                            ) && (
+                            }}
+                            maxLength={plength}
+                          />
+                          {hasError(
+                            "workExperiences",
+                            index,
+                            "organizationName",
+                          ) && (
                               <div className="invalid-feedback">
                                 {getErrorMessage(
                                   "workExperiences",
@@ -3432,231 +3378,200 @@ const EmployeeRegistration = () => {
                                 )}
                               </div>
                             )}
-                          </td>
-                          <td>
+                        </td>
+                        <td className="text-center">
+                          <div className="btnCenter">
+
+
+
                             {formData.workExperiences.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() => removeWorkExperienceRow(index)}
-                                title="Remove work experience"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove work experience" onClick={() => removeWorkExperienceRow(index)}><i class="icofont-trash"></i></button>
                             ) : (
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                disabled
-                                title="At least one work experience is required"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="At least one work experience is required"><i class="icofont-trash"></i></button>
                             )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="d-flex justify-content-between align-items-center">
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={addWorkExperienceRow}
-                    >
-                      <i className="icofont-plus me-1"></i> Add Work Experience
-                    </button>
-                  </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="d-flex justify-content-between align-items-center">
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm"
+                    onClick={addWorkExperienceRow}
+                  >
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Work Experience
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Designation Levels */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Memberships <span className="text-danger">*</span>
-                  </h6>
-                  {errors.memberships && (
-                    <small className="text-danger">
-                      Please fill all membership fields
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Membership Details{" "}
-                          <span className="text-danger">*</span>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.memberships.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("memberships", index, "levelName") ? "is-invalid" : ""}`}
-                              value={row.levelName}
-                              placeholder="Enter membership details (e.g., Professional Association, Member ID)"
-                              onChange={(e) => {
+            {/* Designation Levels */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <div className="d-flex"><h4>Memberships</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                {errors.memberships && (
+                  <small className="text-danger">
+                    Please fill all membership fields
+                  </small>
+                )}
+              </div>
+              <div className="card-body">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                      <th>
+                        Membership Details{" "}
+                        <span className="text-danger">*</span>
+                      </th>
+                      <th className="text-center" style={{ width: "60px" }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.memberships.map((row, index) => (
+                      <tr key={index}>
+                        <td className="text-center">{index + 1}</td>
+                        <td>
+                          <input
+                            type="text"
+                            className={`form-control ${hasError("memberships", index, "levelName") ? "is-invalid" : ""}`}
+                            value={row.levelName}
+                            placeholder="Enter membership details (e.g., Professional Association, Member ID)"
+                            onChange={(e) => {
+                              handlemembershipsChange(
+                                index,
+                                "levelName",
+                                e.target.value,
+                              );
+                              if (e.target.value.trim()) {
                                 handlemembershipsChange(
                                   index,
-                                  "levelName",
+                                  "membershipSummary",
                                   e.target.value,
                                 );
-                                if (e.target.value.trim()) {
-                                  handlemembershipsChange(
-                                    index,
-                                    "membershipSummary",
-                                    e.target.value,
-                                  );
-                                }
-                              }}
-                              onBlur={(e) => {
-                                // Ensure membershipSummary is updated
-                                if (
-                                  e.target.value.trim() &&
-                                  !row.membershipSummary
-                                ) {
-                                  handlemembershipsChange(
-                                    index,
-                                    "membershipSummary",
-                                    e.target.value,
-                                  );
-                                }
-                              }}
-                              maxLength={plength}
-                            />
-                            {hasError("memberships", index, "levelName") && (
-                              <div className="invalid-feedback">
-                                {getErrorMessage(
-                                  "memberships",
+                              }
+                            }}
+                            onBlur={(e) => {
+                              // Ensure membershipSummary is updated
+                              if (
+                                e.target.value.trim() &&
+                                !row.membershipSummary
+                              ) {
+                                handlemembershipsChange(
                                   index,
-                                  "levelName",
-                                )}
-                              </div>
-                            )}
-                          </td>
-                          <td>
+                                  "membershipSummary",
+                                  e.target.value,
+                                );
+                              }
+                            }}
+                            maxLength={plength}
+                          />
+                          {hasError("memberships", index, "levelName") && (
+                            <div className="invalid-feedback">
+                              {getErrorMessage(
+                                "memberships",
+                                index,
+                                "levelName",
+                              )}
+                            </div>
+                          )}
+                        </td>
+                        <td className="text-center">
+                          <div className="btnCenter">
+
                             {formData.memberships.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() => removemembershipsRow(index)}
-                                title="Remove membership"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove membership" onClick={() => removemembershipsRow(index)}><i class="icofont-trash"></i></button>
                             ) : (
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                disabled
-                                title="At least one membership is required"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="At least one membership is required"><i class="icofont-trash"></i></button>
                             )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="d-flex justify-content-between align-items-center">
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={addmembershipsRow}
-                    >
-                      <i className="icofont-plus me-1"></i> Add Membership
-                    </button>
-                  </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="d-flex justify-content-between align-items-center">
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm"
+                    onClick={addmembershipsRow}
+                  >
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Membership
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Specialty Interest */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Specialty Interest <span className="text-danger">*</span>
-                  </h6>
-                  {errors.specialtyInterest && (
-                    <small className="text-danger">
-                      Please fill all specialty interest fields
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Specialty Interest Name{" "}
-                          <span className="text-danger">*</span>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.specialtyInterest.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("specialtyInterest", index, "specialtyInterestName") ? "is-invalid" : ""}`}
-                              value={row.specialtyInterestName}
-                              placeholder="Enter specialty interest (e.g., Cardiology, Neurology, Pediatrics)"
-                              onChange={(e) => {
+
+            {/* Specialty Interest */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <div className="d-flex"><h4>Specialty Interest</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                {errors.specialtyInterest && (
+                  <small className="text-danger">
+                    Please fill all specialty interest fields
+                  </small>
+                )}
+              </div>
+              <div className="card-body">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                      <th>
+                        Specialty Interest Name{" "}
+                        <span className="text-danger">*</span>
+                      </th>
+                      <th className="text-center" style={{ width: "60px" }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.specialtyInterest.map((row, index) => (
+                      <tr key={index}>
+                        <td className="text-center">{index + 1}</td>
+                        <td>
+                          <input
+                            type="text"
+                            className={`form-control ${hasError("specialtyInterest", index, "specialtyInterestName") ? "is-invalid" : ""}`}
+                            value={row.specialtyInterestName}
+                            placeholder="Enter specialty interest (e.g., Cardiology, Neurology, Pediatrics)"
+                            onChange={(e) => {
+                              handleSpecialtyInterestChange(
+                                index,
+                                "specialtyInterestName",
+                                e.target.value,
+                              );
+                              // Auto-update interestSummary for backend
+                              if (e.target.value.trim()) {
                                 handleSpecialtyInterestChange(
                                   index,
-                                  "specialtyInterestName",
+                                  "interestSummary",
                                   e.target.value,
                                 );
-                                // Auto-update interestSummary for backend
-                                if (e.target.value.trim()) {
-                                  handleSpecialtyInterestChange(
-                                    index,
-                                    "interestSummary",
-                                    e.target.value,
-                                  );
-                                }
-                              }}
-                              onBlur={(e) => {
-                                // Ensure interestSummary is updated
-                                if (
-                                  e.target.value.trim() &&
-                                  !row.interestSummary
-                                ) {
-                                  handleSpecialtyInterestChange(
-                                    index,
-                                    "interestSummary",
-                                    e.target.value,
-                                  );
-                                }
-                              }}
-                              maxLength={plength}
-                            />
-                            {hasError(
-                              "specialtyInterest",
-                              index,
-                              "specialtyInterestName",
-                            ) && (
+                              }
+                            }}
+                            onBlur={(e) => {
+                              // Ensure interestSummary is updated
+                              if (
+                                e.target.value.trim() &&
+                                !row.interestSummary
+                              ) {
+                                handleSpecialtyInterestChange(
+                                  index,
+                                  "interestSummary",
+                                  e.target.value,
+                                );
+                              }
+                            }}
+                            maxLength={plength}
+                          />
+                          {hasError(
+                            "specialtyInterest",
+                            index,
+                            "specialtyInterestName",
+                          ) && (
                               <div className="invalid-feedback">
                                 {getErrorMessage(
                                   "specialtyInterest",
@@ -3665,119 +3580,101 @@ const EmployeeRegistration = () => {
                                 )}
                               </div>
                             )}
-                          </td>
-                          <td>
+                        </td>
+                        <td>
+                          <div className="btnCenter">
                             {formData.specialtyInterest.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() =>
-                                  removeSpecialtyInterestRow(index)
-                                }
-                                title="Remove specialty interest"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove specialty interest" onClick={() =>
+                                removeSpecialtyInterestRow(index)
+                              }><i class="icofont-trash"></i></button>
                             ) : (
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                disabled
-                                title="At least one specialty interest is required"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="At least one specialty interest is required"><i class="icofont-trash"></i></button>
                             )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="d-flex justify-content-between align-items-center">
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={addSpecialtyInterestRow}
-                    >
-                      <i className="icofont-plus me-1"></i> Add Specialty
-                      Interest
-                    </button>
-                  </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="d-flex justify-content-between align-items-center">
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm"
+                    onClick={addSpecialtyInterestRow}>
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Specialty
+                    Interest
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Awards & Distinctions */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Awards & Distinctions <span className="text-danger">*</span>
-                  </h6>
-                  {errors.awardsDistinction && (
-                    <small className="text-danger">
-                      Please fill all award fields
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Award Name <span className="text-danger">*</span>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.awardsDistinction.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("awardsDistinction", index, "awardName") ? "is-invalid" : ""}`}
-                              value={row.awardName}
-                              placeholder="Enter award details (e.g., Best Employee 2023, Research Excellence Award)"
-                              onChange={(e) => {
+
+            {/* Awards & Distinctions */}
+            <div className="card mb-4">
+              <div className="subTitle mb-0">
+                <div className="d-flex"><h4>Awards & Distinctions</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                {errors.awardsDistinction && (
+                  <small className="text-danger">
+                    Please fill all award fields
+                  </small>
+                )}
+              </div>
+              <div className="card-body">
+                <table className="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                      <th>
+                        Award Name <span className="text-danger">*</span>
+                      </th>
+                      <th className="text-center" style={{ width: "60px" }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.awardsDistinction.map((row, index) => (
+                      <tr key={index}>
+                        <td className="text-center">{index + 1}</td>
+                        <td>
+                          <input
+                            type="text"
+                            className={`form-control ${hasError("awardsDistinction", index, "awardName") ? "is-invalid" : ""}`}
+                            value={row.awardName}
+                            placeholder="Enter award details (e.g., Best Employee 2023, Research Excellence Award)"
+                            onChange={(e) => {
+                              handleAwardsDistinctionChange(
+                                index,
+                                "awardName",
+                                e.target.value,
+                              );
+                              // Auto-update awardSummary for backend
+                              if (e.target.value.trim()) {
                                 handleAwardsDistinctionChange(
                                   index,
-                                  "awardName",
+                                  "awardSummary",
                                   e.target.value,
                                 );
-                                // Auto-update awardSummary for backend
-                                if (e.target.value.trim()) {
-                                  handleAwardsDistinctionChange(
-                                    index,
-                                    "awardSummary",
-                                    e.target.value,
-                                  );
-                                }
-                              }}
-                              onBlur={(e) => {
-                                // Ensure awardSummary is updated
-                                if (
-                                  e.target.value.trim() &&
-                                  !row.awardSummary
-                                ) {
-                                  handleAwardsDistinctionChange(
-                                    index,
-                                    "awardSummary",
-                                    e.target.value,
-                                  );
-                                }
-                              }}
-                              maxLength={plength}
-                            />
-                            {hasError(
-                              "awardsDistinction",
-                              index,
-                              "awardName",
-                            ) && (
+                              }
+                            }}
+                            onBlur={(e) => {
+                              // Ensure awardSummary is updated
+                              if (
+                                e.target.value.trim() &&
+                                !row.awardSummary
+                              ) {
+                                handleAwardsDistinctionChange(
+                                  index,
+                                  "awardSummary",
+                                  e.target.value,
+                                );
+                              }
+                            }}
+                            maxLength={plength}
+                          />
+                          {hasError(
+                            "awardsDistinction",
+                            index,
+                            "awardName",
+                          ) && (
                               <div className="invalid-feedback">
                                 {getErrorMessage(
                                   "awardsDistinction",
@@ -3786,297 +3683,266 @@ const EmployeeRegistration = () => {
                                 )}
                               </div>
                             )}
-                          </td>
-                          <td>
+                        </td>
+                        <td>
+                          <div className="btnCenter">
                             {formData.awardsDistinction.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() =>
-                                  removeAwardsDistinctionRow(index)
-                                }
-                                title="Remove award"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="Remove award" onClick={() =>
+                                removeAwardsDistinctionRow(index)
+                              }><i class="icofont-trash"></i></button>
                             ) : (
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                disabled
-                                title="At least one award is required"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
+                              <button type="button" className="btn btn-outline-danger btnDel" title="At least one award is required"><i class="icofont-trash"></i></button>
                             )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="d-flex justify-content-between align-items-center">
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={addAwardsDistinctionRow}
-                    >
-                      <i className="icofont-plus me-1"></i> Add Award
-                    </button>
-                  </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="d-flex justify-content-between align-items-center">
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm"
+                    onClick={addAwardsDistinctionRow}
+                  >
+                    <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Award
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Required Documents (existing) */}
-          <div className="row mb-3">
-            <div className="col-sm-12">
-              <div className="card shadow mb-3">
-                <div className="card-header border-bottom-1 py-3">
-                  <h6 className="fw-bold mb-0">
-                    Required Documents <span className="text-danger">*</span>
-                  </h6>
-                  {errors.document && (
-                    <small className="text-danger">
-                      Please fill all document fields and upload files
-                    </small>
-                  )}
-                </div>
-                <div className="card-body">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>S.No</th>
-                        <th>
-                          Document Name <span className="text-danger">*</span>
-                        </th>
-                        <th>
-                          File Upload <span className="text-danger">*</span>
-                          <small
-                            className="text-muted d-block"
-                            style={{ fontSize: "10px" }}
-                          >
-                            Max 1MB
-                          </small>
-                        </th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.document.map((row, index) => (
-                        <tr key={index}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className={`form-control ${hasError("document", index, "documentName") ? "is-invalid" : ""}`}
-                              value={row.documentName}
-                              onChange={(e) =>
-                                handleDocumentChange(
-                                  index,
-                                  "documentName",
-                                  e.target.value,
-                                )
-                              }
-                              placeholder="Document Name (e.g., Passport, Degree Certificate)"
-                              maxLength={plength}
-                            />
-                            {hasError("document", index, "documentName") && (
-                              <div className="invalid-feedback">
-                                {getErrorMessage(
-                                  "document",
-                                  index,
-                                  "documentName",
-                                )}
-                              </div>
-                            )}
-                          </td>
-                          <td>
-                            <div>
+            {/* Required Documents (existing) */}
+                <div className="card mb-3">
+                  <div className="subTitle mb-0">
+                    <div className="d-flex"><h4>Required Documents</h4> <div className="text-danger ms-1" style={{ fontSize: "14px" }}>*</div></div>
+                    {errors.document && (
+                      <small className="text-danger">
+                        Please fill all document fields and upload files
+                      </small>
+                    )}
+                  </div>
+                  <div className="card-body">
+                    <table className="table table-bordered">
+                      <thead>
+                        <tr>
+                          <th className="text-center" style={{ width: "60px" }}>S.No</th>
+                          <th>
+                            Document Name <span className="text-danger">*</span>
+                          </th>
+                          <th>
+                            File Upload <span className="text-danger">*</span>
+                            <small
+                              className="text-muted d-block"
+                              style={{ fontSize: "10px" }}
+                            >
+                              Max 1MB
+                            </small>
+                          </th>
+                          <th className="text-center" style={{ width: "60px" }}>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {formData.document.map((row, index) => (
+                          <tr key={index}>
+                            <td className="text-center">{index + 1}</td>
+                            <td>
                               <input
-                                type="file"
-                                className={`form-control ${hasError("document", index, "filePath") ? "is-invalid" : ""}`}
+                                type="text"
+                                className={`form-control ${hasError("document", index, "documentName") ? "is-invalid" : ""}`}
+                                value={row.documentName}
                                 onChange={(e) =>
-                                  handleFileWithPreview(e, "document", index)
+                                  handleDocumentChange(
+                                    index,
+                                    "documentName",
+                                    e.target.value,
+                                  )
                                 }
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                style={{ fontSize: "12px", padding: "4px 8px" }}
+                                placeholder="Document Name (e.g., Passport, Degree Certificate)"
+                                maxLength={plength}
                               />
-                              {hasError("document", index, "filePath") && (
-                                <div
-                                  className="invalid-feedback"
-                                  style={{ fontSize: "11px" }}
-                                >
+                              {hasError("document", index, "documentName") && (
+                                <div className="invalid-feedback">
                                   {getErrorMessage(
                                     "document",
                                     index,
-                                    "filePath",
+                                    "documentName",
                                   )}
                                 </div>
                               )}
-                              {row.filePath && (
-                                <div className="mt-1">
-                                  <div className="d-flex align-items-center">
-                                    <small
-                                      className="text-success"
-                                      style={{ fontSize: "10px" }}
-                                    >
-                                      <i className="icofont-check-circled me-1"></i>
-                                      {(
-                                        row.fileName || row.filePath.name
-                                      ).substring(0, 10)}
-                                      {(row.fileName || row.filePath.name)
-                                        .length > 10
-                                        ? "..."
-                                        : ""}
-                                    </small>
-                                    <div className="d-flex gap-1 ms-auto">
-                                      <button
-                                        type="button"
-                                        className="btn btn-link p-0"
-                                        onClick={() => {
-                                          openPreview(
-                                            row.filePreview,
-                                            row.fileType === "application/pdf"
-                                              ? "pdf"
-                                              : "image",
-                                            row.fileName || row.filePath.name,
-                                            "qualification",
-                                          );
-                                        }}
-                                        title="Preview file"
-                                        style={{
-                                          fontSize: "11px",
-                                          color: "#0d6efd",
-                                          width: "18px",
-                                          height: "18px",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                        }}
+                            </td>
+                            <td>
+                              <div>
+                                <input
+                                  type="file"
+                                  className={`form-control ${hasError("document", index, "filePath") ? "is-invalid" : ""}`}
+                                  onChange={(e) =>
+                                    handleFileWithPreview(e, "document", index)
+                                  }
+                                  accept=".pdf,.jpg,.jpeg,.png"
+                                  style={{ fontSize: "12px", padding: "4px 8px" }}
+                                />
+                                {hasError("document", index, "filePath") && (
+                                  <div
+                                    className="invalid-feedback"
+                                    style={{ fontSize: "11px" }}
+                                  >
+                                    {getErrorMessage(
+                                      "document",
+                                      index,
+                                      "filePath",
+                                    )}
+                                  </div>
+                                )}
+                                {row.filePath && (
+                                  <div className="mt-1">
+                                    <div className="d-flex align-items-center">
+                                      <small
+                                        className="text-success"
+                                        style={{ fontSize: "10px" }}
                                       >
-                                        <i className="icofont-eye"></i>
-                                      </button>
-                                      <a
-                                        href={row.filePreview}
-                                        download={
+                                        <i className="icofont-check-circled me-1"></i>
+                                        {(
                                           row.fileName || row.filePath.name
-                                        }
-                                        className="btn btn-link p-0"
-                                        title="Download file"
-                                        style={{
-                                          fontSize: "11px",
-                                          color: "#198754",
-                                          width: "18px",
-                                          height: "18px",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                        }}
-                                      >
-                                        <i className="icofont-download"></i>
-                                      </a>
-                                      <button
-                                        type="button"
-                                        className="btn btn-link p-0"
-                                        onClick={() => {
-                                          setFormData((prev) => ({
-                                            ...prev,
-                                            qualification:
-                                              prev.qualification.map(
-                                                (item, i) =>
-                                                  i === index
-                                                    ? {
+                                        ).substring(0, 10)}
+                                        {(row.fileName || row.filePath.name)
+                                          .length > 10
+                                          ? "..."
+                                          : ""}
+                                      </small>
+                                      <div className="d-flex gap-1 ms-auto">
+                                        <button
+                                          type="button"
+                                          className="btn btn-link p-0"
+                                          onClick={() => {
+                                            openPreview(
+                                              row.filePreview,
+                                              row.fileType === "application/pdf"
+                                                ? "pdf"
+                                                : "image",
+                                              row.fileName || row.filePath.name,
+                                              "qualification",
+                                            );
+                                          }}
+                                          title="Preview file"
+                                          style={{
+                                            fontSize: "11px",
+                                            color: "#0d6efd",
+                                            width: "18px",
+                                            height: "18px",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                          }}
+                                        >
+                                          <i className="icofont-eye"></i>
+                                        </button>
+                                        <a
+                                          href={row.filePreview}
+                                          download={
+                                            row.fileName || row.filePath.name
+                                          }
+                                          className="btn btn-link p-0"
+                                          title="Download file"
+                                          style={{
+                                            fontSize: "11px",
+                                            color: "#198754",
+                                            width: "18px",
+                                            height: "18px",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                          }}
+                                        >
+                                          <i className="icofont-download"></i>
+                                        </a>
+                                        <button
+                                          type="button"
+                                          className="btn btn-link p-0"
+                                          onClick={() => {
+                                            setFormData((prev) => ({
+                                              ...prev,
+                                              qualification:
+                                                prev.qualification.map(
+                                                  (item, i) =>
+                                                    i === index
+                                                      ? {
                                                         ...item,
                                                         filePath: null,
                                                         filePreview: null,
                                                         fileName: "",
                                                         fileType: "",
                                                       }
-                                                    : item,
-                                              ),
-                                          }));
-                                        }}
-                                        title="Remove file"
-                                        style={{
-                                          fontSize: "11px",
-                                          color: "#dc3545",
-                                          width: "18px",
-                                          height: "18px",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                        }}
-                                      >
-                                        <i className="icofont-close"></i>
-                                      </button>
+                                                      : item,
+                                                ),
+                                            }));
+                                          }}
+                                          title="Remove file"
+                                          style={{
+                                            fontSize: "11px",
+                                            color: "#dc3545",
+                                            width: "18px",
+                                            height: "18px",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                          }}
+                                        >
+                                          <i className="icofont-close"></i>
+                                        </button>
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                          <td>
-                            {formData.document.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                onClick={() => removeDocumentRow(index)}
-                                title="Remove document"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                disabled
-                                title="At least one document is required"
-                              >
-                                <i className="icofont-close"></i>
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="d-flex justify-content-between align-items-center">
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={addDocumentRow}
-                    >
-                      <i className="icofont-plus me-1"></i> Add Document
-                    </button>
+                                )}
+                              </div>
+                            </td>
+                            <td>
+                              <div className="btnCenter">
+                                {formData.document.length > 1 ? (
+                                  <button type="button" className="btn btn-outline-danger btnDel" title="Remove document" onClick={() => removeDocumentRow(index)}><i class="icofont-trash"></i></button>
+                                ) : (
+                                  <button type="button" className="btn btn-outline-danger btnDel" title="At least one document is required"><i class="icofont-trash"></i></button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        onClick={addDocumentRow}
+                      >
+                        <i className="icofont-plus me-1" style={{fontSize:"12px"}}></i> Add Document
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
 
-          <div className="d-flex justify-content-end mt-4">
-            <button
-              onClick={handleCreate}
-              type="button"
-              className="btn btn-primary me-2"
-              disabled={loading}
-              style={{ minWidth: "120px" }}
-            >
-              {loading ? (
-                <>
-                  <span
-                    className="spinner-border spinner-border-sm me-2"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  Submitting...
-                </>
-              ) : (
-                "Submit"
-              )}
-            </button>
-            {/*          <button
+
+            <div className="d-flex justify-content-end">
+              <button
+                onClick={handleCreate}
+                type="button"
+                className="btn btn-primary"
+                disabled={loading}
+                style={{ minWidth: "120px" }}
+              >
+                {loading ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    Submitting...
+                  </>
+                ) : (
+                  "Submit"
+                )}
+              </button>
+              {/*          <button
               onClick={handleCreateWithApprove}
               type="button"
               className="btn btn-success"
@@ -4096,6 +3962,7 @@ const EmployeeRegistration = () => {
                 "Submit & Approve"
               )}
             </button>*/}
+            </div>
           </div>
         </div>
       </div>
