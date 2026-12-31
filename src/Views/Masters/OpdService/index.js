@@ -541,9 +541,9 @@ const OPDServiceMaster = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <div class="d-flex align-items-center gap-2">
-                {showForm && <button class="btn-back" title="Back" onClick={resetForm}><i class="icofont-arrow-left"></i></button>}
-                <h4 class="card-title p-1 mb-0 ps-0">OPD Service Master</h4>
+              <div className="d-flex align-items-center gap-2">
+                {showForm && <button className="btn-back" title="Back" onClick={resetForm}><i className="icofont-arrow-left"></i></button>}
+                <h4 className="card-title p-1 mb-0 ps-0">OPD Service Master</h4>
               </div>
               <div className="d-flex justify-content-between align-items-center gap-2">
                 {!showForm && (
@@ -788,7 +788,7 @@ const OPDServiceMaster = () => {
                   <form onSubmit={handleSave}>
                     <div className="row align-items-end mb-2">
                       <div className="col-md-3">
-                        <label class="form-label">
+                        <label className="form-label">
                           Base Tariff <span className="text-danger">*</span>
                         </label>
                         <input
@@ -808,7 +808,7 @@ const OPDServiceMaster = () => {
                         />
                       </div>
                       <div className="col-md-3">
-                        <label class="form-label">
+                        <label className="form-label">
                           Service Category{" "}
                           <span className="text-danger">*</span>
                         </label>
@@ -828,7 +828,7 @@ const OPDServiceMaster = () => {
                         </select>
                       </div>
                       <div className="col-md-3">
-                        <label class="form-label">
+                        <label className="form-label">
                           Department <span className="text-danger">*</span>
                         </label>
                         <select
@@ -847,7 +847,7 @@ const OPDServiceMaster = () => {
                         </select>
                       </div>
                       <div className="col-md-3">
-                        <label class="form-label">
+                        <label className="form-label">
                           Doctor <span className="text-danger">*</span>
                         </label>
                         <select
@@ -867,7 +867,7 @@ const OPDServiceMaster = () => {
                         </select>
                       </div>
                       <div className="col-md-3 mt-3">
-                        <label class="form-label">
+                        <label className="form-label">
                           From Date <span className="text-danger">*</span>
                         </label>
                         <input
@@ -880,7 +880,7 @@ const OPDServiceMaster = () => {
                         />
                       </div>
                       <div className="col-md-3 mt-3">
-                        <label class="form-label">
+                        <label className="form-label">
                           To Date <span className="text-danger">*</span>
                         </label>
                         <input
@@ -937,20 +937,18 @@ const OPDServiceMaster = () => {
                   className="modal d-block"
                   style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
                 >
-                  <div className="modal-dialog">
+                  <div className="modal-dialog modal-dialog-centered">
                     <div className="modal-content">
                       <div className="modal-header">
                         <h5 className="modal-title">Confirm Status Change</h5>
                         <button
                           type="button"
-                          className="close"
+                          className="btn-close"
                           onClick={() => handleConfirm(false)}
-                        >
-                          <span>&times;</span>
-                        </button>
+                        ></button>
                       </div>
                       <div className="modal-body">
-                        <p>
+                        <p className="mt-2" style={{ fontSize: "14px" }}>
                           Are you sure you want to{" "}
                           {confirmDialog.newStatus?.toLowerCase() === "y"
                             ? "activate"

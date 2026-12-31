@@ -416,9 +416,9 @@ const Investigationpricing = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center gap-2">
-                                {showForm && <button class="btn-back" title="Back" onClick={resetForm}><i class="icofont-arrow-left"></i></button>}
-                                <h4 class="card-title p-1 mb-0 ps-0">Investigation Pricing Master</h4>
+                            <div className="d-flex align-items-center gap-2">
+                                {showForm && <button className="btn-back" title="Back" onClick={resetForm}><i className="icofont-arrow-left"></i></button>}
+                                <h4 className="card-title p-1 mb-0 ps-0">Investigation Pricing Master</h4>
                             </div>
 
                             <div className="d-flex align-items-center">
@@ -441,7 +441,7 @@ const Investigationpricing = () => {
                                 <>
                                     <div className="row align-items-end mb-4">
                                         <div className="col-md-3">
-                                            <label class="form-label">Investigation name</label>
+                                            <label className="form-label">Investigation name</label>
                                             <input
                                                 type="text"
                                                 className="form-control"
@@ -564,7 +564,7 @@ const Investigationpricing = () => {
                                 <form onSubmit={handleSave}>
                                     <div className="row align-items-end mb-2">
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 Investigation <span className="text-danger">*</span>
                                             </label>
                                             <div className="dropdown-search-container position-relative">
@@ -616,7 +616,7 @@ const Investigationpricing = () => {
                                         </div>
 
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 From Date <span className="text-danger">*</span>
                                             </label>
                                             <input
@@ -629,7 +629,7 @@ const Investigationpricing = () => {
                                             />
                                         </div>
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 To Date <span className="text-danger">*</span>
                                             </label>
                                             <input
@@ -645,7 +645,7 @@ const Investigationpricing = () => {
                                             )}
                                         </div>
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 OPD Price <span className="text-danger">*</span>
                                             </label>
                                             <div className="input-group mt-1">
@@ -662,7 +662,7 @@ const Investigationpricing = () => {
                                             </div>
                                         </div>
                                         <div className="col-md-3 pt-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 IPD Price <span className="text-danger">*</span>
                                             </label>
                                             <div className="input-group mt-1">
