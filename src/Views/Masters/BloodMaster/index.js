@@ -288,9 +288,9 @@ const BloodGroupMaster = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <div class="d-flex align-items-center gap-2">
-                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
-                <h4 class="card-title p-1 mb-0 ps-0">Blood Group Master</h4>
+              <div className="d-flex align-items-center gap-2">
+                {showForm && <button className="btn-back" title="Back" onClick={() => setShowForm(false)}><i className="icofont-arrow-left"></i></button>}
+                <h4 className="card-title p-1 mb-0 ps-0">Blood Group Master</h4>
               </div>
 
               <div className="d-flex justify-content-between align-items-center">
@@ -410,7 +410,7 @@ const BloodGroupMaster = () => {
                 <form onSubmit={handleSave}>
                   <div className="row align-items-end mb-2">
                     <div className="col-md-3">
-                      <label class="form-label">Blood Group Code <span className="text-danger">*</span></label>
+                      <label className="form-label">Blood Group Code <span className="text-danger">*</span></label>
                       <input
                         type="text"
                         className="form-control"
@@ -424,7 +424,7 @@ const BloodGroupMaster = () => {
                       />
                     </div>
                     <div className="col-md-3">
-                      <label class="form-label">Blood Group Name <span className="text-danger">*</span></label>
+                      <label className="form-label">Blood Group Name <span className="text-danger">*</span></label>
                       <input
                         type="text"
                         className="form-control"

@@ -372,7 +372,7 @@ const DesignationMaster = () => {
                     {showForm && (
                         <form className="row align-items-end mb-3" onSubmit={handleSave}>
                             <div className="form-group col-md-3">
-                                <label class="form-label">Designation Name <span className="text-danger">*</span></label>
+                                <label className="form-label">Designation Name <span className="text-danger">*</span></label>
                                 <input
                                     type="text"
                                     id="designation_name"
@@ -384,7 +384,7 @@ const DesignationMaster = () => {
                             </div>
 
                             <div className="form-group col-md-3">
-                                <label class="form-label">User Type <span className="text-danger">*</span></label>
+                                <label className="form-label">User Type <span className="text-danger">*</span></label>
                                 <select
                                     id="userTypeId"
                                     className="form-control"
