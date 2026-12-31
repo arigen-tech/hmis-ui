@@ -216,6 +216,7 @@ const RadiologyTemplateMaster = () => {
           templateName: formData.templateName,
           subChargecodeId: modalityId,
           templateText: formData.templateDescription,
+          templateType: "R",
         });
 
         if (response && response.status === 200) {
