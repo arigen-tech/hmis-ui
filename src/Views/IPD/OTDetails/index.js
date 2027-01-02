@@ -1,13 +1,22 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import Swal from "sweetalert2"
 import { formatDateForDisplay, formatDateTimeForDisplay } from "../../../utils/dateUtils"
-import { getRequest, putRequest } from "../../../service/apiService"
+import { getRequest, postRequest, putRequest } from "../../../service/apiService"
 
 import {
+  DOCTOR_BY_SPECIALITY,
+  FILTER_OPD_DEPT,
+  GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL,
+  GET_IP_DIAGNOSIS_ENTRY,
   MAS_ANAESTHESIA_TYPE,
   MAS_ASA_GRADE,
+  MAS_OPERATION_THEATRE_GET_ALL,
+  MAS_SURGERY_BY_SURGERY_TYPE,
+  MAS_SURGERY_TYPE_GET_ALL,
   OT_BOOKING_HISTORY,
   OT_TEAM_MEMBER,
+  REQUEST_PARAM_DEPARTMENT_TYPE_CODE,
+  SAVE_OT_REQUEST,
   SENT_TO_OT,
   SURGERY_ANAESTHESIA,
 } from "../../../config/apiConfig"
@@ -49,6 +58,284 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
   const [asaGrades, setAsaGrades] = useState([])
   const [activeTab, setActiveTab] = useState("currentOt");
   const [raiseOtRequest, setRaiseOtRequest] = useState(false);
+
+  // ─── RAISE OT REQUEST STATE (same as OTRequestFromIPD) ───
+  const [otRequestForm, setOtRequestForm] = useState({
+    departmentId: "",
+    surgeryType: "",
+    surgery: "",
+    majorMinor: "",
+    diagnosis: "",
+    primarySurgeon: "",
+    priority: "Elective",
+    preferredDate: "",
+    preferredOT: "",
+    preferredStartTime: "",
+    preferredEndTime: "",
+    expectedDuration: "",
+    specialInstructions: "",
+  });
+  const [otDepartments, setOtDepartments] = useState([]);
+  const [otSurgeons, setOtSurgeons] = useState([]);
+  const [otSurgeryTypes, setOtSurgeryTypes] = useState([]);
+  const [otSurgeriesList, setOtSurgeriesList] = useState([]);
+  const [operationTheatres, setOperationTheatres] = useState([]);
+  const [loadingOtRequestMasters, setLoadingOtRequestMasters] = useState(false);
+  const [isSubmittingOtRequest, setIsSubmittingOtRequest] = useState(false);
+
+  const inpatientId = selectedPatient?.inpatientId ?? selectedPatient?.ipdPatientId;
+
+  const fetchOtRequestDepartments = useCallback(async () => {
+    try {
+      const res = await getRequest(
+        `${GET_ALL_ACT_MAS_DEPT_FOR_DROPDOWN_END_URL}?${REQUEST_PARAM_DEPARTMENT_TYPE_CODE}=${FILTER_OPD_DEPT}`
+      );
+      if (res?.status === 200 && Array.isArray(res.response)) {
+        setOtDepartments(res.response);
+      }
+    } catch (err) {
+      console.error("Error fetching departments", err);
+    }
+  }, []);
+
+  const fetchOtSurgeons = useCallback(async (departmentId) => {
+    if (!departmentId) {
+      setOtSurgeons([]);
+      return;
+    }
+    try {
+      const res = await getRequest(`${DOCTOR_BY_SPECIALITY}${departmentId}`);
+      if (res?.status === 200 && Array.isArray(res.response)) {
+        setOtSurgeons(res.response);
+      }
+    } catch (err) {
+      console.error("Error fetching surgeons", err);
+    }
+  }, []);
+
+  const fetchOtSurgeryTypes = useCallback(async () => {
+    try {
+      const res = await getRequest(MAS_SURGERY_TYPE_GET_ALL);
+      if (res?.status === 200 && Array.isArray(res.response)) {
+        setOtSurgeryTypes(res.response);
+      }
+    } catch (err) {
+      console.error("Error fetching surgery types", err);
+    }
+  }, []);
+
+  const fetchOtSurgeries = useCallback(async (surgeryTypeId) => {
+    if (!surgeryTypeId) {
+      setOtSurgeriesList([]);
+      return;
+    }
+    try {
+      const res = await getRequest(`${MAS_SURGERY_BY_SURGERY_TYPE}/${surgeryTypeId}`);
+      if (res?.status === 200 && Array.isArray(res.response)) {
+        setOtSurgeriesList(res.response);
+      }
+    } catch (err) {
+      console.error("Error fetching surgeries", err);
+    }
+  }, []);
+
+  const fetchOperationTheatres = useCallback(async () => {
+    try {
+      const res = await getRequest(`${MAS_OPERATION_THEATRE_GET_ALL}/1`);
+      if (res?.status === 200 && Array.isArray(res.response)) {
+        setOperationTheatres(res.response);
+      }
+    } catch (err) {
+      console.error("Error fetching OTs", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchOtSurgeons(otRequestForm.departmentId);
+  }, [otRequestForm.departmentId, fetchOtSurgeons]);
+
+  const handleOpenRaiseOtRequest = async () => {
+    setRaiseOtRequest(true);
+    setLoadingOtRequestMasters(true);
+
+    let finalDiagnosis = selectedPatient?.diagnosis || "";
+
+    try {
+      const requests = [
+        otSurgeryTypes.length === 0 ? fetchOtSurgeryTypes() : Promise.resolve(),
+        otDepartments.length === 0 ? fetchOtRequestDepartments() : Promise.resolve(),
+        operationTheatres.length === 0 ? fetchOperationTheatres() : Promise.resolve(),
+      ];
+
+      if (inpatientId) {
+        requests.push(
+          getRequest(`${GET_IP_DIAGNOSIS_ENTRY}/${inpatientId}`)
+            .then((res) => {
+              if (res?.status === 200 && Array.isArray(res.response) && res.response.length > 0) {
+                const diagnosesList = [];
+                if (selectedPatient?.diagnosis) {
+                  diagnosesList.push(selectedPatient.diagnosis);
+                }
+                res.response.forEach((item) => {
+                  if (item.diagnosis && !diagnosesList.includes(item.diagnosis)) {
+                    diagnosesList.push(item.diagnosis);
+                  }
+                });
+                finalDiagnosis = diagnosesList.join(", ");
+              }
+            })
+            .catch((err) => {
+              console.error("Error fetching IP diagnosis entry", err);
+            })
+        );
+      }
+
+      await Promise.allSettled(requests);
+    } finally {
+      setOtSurgeriesList([]);
+      setOtSurgeons([]);
+      setOtRequestForm({
+        departmentId: "",
+        surgeryType: "",
+        surgery: "",
+        majorMinor: "",
+        diagnosis: finalDiagnosis,
+        primarySurgeon: "",
+        priority: "Elective",
+        preferredDate: "",
+        preferredOT: "",
+        preferredStartTime: "",
+        preferredEndTime: "",
+        expectedDuration: "",
+        specialInstructions: "",
+      });
+      setLoadingOtRequestMasters(false);
+    }
+  };
+
+  const handleCloseRaiseOtRequest = () => {
+    if (isSubmittingOtRequest) return;
+    setRaiseOtRequest(false);
+  };
+
+  const handleOtRequestChange = (field, value) => {
+    setOtRequestForm((prev) => {
+      const updated = { ...prev, [field]: value };
+      if (field === "departmentId") {
+        updated.primarySurgeon = "";
+      }
+      if (field === "surgeryType") {
+        updated.surgery = "";
+        updated.majorMinor = "";
+        fetchOtSurgeries(value);
+      }
+      if (field === "surgery") {
+        const selectedSurgery = otSurgeriesList.find(
+          (s) => String(s.surgeryId) === String(value)
+        );
+        if (selectedSurgery) {
+          updated.majorMinor = selectedSurgery.surgeryLevel
+            ? selectedSurgery.surgeryLevel.charAt(0).toUpperCase() +
+              selectedSurgery.surgeryLevel.slice(1).toLowerCase()
+            : "";
+        } else {
+          updated.majorMinor = "";
+        }
+      }
+      if (field === "preferredStartTime" || field === "preferredEndTime") {
+        const startTime = field === "preferredStartTime" ? value : updated.preferredStartTime;
+        const endTime = field === "preferredEndTime" ? value : updated.preferredEndTime;
+        if (startTime && endTime) {
+          const [sHour, sMinute] = startTime.split(":").map(Number);
+          const [eHour, eMinute] = endTime.split(":").map(Number);
+          const sTotal = sHour * 60 + sMinute;
+          let eTotal = eHour * 60 + eMinute;
+          if (eTotal < sTotal) eTotal += 24 * 60;
+          updated.expectedDuration = String(eTotal - sTotal);
+        } else {
+          updated.expectedDuration = "";
+        }
+      }
+      return updated;
+    });
+  };
+
+  const handleSubmitOtRequest = async () => {
+    if (
+      !otRequestForm.departmentId ||
+      !otRequestForm.surgeryType ||
+      !otRequestForm.surgery ||
+      !otRequestForm.diagnosis ||
+      !otRequestForm.primarySurgeon ||
+      !otRequestForm.preferredDate ||
+      !otRequestForm.preferredOT ||
+      !otRequestForm.preferredStartTime ||
+      !otRequestForm.preferredEndTime
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "Please fill all required fields.",
+        icon: "warning",
+      });
+      return;
+    }
+
+    const parseTime = (timeString) => {
+      if (!timeString) return null;
+      if (timeString.split(":").length === 2) {
+        return `${timeString}:00`;
+      }
+      return timeString;
+    };
+
+    const payload = {
+      inpatientId: Number(inpatientId) || 0,
+      patientId: Number(selectedPatient?.patientId || selectedPatient?.id) || 0,
+      visitId: Number(selectedPatient?.visitId) || 0,
+      hospitalId: parseInt(sessionStorage.getItem("hospitalId"), 10) || 12,
+      surgeryTypeId: parseInt(otRequestForm.surgeryType, 10),
+      surgeryId: parseInt(otRequestForm.surgery, 10),
+      diagnosis: otRequestForm.diagnosis,
+      departmentId: parseInt(otRequestForm.departmentId, 10),
+      primarySurgeonId: parseInt(otRequestForm.primarySurgeon, 10),
+      priority: otRequestForm.priority,
+      preferredDate: otRequestForm.preferredDate,
+      preferredOtId: parseInt(otRequestForm.preferredOT, 10) || 0,
+      expectedDuration: parseInt(otRequestForm.expectedDuration, 10) || 0,
+      specialInstructions: otRequestForm.specialInstructions,
+      preferredStartTime: parseTime(otRequestForm.preferredStartTime),
+      preferredEndTime: parseTime(otRequestForm.preferredEndTime),
+    };
+
+    setIsSubmittingOtRequest(true);
+    try {
+      const response = await postRequest(SAVE_OT_REQUEST, payload);
+      if (response && response.status === 200) {
+        setRaiseOtRequest(false);
+        Swal.fire({
+          title: "Success",
+          text: "OT Request submitted successfully!",
+          icon: "success",
+        });
+        fetchBookingHistory();
+      } else {
+        Swal.fire({
+          title: "Error",
+          text: response?.message || "Failed to submit OT Request.",
+          icon: "error",
+        });
+      }
+    } catch (err) {
+      console.error("Error submitting OT Request:", err);
+      Swal.fire({
+        title: "Error",
+        text: "An error occurred while submitting OT Request.",
+        icon: "error",
+      });
+    } finally {
+      setIsSubmittingOtRequest(false);
+    }
+  };
 
   useEffect(() => {
     const fetchMasters = async () => {
@@ -417,7 +704,7 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                 <p>Booking No: <strong> {bookingData.bookingNo}</strong></p>
               )}
             </div>
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => setRaiseOtRequest(true)}>+ Raise OT Request</button>
+            <button type="button" className="btn btn-sm btn-primary" onClick={handleOpenRaiseOtRequest}>+ Raise OT Request</button>
           </div>
 
 
@@ -880,10 +1167,20 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
           <div className="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" style={{ maxWidth: "992px" }}>
             <div className="modal-content">
               <div className="modal-header">
-                <h4 className="modal-title">OT Request</h4>
-                <button type="button" className="btn-close" onClick={() => setRaiseOtRequest(false)}></button>
+                <h4 className="modal-title">OT Request - {selectedPatient?.patientName || ""}</h4>
+                <button type="button" className="btn-close" onClick={handleCloseRaiseOtRequest} disabled={isSubmittingOtRequest}></button>
               </div>
-              <div className="modal-body">
+              <div className="modal-body position-relative">
+                {loadingOtRequestMasters && (
+                  <div
+                    className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+                    style={{ backgroundColor: "rgba(255, 255, 255, 0.7)", zIndex: 10 }}
+                  >
+                    <div className="spinner-border text-primary" role="status">
+                      <span className="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                )}
 
                 <div className="card mb-4">
                   <div className="subTitle mb-0">
@@ -892,32 +1189,70 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                   <div className="card-body">
                     <div className="row mb-2">
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">UHID</label>
-                        <input type="text" className="form-control" placeholder="8882839119T2" />
+                        <label className="form-label fw-bold">UHID</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          readOnly
+                          value={selectedPatient?.uhidNo || selectedPatient?.uhid || ""}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Patient Name</label>
-                        <input type="text" className="form-control" placeholder="Ajit  Kumar Pandey" />
+                        <label className="form-label fw-bold">Patient Name</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          readOnly
+                          value={selectedPatient?.patientName || ""}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Age / Gender</label>
-                        <input type="text" className="form-control" placeholder="30Y 7M 8D / Male" />
+                        <label className="form-label fw-bold">Age / Gender</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          readOnly
+                          value={
+                            selectedPatient?.ageGender ||
+                            [selectedPatient?.age, selectedPatient?.gender].filter(Boolean).join(" / ")
+                          }
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Mobile No.</label>
-                        <input type="text" className="form-control" placeholder="8882839119" minLength={10} maxLength={10} />
+                        <label className="form-label fw-bold">Mobile No.</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          readOnly
+                          value={selectedPatient?.mobileNo || selectedPatient?.phoneNumber || ""}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Admission No.</label>
-                        <input type="text" className="form-control" placeholder="ADM/26-27/33" />
+                        <label className="form-label fw-bold">Admission No.</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          readOnly
+                          value={selectedPatient?.admissionNo || ""}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Ward / Bed</label>
-                        <input type="text" className="form-control" placeholder="Gastroenterology / GT01-05" />
+                        <label className="form-label fw-bold">Ward / Bed</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          readOnly
+                          value={`${selectedWard?.wardName || selectedPatient?.ward || ""}${selectedPatient?.bedNo ? ` / ${selectedPatient.bedNo}` : ""}`}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Consultant</label>
-                        <input type="text" className="form-control" placeholder="Pratap Kumar Singh" />
+                        <label className="form-label fw-bold">Consultant</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          readOnly
+                          value={selectedPatient?.doctorName || ""}
+                        />
                       </div>
                     </div>
                   </div>
@@ -928,48 +1263,97 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                     <h4>Surgery Details</h4>
                   </div>
                   <div className="card-body">
-                    <div className="row mb-2-">
+                    <div className="row">
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Surgery Type <span className="text-danger">*</span></label>
-                        <select className="form-select">
-                          <option value="0">Select Surgery Type</option>
-                          <option value="1"></option>
+                        <label className="form-label fw-bold">Surgery Type <span className="text-danger">*</span></label>
+                        <select
+                          className="form-select"
+                          value={otRequestForm.surgeryType}
+                          onChange={(e) => handleOtRequestChange("surgeryType", e.target.value)}
+                        >
+                          <option value="">Select Surgery Type</option>
+                          {otSurgeryTypes.map((st) => (
+                            <option key={st.surgeryTypeId} value={st.surgeryTypeId}>
+                              {st.surgeryTypeName}
+                            </option>
+                          ))}
                         </select>
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Surgery <span className="text-danger">*</span></label>
-                        <select className="form-select">
-                          <option value="0">Select Surgery</option>
-                          <option value="1"></option>
+                        <label className="form-label fw-bold">Surgery <span className="text-danger">*</span></label>
+                        <select
+                          className="form-select"
+                          value={otRequestForm.surgery}
+                          onChange={(e) => handleOtRequestChange("surgery", e.target.value)}
+                        >
+                          <option value="">Select Surgery</option>
+                          {otSurgeriesList.map((s) => (
+                            <option key={s.surgeryId} value={s.surgeryId}>
+                              {s.surgeryName}
+                            </option>
+                          ))}
                         </select>
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Major / Minor</label>
-                        <input type="text" className="form-control" placeholder="" />
+                        <label className="form-label fw-bold">Major / Minor</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={otRequestForm.majorMinor}
+                          readOnly
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Diagnosis <span className="text-danger">*</span></label>
-                        <input type="text" className="form-control" placeholder="" />
+                        <label className="form-label fw-bold">Diagnosis <span className="text-danger">*</span></label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter diagnosis"
+                          value={otRequestForm.diagnosis}
+                          onChange={(e) => handleOtRequestChange("diagnosis", e.target.value)}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Department  <span className="text-danger">*</span></label>
-                        <select className="form-select">
-                          <option value="0">Select Department</option>
-                          <option value="1"></option>
+                        <label className="form-label fw-bold">Department <span className="text-danger">*</span></label>
+                        <select
+                          className="form-select"
+                          value={otRequestForm.departmentId}
+                          onChange={(e) => handleOtRequestChange("departmentId", e.target.value)}
+                        >
+                          <option value="">Select Department</option>
+                          {otDepartments.map((dept) => (
+                            <option key={dept.id} value={dept.id}>
+                              {dept.departmentName}
+                            </option>
+                          ))}
                         </select>
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Primary Surgeon <span className="text-danger">*</span></label>
-                        <select className="form-select">
-                          <option value="0">Select Surgeon</option>
-                          <option value="1"></option>
+                        <label className="form-label fw-bold">Primary Surgeon <span className="text-danger">*</span></label>
+                        <select
+                          className="form-select"
+                          value={otRequestForm.primarySurgeon}
+                          onChange={(e) => handleOtRequestChange("primarySurgeon", e.target.value)}
+                          disabled={!otRequestForm.departmentId}
+                        >
+                          <option value="">Select Surgeon</option>
+                          {otSurgeons.map((s) => (
+                            <option key={s.userId} value={s.userId}>
+                              {s.firstName} {s.middleName || ""} {s.lastName}
+                            </option>
+                          ))}
                         </select>
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Priority <span className="text-danger">*</span></label>
-                        <select className="form-select">
-                          <option value="0">Select</option>
-                          <option value="1"></option>
+                        <label className="form-label fw-bold">Priority <span className="text-danger">*</span></label>
+                        <select
+                          className="form-select"
+                          value={otRequestForm.priority}
+                          onChange={(e) => handleOtRequestChange("priority", e.target.value)}
+                        >
+                          <option value="Elective">Elective</option>
+                          <option value="Urgent">Urgent</option>
+                          <option value="Emergency">Emergency</option>
                         </select>
                       </div>
                     </div>
@@ -981,33 +1365,67 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
                     <h4>Preferred OT Schedule & Remarks</h4>
                   </div>
                   <div className="card-body">
-                    <div className="row mb-2-">
+                    <div className="row">
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Preferred Date <span className="text-danger">*</span></label>
-                        <input type="date" className="form-control" placeholder="" />
+                        <label className="form-label fw-bold">Preferred Date <span className="text-danger">*</span></label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          value={otRequestForm.preferredDate}
+                          onChange={(e) => handleOtRequestChange("preferredDate", e.target.value)}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Preferred OT <span className="text-danger">*</span></label>
-                        <select className="form-select">
-                          <option value="0">Select OP</option>
-                          <option value="1"></option>
+                        <label className="form-label fw-bold">Preferred OT <span className="text-danger">*</span></label>
+                        <select
+                          className="form-select"
+                          value={otRequestForm.preferredOT}
+                          onChange={(e) => handleOtRequestChange("preferredOT", e.target.value)}
+                        >
+                          <option value="">Select OT</option>
+                          {operationTheatres.map((ot) => (
+                            <option key={ot.otId} value={ot.otId}>
+                              {ot.otName}
+                            </option>
+                          ))}
                         </select>
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Preferred Start <span className="text-danger">*</span></label>
-                        <input type="time" className="form-control" placeholder="" />
+                        <label className="form-label fw-bold">Preferred Start <span className="text-danger">*</span></label>
+                        <input
+                          type="time"
+                          className="form-control"
+                          value={otRequestForm.preferredStartTime}
+                          onChange={(e) => handleOtRequestChange("preferredStartTime", e.target.value)}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Preferred End <span className="text-danger">*</span></label>
-                        <input type="date" className="form-control" placeholder="" />
+                        <label className="form-label fw-bold">Preferred End <span className="text-danger">*</span></label>
+                        <input
+                          type="time"
+                          className="form-control"
+                          value={otRequestForm.preferredEndTime}
+                          onChange={(e) => handleOtRequestChange("preferredEndTime", e.target.value)}
+                        />
                       </div>
                       <div className="col-md-3 mb-3">
-                        <label className="form-label">Duration (m) <span className="text-danger">*</span></label>
-                        <input type="text" className="form-control" placeholder="" />
+                        <label className="form-label fw-bold">Duration (m)</label>
+                        <input
+                          type="number"
+                          className="form-control"
+                          value={otRequestForm.expectedDuration}
+                          readOnly
+                        />
                       </div>
                       <div className="col-md-9">
-                        <label className="form-label">Special Instructions / Remarks</label>
-                        <textarea className="form-control" placeholder="Any special instructions for the OT team..."></textarea>
+                        <label className="form-label fw-bold">Special Instructions / Remarks</label>
+                        <textarea
+                          className="form-control"
+                          rows="3"
+                          value={otRequestForm.specialInstructions}
+                          onChange={(e) => handleOtRequestChange("specialInstructions", e.target.value)}
+                          placeholder="Any special instructions for the OT team..."
+                        />
                       </div>
                     </div>
                   </div>
@@ -1015,8 +1433,29 @@ const OTDetails = ({ selectedPatient, selectedWard }) => {
 
               </div>
               <div className="modal-footer justify-content-end gap-2">
-                <button type="button" className="btn btn-secondary" onClick={() => setRaiseOtRequest(false)}>Cancel</button>
-                <button type="button" className="btn btn-primary">Submit OT Request</button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleCloseRaiseOtRequest}
+                  disabled={isSubmittingOtRequest}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleSubmitOtRequest}
+                  disabled={isSubmittingOtRequest || loadingOtRequestMasters}
+                >
+                  {isSubmittingOtRequest ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" />
+                      Submitting...
+                    </>
+                  ) : (
+                    "Submit OT Request"
+                  )}
+                </button>
               </div>
             </div>
           </div>
