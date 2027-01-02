@@ -193,15 +193,6 @@ const OperativeTab = ({
             onChange={(e) => handleOperativeChange("postOperativeInstructions", e.target.value)}
           />
         </div>
-        <div className="col-md-6 mb-3">
-          <label className="form-label">Additional Notes</label>
-          <textarea
-            className="form-control"
-            rows="2"
-            value={operativeDetails.additionalNotes}
-            onChange={(e) => handleOperativeChange("additionalNotes", e.target.value)}
-          />
-        </div>
 
       </div>
 

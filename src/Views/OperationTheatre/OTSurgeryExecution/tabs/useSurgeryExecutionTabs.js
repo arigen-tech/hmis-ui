@@ -1763,7 +1763,6 @@ const useSurgeryExecutionTabs = ({
     estimatedBloodLoss: "",
     surgeryStartTime: "",
     surgeryEndTime: "",
-    additionalNotes: "",
     primarySurgeon: "",
     primarySurgeonId: null,
     assistantSurgeon: "",
@@ -2068,7 +2067,6 @@ const useSurgeryExecutionTabs = ({
       postOperativeNotes: detail?.postOperativeNotes ?? prev.postOperativeNotes,
       postOperativeInstructions:
         detail?.postOperativeInstructions ?? prev.postOperativeInstructions,
-      additionalNotes: savedExecution?.remarks ?? prev.additionalNotes,
     };
   };
 
@@ -2599,7 +2597,6 @@ const useSurgeryExecutionTabs = ({
         estimatedBloodLoss: "",
         surgeryStartTime: "",
         surgeryEndTime: "",
-        additionalNotes: "",
         primarySurgeon:
           patient?.surgeon && patient?.surgeon !== "-" ? patient.surgeon : "",
         primarySurgeonId: patient?.primarySurgeonId || patient?.surgeonId || null,
@@ -2751,7 +2748,7 @@ const useSurgeryExecutionTabs = ({
             null,
           signoutVerifiedBy: signOut?.confirmedBy || null,
           signoutVerifiedDatetime: null,
-          executionRemarks: operativeDetails?.additionalNotes || null,
+          executionRemarks: null,
           anaesthesiaTypeId: anaesthesia.anaesthesiaTypeId
             ? Number(anaesthesia.anaesthesiaTypeId)
             : null,
