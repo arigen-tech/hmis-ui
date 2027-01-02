@@ -408,7 +408,7 @@ const IPDConsultationTariff = () => {
   // ================= SAVE =================
   const handleSave = async (e) => {
     e.preventDefault();
-    
+
     if (!isFormValid || saving) {
       return;
     }
@@ -560,7 +560,7 @@ const IPDConsultationTariff = () => {
   const handleConfirm = async (confirmed) => {
     if (confirmed && confirmDialog.id !== null) {
       setSaving(true);
-      
+
       try {
         const response = await putRequest(
           `/master/ipdConsultationTariff/status/${confirmDialog.id}?status=${confirmDialog.newStatus}`
@@ -568,9 +568,8 @@ const IPDConsultationTariff = () => {
 
         if (response.status === 200) {
           setPopupMessage({
-            message: `Record "${confirmDialog.name}" ${
-              confirmDialog.newStatus?.toLowerCase() === "y" ? "activated" : "deactivated"
-            } successfully!`,
+            message: `Record "${confirmDialog.name}" ${confirmDialog.newStatus?.toLowerCase() === "y" ? "activated" : "deactivated"
+              } successfully!`,
             type: "success",
             onClose: () => {
               setPopupMessage(null);
@@ -589,20 +588,22 @@ const IPDConsultationTariff = () => {
         setSaving(false);
       }
     }
-    
-    setConfirmDialog({ 
-      isOpen: false, 
-      id: null, 
-      newStatus: "", 
-      name: "" 
+
+    setConfirmDialog({
+      isOpen: false,
+      id: null,
+      newStatus: "",
+      name: ""
     });
   };
 
   const showPopup = (message, type, onCloseCallback = null) => {
-    setPopupMessage({ message, type, onClose: () => {
-                setPopupMessage(null);
-                if (onCloseCallback) onCloseCallback();
-            } });
+    setPopupMessage({
+      message, type, onClose: () => {
+        setPopupMessage(null);
+        if (onCloseCallback) onCloseCallback();
+      }
+    });
   };
 
   const handleCancel = () => {
@@ -631,13 +632,15 @@ const IPDConsultationTariff = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">IPD Consultation Tariff</h4>
-
+              <div className="d-flex align-items-center gap-2">
+                {showForm && <button className="btn-back" title="Back" onClick={handleCancel}><i className="icofont-arrow-left"></i></button>}
+                <h4 className="card-title p-1 mb-0 ps-0">IPD Consultation Tariff</h4>
+              </div>
               <div className="d-flex align-items-center">
                 {!showForm ? (
                   <>
                     <button
-                      className="btn btn-success me-2"
+                      className="btn btn-success btn-sm me-2"
                       onClick={() => {
                         resetForm();
                         setShowForm(true);
@@ -646,19 +649,11 @@ const IPDConsultationTariff = () => {
                       Add
                     </button>
 
-                    <button className="btn btn-success flex-shrink-0" onClick={handleRefresh}>
+                    <button className="btn btn-success btn-sm" onClick={handleRefresh}>
                       Show All
                     </button>
                   </>
-                ) : (
-                  <button 
-                    type="button" 
-                    className="btn btn-secondary" 
-                    onClick={handleCancel}
-                  >
-                    Back
-                  </button>
-                )}
+                ) : ""}
               </div>
             </div>
 
@@ -667,8 +662,8 @@ const IPDConsultationTariff = () => {
                 <>
                   {/* Filter Section */}
                   <div className="row mb-3 align-items-end">
-                    <div className="col-md-4">
-                      <label className="form-label fw-bold">Department</label>
+                    <div className="col-md-3">
+                      <label className="form-label">Department</label>
                       <select
                         className="form-select"
                         value={departmentFilter}
@@ -683,8 +678,8 @@ const IPDConsultationTariff = () => {
                       </select>
                     </div>
 
-                    <div className="col-md-4">
-                      <label className="form-label fw-bold">Doctor</label>
+                    <div className="col-md-3">
+                      <label className="form-label">Doctor</label>
                       <select
                         className="form-select"
                         value={doctorFilter}
@@ -701,9 +696,8 @@ const IPDConsultationTariff = () => {
                     </div>
 
                     <div className="col-md-2">
-                      <label className="form-label fw-bold">&nbsp;</label>
                       <button
-                        className="btn btn-primary w-100"
+                        className="btn btn-primary"
                         onClick={handleSearch}
                         disabled={loading}
                       >
@@ -713,7 +707,7 @@ const IPDConsultationTariff = () => {
                   </div>
 
                   {/* Table Section */}
-                  <div className="table-responsive packagelist">
+                  <div className="table-responsive packagelist mt-4">
                     <table className="table table-bordered table-hover align-middle">
                       <thead className="table-light">
                         <tr>
@@ -725,7 +719,7 @@ const IPDConsultationTariff = () => {
                           <th>Valid From</th>
                           <th>Valid To</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -749,9 +743,13 @@ const IPDConsultationTariff = () => {
                               <td>{formatDate(rec.validFrom)}</td>
                               <td>{formatDate(rec.validTo)}</td>
                               <td>
-                                <div className="form-check form-switch">
+                                <div className="form-check form-switch">                                  
+                                  <label
+                                    className="form-check-label ps-1"
+                                    htmlFor={`switch-${rec.id}`}
+                                  >
                                   <input
-                                    className="form-check-input"
+                                    className="form-check-input me-0"
                                     type="checkbox"
                                     checked={rec.status?.toLowerCase() === "y"}
                                     onChange={() => handleSwitchChange(
@@ -761,17 +759,13 @@ const IPDConsultationTariff = () => {
                                     )}
                                     id={`switch-${rec.id}`}
                                   />
-                                  <label
-                                    className="form-check-label ms-2"
-                                    htmlFor={`switch-${rec.id}`}
-                                  >
                                     {rec.status?.toLowerCase() === "y" ? "Active" : "Inactive"}
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-success btn-sm"
+                                  className="btn btn-outline-primary btn-sm"
                                   onClick={() => handleEdit(rec)}
                                   disabled={rec.status?.toLowerCase() !== "y"}
                                 >
@@ -803,9 +797,9 @@ const IPDConsultationTariff = () => {
                 /* Form Section */
                 <>
                   {formLoading && <LoadingScreen />}
-                  <form className="row" onSubmit={handleSave}>
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                  <form className="row align-items-end" onSubmit={handleSave}>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Service Category <span className="text-danger">*</span>
                       </label>
                       <select
@@ -825,8 +819,8 @@ const IPDConsultationTariff = () => {
                       </select>
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Visit Type <span className="text-danger">*</span>
                       </label>
                       <select
@@ -853,8 +847,8 @@ const IPDConsultationTariff = () => {
                       )}
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Department <span className="text-danger">*</span>
                       </label>
                       <select
@@ -874,8 +868,8 @@ const IPDConsultationTariff = () => {
                       </select>
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Doctor <span className="text-danger">*</span>
                       </label>
                       <select
@@ -897,8 +891,8 @@ const IPDConsultationTariff = () => {
                       </select>
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Charge <span className="text-danger">*</span>
                       </label>
                       <input
@@ -914,8 +908,8 @@ const IPDConsultationTariff = () => {
                       />
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Valid From <span className="text-danger">*</span>
                       </label>
                       <input
@@ -933,8 +927,8 @@ const IPDConsultationTariff = () => {
                       )}
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Valid To <span className="text-danger">*</span>
                       </label>
                       <input
@@ -952,17 +946,17 @@ const IPDConsultationTariff = () => {
                       )}
                     </div>
 
-                    <div className="form-group col-md-12 mt-3 d-flex justify-content-end">
+                    <div className="col-md-3 mb-3">
                       <button
                         type="submit"
-                        className="btn btn-primary me-2"
+                        className={`btn me-2 ${editingRecord ? "btn-success" : "btn-primary"}`}
                         disabled={!isFormValid || saving || formLoading}
                       >
                         {saving ? "Saving..." : editingRecord ? "Update" : "Save"}
                       </button>
                       <button
                         type="button"
-                        className="btn btn-danger"
+                        className="btn btn-secondary"
                         onClick={handleCancel}
                         disabled={saving || formLoading}
                       >
@@ -975,22 +969,28 @@ const IPDConsultationTariff = () => {
 
               {/* Popup Message */}
               {popupMessage && (
-                <Popup 
-                  message={popupMessage.message} 
-                  type={popupMessage.type} 
-                  onClose={popupMessage.onClose} 
+                <Popup
+                  message={popupMessage.message}
+                  type={popupMessage.type}
+                  onClose={popupMessage.onClose}
                 />
               )}
 
               {/* Confirmation Dialog */}
               {confirmDialog.isOpen && (
-                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-                  <div className="modal-dialog">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
+                    <div className="modal-header">
+                        <h5 className="modal-title">Confirm Status Change</h5>
+                        <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
+                      </div>
                       <div className="modal-body">
-                        Are you sure you want to{" "}
-                        {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
+                      <p className="mt-2" style={{ fontSize: "14px" }}>
+                        Are you sure you want to
+                        {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}
                         <strong>{confirmDialog.name}</strong>?
+                      </p>
                       </div>
                       <div className="modal-footer">
                         <button

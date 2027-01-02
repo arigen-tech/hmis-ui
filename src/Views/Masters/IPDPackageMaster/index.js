@@ -13,17 +13,17 @@ const IPDPackageMaster = () => {
     departmentId: "",
     stayDays: "",
   });
-  
+
   // Categories configuration from API
   const [categoriesConfig, setCategoriesConfig] = useState([]);
   const [serviceCategories, setServiceCategories] = useState([]);
-  
+
   // Department data from API
   const [departmentData, setDepartmentData] = useState([]);
-  
+
   // Admission Categories from API
   const [admissionCategories, setAdmissionCategories] = useState([]);
-  
+
   const [confirmDialog, setConfirmDialog] = useState({
     isOpen: false,
     id: null,
@@ -38,16 +38,16 @@ const IPDPackageMaster = () => {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
-  
+
   // Filter states
   const [searchQuery, setSearchQuery] = useState("");
-  
+
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const [totalItems, setTotalItems] = useState(0);
   const itemsPerPage = DEFAULT_ITEMS_PER_PAGE;
-  
+
   const hospitalId = sessionStorage.getItem("hospitalId");
 
   // ================= API CALLS =================
@@ -99,7 +99,7 @@ const IPDPackageMaster = () => {
     setLoading(true);
     try {
       const response = await getRequest(`/master/ipdPackage/getAll/0?page=${page}&size=${itemsPerPage}`);
-      
+
       if (response.status === 200 && response.response) {
         let packages = [];
         if (Array.isArray(response.response)) {
@@ -111,7 +111,7 @@ const IPDPackageMaster = () => {
         } else {
           packages = [];
         }
-        
+
         const transformedData = packages.map(pkg => ({
           id: pkg.packageId,
           packageName: pkg.packageName,
@@ -124,7 +124,7 @@ const IPDPackageMaster = () => {
           lastUpdateDate: pkg.lastUpdate,
           status: pkg.status
         }));
-        
+
         setData(transformedData);
         if (!response.response.content) {
           setTotalPages(Math.ceil(transformedData.length / itemsPerPage));
@@ -159,9 +159,9 @@ const IPDPackageMaster = () => {
             displayOrder: cat.displayOrder
           }))
           .sort((a, b) => a.displayOrder - b.displayOrder);
-        
+
         setServiceCategories(categories);
-        
+
         // Initialize categories config with fetched categories
         const initialConfig = categories.map(cat => ({
           serviceCategoryId: cat.categoryId,
@@ -190,17 +190,17 @@ const IPDPackageMaster = () => {
       const response = await getRequest(`/master/ipdPackage/getById/${id}`);
       if (response.status === 200 && response.response) {
         const packageData = response.response;
-        
+
         // Find matching admission category ID based on package type name
         const matchedCategory = admissionCategories.find(
           cat => cat.admissionCategoryName === packageData.type
         );
-        
+
         // Find matching department ID based on department name
         const matchedDepartment = departmentData.find(
           dept => dept.departmentName === packageData.departmentName
         );
-        
+
         // Set form data
         setFormData({
           packageName: packageData.packageName || "",
@@ -208,7 +208,7 @@ const IPDPackageMaster = () => {
           departmentId: matchedDepartment?.id?.toString() || "",
           stayDays: packageData.stay?.toString() || "",
         });
-        
+
         // If package has inclusion responses, populate categories config
         if (packageData.masIpdPackageInclusionResponses && Array.isArray(packageData.masIpdPackageInclusionResponses)) {
           // Create a map of serviceCategoryId to inclusion data for quick lookup
@@ -216,7 +216,7 @@ const IPDPackageMaster = () => {
           packageData.masIpdPackageInclusionResponses.forEach(item => {
             inclusionMap[item.serviceCategoryId] = item;
           });
-          
+
           const config = serviceCategories.map(cat => {
             const existing = inclusionMap[cat.categoryId];
             return {
@@ -239,7 +239,7 @@ const IPDPackageMaster = () => {
           }));
           setCategoriesConfig(resetConfig);
         }
-        
+
         setIsFormValid(true);
       }
     } catch (error) {
@@ -268,10 +268,10 @@ const IPDPackageMaster = () => {
     const { name, value } = e.target;
     const updatedForm = { ...formData, [name]: value };
     setFormData(updatedForm);
-    
+
     validateForm(updatedForm);
   };
-  
+
   const validateForm = (formDataToValidate) => {
     const isValid = formDataToValidate.packageName &&
       formDataToValidate.packageTypeId &&
@@ -279,31 +279,31 @@ const IPDPackageMaster = () => {
       formDataToValidate.stayDays;
     setIsFormValid(!!isValid);
   };
-  
+
   // Category table handlers
   const handleCategoryIncludeChange = (index, checked) => {
     const updated = [...categoriesConfig];
     updated[index].includedFlag = checked ? "y" : "n";
     setCategoriesConfig(updated);
   };
-  
+
   const handleCategoryDaysChange = (index, value) => {
     const updated = [...categoriesConfig];
     updated[index].days = value;
     setCategoriesConfig(updated);
   };
-  
+
   const handleCategoryAmountChange = (index, value) => {
     const updated = [...categoriesConfig];
     updated[index].limitAmount = value;
     setCategoriesConfig(updated);
   };
-  
+
   // Generate inclusions/exclusions text from config
   const generateInclusionExclusionText = () => {
     const inclusions = [];
     const exclusions = [];
-    
+
     categoriesConfig.forEach(item => {
       if (item.includedFlag === "y") {
         let inclusionText = item.categoryName;
@@ -319,13 +319,13 @@ const IPDPackageMaster = () => {
         exclusions.push(item.categoryName);
       }
     });
-    
+
     return {
       inclusionsText: inclusions.join(", "),
       exclusionsText: exclusions.join(", ")
     };
   };
-  
+
   const resetForm = () => {
     setFormData({
       packageName: "",
@@ -333,7 +333,7 @@ const IPDPackageMaster = () => {
       departmentId: "",
       stayDays: "",
     });
-    
+
     // Reset categories config
     const resetConfig = serviceCategories.map(cat => ({
       serviceCategoryId: cat.categoryId,
@@ -347,17 +347,17 @@ const IPDPackageMaster = () => {
     setEditingRecord(null);
     setFormLoading(false);
   };
-  
+
   // ================= SAVE =================
   const handleSave = async (e) => {
     e.preventDefault();
-    
+
     if (!isFormValid || saving) {
       return;
     }
 
     setSaving(true);
-    
+
     // Prepare inclusion list - send ALL categories with their includedFlag status
     const masIpdPackageInclusionRequestList = categoriesConfig.map(item => ({
       serviceCategoryId: parseInt(item.serviceCategoryId, 10),
@@ -365,7 +365,7 @@ const IPDPackageMaster = () => {
       limitAmount: item.limitAmount ? parseFloat(item.limitAmount) : 0,
       includedFlag: item.includedFlag
     }));
-    
+
     const payload = {
       packageName: formData.packageName,
       packageTypeId: parseInt(formData.packageTypeId, 10),
@@ -375,7 +375,7 @@ const IPDPackageMaster = () => {
       generatedExclusions: generateInclusionExclusionText().exclusionsText,
       masIpdPackageInclusionRequestList: masIpdPackageInclusionRequestList
     };
-    
+
     try {
       let response;
       if (editingRecord) {
@@ -424,14 +424,14 @@ const IPDPackageMaster = () => {
       setSaving(false);
     }
   };
-  
+
   // ================= EDIT =================
   const handleEdit = async (rec) => {
     setShowForm(true);
     setEditingRecord(rec);
     await fetchPackageById(rec.id);
   };
-  
+
   // ================= STATUS SWITCH =================
   const handleSwitchChange = (id, currentStatus, name) => {
     const newStatus = currentStatus?.toLowerCase() === "y" ? "n" : "y";
@@ -442,21 +442,20 @@ const IPDPackageMaster = () => {
       name: name
     });
   };
-  
+
   const handleConfirm = async (confirmed) => {
     if (confirmed && confirmDialog.id !== null) {
       setSaving(true);
-      
+
       try {
         const response = await putRequest(
           `/master/ipdPackage/status/${confirmDialog.id}?status=${confirmDialog.newStatus}`
         );
-        
+
         if (response && response.status === 200) {
           setPopupMessage({
-            message: `Package "${confirmDialog.name}" ${
-              confirmDialog.newStatus?.toLowerCase() === "y" ? "activated" : "deactivated"
-            } successfully!`,
+            message: `Package "${confirmDialog.name}" ${confirmDialog.newStatus?.toLowerCase() === "y" ? "activated" : "deactivated"
+              } successfully!`,
             type: "success",
             onClose: () => {
               setPopupMessage(null);
@@ -475,38 +474,40 @@ const IPDPackageMaster = () => {
         setSaving(false);
       }
     }
-    
-    setConfirmDialog({ 
-      isOpen: false, 
-      id: null, 
-      newStatus: "", 
-      name: "" 
+
+    setConfirmDialog({
+      isOpen: false,
+      id: null,
+      newStatus: "",
+      name: ""
     });
   };
-  
+
   const showPopup = (message, type, onCloseCallback = null) => {
-    setPopupMessage({ message, type, onClose: () => {
-                setPopupMessage(null);
-                if (onCloseCallback) onCloseCallback();
-            } });
+    setPopupMessage({
+      message, type, onClose: () => {
+        setPopupMessage(null);
+        if (onCloseCallback) onCloseCallback();
+      }
+    });
   };
-  
+
   const handleCancel = () => {
     resetForm();
     setShowForm(false);
   };
-  
+
   const handleRefresh = () => {
     setSearchQuery("");
     setCurrentPage(1);
     fetchIPDPackages(0);
   };
-  
+
   const handlePageChange = (page) => {
     setCurrentPage(page);
     fetchIPDPackages(page - 1);
   };
-  
+
   // ================= DATE FORMATTING =================
   const formatDate = (dateString) => {
     if (!dateString) return "N/A";
@@ -515,20 +516,20 @@ const IPDPackageMaster = () => {
       d.getMonth() + 1
     ).padStart(2, "0")}/${d.getFullYear()}`;
   };
-  
+
   // Live preview for form
   const livePreview = generateInclusionExclusionText();
-  
+
   // Filter and paginate data
   const filteredData = data.filter((rec) =>
     rec.packageName?.toLowerCase().includes(searchQuery.toLowerCase())
   );
-  
+
   const currentItems = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
-  
+
   // ================= UI =================
   return (
     <div className="content-wrapper">
@@ -537,8 +538,11 @@ const IPDPackageMaster = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">IPD Package Master</h4>
-              
+              <div className="d-flex align-items-center gap-2">
+                {showForm && <button className="btn-back" title="Back" onClick={handleCancel}><i className="icofont-arrow-left"></i></button>}
+                <h4 className="card-title p-1 mb-0 ps-0">IPD Package Master</h4>
+              </div>
+
               <div className="d-flex align-items-center">
                 {!showForm ? (
                   <>
@@ -551,11 +555,11 @@ const IPDPackageMaster = () => {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1);
                       }}
-                      style={{ width: "250px" }}
+                      style={{ width: "250px", height: "31px" }}
                     />
-                    
+
                     <button
-                      className="btn btn-success me-2"
+                      className="btn btn-success btn-sm me-2"
                       onClick={() => {
                         resetForm();
                         setShowForm(true);
@@ -563,23 +567,15 @@ const IPDPackageMaster = () => {
                     >
                       Add
                     </button>
-                    
-                    <button className="btn btn-success flex-shrink-0" onClick={handleRefresh}>
+
+                    <button className="btn btn-success btn-sm" onClick={handleRefresh}>
                       Show All
                     </button>
                   </>
-                ) : (
-                  <button 
-                    type="button" 
-                    className="btn btn-secondary" 
-                    onClick={handleCancel}
-                  >
-                    Back
-                  </button>
-                )}
+                ) : ""}
               </div>
             </div>
-            
+
             <div className="card-body">
               {!showForm ? (
                 <>
@@ -596,7 +592,7 @@ const IPDPackageMaster = () => {
                           <th>Exclusions</th>
                           <th>Last Update</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -612,28 +608,28 @@ const IPDPackageMaster = () => {
                               <td>{formatDate(rec.lastUpdateDate)}</td>
                               <td>
                                 <div className="form-check form-switch">
-                                  <input
-                                    className="form-check-input"
-                                    type="checkbox"
-                                    checked={rec.status?.toLowerCase() === "y"}
-                                    onChange={() => handleSwitchChange(
-                                      rec.id,
-                                      rec.status,
-                                      rec.packageName
-                                    )}
-                                    id={`switch-${rec.id}`}
-                                  />
                                   <label
-                                    className="form-check-label ms-2"
+                                    className="form-check-label ps-1"
                                     htmlFor={`switch-${rec.id}`}
                                   >
+                                    <input
+                                      className="form-check-input me-0"
+                                      type="checkbox"
+                                      checked={rec.status?.toLowerCase() === "y"}
+                                      onChange={() => handleSwitchChange(
+                                        rec.id,
+                                        rec.status,
+                                        rec.packageName
+                                      )}
+                                      id={`switch-${rec.id}`}
+                                    />
                                     {rec.status?.toLowerCase() === "y" ? "Active" : "Inactive"}
                                   </label>
                                 </div>
                               </td>
-                              <td>
+                              <td className="text-center">
                                 <button
-                                  className="btn btn-success btn-sm"
+                                  className="btn btn-sm btn-outline-primary"
                                   onClick={() => handleEdit(rec)}
                                   disabled={rec.status?.toLowerCase() !== "y"}
                                 >
@@ -650,7 +646,7 @@ const IPDPackageMaster = () => {
                       </tbody>
                     </table>
                   </div>
-                  
+
                   {/* Pagination */}
                   {totalPages > 0 && (
                     <Pagination
@@ -666,13 +662,13 @@ const IPDPackageMaster = () => {
                 <>
                   {formLoading && <LoadingScreen />}
                   <form className="row" onSubmit={handleSave}>
-                    <div className="form-group col-md-6 mt-3">
-                      <label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Package Name <span className="text-danger">*</span>
                       </label>
                       <input
                         type="text"
-                        className="form-control mt-1"
+                        className="form-control"
                         name="packageName"
                         placeholder="Enter package name"
                         value={formData.packageName}
@@ -681,13 +677,13 @@ const IPDPackageMaster = () => {
                         disabled={formLoading}
                       />
                     </div>
-                    
-                    <div className="form-group col-md-6 mt-3">
-                      <label>
+
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Package Type <span className="text-danger">*</span>
                       </label>
                       <select
-                        className="form-select mt-1"
+                        className="form-select"
                         name="packageTypeId"
                         value={formData.packageTypeId}
                         onChange={handleInputChange}
@@ -702,13 +698,13 @@ const IPDPackageMaster = () => {
                         ))}
                       </select>
                     </div>
-                    
-                    <div className="form-group col-md-6 mt-3">
-                      <label>
+
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Department <span className="text-danger">*</span>
                       </label>
                       <select
-                        className="form-select mt-1"
+                        className="form-select"
                         name="departmentId"
                         value={formData.departmentId}
                         onChange={handleInputChange}
@@ -723,14 +719,14 @@ const IPDPackageMaster = () => {
                         ))}
                       </select>
                     </div>
-                    
-                    <div className="form-group col-md-6 mt-3">
-                      <label>
+
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">
                         Stay (Days) <span className="text-danger">*</span>
                       </label>
                       <input
                         type="number"
-                        className="form-control mt-1"
+                        className="form-control"
                         name="stayDays"
                         placeholder="Enter number of days"
                         value={formData.stayDays}
@@ -739,10 +735,10 @@ const IPDPackageMaster = () => {
                         disabled={formLoading}
                       />
                     </div>
-                    
+
                     {/* Categories Table */}
-                    <div className="col-12 mt-4">
-                      <label className="fw-bold mb-2">Package Components</label>
+                    <div className="col-12 mt-2">
+                      <h5 className="fw-semibold mb-2">Package Components</h5>
                       <div className="table-responsive">
                         <table className="table table-bordered align-middle">
                           <thead className="table-light">
@@ -792,7 +788,7 @@ const IPDPackageMaster = () => {
                         </table>
                       </div>
                     </div>
-                    
+
                     {/* Live Preview */}
                     <div className="col-md-6 mt-3">
                       <div className="card p-3 bg-light">
@@ -806,18 +802,17 @@ const IPDPackageMaster = () => {
                         <p className="mt-2 mb-0">{livePreview.exclusionsText || "None"}</p>
                       </div>
                     </div>
-                    
+
                     <div className="form-group col-md-12 mt-3 d-flex justify-content-end">
                       <button
                         type="submit"
-                        className="btn btn-primary me-2"
-                        disabled={!isFormValid || saving || formLoading}
-                      >
+                        className={`btn me-2 ${editingRecord ? "btn-success" : "btn-primary"}`}
+                        disabled={!isFormValid || saving || formLoading}>
                         {saving ? "Saving..." : editingRecord ? "Update" : "Save"}
                       </button>
                       <button
                         type="button"
-                        className="btn btn-danger"
+                        className="btn btn-secondary"
                         onClick={handleCancel}
                         disabled={saving || formLoading}
                       >
@@ -827,25 +822,31 @@ const IPDPackageMaster = () => {
                   </form>
                 </>
               )}
-              
+
               {/* Popup Message */}
               {popupMessage && (
-                <Popup 
-                  message={popupMessage.message} 
-                  type={popupMessage.type} 
-                  onClose={popupMessage.onClose} 
+                <Popup
+                  message={popupMessage.message}
+                  type={popupMessage.type}
+                  onClose={popupMessage.onClose}
                 />
               )}
-              
+
               {/* Confirmation Dialog */}
               {confirmDialog.isOpen && (
-                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-                  <div className="modal-dialog">
+                <div className="modal d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                  <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
+                      <div className="modal-header">
+                        <h5 className="modal-title">Confirm Status Change</h5>
+                        <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
+                      </div>
                       <div className="modal-body">
-                        Are you sure you want to{" "}
-                        {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
-                        <strong>{confirmDialog.name}</strong>?
+                        <p className="mt-2" style={{ fontSize: "14px" }}>
+                          Are you sure you want to{" "}
+                          {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}{" "}
+                          <strong>{confirmDialog.name}</strong>?
+                        </p>
                       </div>
                       <div className="modal-footer">
                         <button

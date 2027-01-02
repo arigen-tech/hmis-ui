@@ -167,7 +167,7 @@ const ProcedurePricing = () => {
       if (procedureNameSearch) params.append("procedureName", procedureNameSearch)
 
       const data = await getRequest(`${MAS_PROCEDURE_PRICING}/getAll?${params.toString()}`)
-      
+
       if (data.status === 200 && data.response) {
         setProcedurePricingData(data.response.content || [])
         setTotalItems(data.response.totalElements || 0)
@@ -241,7 +241,7 @@ const ProcedurePricing = () => {
 
   // Validate form
   useEffect(() => {
-    const requiredValid = 
+    const requiredValid =
       formData.procedureId !== "" &&
       formData.billingTypeId !== "" &&
       formData.basePrice !== "" &&
@@ -249,7 +249,7 @@ const ProcedurePricing = () => {
       parseFloat(formData.basePrice) > 0 &&
       formData.effectiveFrom !== "" &&
       formData.discountAllowed !== ""
-    
+
     let toDateValid = true
     if (formData.effectiveTo) {
       toDateValid = new Date(formData.effectiveTo) >= new Date(formData.effectiveFrom)
@@ -371,11 +371,11 @@ const ProcedurePricing = () => {
 
   // Status toggle
   const handleSwitchChange = (id, name, newStatus) => {
-    setConfirmDialog({ 
-      isOpen: true, 
-      itemId: id, 
-      newStatus, 
-      itemName: name 
+    setConfirmDialog({
+      isOpen: true,
+      itemId: id,
+      newStatus,
+      itemName: name
     })
   }
 
@@ -421,22 +421,22 @@ const ProcedurePricing = () => {
         <div className="col-12 grid-margin stretch-card">
           <div className="card form-card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">Procedure Pricing Master</h4>
+
+              <div className="d-flex align-items-center gap-2">
+                {showForm && <button className="btn-back" title="Back" onClick={resetForm}><i className="icofont-arrow-left"></i></button>}
+                <h4 className="card-title p-1 mb-0 ps-0">Procedure Pricing Master</h4>
+              </div>
+
               <div className="d-flex align-items-center">
                 {!showForm && (
                   <>
-                    <button type="button" className="btn btn-success me-2" onClick={handleAddClick}>
+                    <button type="button" className="btn btn-success btn-sm me-2" onClick={handleAddClick}>
                       <i className="mdi mdi-plus"></i> Add
                     </button>
-                    <button type="button" className="btn btn-success me-2" onClick={handleShowAll} disabled={isShowAllLoading}>
+                    <button type="button" className="btn btn-success btn-sm" onClick={handleShowAll} disabled={isShowAllLoading}>
                       {isShowAllLoading ? <><span className="spinner-border spinner-border-sm me-2" />Loading...</> : <><i className="mdi mdi-refresh"></i> Show All</>}
                     </button>
                   </>
-                )}
-                {showForm && (
-                  <button type="button" className="btn btn-secondary" onClick={resetForm}>
-                    <i className="mdi mdi-arrow-left"></i> Back
-                  </button>
                 )}
               </div>
             </div>
@@ -447,9 +447,9 @@ const ProcedurePricing = () => {
               ) : !showForm ? (
                 <>
                   {/* Search Section */}
-                  <div className="d-flex align-items-center gap-2 mb-4 flex-wrap">
+                  <div className="row align-items-end mb-4">
                     <div className="col-md-3">
-                      <label className="mb-1"><b>Procedure Name</b></label>
+                      <label className="form-label">Procedure Name</label>
                       <input
                         type="text"
                         className="form-control"
@@ -459,7 +459,7 @@ const ProcedurePricing = () => {
                       />
                     </div>
                     <div className="col-md-3">
-                      <label className="mb-1"><b>Billing Type</b></label>
+                      <label className="form-label">Billing Type</label>
                       <select
                         className="form-select"
                         value={billingTypeSearch}
@@ -471,7 +471,7 @@ const ProcedurePricing = () => {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-2" style={{ marginTop: '28px' }}>
+                    <div className="col-md-2">
                       <button
                         type="button"
                         className="btn btn-primary me-2"
@@ -504,7 +504,7 @@ const ProcedurePricing = () => {
                           <th>Effective From</th>
                           <th>Effective To</th>
                           <th>Status</th>
-                          <th>Edit</th>
+                          <th className="text-center">Edit</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -522,25 +522,25 @@ const ProcedurePricing = () => {
                                 <td>{formatDate(item.effectiveTo)}</td>
                                 <td>
                                   <div className="form-check form-switch">
-                                    <input
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      checked={item.status?.toLowerCase() === "y"}
-                                      onChange={() => handleSwitchChange(
-                                        item.procedurePricingId,
-                                        item.procedureName,
-                                        item.status?.toLowerCase() === "y" ? "n" : "y"
-                                      )}
-                                      id={`switch-${item.procedurePricingId}`}
-                                    />
-                                    <label className="form-check-label px-0" htmlFor={`switch-${item.procedurePricingId}`}>
+                                    <label className="form-check-label ps-1" htmlFor={`switch-${item.procedurePricingId}`}>
+                                      <input
+                                        className="form-check-input me-0"
+                                        type="checkbox"
+                                        checked={item.status?.toLowerCase() === "y"}
+                                        onChange={() => handleSwitchChange(
+                                          item.procedurePricingId,
+                                          item.procedureName,
+                                          item.status?.toLowerCase() === "y" ? "n" : "y"
+                                        )}
+                                        id={`switch-${item.procedurePricingId}`}
+                                      />
                                       {item.status?.toLowerCase() === "y" ? "Active" : "Inactive"}
                                     </label>
                                   </div>
                                 </td>
-                                <td>
+                                <td className="text-center">
                                   <button
-                                    className="btn btn-sm btn-success me-2"
+                                    className="btn btn-sm btn-outline-primary"
                                     onClick={() => handleEdit(item)}
                                     disabled={item.status?.toLowerCase() !== "y"}
                                   >
@@ -573,10 +573,10 @@ const ProcedurePricing = () => {
               ) : (
                 // Add / Edit Form with Autocomplete for Procedure Name
                 <form onSubmit={handleSave}>
-                  <div className="row">
+                  <div className="row align-items-end">
                     {/* Procedure Name with Autocomplete */}
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Procedure Name <span className="text-danger">*</span></label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Procedure Name <span className="text-danger">*</span></label>
                       <div className="dropdown-search-container position-relative">
                         <input
                           ref={procedureInputRef}
@@ -630,8 +630,8 @@ const ProcedurePricing = () => {
                       </div>
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Billing Type <span className="text-danger">*</span></label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Billing Type <span className="text-danger">*</span></label>
                       <select
                         className="form-select"
                         id="billingTypeId"
@@ -647,8 +647,8 @@ const ProcedurePricing = () => {
                       </select>
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Base Price (₹) <span className="text-danger">*</span></label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Base Price (₹) <span className="text-danger">*</span></label>
                       <input
                         type="number"
                         className="form-control"
@@ -663,8 +663,8 @@ const ProcedurePricing = () => {
                       />
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Discount (%)</label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Discount (%)</label>
                       <input
                         type="number"
                         className="form-control"
@@ -679,8 +679,8 @@ const ProcedurePricing = () => {
                       />
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Discount Allowed <span className="text-danger">*</span></label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Discount Allowed <span className="text-danger">*</span></label>
                       <select
                         className="form-select"
                         id="discountAllowed"
@@ -696,8 +696,8 @@ const ProcedurePricing = () => {
                       </select>
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Effective From <span className="text-danger">*</span></label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Effective From <span className="text-danger">*</span></label>
                       <input
                         type="date"
                         className="form-control"
@@ -709,8 +709,8 @@ const ProcedurePricing = () => {
                       />
                     </div>
 
-                    <div className="form-group col-md-4 mt-3">
-                      <label>Effective To</label>
+                    <div className="col-md-3 mb-3">
+                      <label className="form-label">Effective To</label>
                       <input
                         type="date"
                         className="form-control"
@@ -723,24 +723,25 @@ const ProcedurePricing = () => {
                         <div className="text-danger mt-1">Effective To cannot be before Effective From</div>
                       )}
                     </div>
-                  </div>
 
-                  <div className="form-group col-md-12 d-flex justify-content-end mt-4">
-                    <button
-                      type="submit"
-                      className="btn btn-primary me-2"
-                      disabled={process || !isFormValid}
-                    >
-                      {process ? "Processing..." : (editingItem ? "Update" : "Save")}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={resetForm}
-                      disabled={process}
-                    >
-                      Cancel
-                    </button>
+
+                    <div className="col-md-3 mb-3">
+                      <button
+                        type="submit"
+                        className={`btn me-2 ${editingItem ? "btn-success" : "btn-primary"}`}
+                        disabled={process || !isFormValid}
+                      >
+                        {process ? "Processing..." : (editingItem ? "Update" : "Save")}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={resetForm}
+                        disabled={process}
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 </form>
               )}
@@ -758,8 +759,8 @@ const ProcedurePricing = () => {
                         <button type="button" className="btn-close" onClick={() => handleConfirm(false)}></button>
                       </div>
                       <div className="modal-body">
-                        <p>
-                          Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"} 
+                        <p className="mt-2" style={{ fontSize: "14px" }}>
+                          Are you sure you want to {confirmDialog.newStatus?.toLowerCase() === "y" ? "activate" : "deactivate"}
                           <strong> {confirmDialog.itemName}</strong> procedure pricing?
                         </p>
                       </div>

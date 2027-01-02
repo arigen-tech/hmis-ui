@@ -345,9 +345,9 @@ const DepartmentMaster = () => {
                 <div className="col-12 grid-margin stretch-card">
                     <div className="card form-card">
                         <div className="card-header d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center gap-2">
-                                {showForm && <button class="btn-back" title="Back" onClick={() => setShowForm(false)}><i class="icofont-arrow-left"></i></button>}
-                                <h4 class="card-title p-1 mb-0 ps-0">Department Master</h4>
+                            <div className="d-flex align-items-center gap-2">
+                                {showForm && <button className="btn-back" title="Back" onClick={() => setShowForm(false)}><i className="icofont-arrow-left"></i></button>}
+                                <h4 className="card-title p-1 mb-0 ps-0">Department Master</h4>
                             </div>
                             <div className="d-flex justify-content-between align-items-center">
                                 {!showForm ? (
@@ -483,7 +483,7 @@ const DepartmentMaster = () => {
                                 <form onSubmit={handleSave}>
                                     <div className="row align-items-end">
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 Department Code <span className="text-danger">*</span>
                                             </label>
                                             <input
@@ -500,7 +500,7 @@ const DepartmentMaster = () => {
                                         </div>
 
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 Department Type <span className="text-danger">*</span>
                                             </label>
                                             <select
@@ -532,7 +532,7 @@ const DepartmentMaster = () => {
                                             </select>
                                         </div>
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 Department <span className="text-danger">*</span>
                                             </label>
                                             <input
@@ -548,7 +548,7 @@ const DepartmentMaster = () => {
                                             />
                                         </div>
                                         <div className="col-md-3">
-                                            <label class="form-label">
+                                            <label className="form-label">
                                                 Department Number
                                             </label>
                                             <input
@@ -567,7 +567,7 @@ const DepartmentMaster = () => {
                                         {/* Ward Category Field - Only shown when department type ID is WARD_ID (10) */}
                                         {parseInt(formData.departmentTypeId) === WARD_ID && (
                                             <div className="col-md-3 mt-3">
-                                                <label class="form-label">
+                                                <label className="form-label">
                                                     Ward Category <span className="text-danger">*</span>
                                                 </label>
                                                 <select
